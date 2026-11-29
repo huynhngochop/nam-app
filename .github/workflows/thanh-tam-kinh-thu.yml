@@ -1,0 +1,38 @@
+# Bản nghe thử kinh tụng có chuông mõ (Releases, thẻ thanh-tam-kinh-thu), tự chạy 3 giờ một lần trong lúc
+# máy chủ đọc dần kinh theo kiểu mới. Mã dựng lấy từ nhánh Thành Tâm (wip/thanh-tam-edge).
+name: Thành Tâm · nghe thử kinh tụng
+
+on:
+  schedule: [{ cron: '17 */3 * * *' }]
+  workflow_dispatch:
+  push:
+    branches: [wip/thanh-tam-edge]
+    paths:
+      - apps/thanh-tam/scripts/chant_mix.py
+      - apps/thanh-tam/scripts/chant-style.json
+      - apps/thanh-tam/scripts/voice_ai.py
+      - .github/scripts/tt-chant-preview.sh
+      - .github/workflows/thanh-tam-kinh-thu.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: thanh-tam-kinh-thu
+  cancel-in-progress: true
+
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: wip/thanh-tam-edge
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Dựng và đăng bản nghe thử
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: bash .github/scripts/tt-chant-preview.sh
