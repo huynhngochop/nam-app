@@ -24,10 +24,9 @@ for f in kinh-assets/kinh-*.m4a kinh-dl/kinh-*.m4a; do
   cp "$f" "out/$id.m4a"
 done
 
-progress=$(curl -fsS "$BASE/thanh-tam/jobs.json" | python3 -c '
-import json,sys
-m=json.load(sys.stdin)
-print(f"Máy chủ đã đọc xong {m.get(\"done\",0)}/{m.get(\"total\",0)} đoạn (văn khấn + kinh).")' || echo "")
+progress=$(curl -fsS "$BASE/thanh-tam/jobs.json" |
+  jq -r '"Máy chủ đã đọc xong \(.done)/\(.total) đoạn (văn khấn + kinh). Gói Gemini miễn phí đọc vài đoạn mỗi ngày."' ||
+  echo "")
 
 {
   echo "Bản nghe thử kinh tụng của Thành Tâm: giọng AI tụng đều, **chuông mõ trộn sẵn đúng nhịp từng chữ**, vang chánh điện."
