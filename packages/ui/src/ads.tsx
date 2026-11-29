@@ -8,8 +8,9 @@
  *   EXPO_PUBLIC_ADMOB_BANNER_ANDROID / _IOS; thiếu mã thật thì không hiện quảng cáo, không bao giờ hiện quảng cáo thử
  *   cho người dùng thật (vi phạm chính sách AdMob).
  * - Banner luôn có nhãn "Quảng cáo". Không tải được thì thu lại hẳn, không để khoảng trống.
- * - Mọi app đặt banner ở MỘT chỗ: ngay trên thanh menu dưới (`TabBarWithAd`), cố định khi cuộn và khi chuyển tab,
- *   không chèn vào giữa danh sách. Banner chỉ tải một lần cho cả cụm tab.
+ * - Vị trí (quy tắc chung cho mọi app, 29/11/2026): một banner, cố định, không chèn vào giữa nội dung hay danh sách.
+ *   Có thanh menu dưới → ngay trên thanh menu (`TabBarWithAd`, tải một lần cho cả cụm tab).
+ *   Không có thanh menu dưới → dưới cùng màn hình: đặt `<AdBanner />` trong `footer` của `Screen`, sau nút chính.
  */
 import React, { useEffect, useState } from 'react';
 import { InteractionManager, Platform, View } from 'react-native';
