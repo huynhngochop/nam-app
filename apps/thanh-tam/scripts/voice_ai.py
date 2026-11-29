@@ -31,7 +31,9 @@ PART_GAP_MS = 700  # nối hai đoạn của cùng một bài
 LEAD_MS = 250  # khoảng lặng đầu bài
 BUNDLE_MB = 11.0  # giọng AI trong bản cài (ngân sách APK 45 MB); bài vượt phần này thì để tải về
 KBPS = 24  # AAC-LC một kênh 24 kHz: đủ rõ cho giọng nói
-CREDIT = 'Giọng đọc mẫu tạo bằng AI (Google Gemini), đọc chậm, ngắt hơi như người khấn.'
+CREDIT = 'Giọng đọc mẫu tạo bằng AI (Google Gemini): văn khấn giọng nam trầm, kinh tụng như sư thầy theo nhịp mõ.'
+# Kinh: thêm chút vang như trong chánh điện (hai tiếng dội ngắn, nhỏ), không làm nhòe chữ.
+KINH_ECHO = 'aecho=0.85:0.6:55|110:0.18|0.10'
 
 
 def text_of(cue):
@@ -154,6 +156,67 @@ def align(lines, paras, db, np):
     return [first] + [int(x) for x in cuts], end
 
 
+# ---------- mốc từng chữ (để app gõ mõ đúng chữ) ----------
+
+def syllable_onsets(seg, n, np):
+    """Mốc bắt đầu (ms, tính từ đầu đoạn) của n âm tiết trong một dòng kinh tụng đều.
+    Tìm chỗ năng lượng tăng mạnh (đầu mỗi chữ), giữ n chỗ mạnh nhất cách nhau đủ xa; tìm không đủ thì chia đều."""
+    hop = RATE // 100  # 10 ms
+    m = len(seg) // hop
+    if n <= 0 or m < 3:
+        return []
+    f = seg[: m * hop].reshape(m, hop)
+    env = np.sqrt((f * f).mean(axis=1) + 1e-9)
+    env = np.convolve(env, np.ones(3) / 3, mode='same')  # làm mượt 30 ms
+    db = 20 * np.log10(env + 1e-9)
+    loud = np.flatnonzero(db > db.max() - 30)
+    if len(loud) == 0:
+        return []
+    a, b = int(loud[0]), int(loud[-1]) + 1
+    even = [round((a + (b - a) * k / n) * 10) for k in range(n)]
+    if n == 1:
+        return [a * 10]
+    rise = np.diff(db, prepend=db[0])
+    rise[db < db.max() - 24] = 0  # bỏ tiếng thở, nền
+    gap = max(6, int((b - a) / n * 0.55))  # hai chữ cách nhau ít nhất ~nửa nhịp
+    order = np.argsort(-rise)
+    picked = []
+    for i in order:
+        if rise[i] <= 0.8 or len(picked) >= n:
+            break
+        if i < a or i >= b:
+            continue
+        if all(abs(int(i) - j) >= gap for j in picked):
+            picked.append(int(i))
+    if len(picked) < n:
+        # Không đủ chỗ rõ ràng (chữ dính nhau): chia đều theo độ dài dòng, giữ mõ đều tay.
+        return even
+    picked.sort()
+    out = [p * 10 for p in picked]
+    out[0] = min(out[0], a * 10)
+    return out
+
+
+def selftest():
+    """Thử bộ dò mốc chữ với âm giả: n tiếng ngắn cách đều, có nhiễu nhẹ."""
+    import numpy as np
+
+    rng = np.random.default_rng(1)
+    for n, beat_ms in [(4, 600), (7, 520), (12, 450)]:
+        seg = rng.normal(0, 0.002, RATE * (n * beat_ms + 400) // 1000).astype(np.float32)
+        want = []
+        for k in range(n):
+            st = RATE * (200 + k * beat_ms) // 1000
+            ln = RATE * int(beat_ms * 0.7) // 1000
+            t = np.arange(ln) / RATE
+            seg[st: st + ln] += (0.3 * np.sin(2 * np.pi * 140 * t) * np.exp(-t * 4)).astype(np.float32)
+            want.append(200 + k * beat_ms)
+        got = syllable_onsets(seg, n, np)
+        err = max(abs(g - w) for g, w in zip(got, want))
+        assert len(got) == n and err <= 40, (n, got, want)
+    print('selftest ok')
+
+
 def read_wav(path, np):
     with wave.open(path, 'rb') as r:
         assert r.getframerate() == RATE and r.getsampwidth() == 2 and r.getnchannels() == 1
@@ -206,6 +269,7 @@ def bundle(items, base, assets, ts_out, dl_dir):
             for k, ci in enumerate(j['cues']):
                 segs[ci] = x[bounds[k] * hop: bounds[k + 1] * hop]
         out, cues, t = [np.zeros(RATE * LEAD_MS // 1000, np.float32)], [], LEAD_MS
+        beats = []  # kinh: mốc từng chữ (ms từ đầu bài) để app gõ mõ đúng nhịp giọng tụng
         prev_part = None
         part_of = {ci: j['part'] for j in parts for ci in j['cues']}
         for ci, c in enumerate(it['cues']):
@@ -217,6 +281,8 @@ def bundle(items, base, assets, ts_out, dl_dir):
                 s = segs[ci]
                 ms = round(len(s) * 1000 / RATE)
                 out.append(s)
+                if it['kind'] == 'kinh':
+                    beats += [t + o for o in syllable_onsets(s, syllables(text_of(c)), np)]
             else:
                 ms = FIELD_MS if 'field' in c else 0
                 out.append(np.zeros(RATE * ms // 1000, np.float32))
@@ -224,7 +290,8 @@ def bundle(items, base, assets, ts_out, dl_dir):
             t += ms
         out.append(np.zeros(RATE * 600 // 1000, np.float32))
         pcm = (np.clip(np.concatenate(out), -1, 1) * 32767).astype('<i2').tobytes()
-        built[it['id']] = {'pcm': pcm, 'cues': cues, 'ms': t + 600, 'hash': it['hash']}
+        built[it['id']] = {'pcm': pcm, 'cues': cues, 'ms': t + 600, 'hash': it['hash'], 'kind': it['kind'],
+                           'beats': beats}
 
     prio = {j['item']: j['priority'] for j in man['jobs']}
     order = sorted(built, key=lambda i: prio.get(i, 1e9))
@@ -239,12 +306,14 @@ def bundle(items, base, assets, ts_out, dl_dir):
         tmp = os.path.join(cache, name)
         subprocess.run(
             ['ffmpeg', '-v', 'error', '-y', '-f', 's16le', '-ar', str(RATE), '-ac', '1', '-i', raw,
-             '-af', 'loudnorm=I=-18:TP=-2:LRA=11', '-ar', str(RATE), '-c:a', 'aac', '-b:a', f'{KBPS}k',
+             '-af', (KINH_ECHO + ',' if b['kind'] == 'kinh' else '') + 'loudnorm=I=-18:TP=-2:LRA=11', '-ar', str(RATE), '-c:a', 'aac', '-b:a', f'{KBPS}k',
              '-movflags', '+faststart', tmp],
             check=True,
         )
         size = os.path.getsize(tmp)
         entry = {'file': name, 'bytes': size, 'ms': b['ms'], 'hash': b['hash'], 'cues': b['cues']}
+        if b['beats']:
+            entry['beats'] = b['beats']
         # Bài đã vượt phần bản cài thì các bài sau cũng để tải, giữ thứ tự ưu tiên dễ đoán.
         if not downloads and used + size <= BUNDLE_MB * 1048576:
             os.replace(tmp, os.path.join(assets, name))
@@ -272,7 +341,8 @@ def bundle(items, base, assets, ts_out, dl_dir):
         e = entries[iid]
         rows.append(
             f"  '{iid}': {{ asset: require('{rel}/{e['file']}'), bytes: {e['bytes']}, ms: {e['ms']}, "
-            f"hash: '{e['hash']}', cues: {json.dumps(e['cues'], separators=(',', ':'))} }},"
+            f"hash: '{e['hash']}', cues: {json.dumps(e['cues'], separators=(',', ':'))}"
+            + (f", beats: {json.dumps(e['beats'], separators=(',', ':'))}" if e.get('beats') else '') + " },"
         )
     credit = CREDIT if entries else ''
     ts = (
@@ -304,6 +374,8 @@ def main():
         with open(sys.argv[3], 'w', encoding='utf-8') as f:
             json.dump(jobs, f, ensure_ascii=False)
         print(f'{len(jobs)} đoạn, {sum(len(j["script"]) for j in jobs)} ký tự')
+    elif cmd == 'selftest':
+        selftest()
     elif cmd == 'bundle' and len(sys.argv) == 7:
         items = json.load(open(sys.argv[2], encoding='utf-8'))
         bundle(items, sys.argv[3], sys.argv[4], sys.argv[5], sys.argv[6])

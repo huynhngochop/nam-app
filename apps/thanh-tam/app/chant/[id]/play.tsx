@@ -301,8 +301,9 @@ export default function ChantPlay() {
     };
   }, [playing, voice, lines, chant.bpm, setPos, jump]);
 
-  // Chế độ giọng mẫu: phát tệp tải sẵn của từng bài, tô sáng câu theo mốc thời gian; lặp bài đủ số lần,
-  // thỉnh chuông khi sang bài. Mõ gõ nhẹ ở đầu mỗi câu.
+  // Chế độ giọng mẫu: phát tệp tải sẵn của từng bài, tô sáng câu theo mốc thời gian; lặp bài đủ số lần.
+  // Chuông: khai kinh khi bắt đầu, thỉnh khi sang bài. Mõ: gõ đúng từng chữ theo mốc dò trong bản tụng
+  // (bản cũ chưa có mốc chữ thì gõ ở đầu mỗi câu).
   useEffect(() => {
     if (!playing || mode !== 'mau' || !lines.length) return;
     let cancelled = false;
@@ -325,11 +326,16 @@ export default function ChantPlay() {
       const base = stepStart(lines, line.step);
       let end = base;
       while (end < lines.length && lines[end].step === line.step) end++;
+      const byBeat = !!sample.beats?.length;
       ctl = playVoice(sample.source, sample.cues, {
         startCue: p.idx - base,
+        beats: sample.beats,
+        onBeat: () => {
+          if (!cancelled && prefs.current.mo) knock();
+        },
         onCue: (i) => {
           if (cancelled) return;
-          if (prefs.current.mo && i > 0) knock();
+          if (!byBeat && prefs.current.mo && i > 0) knock();
           setPos({ ...posRef.current, idx: Math.min(end - 1, base + i), beat: 0, gap: 0 });
         },
         onEnd: () => {
@@ -352,8 +358,11 @@ export default function ChantPlay() {
       });
       if (!ctl) setPlaying(false);
     };
-    if (posRef.current.gap > 0) {
-      setPos({ ...posRef.current, gap: 0 });
+    const p0 = posRef.current;
+    if (p0.gap > 0) {
+      // Khai kinh (vị trí đầu có khoảng chờ chuông): thỉnh một tiếng, chờ tiếng ngân rồi mới tụng
+      if (prefs.current.chuong) bell();
+      setPos({ ...p0, gap: 0 });
       t = setTimeout(playStep, 2600);
     } else playStep();
     return () => {

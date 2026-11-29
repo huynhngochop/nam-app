@@ -2,7 +2,7 @@ import { Platform } from 'react-native';
 import { Directory, File, Paths } from 'expo-file-system';
 import { createAudioPlayer, type AudioPlayer } from 'expo-audio';
 import { useTT } from './store';
-import { cueAt, hashCues, VOICE_ENGINE, voiceItems, type VoiceItem } from './lib/voiceCues';
+import { beatStep, cueAt, hashCues, VOICE_ENGINE, voiceItems, type VoiceItem } from './lib/voiceCues';
 import { bundledMatch } from './lib/voiceBundle';
 import { BUNDLED_VOICES, VOICE_BUNDLE_CREDIT } from './data/voiceBundle';
 
@@ -25,7 +25,15 @@ export const VOICE_UNAVAILABLE =
     ? 'Giọng đọc mẫu dùng trong app trên điện thoại.'
     : 'Cần mạng để tải giọng đọc mẫu lần đầu. Sau đó nghe không cần mạng.';
 
-export type ManifestItem = { file: string; bytes: number; ms: number; hash: string; cues: [number, number][] };
+export type ManifestItem = {
+  file: string;
+  bytes: number;
+  ms: number;
+  hash: string;
+  cues: [number, number][];
+  /** Kinh: mốc từng chữ (ms) để gõ mõ theo giọng tụng. */
+  beats?: number[];
+};
 export type Manifest = { v: number; voice: string; credit: string; items: Record<string, ManifestItem> };
 
 let manifest: Manifest | null = null;
@@ -170,12 +178,16 @@ export function removeVoice(id: string) {
 }
 
 /** Âm thanh và mốc câu để phát một bài: bản đóng sẵn trước, rồi bản đã tải. Chưa có thì null. */
-export function voiceSource(id: string): { source: AudioSourceLike; cues: [number, number][] } | null {
+export function voiceSource(
+  id: string,
+): { source: AudioSourceLike; cues: [number, number][]; beats?: number[] } | null {
   const b = bundledVoice(id);
-  if (b) return { source: b.asset, cues: b.cues };
+  if (b) return { source: b.asset, cues: b.cues, beats: b.beats };
   const v = useTT.getState().voices[id];
   const cues = voiceTimings(id);
-  return v && cues ? { source: { uri: v.uri }, cues } : null;
+  return v && cues
+    ? { source: { uri: v.uri }, cues, beats: (manifest ?? readLocalManifest())?.items[id]?.beats }
+    : null;
 }
 
 /** Tệp trong bản cài (số do require trả về) hoặc tệp đã tải. */
@@ -201,6 +213,9 @@ export function playVoice(
     onEnd: () => void;
     onField?: (i: number) => Promise<void> | null;
     fieldCues?: Set<number>;
+    /** Mốc từng chữ (ms): có thì gọi `onBeat` đúng lúc mỗi chữ bắt đầu (gõ mõ theo giọng tụng). */
+    beats?: number[];
+    onBeat?: () => void;
   },
 ): VoicePlayback | null {
   let p: AudioPlayer;
@@ -217,6 +232,8 @@ export function playVoice(
   let stopped = false;
   const handled = new Set<number>();
   const startMs = o.startCue && o.startCue > 0 ? (starts[o.startCue] ?? 0) : 0;
+  const beats = o.onBeat && o.beats?.length ? o.beats : null;
+  let nextBeat = beats ? beatStep(beats, 0, startMs - 1, 0).next : 0;
   try {
     if (startMs) p.seekTo(startMs / 1000);
     p.play();
@@ -234,50 +251,58 @@ export function playVoice(
     }
     o.onEnd();
   };
-  const iv = setInterval(() => {
-    if (waiting || stopped) return;
-    let t = 0;
-    let isPlaying = false;
-    let dur = 0;
-    try {
-      t = (p.currentTime ?? 0) * 1000;
-      isPlaying = !!p.playing;
-      dur = (p.duration ?? 0) * 1000;
-    } catch {
-      return;
-    }
-    const i = cueAt(starts, t);
-    if (i !== last && i >= 0) {
-      last = i;
-      o.onCue(i);
-      if (o.fieldCues?.has(i) && o.onField && !handled.has(i)) {
-        handled.add(i);
-        const wait = o.onField(i);
-        if (wait) {
-          waiting = true;
-          try {
-            p.pause();
-          } catch {
-            // bỏ qua
+  const iv = setInterval(
+    () => {
+      if (waiting || stopped) return;
+      let t = 0;
+      let isPlaying = false;
+      let dur = 0;
+      try {
+        t = (p.currentTime ?? 0) * 1000;
+        isPlaying = !!p.playing;
+        dur = (p.duration ?? 0) * 1000;
+      } catch {
+        return;
+      }
+      if (beats && isPlaying) {
+        const r = beatStep(beats, nextBeat, t);
+        nextBeat = r.next;
+        if (r.knock) o.onBeat!();
+      }
+      const i = cueAt(starts, t);
+      if (i !== last && i >= 0) {
+        last = i;
+        o.onCue(i);
+        if (o.fieldCues?.has(i) && o.onField && !handled.has(i)) {
+          handled.add(i);
+          const wait = o.onField(i);
+          if (wait) {
+            waiting = true;
+            try {
+              p.pause();
+            } catch {
+              // bỏ qua
+            }
+            wait
+              .catch(() => {})
+              .then(() => {
+                if (stopped) return;
+                waiting = false;
+                try {
+                  p.seekTo((cues[i][0] + cues[i][1]) / 1000);
+                  p.play();
+                } catch {
+                  // bỏ qua
+                }
+              });
           }
-          wait
-            .catch(() => {})
-            .then(() => {
-              if (stopped) return;
-              waiting = false;
-              try {
-                p.seekTo((cues[i][0] + cues[i][1]) / 1000);
-                p.play();
-              } catch {
-                // bỏ qua
-              }
-            });
         }
       }
-    }
-    const end = dur > 0 ? dur : total;
-    if (t > 0 && !isPlaying && end > 0 && t >= end - 300) finish();
-  }, 120);
+      const end = dur > 0 ? dur : total;
+      if (t > 0 && !isPlaying && end > 0 && t >= end - 300) finish();
+    },
+    beats ? 30 : 120,
+  ); // có mõ theo chữ thì hỏi vị trí dày hơn để tiếng mõ không trễ
   return {
     pause: () => {
       try {

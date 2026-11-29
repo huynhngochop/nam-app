@@ -70,6 +70,11 @@ Khung hình giật trên emulator dùng đồ họa phần mềm nên chưa kế
   chèn 2,4 giây ở chỗ tự đọc tên, AAC 24 kbps. Văn khấn rồi kinh ngắn vào app tới 11 MB (`src/data/voiceBundle.ts` sinh lúc build,
   bản trong git để trống); bài còn lại đăng Releases để tải. Bài chưa đọc xong vẫn dùng giọng Piper tải về.
 - Mẫu đầu (Gia tiên, phần 1): 410 ký tự → 96 giây âm, đọc mất 22 giây với gemini-3.8-flash-tts.
+- Kinh tụng như sư thầy (29/11/2026, theo góp ý chủ app): lời dặn Gemini đổi sang giọng nam trầm ấm, truyền cảm, mỗi chữ một nhịp
+  mõ (≈ 100 nhịp/phút), ngân nhẹ cuối câu. Lúc đóng gói, `voice_ai.py` dò mốc bắt đầu từng chữ (`syllable_onsets`, có `selftest`)
+  và thêm chút vang chánh điện (`KINH_ECHO`); mốc ghi vào `beats` của bài. Màn tụng ở chế độ giọng mẫu gõ mõ đúng từng chữ theo
+  `beats` (`beatStep`, bài cũ không có mốc thì gõ đầu câu), thỉnh chuông khai kinh và khi sang bài. Không dùng bản ghi tụng của người khác.
+- Văn khấn: giọng nam Charon (thay giọng nữ Piper khi bài đọc xong). Thử tay: nghe mõ có khớp chữ không trên máy thật.
 
 ## Gửi câu hỏi + hỏi đáp mới (vòng 20, nam-cloud)
 

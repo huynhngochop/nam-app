@@ -19,6 +19,7 @@ restore() {
 command -v ffmpeg >/dev/null || sudo apt-get install -y -qq ffmpeg >/dev/null || restore "cài ffmpeg"
 python3 -c 'import numpy' 2>/dev/null || python3 -m pip install -q --break-system-packages numpy || restore "cài numpy"
 npx tsx "$APP/scripts/voice-text.ts" > voice-text.json || restore "xuất câu"
+python3 "$APP/scripts/voice_ai.py" selftest || restore "bộ dò mốc chữ cho mõ"
 if [ "${1:-}" = publish ] && [ -n "${GH_TOKEN:-}" ]; then
   gh release download thanh-tam-voice -p manifest.json -O voice-old-manifest.json --clobber 2>/dev/null || true
   export VOICE_OLD_MANIFEST=voice-old-manifest.json

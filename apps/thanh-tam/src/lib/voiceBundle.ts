@@ -10,6 +10,8 @@ export type BundledVoice = {
   hash: string;
   /** [bắt đầu ms, dài ms] cho từng câu (cue), kể cả chỗ người khấn tự đọc. */
   cues: [number, number][];
+  /** Kinh: mốc bắt đầu từng chữ (ms từ đầu bài), dò trong bản tụng để app gõ mõ đúng nhịp giọng. */
+  beats?: number[];
 };
 export type BundledVoices = Record<string, BundledVoice>;
 

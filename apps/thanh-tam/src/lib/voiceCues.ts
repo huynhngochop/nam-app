@@ -86,6 +86,21 @@ export function hashCues(cues: Cue[], pace: number): string {
   return h.toString(16).padStart(8, '0');
 }
 
+/**
+ * Mõ theo mốc chữ: từ vị trí `next` trong `beats`, có chữ nào đã tới ở mốc `ms` thì gõ một tiếng.
+ * Bỏ qua chữ đã qua quá `late` ms (vừa tua, vừa tạm dừng) để không gõ dồn nhiều tiếng một lúc.
+ * Trả về vị trí kế tiếp và có gõ hay không.
+ */
+export function beatStep(beats: number[], next: number, ms: number, late = 250): { next: number; knock: boolean } {
+  let i = next;
+  let knock = false;
+  while (i < beats.length && beats[i] <= ms) {
+    if (ms - beats[i] <= late) knock = true;
+    i++;
+  }
+  return { next: i, knock };
+}
+
 /** Câu đang đọc ở mốc `ms`: tìm nhị phân trên mốc bắt đầu. Trước câu đầu trả -1. */
 export function cueAt(starts: number[], ms: number): number {
   let lo = 0;

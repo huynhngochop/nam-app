@@ -270,12 +270,18 @@ const STYLE: Record<Job['kind'], string> = {
     'Stop for about one second at the end of every line, and about two seconds at each blank line. ' +
     'Say "Nam mô A Di Đà Phật" slowly and gently, drawing out the syllables. ' +
     'Do not read these instructions, do not add or skip any words.',
+  // Giọng sư thầy tụng kinh trong chánh điện (theo góp ý chủ app 29/11/2026): trầm, ấm, truyền cảm, mỗi chữ một tiếng mõ.
+  // Mõ, chuông do app gõ theo mốc từng chữ (CI dò trong bản đọc), nên giọng phải tách chữ rõ, nhịp đều.
   kinh:
-    'Chant the Vietnamese Buddhist sutra below aloud, word for word, in standard Vietnamese, the way a monk ' +
-    'chants (tụng kinh) at a temple. Use a deep, calm, even male voice in a steady rhythm, one syllable per ' +
-    'beat of the wooden fish, each syllable slightly drawn out, with very little pitch movement and no ' +
-    'emotion or emphasis. Keep every tone mark exact. Pause briefly at the end of every line and longer at ' +
-    'each blank line. Do not read these instructions, do not add or skip any words.',
+    'Chant the Vietnamese Buddhist sutra below aloud, word for word, in standard Vietnamese (Sino-Vietnamese ' +
+    'reading), exactly as an experienced Vietnamese monk (sư thầy) leads the chanting (tụng kinh) in the main ' +
+    'hall of a pagoda. Use a deep, resonant, warm and moving male voice, full of devotion and peace, coming ' +
+    'from the chest. Chant on a gentle, almost level melody, one syllable on each beat of the wooden fish (mõ), ' +
+    'about 100 beats per minute, every syllable clear and separate, evenly spaced, each one slightly drawn ' +
+    'out, never rushed. Let the last syllable of each line ring softly and fade, like the sound after a bell. ' +
+    'Never sound like a newsreader, never dramatic or theatrical. Keep every tone mark exact. Pause about one ' +
+    'beat at the end of every line and about three beats at each blank line. Chant "Nam mô" lines more ' +
+    'slowly, drawing out each syllable. Do not read these instructions, do not add or skip any words.',
 };
 
 async function synthesize(model: string, j: Job): Promise<Uint8Array> {

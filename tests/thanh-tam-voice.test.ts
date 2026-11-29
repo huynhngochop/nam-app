@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { KINH, NGHI_THUC, chantLines, kinhById, nghiThucById } from '../apps/thanh-tam/src/data/kinh';
 import { PRAYERS } from '../apps/thanh-tam/src/data/prayers';
 import { buildPrayer } from '../apps/thanh-tam/src/lib/prayer';
-import { cueAt, hashCues, khanCues, kinhCues, voiceItems } from '../apps/thanh-tam/src/lib/voiceCues';
+import { beatStep, cueAt, hashCues, khanCues, kinhCues, voiceItems } from '../apps/thanh-tam/src/lib/voiceCues';
 import { pickViVoice } from '../apps/thanh-tam/src/lib/voicePick';
 import { VIDEOS, youtubeId } from '../apps/thanh-tam/src/data/videos';
 import { YT_BLOCKED_CODES, nextPlayable } from '../apps/thanh-tam/src/lib/videoFallback';
@@ -155,4 +155,19 @@ test('giọng AI đóng sẵn: bản trong git để trống (CI mới đóng g�
     const [lastStart, lastLen] = b.cues[b.cues.length - 1];
     assert.ok(lastStart + lastLen <= b.ms, id);
   }
+});
+
+test('mõ theo mốc chữ: gõ đúng lúc, không gõ dồn sau khi tua', () => {
+  const beats = [250, 850, 1450, 2050];
+  // chưa tới chữ đầu
+  assert.deepEqual(beatStep(beats, 0, 200), { next: 0, knock: false });
+  // vừa qua chữ đầu
+  assert.deepEqual(beatStep(beats, 0, 280), { next: 1, knock: true });
+  // hỏi lại cùng lúc: không gõ lần nữa
+  assert.deepEqual(beatStep(beats, 1, 300), { next: 1, knock: false });
+  // tua tới giữa bài: bỏ các chữ đã qua lâu, chỉ gõ chữ vừa tới
+  assert.deepEqual(beatStep(beats, 0, 1500), { next: 3, knock: true });
+  // tạm dừng lâu rồi phát lại: không gõ dồn
+  assert.deepEqual(beatStep(beats, 1, 1900), { next: 3, knock: false });
+  assert.deepEqual(beatStep(beats, 4, 9999), { next: 4, knock: false });
 });
