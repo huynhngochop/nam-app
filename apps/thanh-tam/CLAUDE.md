@@ -60,7 +60,9 @@ Khung hình giật trên emulator dùng đồ họa phần mềm nên chưa kế
 
 - Máy chủ: Supabase nam-core, hàm `voice-tts` (mã ở `server/supabase/functions/voice-tts`, SQL ở `server/supabase/migrations`).
   Gemini TTS gói miễn phí, giọng Charon; văn khấn đọc trầm, chậm như chủ lễ, kinh đọc đều như tụng theo mõ.
-  pg_cron gọi 5 phút/lần, mỗi lần một đoạn ≤ 700 ký tự; hết lượt thì dừng tới khi Google cấp lượt mới (≈ 15:05 giờ VN).
+  pg_cron gọi 2 phút/lần, mỗi lần một việc: đọc một đoạn ≤ 700 ký tự, hoặc nghe lại đoạn vừa đọc (gemini flash chép chữ,
+  so từng âm tiết; khớp ≥ 0,85 mới xong, kém thì đọc lại, quá 6 lần giữ bản khớp nhất). Hết lượt thì dừng tới khi Google cấp lại (≈ 15:05 giờ VN).
+  Kho tệp nhận ≤ 5 MB mỗi tệp: đoạn dài lưu thành nhiều tệp, `audio_path` cách nhau dấu phẩy. Gemini 3.1 TTS đôi khi chặn (SAFETY) văn khấn: tự chuyển mô hình khác.
   Đổi mô hình, giọng: sửa `voice.state` khóa `config` (không cần triển khai lại). Xem tiến độ: `<kho>/voice/thanh-tam/jobs.json`.
 - Danh sách đoạn: `scripts/voice_ai.py jobs`, workflow `thanh-tam-voice` đăng `ai-jobs.json` ở Releases; máy chủ nạp lại mỗi 6 giờ.
 - Đóng gói: job `apk` và emulator chạy `.github/scripts/tt-voice-bundle.sh` trước prebuild. Căn mốc câu theo chỗ ngừng,

@@ -188,10 +188,14 @@ def bundle(items, base, assets, ts_out, dl_dir):
             continue
         segs = {}  # chỉ số câu → mẫu âm
         for j in parts:
-            local = os.path.join(cache, os.path.basename(j['file']))
-            if not os.path.exists(local):
-                fetch(f"{base}/{j['file']}", local)
-            x = read_wav(local, np)
+            # Đoạn dài nằm ở nhiều tệp (kho giới hạn ~5 MB mỗi tệp), tên cách nhau dấu phẩy: nối lại theo thứ tự.
+            chunks = []
+            for name in j['file'].split(','):
+                local = os.path.join(cache, os.path.basename(name))
+                if not os.path.exists(local):
+                    fetch(f'{base}/{name}', local)
+                chunks.append(read_wav(local, np))
+            x = np.concatenate(chunks)
             db = frames_db(x, np)
             lines = [text_of(it['cues'][i]) for i in j['cues']]
             paras = [it['cues'][i]['p'] for i in j['cues']]

@@ -70,11 +70,7 @@ async function run() {
       const ms = Math.round((pcm.byteLength / 2 / 24000) * 1000);
       checkLength(j.script, ms);
       // Mỗi lần đọc một tệp riêng: đọc lại mà kém hơn thì vẫn giữ được bản khớp nhất.
-      const path = `${j.app}/${j.id}-${j.item_hash}-t${j.tries}.wav`;
-      const up = await db.storage
-        .from(BUCKET)
-        .upload(path, wav(pcm), { contentType: 'audio/wav', upsert: true, cacheControl: '31536000' });
-      if (up.error) throw new Error(`upload: ${up.error.message}`);
+      const path = await uploadPcm(`${j.app}/${j.id}-${j.item_hash}-t${j.tries}`, pcm);
       const done = await db.rpc('nc_voice_done', {
         p_id: j.id,
         p_path: path,
@@ -168,12 +164,12 @@ async function listenModels(prefer: string[]): Promise<string[]> {
  * với bài. Khớp ≥ check_min thì xong; kém hơn thì đọc lại (nc_voice_checked quyết theo số lần đã thử).
  */
 async function listen(c: Check) {
-  const file = await db.storage.from(BUCKET).download(c.path);
-  if (file.error || !file.data) {
+  const pcm = await downloadPcm(c.path);
+  if (!pcm) {
     await db.rpc('nc_voice_checked', { p_id: c.id, p_score: 0, p_heard: 'mất tệp', p_path: c.path });
     return;
   }
-  const audio = encodeBase64(new Uint8Array(await file.data.arrayBuffer()));
+  const audio = encodeBase64(wav(pcm));
   const began = Date.now();
   let retryLater: Date | null = null;
   for (const model of await listenModels(c.config.check_prefer ?? [])) {
@@ -353,6 +349,42 @@ function wav(pcm: Uint8Array): Uint8Array {
   const out = new Uint8Array(44 + pcm.byteLength);
   out.set(new Uint8Array(h.buffer), 0);
   out.set(pcm, 44);
+  return out;
+}
+
+// Kho tệp của dự án nhận mỗi tệp tối đa khoảng 5 MB (≈ 100 giây WAV 24 kHz): đoạn dài hơn chia thành nhiều tệp
+// <tên>-1.wav, <tên>-2.wav… nối lại khi nghe và khi đóng gói. audio_path ghi các tên, cách nhau dấu phẩy.
+const MAX_FILE = 4_800_000;
+
+async function uploadPcm(base: string, pcm: Uint8Array): Promise<string> {
+  const size = MAX_FILE - 44;
+  const n = Math.ceil(pcm.byteLength / size);
+  const paths: string[] = [];
+  for (let i = 0; i < n; i++) {
+    const path = n === 1 ? `${base}.wav` : `${base}-${i + 1}.wav`;
+    const part = pcm.subarray(i * size, Math.min(pcm.byteLength, (i + 1) * size));
+    const up = await db.storage
+      .from(BUCKET)
+      .upload(path, wav(part), { contentType: 'audio/wav', upsert: true, cacheControl: '31536000' });
+    if (up.error) throw new Error(`upload: ${up.error.message}`);
+    paths.push(path);
+  }
+  return paths.join(',');
+}
+
+async function downloadPcm(paths: string): Promise<Uint8Array | null> {
+  const parts: Uint8Array[] = [];
+  for (const path of paths.split(',')) {
+    const file = await db.storage.from(BUCKET).download(path);
+    if (file.error || !file.data) return null;
+    parts.push(new Uint8Array(await file.data.arrayBuffer()).subarray(44));
+  }
+  const out = new Uint8Array(parts.reduce((a, p) => a + p.byteLength, 0));
+  let o = 0;
+  for (const p of parts) {
+    out.set(p, o);
+    o += p.byteLength;
+  }
   return out;
 }
 
