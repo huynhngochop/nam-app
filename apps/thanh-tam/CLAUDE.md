@@ -7,8 +7,8 @@ Quy tắc chung ở `/CLAUDE.md`. Tệp này giữ con số cụ thể của app
 
 | Chỉ số | Ngân sách | Đo gần nhất | Đo ở đâu |
 | --- | --- | --- | --- |
-| APK arm64 | ≤ 40 MB (mục tiêu 30) | 33,5 MB (có AdMob, +3,9 MB; trước đó 29,6 MB; vòng 9 là 97 MB gộp 3 chip) | job `apk`, `tt-apk-size.mjs` (chặn CI) |
-| APK arm32 | ≤ 35 MB | 27,3 MB (có AdMob) | job `apk` |
+| APK arm64 | ≤ 45 MB (nâng từ 40 cho giọng AI đóng sẵn ≤ 11 MB) | 33,5 MB (có AdMob, +3,9 MB; trước đó 29,6 MB; vòng 9 là 97 MB gộp 3 chip) | job `apk`, `tt-apk-size.mjs` (chặn CI) |
+| APK arm32 | ≤ 40 MB | 27,3 MB (có AdMob) | job `apk` |
 | Mã JS (Hermes) | ≤ 4 MB | 3,1 MB (vòng 10) | bảng dung lượng trong job `apk` |
 | Khởi động lạnh | ≤ 1,5 s trên emulator | 0,62–0,82 s khi đã có dữ liệu (vòng 16) | `qa/native/android.sh` mục 6 |
 | Bộ nhớ khi chạy | ≤ 200 MB PSS | 104 MB ngay sau khởi động (vòng 16); 380 MB sau khi mở mọi màn kể cả video (WebView nạp Chromium) | `android.sh` mục 5–6 |
@@ -55,7 +55,30 @@ Khung hình giật trên emulator dùng đồ họa phần mềm nên chưa kế
 ## Thư viện thêm ở vòng 11 (giá dung lượng)
 
 - `react-native-webview` (trình phát YouTube nhúng), `expo-sharing` (gửi tệp): mã Java, không thêm thư viện máy.
-- Giọng đọc mẫu không nằm trong bản cài (≈ 7–10 MB cho cả 23 bài), tải theo bài khi người dùng chọn.
+- Giọng đọc mẫu cũ (Piper) không nằm trong bản cài, tải theo bài khi người dùng chọn.
+
+## Giọng đọc AI (vòng 19)
+
+- Máy chủ: Supabase nam-core, hàm `voice-tts` (mã ở `server/supabase/functions/voice-tts`, SQL ở `server/supabase/migrations`).
+  Gemini TTS gói miễn phí, giọng Charon; văn khấn đọc trầm, chậm như chủ lễ, kinh đọc đều như tụng theo mõ.
+  pg_cron gọi 2 phút/lần, mỗi lần một việc: đọc một đoạn ≤ 700 ký tự, hoặc nghe lại đoạn vừa đọc (gemini flash chép chữ,
+  so từng âm tiết; khớp ≥ 0,85 mới xong, kém thì đọc lại, quá 6 lần giữ bản khớp nhất). Hết lượt thì dừng tới khi Google cấp lại (≈ 15:05 giờ VN).
+  Kho tệp nhận ≤ 5 MB mỗi tệp: đoạn dài lưu thành nhiều tệp, `audio_path` cách nhau dấu phẩy. Gemini 3.1 TTS đôi khi chặn (SAFETY) văn khấn: tự chuyển mô hình khác.
+  Đổi mô hình, giọng: sửa `voice.state` khóa `config` (không cần triển khai lại). Xem tiến độ: `<kho>/voice/thanh-tam/jobs.json`.
+- Danh sách đoạn: `scripts/voice_ai.py jobs`, workflow `thanh-tam-voice` đăng `ai-jobs.json` ở Releases; máy chủ nạp lại mỗi 6 giờ.
+- Đóng gói: job `apk` và emulator chạy `.github/scripts/tt-voice-bundle.sh` trước prebuild. Căn mốc câu theo chỗ ngừng,
+  chèn 2,4 giây ở chỗ tự đọc tên, AAC 24 kbps. Văn khấn rồi kinh ngắn vào app tới 11 MB (`src/data/voiceBundle.ts` sinh lúc build,
+  bản trong git để trống); bài còn lại đăng Releases để tải. Bài chưa đọc xong vẫn dùng giọng Piper tải về.
+- Mẫu đầu (Gia tiên, phần 1): 410 ký tự → 96 giây âm, đọc mất 22 giây với gemini-3.8-flash-tts.
+
+## Gửi câu hỏi + hỏi đáp mới (vòng 20, nam-cloud)
+
+- Hỏi Thành Tâm: câu "chưa có" → nút "Gửi câu hỏi này cho Thành Tâm" (chỉ đúng câu chữ, không kèm sổ giỗ). Màn "Câu hỏi đã gửi" ở Tôi.
+  Sự kiện: `question_sent`. Mã: `src/lib/cloud.ts` (nạp, tải gói), `src/lib/cloudFaq.ts` (đổi sang FAQ, có kiểm thử), `@nam/core/cloud`.
+- Máy chủ (repo nam-cloud): gom câu giống nhau mỗi 6 giờ, AI soạn theo prompt `thanhtam_answer` (không văn khấn/kinh, không phán vận hạn),
+  **chờ duyệt tay**: Supabase → Table Editor → schema `content` → `items`, lọc `status = draft`, đổi `approved` hoặc `rejected`.
+  Xuất bản 4 giờ sáng; app tải gói ≤ 2 lần/ngày; bản cài đóng sẵn qua `.github/scripts/pull-cloud-content.mjs` → `src/data/cloud.json`.
+- Giá: không thêm thư viện; ≈ 8 KB mã; `cloud.json` lớn dần theo số câu trả lời (vài KB mỗi chục câu).
 
 ## Đã tối ưu (vòng 10)
 
@@ -68,11 +91,11 @@ Khung hình giật trên emulator dùng đồ họa phần mềm nên chưa kế
 | Hạng mục | Trạng thái | Cần gì |
 | --- | --- | --- |
 | Mua gói Tâm An | Ẩn (`TAM_AN_READY=false`), chưa nối cửa hàng | Tài khoản Google Play, App Store; nối `provider` trong `@nam/core/purchases` |
-| Giọng đọc mẫu | Có (vòng 11): tạo trên CI bằng Piper, tải theo bài từ Releases `thanh-tam-voice` | Thử tay nghe thật; giọng người thật khi có bản thu được phép |
+| Giọng đọc mẫu | Giọng AI (vòng 19) đang đọc dần trên máy chủ, bản cài tự kèm bài đã xong; bài chưa xong dùng Piper tải về | Thử tay nghe thật, nhất là chỗ ngắt câu và tô sáng; giọng người thật khi có bản thu được phép |
 | Sổ giỗ chung cả nhà | Có (vòng 11) dạng gửi tệp, nhập gộp, hỏi khi trùng; không tự đồng bộ | Máy chủ đồng bộ (Supabase/Firebase) nếu cần tự đồng bộ |
-| Hỏi Thành Tâm | Có (vòng 11) trên máy: câu hỏi thường gặp, lịch, sổ giỗ | AI qua máy chủ nếu cần trả lời tự do |
+| Hỏi Thành Tâm | Có trên máy (vòng 11) + gửi câu chưa có lên máy chủ, câu trả lời đã duyệt về app (vòng 20) | Chủ app duyệt câu trả lời AI mỗi tuần; cập nhật Data safety trên Google Play (câu hỏi người dùng gửi) |
 | Đo sự kiện (`track`) | Chưa có nơi nhận ở bản phát hành | Chọn dịch vụ đo, nối `sink` |
 | Bản iPhone | Để sau (người dùng chọn). Đã khai tệp quyền riêng tư iOS (`ios.privacyManifests`) và không dùng mã hóa riêng | Tài khoản Apple Developer, khóa API App Store Connect |
 | Lên Google Play | Đã có: trang cửa hàng (`store/android/vi-VN`: tên, mô tả, ảnh, biểu tượng, ảnh bìa), chính sách riêng tư, job AAB ký khóa tải lên và đẩy lên Play; quyền máy thừa đã chặn (CI kiểm). APK ở Releases vẫn ký khóa thử | Chủ app: tài khoản Play Console, tạo app, thêm secret khóa ký và tài khoản dịch vụ, điền Data safety, xếp hạng nội dung, thử kín 12 người 14 ngày nếu là tài khoản cá nhân mới |
-| Thử tay trên máy thật | Chưa | Tiếng mõ, chuông, giọng mẫu (cả 14 bài khấn mới), giọng máy; hình hướng dẫn ở chữ 200 %; thông báo gửi thử; video YouTube trong app (ảnh emulator vòng 16 chỉ thấy khung đen lúc mới mở, chưa xác nhận phát); gửi, nhận sổ giỗ qua Gmail, Zalo; TalkBack, VoiceOver |
+| Thử tay trên máy thật | Chưa | Tiếng mõ, chuông, giọng mẫu (cả 14 bài khấn mới), giọng máy; hình hướng dẫn ở chữ 200 %; thông báo gửi thử; video YouTube trong app (ảnh emulator vòng 16 chỉ thấy khung đen lúc mới mở, chưa xác nhận phát); gửi, nhận sổ giỗ qua Gmail, Zalo; gửi câu hỏi khi có / mất mạng rồi có lại (câu chờ tự gửi); TalkBack, VoiceOver |
 | Công tắc cao 20 px | Đã nới vùng chạm `Toggle` lên 44×52 (vòng 10), chờ QA xác nhận | |

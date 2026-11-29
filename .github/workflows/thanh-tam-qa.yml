@@ -169,6 +169,9 @@ jobs:
     env:
       # Máy ảo QA bấm mọi nút: luôn dùng quảng cáo thử, không chạm quảng cáo thật của tài khoản AdMob.
       EXPO_PUBLIC_ADS_TEST: '1'
+      # nam-cloud: gửi câu hỏi + câu hỏi đáp mới (thông tin công khai).
+      EXPO_PUBLIC_NAM_CLOUD_URL: ${{ vars.NAM_CLOUD_URL || 'https://zmyniorgbzpconhyxhtu.supabase.co' }}
+      EXPO_PUBLIC_NAM_CLOUD_KEY: ${{ vars.NAM_CLOUD_KEY || 'sb_publishable_yfmsVT243YOV_VMKpgAtAQ_u0ZBIPxm' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -182,6 +185,14 @@ jobs:
           distribution: temurin
           java-version: 17
       - run: npm ci --no-audit --no-fund
+      - name: Giọng đọc AI đã tải lần trước
+        uses: actions/cache@v4
+        with:
+          path: .voice-cache
+          key: tt-voice-${{ github.run_id }}-${{ github.job }}
+          restore-keys: tt-voice-
+      - name: Đóng giọng đọc AI vào bản cài
+        run: bash .github/scripts/tt-voice-bundle.sh
       - name: Prebuild
         run: |
           cp qa/seeds/thanh-tam.tsx apps/thanh-tam/app/qa-seed.tsx
@@ -290,6 +301,9 @@ jobs:
       ADMOB_THANH_TAM_ANDROID_APP_ID: ${{ vars.ADMOB_THANH_TAM_ANDROID_APP_ID }}
       EXPO_PUBLIC_ADMOB_THANH_TAM_ANDROID_BANNER: ${{ vars.ADMOB_THANH_TAM_ANDROID_BANNER }}
       EXPO_PUBLIC_ADMOB_THANH_TAM_ANDROID_NATIVE: ${{ vars.ADMOB_THANH_TAM_ANDROID_NATIVE }}
+      # nam-cloud: gửi câu hỏi + câu hỏi đáp mới (thông tin công khai).
+      EXPO_PUBLIC_NAM_CLOUD_URL: ${{ vars.NAM_CLOUD_URL || 'https://zmyniorgbzpconhyxhtu.supabase.co' }}
+      EXPO_PUBLIC_NAM_CLOUD_KEY: ${{ vars.NAM_CLOUD_KEY || 'sb_publishable_yfmsVT243YOV_VMKpgAtAQ_u0ZBIPxm' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -305,6 +319,16 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - name: Số phiên bản theo lượt chạy (để cài đè bản cũ được)
         run: node .github/scripts/tt-version.mjs "${{ github.run_number }}"
+      - name: Giọng đọc AI đã tải lần trước
+        uses: actions/cache@v4
+        with:
+          path: .voice-cache
+          key: tt-voice-${{ github.run_id }}-${{ github.job }}
+          restore-keys: tt-voice-
+      - name: Đóng giọng đọc AI vào bản cài (bài vượt ngân sách đăng Releases để tải)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: bash .github/scripts/tt-voice-bundle.sh ${{ github.ref_name == 'feat/thanh-tam' && 'publish' || '' }}
       - name: Prebuild (không kèm màn nạp dữ liệu kiểm thử)
         run: |
           rm -f apps/thanh-tam/app/qa-seed.tsx
@@ -321,7 +345,7 @@ jobs:
           $A "gradle arm32" "bash .github/scripts/gradle-retry.sh apps/thanh-tam/android assembleRelease -PreactNativeArchitectures=armeabi-v7a --no-daemon -q"
           cp apps/thanh-tam/android/app/build/outputs/apk/release/app-release.apk ThanhTam-may-cu.apk
       - name: Ngân sách dung lượng (xem apps/thanh-tam/CLAUDE.md)
-        run: node .github/scripts/tt-apk-size.mjs ThanhTam.apk 40 ThanhTam-may-cu.apk 35
+        run: node .github/scripts/tt-apk-size.mjs ThanhTam.apk 45 ThanhTam-may-cu.apk 40
       - name: Quyền máy bản phát hành (khai ở Google Play)
         run: |
           AAPT=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | tail -1)
