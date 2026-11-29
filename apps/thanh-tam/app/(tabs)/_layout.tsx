@@ -1,13 +1,14 @@
 import React from 'react';
 import { Tabs } from 'expo-router';
 import { Icon, useAdaptiveTabOptions } from '@nam/ui';
+import { TabBarWithAd } from '../../src/adSlots';
 
 /** Tab dưới trên điện thoại và máy gập khi gập; thanh dọc bên trái khi màn rộng (tablet ngang, máy gập mở ngang). */
 export default function TabsLayout() {
   const opts = useAdaptiveTabOptions();
   return (
     // Quay lại từ một tab về tab vừa xem trước đó (không nhảy thẳng về Hôm nay).
-    <Tabs screenOptions={opts} backBehavior="history">
+    <Tabs screenOptions={opts} backBehavior="history" tabBar={(p) => <TabBarWithAd {...p} />}>
       <Tabs.Screen
         name="today"
         options={{

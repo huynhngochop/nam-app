@@ -45,8 +45,9 @@ Khung hình giật trên emulator dùng đồ họa phần mềm nên chưa kế
 
 ## Quảng cáo
 
-- Google AdMob qua `@nam/ads` (`react-native-google-mobile-ads`): thẻ "Tài trợ" ở Bài cúng (sau nhóm "Hay cúng nhất" và nhóm thứ hai) và Tra cứu; dải dưới cùng ở Bài cúng, Lịch, Tra cứu, Tụng kinh.
-  Không có ở Hôm nay, chi tiết lễ, màn khấn, màn tụng, hướng dẫn. Nội dung quảng cáo giới hạn mức G. Có gói Tâm An thì ẩn hết.
+- Google AdMob qua `@nam/ads` (`react-native-google-mobile-ads`), vị trí theo quy tắc chung (29/11/2026, `src/adSlots.tsx`):
+  một dải cố định ngay trên thanh menu dưới (`TabBarWithAd`, hiện ở mọi tab, tải một lần); màn Thư viện kinh (không có thanh menu)
+  dùng `BottomAd` dưới cùng màn hình. Bỏ thẻ "Tài trợ" xen trong danh sách. Không có ở màn khấn, màn tụng, hướng dẫn, chi tiết lễ. Nội dung quảng cáo giới hạn mức G. Có gói Tâm An thì ẩn hết.
 - Mã thật: biến Actions `ADMOB_THANH_TAM_ANDROID_APP_ID`, `ADMOB_THANH_TAM_ANDROID_BANNER`, `ADMOB_THANH_TAM_ANDROID_NATIVE`; chưa đặt thì là quảng cáo thử.
 - iPhone không xin quyền theo dõi, chỉ quảng cáo không cá nhân hóa. Chính sách riêng tư và mô tả cửa hàng đã ghi có quảng cáo.
 - Emulator (run 44469131227): dải quảng cáo thử hiện ở Bài cúng, Tra cứu, Lịch; thẻ "Tài trợ" nằm dưới màn đầu nên chưa thấy trong ảnh, cần thử tay. 0 lỗi JS, 0 sập.

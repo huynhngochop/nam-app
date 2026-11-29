@@ -372,3 +372,14 @@ declare module 'react-native-google-mobile-ads' {
     destroy(): void;
   }
 }
+
+declare module '@react-navigation/bottom-tabs' {
+  import type { ComponentType } from 'react';
+  export type BottomTabBarProps = {
+    state: { index: number; routes: { key: string; name: string }[] };
+    descriptors: Record<string, { options: { tabBarPosition?: 'top' | 'bottom' | 'left' | 'right' } }>;
+    navigation: unknown;
+    insets: { top: number; right: number; bottom: number; left: number };
+  };
+  export const BottomTabBar: ComponentType<BottomTabBarProps>;
+}
