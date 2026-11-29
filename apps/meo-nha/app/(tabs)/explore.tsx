@@ -104,8 +104,7 @@ export default function Explore() {
   const list = (
     <FlashList
       data={rows}
-      keyExtractor={(r) => (r.kind === 'tip' ? r.tip.id : r.key)}
-      getItemType={(r) => r.kind}
+      keyExtractor={(r) => r.tip.id}
       ListHeaderComponent={header}
       ListEmptyComponent={
         !online ? (

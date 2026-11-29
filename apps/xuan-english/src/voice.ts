@@ -33,6 +33,9 @@ export type ScriptLine = { who?: 'A' | 'B'; text: string };
  */
 export function speakScript(lines: ScriptLine[], accent: Accent, onDone: () => void): () => void {
   let stopped = false;
+  const finish = () => {
+    if (!stopped) onDone();
+  };
   Speech.stop();
   lines.forEach((l, i) => {
     const last = i === lines.length - 1;
@@ -40,8 +43,8 @@ export function speakScript(lines: ScriptLine[], accent: Accent, onDone: () => v
       language: LANG[accent],
       rate: 0.92,
       pitch: l.who === 'B' ? 0.85 : 1.1,
-      onDone: last ? () => !stopped && onDone() : undefined,
-      onError: last ? () => !stopped && onDone() : undefined,
+      onDone: last ? finish : undefined,
+      onError: last ? finish : undefined,
     });
   });
   return () => {

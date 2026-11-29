@@ -3,10 +3,9 @@ import { persist } from 'zustand/middleware';
 import { bigKvStorage, dateKey } from '@nam/core';
 import type { ThemePref } from '@nam/ui';
 import { buildPlan, overallOf, type Bands, type Criterion, type Goal, type Plan } from './plan';
-import { bindSession, type AuthSession, type LearnerError } from './api';
+import { bindSession, type AuthSession, type LearnerError, type WritingScores } from './api';
 import type { Topic } from './topics';
 import { overallIelts, type SectionScore, type Skill } from './assessment';
-import type { WritingScores } from './api';
 
 export type BandSource = 'placement' | 'self' | 'session' | 'mock' | 'real_exam';
 export type BandPoint = { at: number; source: BandSource; bands: Bands; overall: number };
