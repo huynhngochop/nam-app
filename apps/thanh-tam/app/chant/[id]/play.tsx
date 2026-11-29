@@ -327,15 +327,17 @@ export default function ChantPlay() {
       let end = base;
       while (end < lines.length && lines[end].step === line.step) end++;
       const byBeat = !!sample.beats?.length;
+      // Bản đã trộn chuông mõ trong tệp: chỉ phát, không gõ chồng lên.
+      const mixed = !!sample.mixed;
       ctl = playVoice(sample.source, sample.cues, {
         startCue: p.idx - base,
-        beats: sample.beats,
+        beats: mixed ? undefined : sample.beats,
         onBeat: () => {
           if (!cancelled && prefs.current.mo) knock();
         },
         onCue: (i) => {
           if (cancelled) return;
-          if (!byBeat && prefs.current.mo && i > 0) knock();
+          if (!mixed && !byBeat && prefs.current.mo && i > 0) knock();
           setPos({ ...posRef.current, idx: Math.min(end - 1, base + i), beat: 0, gap: 0 });
         },
         onEnd: () => {
@@ -346,25 +348,30 @@ export default function ChantPlay() {
             t = setTimeout(playStep, 500);
             return;
           }
-          if (prefs.current.chuong) bell();
+          if (!mixed && prefs.current.chuong) bell();
           if (end >= lines.length) {
             setPos({ ...cur, done: true });
             setPlaying(false);
             return;
           }
           setPos({ idx: end, rep: 1, beat: 0, gap: 0, done: false });
-          t = setTimeout(playStep, 2600);
+          t = setTimeout(playStep, mixed ? 900 : 2600);
         },
       });
       if (!ctl) setPlaying(false);
     };
     const p0 = posRef.current;
-    if (p0.gap > 0) {
-      // Khai kinh (vị trí đầu có khoảng chờ chuông): thỉnh một tiếng, chờ tiếng ngân rồi mới tụng
+    const first = voiceSource(kinhVoiceId(lines[p0.idx].kinh));
+    if (p0.gap > 0 && !first?.mixed) {
+      // Khai kinh (vị trí đầu có khoảng chờ chuông): thỉnh một tiếng, chờ tiếng ngân rồi mới tụng.
+      // Bản đã trộn chuông mõ tự có chuông khai kinh.
       if (prefs.current.chuong) bell();
       setPos({ ...p0, gap: 0 });
       t = setTimeout(playStep, 2600);
-    } else playStep();
+    } else {
+      if (p0.gap > 0) setPos({ ...p0, gap: 0 });
+      playStep();
+    }
     return () => {
       cancelled = true;
       if (t) clearTimeout(t);

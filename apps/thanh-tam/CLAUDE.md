@@ -75,6 +75,14 @@ Khung hình giật trên emulator dùng đồ họa phần mềm nên chưa kế
   và thêm chút vang chánh điện (`KINH_ECHO`); mốc ghi vào `beats` của bài. Màn tụng ở chế độ giọng mẫu gõ mõ đúng từng chữ theo
   `beats` (`beatStep`, bài cũ không có mốc thì gõ đầu câu), thỉnh chuông khai kinh và khi sang bài. Không dùng bản ghi tụng của người khác.
 - Văn khấn: giọng nam Charon (thay giọng nữ Piper khi bài đọc xong). Thử tay: nghe mõ có khớp chữ không trên máy thật.
+- **Kinh có chuông mõ trộn sẵn (vòng 21, 29/11/2026, góp ý chủ app: "ngân quá dài", cần giống tụng thật):** lời dặn Gemini đổi sang
+  tụng đều, rõ chữ, không kéo chữ (kiểm `too_long` chặt lại 1,6 giây/chữ). Lúc đóng gói, `scripts/chant_mix.py` cắt từng chữ, đặt mỗi chữ
+  đúng một nhịp mõ (nén/giãn giữ cao độ bằng rubberband, thiếu thì atempo), chữ cuối câu ngân đủ `hold` nhịp, mõ giữ nhịp cả lúc ngân,
+  chuông khai (1 hoặc 3 tiếng) + dồn mõ, chuông vào chữ cuối câu theo `bell_every`, chuông kết; vang chánh điện (RT60 ≈ 1,6 s).
+  Nhịp từng bài ở `scripts/chant-style.json` (Tán Lư Hương 58, kệ 66–80, kinh dài 100–108 nhịp/phút). Tệp kinh 40 kbps; bài có `mixed`
+  thì màn tụng không gõ mõ, thỉnh chuông thêm. Toàn bộ 54 đoạn kinh được đọc lại theo kiểu mới. Nghe thử: Releases `thanh-tam-kinh-thu`
+  (workflow `thanh-tam-kinh-thu.yml`, 3 giờ một lần). Giá: không thêm thư viện; bản cài thêm ≈ 40 % dung lượng mỗi bài kinh đóng sẵn.
+  Thử tay: nghe trên loa điện thoại, so với video mẫu; chỉnh nhịp / chỗ chuông chỉ cần sửa `chant-style.json`.
 
 ## Gửi câu hỏi + hỏi đáp mới (vòng 20, nam-cloud)
 

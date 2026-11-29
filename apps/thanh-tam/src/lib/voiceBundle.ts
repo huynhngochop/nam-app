@@ -12,6 +12,8 @@ export type BundledVoice = {
   cues: [number, number][];
   /** Kinh: mốc bắt đầu từng chữ (ms từ đầu bài), dò trong bản tụng để app gõ mõ đúng nhịp giọng. */
   beats?: number[];
+  /** Kinh đã trộn sẵn chuông mõ đúng nhịp trong tệp (chant_mix.py): app không gõ mõ, thỉnh chuông thêm. */
+  mixed?: boolean;
 };
 export type BundledVoices = Record<string, BundledVoice>;
 

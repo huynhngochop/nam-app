@@ -24,6 +24,9 @@ import sys
 import urllib.request
 import wave
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+STYLES = None  # nạp khi đóng gói (chant-style.json)
+
 LIMIT = 700  # ký tự mỗi đoạn: máy chủ phải đọc xong trong một lần gọi (≈150 giây)
 RATE = 24000
 FIELD_MS = 2400  # chỗ người khấn tự đọc tên, địa chỉ
@@ -31,7 +34,9 @@ PART_GAP_MS = 700  # nối hai đoạn của cùng một bài
 LEAD_MS = 250  # khoảng lặng đầu bài
 BUNDLE_MB = 11.0  # giọng AI trong bản cài (ngân sách APK 45 MB); bài vượt phần này thì để tải về
 KBPS = 24  # AAC-LC một kênh 24 kHz: đủ rõ cho giọng nói
-CREDIT = 'Giọng đọc mẫu tạo bằng AI (Google Gemini): văn khấn giọng nam trầm, kinh tụng như sư thầy theo nhịp mõ.'
+KBPS_KINH = 40  # kinh đã trộn chuông mõ: cần thêm bit để tiếng chuông ngân không rè
+CREDIT = ('Giọng đọc mẫu tạo bằng AI (Google Gemini): văn khấn giọng nam trầm, kinh tụng như sư thầy; '
+          'chuông mõ tự tổng hợp, dựng đúng nhịp từng chữ.')
 # Kinh: thêm chút vang như trong chánh điện (hai tiếng dội ngắn, nhỏ), không làm nhòe chữ.
 KINH_ECHO = 'aecho=0.85:0.6:55|110:0.18|0.10'
 
@@ -235,6 +240,10 @@ def fetch(url, dst=None):
 
 def bundle(items, base, assets, ts_out, dl_dir):
     import numpy as np
+    import chant_mix
+
+    global STYLES
+    STYLES = chant_mix.load_styles()
 
     base = base.rstrip('/')
     man = json.loads(fetch(f'{base}/thanh-tam/jobs.json'))
@@ -268,6 +277,23 @@ def bundle(items, base, assets, ts_out, dl_dir):
             bounds = [max(0, (starts[0] - pad))] + starts[1:] + [min(len(db), end + pad)]
             for k, ci in enumerate(j['cues']):
                 segs[ci] = x[bounds[k] * hop: bounds[k + 1] * hop]
+        if it['kind'] == 'kinh':
+            # Kinh: dựng bản tụng hoàn chỉnh (mỗi chữ một nhịp mõ, chuông theo nghi thức, vang chánh điện).
+            import chant_mix
+
+            style = chant_mix.style_for(STYLES, it['id'])
+            lines = []
+            for ci, c in enumerate(it['cues']):
+                if ci in segs:
+                    n = syllables(text_of(c))
+                    lines.append((ci, segs[ci], n, syllable_onsets(segs[ci], n, np)))
+            mix, cmap, beats, total_ms = chant_mix.render(np, lines, style)
+            cues = [cmap.get(ci, [0, 0]) for ci in range(len(it['cues']))]
+            pcm = (np.clip(mix, -1, 1) * 32767).astype('<i2').tobytes()
+            built[it['id']] = {'pcm': pcm, 'cues': cues, 'ms': total_ms, 'hash': it['hash'], 'kind': 'kinh',
+                               'beats': beats, 'mixed': True}
+            print(f"  {it['id']}: {len(beats)} chữ, {style['bpm']} nhịp/phút, {total_ms / 60000:.1f} phút")
+            continue
         out, cues, t = [np.zeros(RATE * LEAD_MS // 1000, np.float32)], [], LEAD_MS
         beats = []  # kinh: mốc từng chữ (ms từ đầu bài) để app gõ mõ đúng nhịp giọng tụng
         prev_part = None
@@ -306,7 +332,8 @@ def bundle(items, base, assets, ts_out, dl_dir):
         tmp = os.path.join(cache, name)
         subprocess.run(
             ['ffmpeg', '-v', 'error', '-y', '-f', 's16le', '-ar', str(RATE), '-ac', '1', '-i', raw,
-             '-af', (KINH_ECHO + ',' if b['kind'] == 'kinh' else '') + 'loudnorm=I=-18:TP=-2:LRA=11', '-ar', str(RATE), '-c:a', 'aac', '-b:a', f'{KBPS}k',
+             '-af', (KINH_ECHO + ',' if b['kind'] == 'kinh' and not b.get('mixed') else '') + 'loudnorm=I=-18:TP=-2:LRA=11',
+             '-ar', str(RATE), '-c:a', 'aac', '-b:a', f"{KBPS_KINH if b.get('mixed') else KBPS}k",
              '-movflags', '+faststart', tmp],
             check=True,
         )
@@ -314,6 +341,8 @@ def bundle(items, base, assets, ts_out, dl_dir):
         entry = {'file': name, 'bytes': size, 'ms': b['ms'], 'hash': b['hash'], 'cues': b['cues']}
         if b['beats']:
             entry['beats'] = b['beats']
+        if b.get('mixed'):
+            entry['mixed'] = True  # đã có chuông mõ trong tệp: app không gõ thêm
         # Bài đã vượt phần bản cài thì các bài sau cũng để tải, giữ thứ tự ưu tiên dễ đoán.
         if not downloads and used + size <= BUNDLE_MB * 1048576:
             os.replace(tmp, os.path.join(assets, name))
@@ -342,7 +371,8 @@ def bundle(items, base, assets, ts_out, dl_dir):
         rows.append(
             f"  '{iid}': {{ asset: require('{rel}/{e['file']}'), bytes: {e['bytes']}, ms: {e['ms']}, "
             f"hash: '{e['hash']}', cues: {json.dumps(e['cues'], separators=(',', ':'))}"
-            + (f", beats: {json.dumps(e['beats'], separators=(',', ':'))}" if e.get('beats') else '') + " },"
+            + (f", beats: {json.dumps(e['beats'], separators=(',', ':'))}" if e.get('beats') else '')
+            + (', mixed: true' if e.get('mixed') else '') + " },"
         )
     credit = CREDIT if entries else ''
     ts = (
@@ -376,6 +406,9 @@ def main():
         print(f'{len(jobs)} đoạn, {sum(len(j["script"]) for j in jobs)} ký tự')
     elif cmd == 'selftest':
         selftest()
+        import chant_mix
+
+        chant_mix.selftest()
     elif cmd == 'bundle' and len(sys.argv) == 7:
         items = json.load(open(sys.argv[2], encoding='utf-8'))
         bundle(items, sys.argv[3], sys.argv[4], sys.argv[5], sys.argv[6])

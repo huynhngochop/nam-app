@@ -270,18 +270,20 @@ const STYLE: Record<Job['kind'], string> = {
     'Stop for about one second at the end of every line, and about two seconds at each blank line. ' +
     'Say "Nam mô A Di Đà Phật" slowly and gently, drawing out the syllables. ' +
     'Do not read these instructions, do not add or skip any words.',
-  // Giọng sư thầy tụng kinh trong chánh điện (theo góp ý chủ app 29/11/2026): trầm, ấm, truyền cảm, mỗi chữ một tiếng mõ.
-  // Mõ, chuông do app gõ theo mốc từng chữ (CI dò trong bản đọc), nên giọng phải tách chữ rõ, nhịp đều.
+  // Giọng sư thầy tụng kinh (29/11/2026, góp ý chủ app lần 2: "ngân quá dài"): tụng đều, rõ từng chữ, không kéo chữ.
+  // Nhịp mõ, chữ ngân cuối câu, chuông do CI dựng (apps/thanh-tam/scripts/chant_mix.py): mỗi chữ được đặt đúng một
+  // nhịp mõ, nên ở đây chỉ cần mỗi chữ rời, đều, giọng tụng chân thật; không tự ngân dài.
   kinh:
     'Chant the Vietnamese Buddhist sutra below aloud, word for word, in standard Vietnamese (Sino-Vietnamese ' +
-    'reading), exactly as an experienced Vietnamese monk (sư thầy) leads the chanting (tụng kinh) in the main ' +
-    'hall of a pagoda. Use a deep, resonant, warm and moving male voice, full of devotion and peace, coming ' +
-    'from the chest. Chant on a gentle, almost level melody, one syllable on each beat of the wooden fish (mõ), ' +
-    'about 100 beats per minute, every syllable clear and separate, evenly spaced, each one slightly drawn ' +
-    'out, never rushed. Let the last syllable of each line ring softly and fade, like the sound after a bell. ' +
-    'Never sound like a newsreader, never dramatic or theatrical. Keep every tone mark exact. Pause about one ' +
-    'beat at the end of every line and about three beats at each blank line. Chant "Nam mô" lines more ' +
-    'slowly, drawing out each syllable. Do not read these instructions, do not add or skip any words.',
+    'reading), the way an experienced Vietnamese monk recites (tụng kinh) at a normal daily service in the ' +
+    'pagoda: a deep, warm, resonant male voice from the chest, calm and devoted, on an almost level recitation ' +
+    'tone (one gentle reciting pitch, small natural rises and falls following the Vietnamese tones), not singing. ' +
+    'Steady and even, like following a wooden fish (mõ) at about 100 beats per minute: exactly one syllable per ' +
+    'beat, every syllable clear, separate and about half a second long. Do not stretch or drag any syllable: the ' +
+    'last syllable of a line may be slightly longer, at most about one second, then go on. Never hum, never hold ' +
+    'a note, no long vibrato, no dramatic pauses. Short breath at the end of each line, a little longer at each ' +
+    'blank line. "Nam mô" lines at the same steady pace. Keep every tone mark exact. Do not read these ' +
+    'instructions, do not add or skip any words.',
 };
 
 async function synthesize(model: string, j: Job): Promise<Uint8Array> {
@@ -330,13 +332,13 @@ function retryAt(body: string): Date {
 }
 
 /**
- * Bỏ bản đọc hụt hoặc đọc lan man. Văn khấn đọc chậm khoảng 1–4 âm tiết mỗi giây. Kinh tụng như sư thầy ngân dài,
- * câu niệm "Nam mô…" có khi 2–3 giây một chữ (bản tụng 28 chữ dài 67 giây là bình thường), nên nới rộng hơn;
- * bước nghe lại so từng chữ vẫn chặn bản đọc sai.
+ * Bỏ bản đọc hụt hoặc đọc lan man. Văn khấn đọc chậm khoảng 1–4 âm tiết mỗi giây. Kinh tụng đều khoảng 0,5–0,8 giây
+ * mỗi chữ (nhịp, ngân, chuông mõ do CI dựng); bản kéo chữ dài là sai kiểu, đọc lại. Bước nghe lại so từng chữ vẫn chặn bản đọc sai.
  */
 function checkLength(script: string, ms: number, kind: Job['kind']) {
   const syllables = script.split(/\s+/).filter(Boolean).length;
-  const perSyllable = kind === 'kinh' ? 3200 : 1500;
+  // Kinh giờ tụng đều ~0,5–0,8 giây mỗi chữ (CI dựng nhịp, ngân); bản kéo chữ quá 1,6 giây mỗi chữ là đọc sai kiểu, đọc lại.
+  const perSyllable = kind === 'kinh' ? 1600 : 1500;
   if (ms < syllables * 150) throw new Error(`too_short ${ms}ms/${syllables}`);
   if (ms > syllables * perSyllable + 20_000) throw new Error(`too_long ${ms}ms/${syllables}`);
 }

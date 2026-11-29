@@ -33,6 +33,8 @@ export type ManifestItem = {
   cues: [number, number][];
   /** Kinh: mốc từng chữ (ms) để gõ mõ theo giọng tụng. */
   beats?: number[];
+  /** Kinh đã trộn sẵn chuông mõ đúng nhịp trong tệp: app không gõ thêm. */
+  mixed?: boolean;
 };
 export type Manifest = { v: number; voice: string; credit: string; items: Record<string, ManifestItem> };
 
@@ -180,14 +182,13 @@ export function removeVoice(id: string) {
 /** Âm thanh và mốc câu để phát một bài: bản đóng sẵn trước, rồi bản đã tải. Chưa có thì null. */
 export function voiceSource(
   id: string,
-): { source: AudioSourceLike; cues: [number, number][]; beats?: number[] } | null {
+): { source: AudioSourceLike; cues: [number, number][]; beats?: number[]; mixed?: boolean } | null {
   const b = bundledVoice(id);
-  if (b) return { source: b.asset, cues: b.cues, beats: b.beats };
+  if (b) return { source: b.asset, cues: b.cues, beats: b.beats, mixed: b.mixed };
   const v = useTT.getState().voices[id];
   const cues = voiceTimings(id);
-  return v && cues
-    ? { source: { uri: v.uri }, cues, beats: (manifest ?? readLocalManifest())?.items[id]?.beats }
-    : null;
+  const m = (manifest ?? readLocalManifest())?.items[id];
+  return v && cues ? { source: { uri: v.uri }, cues, beats: m?.beats, mixed: m?.mixed } : null;
 }
 
 /** Tệp trong bản cài (số do require trả về) hoặc tệp đã tải. */
