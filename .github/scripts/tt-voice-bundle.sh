@@ -16,7 +16,8 @@ restore() {
   exit 0
 }
 
-command -v ffmpeg >/dev/null || sudo apt-get install -y -qq ffmpeg >/dev/null || restore "cài ffmpeg"
+# Máy build chưa có danh sách gói mới: cập nhật trước rồi mới cài (thiếu bước này apt báo không tìm thấy gói)
+command -v ffmpeg >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null; } || restore "cài ffmpeg"
 python3 -c 'import numpy' 2>/dev/null || python3 -m pip install -q --break-system-packages numpy || restore "cài numpy"
 npx tsx "$APP/scripts/voice-text.ts" > voice-text.json || restore "xuất câu"
 python3 "$APP/scripts/voice_ai.py" selftest || restore "bộ dò mốc chữ cho mõ"
