@@ -150,13 +150,13 @@ async function ttsModels(prefer: string[]): Promise<string[]> {
   return out;
 }
 
-/** Mô hình nghe (nhận âm thanh, trả chữ): dòng flash thường trước, bản lite sau. */
+/** Mô hình nghe (nhận âm thanh, trả chữ): flash thường trước, lite sau; mỗi mô hình có lượt miễn phí riêng nên lấy đủ. */
 async function listenModels(prefer: string[]): Promise<string[]> {
   const names = (await allModels()).filter(
     (n) => /^gemini-\d/.test(n) && n.includes('flash') && !/tts|image|live|embedding|audio|exp/.test(n),
   );
   const out = ranked(names, prefer);
-  return [...out.filter((n) => !n.includes('lite')), ...out.filter((n) => n.includes('lite'))].slice(0, 3);
+  return [...out.filter((n) => !n.includes('lite')), ...out.filter((n) => n.includes('lite'))].slice(0, 8);
 }
 
 /**
