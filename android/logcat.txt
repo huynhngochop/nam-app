@@ -1,0 +1,73 @@
+--------- beginning of main
+11-29 11:17:00.422  3665  3744 I ReactNativeJS: Running "main"
+11-29 11:17:00.843  3665  3665 I ReactNative: [GESTURE HANDLER] Initialize gesture handler for root view G4.b0{cef4cfb V.E...... ......ID 0,0-1080,2400 #1}
+11-29 11:17:12.428  3665  3744 I ReactNativeJS: Running "main"
+11-29 11:17:12.513  3665  3665 I ReactNative: [GESTURE HANDLER] Tearing down gesture handler registered for root view G4.b0{cef4cfb V.E...... .......D 0,0-1080,2400 #1}
+11-29 11:17:12.553  3665  3665 I ReactNative: [GESTURE HANDLER] Initialize gesture handler for root view G4.b0{1a48f1e V.E...... .......D 0,0-1080,2400 #b}
+11-29 11:22:20.016  3665  3665 I ReactNative: [GESTURE HANDLER] Tearing down gesture handler registered for root view G4.b0{1a48f1e V.E...... ......ID 0,0-720,1280 #b}
+11-29 11:22:20.439  3665  3744 I ReactNativeJS: Running "main"
+11-29 11:22:20.594  3665  3665 I ReactNative: [GESTURE HANDLER] Initialize gesture handler for root view G4.b0{7ca3bb3 V.E...... .......D 0,0-720,1280 #15}
+11-29 11:23:01.062  3665  3665 I ReactNative: [GESTURE HANDLER] Tearing down gesture handler registered for root view G4.b0{7ca3bb3 V.E...... .......D 0,0-1080,2400 #15}
+11-29 11:23:01.131  3665  3744 I ReactNativeJS: Running "main"
+11-29 11:23:01.352  3665  3744 I ReactNativeJS: Running "main"
+11-29 11:23:01.477  3665  3665 I ReactNative: [GESTURE HANDLER] Initialize gesture handler for root view G4.b0{ad42327 V.E...... .......D 0,0-1080,2400 #29}
+11-29 11:23:43.411  3665  3665 I ReactNative: [GESTURE HANDLER] Tearing down gesture handler registered for root view G4.b0{ad42327 V.E...... ......ID 0,0-2400,1080 #29}
+11-29 11:23:43.782  3665  3744 I ReactNativeJS: Running "main"
+11-29 11:23:43.954  3665  3665 I ReactNative: [GESTURE HANDLER] Initialize gesture handler for root view G4.b0{4ee7b1f V.E...... .......D 0,0-2400,1080 #33}
+11-29 11:24:24.769  3665  3744 I ReactNativeJS: Running "main"
+11-29 11:24:24.996  3665  3665 I ReactNative: [GESTURE HANDLER] Tearing down gesture handler registered for root view G4.b0{4ee7b1f V.E...... .......D 0,0-2400,1080 #33}
+11-29 11:24:25.440  3665  3665 I ReactNative: [GESTURE HANDLER] Initialize gesture handler for root view G4.b0{75d3c1f V.E...... .......D 0,0-904,2316 #3d}
+11-29 11:25:06.478  3665  3744 I ReactNativeJS: Running "main"
+11-29 11:25:06.637  3665  3665 I ReactNative: [GESTURE HANDLER] Tearing down gesture handler registered for root view G4.b0{75d3c1f V.E...... .......D 0,0-904,2316 #3d}
+11-29 11:25:06.779  3665  3665 I ReactNative: [GESTURE HANDLER] Initialize gesture handler for root view G4.b0{a9c223d V.E...... .......D 0,0-1812,2176 #47}
+11-29 11:26:32.669  3665  3665 I ReactNative: [GESTURE HANDLER] Tearing down gesture handler registered for root view G4.b0{a9c223d V.E...... .......D 0,0-2560,1600 #47}
+11-29 11:26:33.105  3665  3744 I ReactNativeJS: Running "main"
+11-29 11:26:33.371  3665  3665 I ReactNative: [GESTURE HANDLER] Initialize gesture handler for root view G4.b0{43bb7d8 V.E...... .......D 0,0-1600,2560 #51}
+11-29 11:27:57.423  3665  3744 I ReactNativeJS: Running "main"
+11-29 11:27:57.747  3665  3665 I ReactNative: [GESTURE HANDLER] Tearing down gesture handler registered for root view G4.b0{43bb7d8 V.E...... .......D 0,0-2560,1600 #51}
+11-29 11:27:57.899  3665  3744 I ReactNativeJS: Running "main"
+11-29 11:27:58.148  3665  3665 I ReactNative: [GESTURE HANDLER] Initialize gesture handler for root view G4.b0{efbb4cc V.E...... .......D 0,0-2400,1080 #65}
+11-29 11:28:42.079  3665  3744 I ReactNativeJS: Running "main"
+11-29 11:28:42.187  3665  3665 I ReactNative: [GESTURE HANDLER] Tearing down gesture handler registered for root view G4.b0{efbb4cc V.E...... .......D 0,0-1080,2400 #65}
+11-29 11:28:42.471  3665  3665 I ReactNative: [GESTURE HANDLER] Initialize gesture handler for root view G4.b0{44b8e2a V.E...... .......D 0,0-1812,2176 #6f}
+11-29 11:28:43.313  3665  3744 I ReactNativeJS: Running "main"
+11-29 11:28:43.404  3665  3665 I ReactNative: [GESTURE HANDLER] Tearing down gesture handler registered for root view G4.b0{44b8e2a V.E...... .......D 0,0-1812,2176 #6f}
+11-29 11:28:43.455  3665  3665 I ReactNative: [GESTURE HANDLER] Initialize gesture handler for root view G4.b0{505a780 V.E...... .......D 0,0-904,2316 #79}
+11-29 11:28:44.598  3665  3744 I ReactNativeJS: Running "main"
+11-29 11:28:44.694  3665  3665 I ReactNative: [GESTURE HANDLER] Tearing down gesture handler registered for root view G4.b0{505a780 V.E...... .......D 0,0-904,2316 #79}
+11-29 11:28:44.757  3665  3665 I ReactNative: [GESTURE HANDLER] Initialize gesture handler for root view G4.b0{66d04d7 V.E...... .......D 0,0-1812,2176 #83}
+11-29 11:28:45.851  3665  3744 I ReactNativeJS: Running "main"
+11-29 11:28:45.896  3665  3665 I ReactNative: [GESTURE HANDLER] Tearing down gesture handler registered for root view G4.b0{66d04d7 V.E...... .......D 0,0-1812,2176 #83}
+11-29 11:28:46.010  3665  3665 I ReactNative: [GESTURE HANDLER] Initialize gesture handler for root view G4.b0{1b6a131 V.E...... ......ID 0,0-904,2316 #8d}
+11-29 11:28:47.426  3665  3744 I ReactNativeJS: Running "main"
+11-29 11:28:47.489  3665  3665 I ReactNative: [GESTURE HANDLER] Tearing down gesture handler registered for root view G4.b0{1b6a131 V.E...... .......D 0,0-904,2316 #8d}
+11-29 11:28:47.522  3665  3665 I ReactNative: [GESTURE HANDLER] Initialize gesture handler for root view G4.b0{fdbb6d5 V.E...... .......D 0,0-1812,2176 #97}
+11-29 11:28:48.374  3665  3744 I ReactNativeJS: Running "main"
+11-29 11:28:48.519  3665  3665 I ReactNative: [GESTURE HANDLER] Tearing down gesture handler registered for root view G4.b0{fdbb6d5 V.E...... .......D 0,0-1812,2176 #97}
+11-29 11:28:48.596  3665  3665 I ReactNative: [GESTURE HANDLER] Initialize gesture handler for root view G4.b0{54634d6 V.E...... ......ID 0,0-904,2316 #a1}
+11-29 11:28:49.665  3665  3744 I ReactNativeJS: Running "main"
+11-29 11:28:49.718  3665  3665 I ReactNative: [GESTURE HANDLER] Tearing down gesture handler registered for root view G4.b0{54634d6 V.E...... .......D 0,0-904,2316 #a1}
+11-29 11:28:49.838  3665  3665 I ReactNative: [GESTURE HANDLER] Initialize gesture handler for root view G4.b0{9f2f684 V.E...... .......D 0,0-1812,2176 #ab}
+11-29 11:28:51.115  3665  3744 I ReactNativeJS: Running "main"
+11-29 11:28:51.249  3665  3665 I ReactNative: [GESTURE HANDLER] Tearing down gesture handler registered for root view G4.b0{9f2f684 V.E...... .......D 0,0-1812,2176 #ab}
+11-29 11:28:51.265  3665  3665 I ReactNative: [GESTURE HANDLER] Initialize gesture handler for root view G4.b0{a8c0650 V.E...... ......ID 0,0-904,2316 #b5}
+11-29 11:28:52.525  3665  3744 I ReactNativeJS: Running "main"
+11-29 11:28:52.577  3665  3665 I ReactNative: [GESTURE HANDLER] Tearing down gesture handler registered for root view G4.b0{a8c0650 V.E...... .......D 0,0-904,2316 #b5}
+11-29 11:28:52.623  3665  3665 I ReactNative: [GESTURE HANDLER] Initialize gesture handler for root view G4.b0{6893fcb V.E...... .......D 0,0-1812,2176 #bf}
+11-29 11:28:53.531  3665  3744 I ReactNativeJS: Running "main"
+11-29 11:28:53.630  3665  3665 I ReactNative: [GESTURE HANDLER] Tearing down gesture handler registered for root view G4.b0{6893fcb V.E...... .......D 0,0-1812,2176 #bf}
+11-29 11:28:53.692  3665  3665 I ReactNative: [GESTURE HANDLER] Initialize gesture handler for root view G4.b0{c194ab3 V.E...... .......D 0,0-904,2316 #c9}
+11-29 11:28:54.894  3665  3744 I ReactNativeJS: Running "main"
+11-29 11:28:54.963  3665  3665 I ReactNative: [GESTURE HANDLER] Tearing down gesture handler registered for root view G4.b0{c194ab3 V.E...... .......D 0,0-904,2316 #c9}
+11-29 11:28:55.005  3665  3665 I ReactNative: [GESTURE HANDLER] Initialize gesture handler for root view G4.b0{f6feb37 V.E...... .......D 0,0-1080,2400 #d3}
+11-29 11:29:42.831 12227 12252 I ReactNativeJS: Running "main"
+11-29 11:29:42.970 12227 12227 I ReactNative: [GESTURE HANDLER] Initialize gesture handler for root view G4.b0{f478e3a V.E...... ......ID 0,0-1080,2400 #1}
+11-29 11:30:23.596 12227 12227 I ReactNative: [GESTURE HANDLER] Tearing down gesture handler registered for root view G4.b0{f478e3a V.E...... .......D 0,0-1080,2400 #1}
+11-29 11:30:26.796 12713 12738 I ReactNativeJS: Running "main"
+11-29 11:30:26.943 12713 12713 I ReactNative: [GESTURE HANDLER] Initialize gesture handler for root view G4.b0{1b97aab V.E...... ......ID 0,0-1080,2400 #1}
+11-29 11:30:49.999 12991 13016 I ReactNativeJS: Running "main"
+11-29 11:30:50.137 12991 12991 I ReactNative: [GESTURE HANDLER] Initialize gesture handler for root view G4.b0{697ddde V.E...... ......ID 0,0-1080,2400 #1}
+11-29 11:30:56.861 13177 13202 I ReactNativeJS: Running "main"
+11-29 11:30:56.987 13177 13177 I ReactNative: [GESTURE HANDLER] Initialize gesture handler for root view G4.b0{697ddde V.E...... ......ID 0,0-1080,2400 #1}
+11-29 11:31:03.826 13367 13392 I ReactNativeJS: Running "main"
+11-29 11:31:03.986 13367 13367 I ReactNative: [GESTURE HANDLER] Initialize gesture handler for root view G4.b0{697ddde V.E...... ......ID 0,0-1080,2400 #1}

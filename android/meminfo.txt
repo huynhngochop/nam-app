@@ -1,0 +1,13 @@
+ App Summary
+                       Pss(KB)                        Rss(KB)
+                        ------                         ------
+           Java Heap:    16320                          40116
+         Native Heap:    54776                          55844
+                Code:    49960                         185792
+               Stack:     2360                           2368
+            Graphics:        0                              0
+       Private Other:    33228
+              System:    29211
+             Unknown:                                   33788
+ 
+           TOTAL PSS:   185855            TOTAL RSS:   317908       TOTAL SWAP PSS:      371

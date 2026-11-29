@@ -1,0 +1,7 @@
+Running on qa-iphone-pro-max - iOS 26.2 - F2F85AEF-6176-4795-BD46-3F7973634479
+ > Flow iphone-pro-max-bigtext
+Launch app "vn.namapp.thanhtam"... COMPLETED
+Open thanhtam://today...
+==== Debug output (logs & screenshots) ====
+
+/Users/runner/work/nam-app/nam-app/qa-out/ios/maestro-out/iphone-pro-max-bigtext/2026-11-29_114434

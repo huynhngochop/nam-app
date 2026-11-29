@@ -1,0 +1,19 @@
+RUNTIME: com.apple.CoreSimulator.SimRuntime.iOS-26-2
+== iphone-se (iPhone SE (2nd generation))
+  normal: ok · 15 ảnh · 397 s
+  bigtext: ok · 9 ảnh · 293 s
+  dark: ok · 9 ảnh · 271 s
+  dòng lỗi JS: 0
+== iphone-pro-max (iPhone 15 Pro Max)
+  normal: LỖI (xem maestro-iphone-pro-max-normal.txt) · 0 ảnh · 257 s
+  bigtext: LỖI (xem maestro-iphone-pro-max-bigtext.txt) · 0 ảnh · 151 s
+  dark: ok · 9 ảnh · 245 s
+  dòng lỗi JS: 0
+== ipad-mini (iPad mini (5th generation))
+  normal: ok · 15 ảnh · 400 s
+  bigtext: ok · 9 ảnh · 246 s
+  dark: ok · 9 ảnh · 249 s
+  dòng lỗi JS: 0
+== ipad-pro-13 (iPad Pro 13-inch (M4))
+  normal: ok · 15 ảnh · 588 s
+  bigtext: ok · 9 ảnh · 303 s
