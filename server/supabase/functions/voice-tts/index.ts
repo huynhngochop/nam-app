@@ -68,7 +68,7 @@ async function run() {
     try {
       const pcm = await synthesize(model, j);
       const ms = Math.round((pcm.byteLength / 2 / 24000) * 1000);
-      checkLength(j.script, ms);
+      checkLength(j.script, ms, j.kind);
       // Mỗi lần đọc một tệp riêng: đọc lại mà kém hơn thì vẫn giữ được bản khớp nhất.
       const path = await uploadPcm(`${j.app}/${j.id}-${j.item_hash}-t${j.tries}`, pcm);
       const done = await db.rpc('nc_voice_done', {
@@ -329,11 +329,16 @@ function retryAt(body: string): Date {
   return new Date(now + Math.max(60, s + 5) * 1000);
 }
 
-/** Bỏ bản đọc hụt hoặc đọc lan man: tiếng Việt đọc chậm vào khoảng 2–4 âm tiết mỗi giây. */
-function checkLength(script: string, ms: number) {
+/**
+ * Bỏ bản đọc hụt hoặc đọc lan man. Văn khấn đọc chậm khoảng 1–4 âm tiết mỗi giây. Kinh tụng như sư thầy ngân dài,
+ * câu niệm "Nam mô…" có khi 2–3 giây một chữ (bản tụng 28 chữ dài 67 giây là bình thường), nên nới rộng hơn;
+ * bước nghe lại so từng chữ vẫn chặn bản đọc sai.
+ */
+function checkLength(script: string, ms: number, kind: Job['kind']) {
   const syllables = script.split(/\s+/).filter(Boolean).length;
+  const perSyllable = kind === 'kinh' ? 3200 : 1500;
   if (ms < syllables * 150) throw new Error(`too_short ${ms}ms/${syllables}`);
-  if (ms > syllables * 1500 + 20_000) throw new Error(`too_long ${ms}ms/${syllables}`);
+  if (ms > syllables * perSyllable + 20_000) throw new Error(`too_long ${ms}ms/${syllables}`);
 }
 
 /** Bọc PCM 16 bit, 24 kHz, một kênh thành tệp WAV. */
