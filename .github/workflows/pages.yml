@@ -6,6 +6,7 @@ on:
   push:
     branches: [main]
     paths: ['web/**', '.github/workflows/pages.yml']
+  schedule: [{ cron: '41 23 * * *' }] # 06:41 giờ VN mỗi ngày: tự đăng lại, không cần bấm tay
   workflow_dispatch:
 
 permissions:
