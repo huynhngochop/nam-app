@@ -1,11 +1,12 @@
-// voice-tts: tạo giọng đọc AI cho văn khấn và kinh của Thành Tâm, mỗi lần gọi làm một đoạn.
+// voice-tts: tạo giọng đọc AI cho văn khấn và kinh của Thành Tâm, mỗi lần gọi làm một việc:
+// nghe lại một đoạn vừa đọc (chuyển giọng thành chữ, so với bài; lệch thì đọc lại), hoặc đọc một đoạn mới.
 // Gói miễn phí của Gemini chỉ cho vài lượt đọc mỗi ngày, nên pg_cron (private.kick) gọi 5 phút một lần khi còn
 // đoạn đến lượt; hết lượt thì cả hàng tạm dừng tới khi Google cấp lượt mới. Kết quả: tệp WAV trong kho công khai
 // 'voice' và <app>/jobs.json liệt kê đoạn đã xong, để CI nam-app tải về, căn mốc từng câu và đóng vào app.
 // Danh sách đoạn lấy từ ai-jobs.json do CI đăng ở Releases (apps/thanh-tam/scripts/voice_ai.py jobs).
 // Bản triển khai trên Supabase: dự án nam-core, verify_jwt tắt, chỉ nhận lời gọi có x-cron-secret.
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts';
-import { decodeBase64 } from 'jsr:@std/encoding@1/base64';
+import { decodeBase64, encodeBase64 } from 'jsr:@std/encoding@1/base64';
 import { admin, assertCron, json } from '../_shared/util.ts';
 
 const APP = 'thanh-tam';
@@ -13,7 +14,8 @@ const JOBS_URL = 'https://github.com/huynhngochop/nam-app/releases/download/than
 const GEMINI = 'https://generativelanguage.googleapis.com/v1beta';
 const BUCKET = 'voice';
 
-type Config = { voice: string; prefer: string[]; max_tries: number };
+type Config = { voice: string; prefer: string[]; max_tries: number; check_prefer?: string[] };
+type Check = { id: string; script: string; path: string; tries: number; config: Config };
 type Job = {
   id: string;
   app: string;
@@ -48,6 +50,8 @@ Deno.serve(async (req) => {
 
 async function run() {
   await seedIfDue();
+  const { data: check } = await db.rpc('nc_voice_next_check');
+  if (check) return listen(check as Check);
   const { data: job, error } = await db.rpc('nc_voice_next');
   if (error) throw new Error(`next: ${error.message}`);
   if (!job) return;
@@ -65,7 +69,8 @@ async function run() {
       const pcm = await synthesize(model, j);
       const ms = Math.round((pcm.byteLength / 2 / 24000) * 1000);
       checkLength(j.script, ms);
-      const path = `${j.app}/${j.id}-${j.item_hash}.wav`;
+      // Mỗi lần đọc một tệp riêng: đọc lại mà kém hơn thì vẫn giữ được bản khớp nhất.
+      const path = `${j.app}/${j.id}-${j.item_hash}-t${j.tries}.wav`;
       const up = await db.storage
         .from(BUCKET)
         .upload(path, wav(pcm), { contentType: 'audio/wav', upsert: true, cacheControl: '31536000' });
@@ -112,28 +117,150 @@ async function seedIfDue() {
   await writeManifest(APP);
 }
 
-let modelCache: string[] | null = null;
+let modelList: string[] | null = null;
 
-/** Các mô hình đọc (TTS) mà khóa này dùng được, xếp theo `prefer` rồi theo phiên bản mới trước. */
-async function ttsModels(prefer: string[]): Promise<string[]> {
-  if (modelCache) return modelCache;
+/** Tên các mô hình gọi được generateContent bằng khóa này (đọc một lần mỗi lần máy khởi động). */
+async function allModels(): Promise<string[]> {
+  if (modelList) return modelList;
   const r = await fetch(`${GEMINI}/models?pageSize=1000`, {
     headers: { 'x-goog-api-key': Deno.env.get('GEMINI_API_KEY') ?? '' },
     signal: AbortSignal.timeout(15_000),
   });
   if (!r.ok) throw new Error(`models ${r.status}: ${(await r.text()).slice(0, 200)}`);
   const list = ((await r.json()).models ?? []) as { name: string; supportedGenerationMethods?: string[] }[];
-  const names = list
-    .filter((m) => m.name.includes('tts') && m.supportedGenerationMethods?.includes('generateContent'))
+  modelList = list
+    .filter((m) => m.supportedGenerationMethods?.includes('generateContent'))
     .map((m) => m.name.replace(/^models\//, ''));
+  return modelList;
+}
+
+/** Xếp theo `prefer` (khớp một phần tên), rồi theo phiên bản mới trước. */
+function ranked(names: string[], prefer: string[]): string[] {
   const rank = (n: string) => {
     const p = prefer.findIndex((x) => n.includes(x));
     return p < 0 ? prefer.length : p;
   };
   const version = (n: string) => Number(/gemini-(\d+(?:\.\d+)?)/.exec(n)?.[1] ?? 0);
-  modelCache = names.sort((a, b) => rank(a) - rank(b) || version(b) - version(a));
-  console.log(JSON.stringify({ msg: 'voice_models', models: modelCache }));
-  return modelCache;
+  return [...names].sort((a, b) => rank(a) - rank(b) || version(b) - version(a));
+}
+
+/** Mô hình đọc (TTS). */
+async function ttsModels(prefer: string[]): Promise<string[]> {
+  const out = ranked(
+    (await allModels()).filter((n) => n.includes('tts')),
+    prefer,
+  );
+  console.log(JSON.stringify({ msg: 'voice_models', models: out }));
+  return out;
+}
+
+/** Mô hình nghe (nhận âm thanh, trả chữ): dòng flash thường trước, bản lite sau. */
+async function listenModels(prefer: string[]): Promise<string[]> {
+  const names = (await allModels()).filter(
+    (n) => /^gemini-\d/.test(n) && n.includes('flash') && !/tts|image|live|embedding|audio|exp/.test(n),
+  );
+  const out = ranked(names, prefer);
+  return [...out.filter((n) => !n.includes('lite')), ...out.filter((n) => n.includes('lite'))].slice(0, 3);
+}
+
+/**
+ * Nghe lại đoạn vừa đọc: chuyển giọng thành chữ (không đưa bài cho mô hình để khỏi bị dẫn), so từng âm tiết
+ * với bài. Khớp ≥ check_min thì xong; kém hơn thì đọc lại (nc_voice_checked quyết theo số lần đã thử).
+ */
+async function listen(c: Check) {
+  const file = await db.storage.from(BUCKET).download(c.path);
+  if (file.error || !file.data) {
+    await db.rpc('nc_voice_checked', { p_id: c.id, p_score: 0, p_heard: 'mất tệp', p_path: c.path });
+    return;
+  }
+  const audio = encodeBase64(new Uint8Array(await file.data.arrayBuffer()));
+  const began = Date.now();
+  let retryLater: Date | null = null;
+  for (const model of await listenModels(c.config.check_prefer ?? [])) {
+    if (Date.now() - began > 60_000) break;
+    try {
+      const heard = await transcribe(model, audio);
+      const score = similarity(c.script, heard);
+      const { data: status } = await db.rpc('nc_voice_checked', {
+        p_id: c.id,
+        p_score: score,
+        p_heard: heard,
+        p_path: c.path,
+      });
+      console.log(JSON.stringify({ msg: 'voice_checked', id: c.id, model, score, status }));
+      await writeManifest(APP);
+      return;
+    } catch (e) {
+      if (e instanceof QuotaError && (!retryLater || e.until < retryLater)) retryLater = e.until;
+      const error = String((e as Error).message ?? e);
+      console.error(JSON.stringify({ msg: 'voice_listen_error', id: c.id, model, error }));
+    }
+  }
+  await db.rpc('nc_voice_checked', {
+    p_id: c.id,
+    p_score: null,
+    p_heard: null,
+    p_path: c.path,
+    p_retry_at: (retryLater ?? new Date(Date.now() + 5 * 60_000)).toISOString(),
+  });
+}
+
+async function transcribe(model: string, wavBase64: string): Promise<string> {
+  const res = await fetch(`${GEMINI}/models/${model}:generateContent`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-goog-api-key': Deno.env.get('GEMINI_API_KEY') ?? '' },
+    body: JSON.stringify({
+      contents: [
+        {
+          role: 'user',
+          parts: [
+            { inlineData: { mimeType: 'audio/wav', data: wavBase64 } },
+            {
+              text:
+                'Nghe đoạn âm thanh tiếng Việt này và chép lại đúng từng chữ đã được đọc, có dấu đầy đủ. ' +
+                'Không sửa câu, không thêm lời, không giải thích. Chỉ trả về phần chữ.',
+            },
+          ],
+        },
+      ],
+      generationConfig: { temperature: 0 },
+    }),
+    signal: AbortSignal.timeout(90_000),
+  });
+  if (res.status === 429) throw new QuotaError('quota', retryAt(await res.text()));
+  if (!res.ok) throw new Error(`gemini ${res.status}: ${(await res.text()).slice(0, 300)}`);
+  const data = await res.json();
+  const text = ((data?.candidates?.[0]?.content?.parts ?? []) as { text?: string }[])
+    .map((p) => p.text ?? '')
+    .join('')
+    .trim();
+  if (!text) throw new Error(`no_text: ${data?.candidates?.[0]?.finishReason ?? 'unknown'}`);
+  return text;
+}
+
+/** Âm tiết viết thường, bỏ dấu câu. */
+function syllablesOf(s: string): string[] {
+  return s
+    .normalize('NFC')
+    .toLowerCase()
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter(Boolean);
+}
+
+/** Độ khớp 0–1 giữa bài và chữ nghe được: 1 − (số âm tiết sót, thừa, sai) / số âm tiết của bài. */
+function similarity(script: string, heard: string): number {
+  const a = syllablesOf(script);
+  const b = syllablesOf(heard);
+  if (!a.length) return 1;
+  let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i];
+    for (let k = 1; k <= b.length; k++) {
+      cur[k] = Math.min(prev[k] + 1, cur[k - 1] + 1, prev[k - 1] + (a[i - 1] === b[k - 1] ? 0 : 1));
+    }
+    prev = cur;
+  }
+  return Math.max(0, 1 - prev[b.length] / a.length);
 }
 
 // Lời dặn giọng đọc. Văn bản mỗi câu một dòng; dòng trống là sang đoạn. Mốc từng câu do CI căn theo chỗ ngừng,
