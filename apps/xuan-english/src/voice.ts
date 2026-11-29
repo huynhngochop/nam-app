@@ -1,27 +1,51 @@
 /**
- * Giọng giám khảo. Mặc định hiện chữ (không tốn dung lượng, không tốn mạng).
- *
- * Để giám khảo đọc thành tiếng bằng giọng có sẵn trong máy (không tăng đáng kể dung lượng APK):
- *   cd apps/xuan-english && npx expo install expo-speech
- * rồi trong app/_layout.tsx gọi:
- *   import * as Speech from 'expo-speech';
- *   setVoice({ speak: (t, o) => Speech.speak(t, { language: o.lang, rate: o.rate }), stop: () => Speech.stop() });
- * (Chưa thêm sẵn vì package-lock cần cập nhật bằng mạng.)
+ * Giọng đọc tiếng Anh bằng bộ đọc có sẵn trong máy (expo-speech): không tốn mạng, không tăng đáng kể dung lượng APK.
+ * Dùng cho giám khảo Emma, câu mẫu và bài nghe của bài kiểm tra đầu vào.
  */
-export type VoiceOpts = { lang: string; rate: number };
-type Provider = { speak: (text: string, o: VoiceOpts) => void; stop: () => void };
-
-let provider: Provider | null = null;
-export function setVoice(p: Provider) {
-  provider = p;
-}
-export const voiceAvailable = () => provider !== null;
+import * as Speech from 'expo-speech';
 
 const LANG = { uk: 'en-GB', us: 'en-US', au: 'en-AU' } as const;
+export type Accent = keyof typeof LANG;
 
-export function speak(text: string, accent: keyof typeof LANG, speed: 'slow' | 'exam') {
-  provider?.speak(text, { lang: LANG[accent], rate: speed === 'slow' ? 0.8 : 1 });
+export const voiceAvailable = () => true;
+
+export function speak(text: string, accent: Accent, speed: 'slow' | 'exam', onDone?: () => void) {
+  Speech.stop();
+  Speech.speak(text, {
+    language: LANG[accent],
+    rate: speed === 'slow' ? 0.8 : 0.95,
+    onDone,
+    onStopped: onDone,
+    onError: onDone,
+  });
 }
+
 export function stopSpeaking() {
-  provider?.stop();
+  Speech.stop();
+}
+
+/** Một câu trong bài nghe. `who` đổi cao độ giọng để người nghe phân biệt hai người nói. */
+export type ScriptLine = { who?: 'A' | 'B'; text: string };
+
+/**
+ * Đọc cả bài nghe, từng câu nối tiếp. Trả về hàm dừng.
+ * Bộ đọc của máy chỉ có một giọng chắc chắn có sẵn, nên người nói thứ hai dùng cao độ khác.
+ */
+export function speakScript(lines: ScriptLine[], accent: Accent, onDone: () => void): () => void {
+  let stopped = false;
+  Speech.stop();
+  lines.forEach((l, i) => {
+    const last = i === lines.length - 1;
+    Speech.speak(l.text, {
+      language: LANG[accent],
+      rate: 0.92,
+      pitch: l.who === 'B' ? 0.85 : 1.1,
+      onDone: last ? () => !stopped && onDone() : undefined,
+      onError: last ? () => !stopped && onDone() : undefined,
+    });
+  });
+  return () => {
+    stopped = true;
+    Speech.stop();
+  };
 }

@@ -13,6 +13,7 @@ Backend cho app luyện nói IELTS 1:1 với AI. Điểm mạnh cốt lõi là *
 | `/talk` | `functions/talk` | Mỗi lượt nói: Whisper nghe → giám khảo trả lời → lưu lỗi → chấm lần gài trước → chọn lỗi để gài tiếp |
 | `/repair` | `functions/repair` | Bước "Sửa ngay": so câu người học nói lại với câu đúng. **Không gọi LLM** |
 | `/grade` | `functions/grade` | Cuối buổi chấm 4 tiêu chí bằng model mạnh hơn (1 lần/buổi, chấm rồi thì không chấm lại) |
+| `/assess` | `functions/assess` | Bài kiểm tra đầu vào: AI chấm bài viết theo 4 tiêu chí IELTS Writing, và viết nhận xét tổng 4 kỹ năng (1 lượt AI mỗi lần) |
 | Test | `test/` | Test SQL cho vòng sửa lỗi + RLS, test Node cho phần so khớp và parser |
 
 ## Vòng đời một lỗi
@@ -54,7 +55,7 @@ supabase init                       # nếu chưa có supabase/config.toml
 supabase link --project-ref <ref>
 supabase db push                    # chạy 2 migration
 supabase secrets set GROQ_API_KEY=... GEMINI_API_KEY=...
-supabase functions deploy talk repair grade
+supabase functions deploy talk repair grade assess
 ```
 
 Biến tuỳ chọn (có giá trị mặc định):
@@ -85,6 +86,8 @@ App đọc `reply` bằng `expo-speech`. Khi `recall.result = "correct"` thì hi
 **Sửa ngay:** `POST /repair`, form `error_id`, `audio`, `target=band7?` → `{ok, similarity, missed, key_phrase, status, message_vi}`. Qua bước khi khớp ≥ 0.8 **và** nói đúng cụm then chốt (ví dụ "has changed").
 
 **Cuối buổi:** `POST /grade`, JSON `{session_id}` → `{fc, lr, gra, p, overall, strengths_vi, priorities_vi}`.
+
+**Bài kiểm tra đầu vào:** `POST /assess`, JSON `{kind:"writing", prompt, text}` (≥ 80 từ) → `{tr, cc, lr, gra, overall, strengths_vi, priorities_vi, fixes:[{wrong, right, vi}]}`; hoặc `{kind:"summary", bands:{L,R,W,S}, overall, notes, target?}` → `{summary_vi, priorities_vi}`. Nghe và Đọc chấm ngay trong app, không gọi máy chủ.
 
 Mã lỗi trả về: `429 quota` (hết lượt hôm nay), `503 busy` (nhà cung cấp AI bị giới hạn, app nên thử lại sau 3–5 giây), `422 empty` (không nghe được gì).
 

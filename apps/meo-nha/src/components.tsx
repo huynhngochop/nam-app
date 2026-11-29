@@ -2,7 +2,6 @@ import React, { memo, useState } from 'react';
 import { Share, View } from 'react-native';
 import { router } from 'expo-router';
 import {
-  AdBanner,
   Badge,
   Button,
   Card,
@@ -63,12 +62,6 @@ export const TipRow = memo(function TipRow({
     />
   );
 });
-
-/** Quảng cáo xen giữa bảng tin và kết quả tìm kiếm; ẩn khi người dùng đã mua bản không quảng cáo. */
-export function FeedAd() {
-  const noAds = useMeo((s) => s.noAds);
-  return <AdBanner hidden={noAds} />;
-}
 
 /** Chi tiết mẹo. Dùng cho trang riêng và cột chi tiết trên tablet. */
 export function TipDetail({ tip, onClose }: { tip: Tip; onClose?: () => void }) {

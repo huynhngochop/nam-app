@@ -1,20 +1,7 @@
 import React, { useMemo } from 'react';
 import { router } from 'expo-router';
 import { dateKey } from '@nam/core';
-import {
-  AdBanner,
-  Badge,
-  Card,
-  EmptyState,
-  Icon,
-  ListItem,
-  ProgressBar,
-  Row,
-  Screen,
-  T,
-  Thumb,
-  useTheme,
-} from '@nam/ui';
+import { Badge, Card, EmptyState, Icon, ListItem, ProgressBar, Row, Screen, T, Thumb, useTheme } from '@nam/ui';
 import { dailyLesson, phaseOf, weekIndexOf, type LessonItem } from '../../src/plan';
 import { dueCount, toRepair } from '../../src/loop';
 import { streakDays, useXuan } from '../../src/store';
@@ -38,7 +25,6 @@ export default function Today() {
   const errors = useXuan((s) => s.errors);
   const done = useXuan((s) => s.done);
   const practiced = useXuan((s) => s.practiced);
-  const isPro = useXuan((s) => s.isPro);
   const name = useXuan((s) => s.name);
   const today = dateKey(new Date());
 
@@ -145,7 +131,6 @@ export default function Today() {
           </Row>
         </Card>
       ) : null}
-      <AdBanner hidden={isPro} />
     </Screen>
   );
 }

@@ -5,9 +5,28 @@ import type { ThemePref } from '@nam/ui';
 import { buildPlan, overallOf, type Bands, type Criterion, type Goal, type Plan } from './plan';
 import { bindSession, type AuthSession, type LearnerError } from './api';
 import type { Topic } from './topics';
+import { overallIelts, type SectionScore, type Skill } from './assessment';
+import type { WritingScores } from './api';
 
 export type BandSource = 'placement' | 'self' | 'session' | 'mock' | 'real_exam';
 export type BandPoint = { at: number; source: BandSource; bands: Bands; overall: number };
+/** Band 4 kỹ năng IELTS (Nghe, Đọc, Viết, Nói) — từ bài kiểm tra đầu vào hoặc điểm thi thật. */
+export type SkillResult = {
+  at: number;
+  source: 'test' | 'real_exam';
+  bands: Partial<Record<Skill, number>>;
+  overall: number | null;
+};
+/** Bài kiểm tra đầu vào đang làm dở: mỗi phần xong thì lưu, thoát app vẫn làm tiếp được. */
+export type TestRun = {
+  startedAt: number;
+  L?: SectionScore;
+  R?: SectionScore;
+  W?: { band: number; prompt: string; words: number; scores: WritingScores };
+  S?: { band: number; bands: Bands };
+  /** Nhận xét tổng của AI; `key` là bộ band lúc viết nhận xét, đổi band thì viết lại. */
+  summary?: { key: string; text: string; priorities: string[] };
+};
 export type SessionLog = { id: string; kind: string; topic: string; at: number; overall?: number };
 export type Settings = {
   accent: 'uk' | 'us' | 'au';
@@ -37,6 +56,8 @@ type State = {
   sessions: SessionLog[];
   done: Record<string, string[]>; // ngày → id bài đã xong
   settings: Settings;
+  skills: SkillResult | null;
+  test: TestRun | null;
 
   set: (p: Partial<State>) => void;
   setGoal: (g: Goal) => void;
@@ -47,6 +68,10 @@ type State = {
   patchError: (id: string, p: Partial<LearnerError>) => void;
   logSession: (s: SessionLog) => void;
   setSettings: (p: Partial<Settings>) => void;
+  /** Bắt đầu (hoặc làm lại) bài kiểm tra đầu vào. */
+  startTest: () => void;
+  patchTest: (p: Partial<TestRun>) => void;
+  setSkills: (source: SkillResult['source'], bands: Partial<Record<Skill, number>>) => void;
 };
 
 const DEFAULT_BANDS: Bands = { FC: 5.5, LR: 5.5, GRA: 5.5, P: 5.5 };
@@ -73,6 +98,8 @@ export const useXuan = create<State>()(
       sessions: [],
       done: {},
       settings: { accent: 'uk', speed: 'exam', correction: 'medium', reminderHour: 20 },
+      skills: null,
+      test: null,
 
       set: (p) => set(p),
       setGoal: (g) => set({ goal: g, plan: buildPlan(g, dateKey(new Date())), adjustDismissedWeek: null }),
@@ -103,6 +130,9 @@ export const useXuan = create<State>()(
           practiced: [s.topic, ...get().practiced.filter((t) => t !== s.topic)].slice(0, 40),
         }),
       setSettings: (p) => set({ settings: { ...get().settings, ...p } }),
+      startTest: () => set({ test: { startedAt: Date.now() } }),
+      patchTest: (p) => set({ test: { ...(get().test ?? { startedAt: Date.now() }), ...p } }),
+      setSkills: (source, bands) => set({ skills: { at: Date.now(), source, bands, overall: overallIelts(bands) } }),
     }),
     {
       name: 'xuan-english',

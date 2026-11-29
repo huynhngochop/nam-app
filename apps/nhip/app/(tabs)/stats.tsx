@@ -2,7 +2,6 @@ import React, { useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { router } from 'expo-router';
 import {
-  AdBanner,
   Badge,
   BarChart,
   Card,
@@ -128,7 +127,6 @@ export default function Stats() {
           </Row>
         </Card>
       )}
-      <AdBanner hidden={state.isPro} />
     </Screen>
   );
 }

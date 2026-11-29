@@ -25,3 +25,6 @@ verify_jwt = true
 
 [functions.grade]
 verify_jwt = true
+
+[functions.assess]
+verify_jwt = true

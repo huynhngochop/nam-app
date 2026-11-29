@@ -2,7 +2,6 @@ import React from 'react';
 import { Linking, View } from 'react-native';
 import { router } from 'expo-router';
 import {
-  AdBanner,
   Avatar,
   Banner,
   Button,
@@ -187,7 +186,6 @@ export default function Home() {
           />
         </Card>
       )}
-      <AdBanner hidden={state.isPro} />
     </Screen>
   );
 }

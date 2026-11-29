@@ -1,11 +1,13 @@
 import React from 'react';
 import { Tabs } from 'expo-router';
-import { Icon, useAdaptiveTabOptions } from '@nam/ui';
+import { Icon, TabBarWithAd, useAdaptiveTabOptions } from '@nam/ui';
+import { useXuan } from '../../src/store';
 
 export default function TabsLayout() {
   const opts = useAdaptiveTabOptions();
+  const noAds = useXuan((s) => s.isPro);
   return (
-    <Tabs screenOptions={opts}>
+    <Tabs screenOptions={opts} tabBar={(p) => <TabBarWithAd {...p} hidden={noAds} />}>
       <Tabs.Screen
         name="today"
         options={{ title: 'Hôm nay', tabBarIcon: ({ color }) => <Icon name="home" color={color} size={22} /> }}

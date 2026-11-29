@@ -324,3 +324,27 @@ declare module 'react-native-google-mobile-ads' {
   };
   export default function mobileAds(): { initialize(): Promise<unknown> };
 }
+
+declare module 'expo-speech' {
+  export type SpeechOptions = {
+    language?: string;
+    pitch?: number;
+    rate?: number;
+    onDone?: () => void;
+    onStopped?: () => void;
+    onError?: (e: unknown) => void;
+  };
+  export function speak(text: string, options?: SpeechOptions): void;
+  export function stop(): Promise<void>;
+}
+
+declare module '@react-navigation/bottom-tabs' {
+  import type { ComponentType } from 'react';
+  export type BottomTabBarProps = {
+    state: { index: number; routes: { key: string; name: string }[] };
+    descriptors: Record<string, { options: { tabBarPosition?: 'top' | 'bottom' | 'left' | 'right' } }>;
+    navigation: unknown;
+    insets: { top: number; right: number; bottom: number; left: number };
+  };
+  export const BottomTabBar: ComponentType<BottomTabBarProps>;
+}

@@ -39,6 +39,8 @@ export default function Feedback() {
         recordBands(p.kind === 'mock' ? 'mock' : p.kind === 'placement' ? 'placement' : 'session', b);
         st.logSession({ id: p.session, kind: p.kind, topic: p.topic, at: Date.now(), overall: r.overall });
         if (p.lesson) st.markDone(p.lesson);
+        // phần Nói của bài kiểm tra đầu vào 4 kỹ năng
+        if (p.kind === 'placement') st.patchTest({ S: { band: r.overall, bands: b } });
         await refreshErrors(true);
       })
       .catch((e) => alive && setErr(e instanceof ApiError ? e.messageVi : 'Chưa chấm được, thử lại nhé.'));
@@ -75,7 +77,12 @@ export default function Feedback() {
       scroll
       footer={
         placement ? (
-          <Button title="Đặt mục tiêu" icon="arrow-right" disabled={!g} onPress={() => router.replace('/goals')} />
+          <Button
+            title="Tiếp tục bài kiểm tra"
+            icon="arrow-right"
+            disabled={!g}
+            onPress={() => router.replace('/test')}
+          />
         ) : (
           <Row gap={10}>
             <Button title="Để sau" variant="secondary" onPress={() => router.replace('/(tabs)/today')} />

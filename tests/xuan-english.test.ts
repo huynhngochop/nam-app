@@ -20,6 +20,15 @@ import {
 import { drillByTitle, drillTitles, shadowDrill, warmupFor } from '../apps/xuan-english/src/drills';
 import { topics, validateTopics } from '../apps/xuan-english/src/topics';
 import { maskSentence, milestones, statusLabel } from '../apps/xuan-english/src/loop';
+import {
+  isCorrect,
+  LISTENING,
+  overallIelts,
+  READING,
+  scoreSection,
+  weakestSkill,
+  WRITING_PROMPTS,
+} from '../apps/xuan-english/src/assessment';
 
 const B = (FC: number, LR: number, GRA: number, P: number): Bands => ({ FC, LR, GRA, P });
 const TODAY = '2026-11-27';
@@ -239,4 +248,65 @@ test('giáo án đổi theo band đang hướng tới', () => {
     }
   }
   for (const b of [5, 6, 7, 8, 8.5, 9]) assert.ok(shadowDrill(b).lines.length >= 3);
+});
+
+/* ───────────── Bài kiểm tra đầu vào 4 kỹ năng ───────────── */
+
+const allRight = (parts: typeof LISTENING | typeof READING) =>
+  Object.fromEntries(
+    parts.flatMap((p) =>
+      p.questions.map((q) => [q.id, q.kind === 'gap' ? q.accept[0] : (q.answer as string | number)]),
+    ),
+  );
+
+test('bài kiểm tra: mỗi phần 3 mức khó, 12 câu, id không trùng', () => {
+  for (const parts of [LISTENING, READING]) {
+    assert.deepEqual(
+      parts.map((p) => p.level),
+      ['easy', 'mid', 'hard'],
+    );
+    assert.equal(parts.flatMap((p) => p.questions).length, 12);
+  }
+  const ids = [...LISTENING, ...READING].flatMap((p) => p.questions.map((q) => q.id));
+  assert.equal(new Set(ids).size, ids.length);
+  for (const p of [...LISTENING, ...READING])
+    for (const q of p.questions) if (q.kind === 'mcq') assert.ok(q.answer >= 0 && q.answer < q.options.length, q.id);
+  assert.ok(WRITING_PROMPTS.length >= 3);
+});
+
+test('chấm câu điền: bỏ qua hoa thường, dấu câu, khoảng trắng', () => {
+  const q = LISTENING[0].questions[2];
+  assert.ok(isCorrect(q, ' 45 '));
+  assert.ok(isCorrect(q, 'Forty-five'));
+  assert.ok(!isCorrect(q, '54'));
+  assert.ok(!isCorrect(q, undefined));
+  assert.ok(isCorrect(LISTENING[0].questions[0], 'Thursday.'));
+});
+
+test('quy đổi band: đúng hết = 9.0, sai hết = thấp nhất, câu khó nặng điểm hơn', () => {
+  assert.equal(scoreSection('L', LISTENING, allRight(LISTENING)).band, 9);
+  assert.equal(scoreSection('R', READING, allRight(READING)).band, 9);
+  const none = scoreSection('L', LISTENING, {});
+  assert.equal(none.correct, 0);
+  assert.equal(none.band, 2.5);
+  // đúng 4 câu dễ vs đúng 4 câu khó: câu khó cho band cao hơn
+  const easy = Object.fromEntries(LISTENING[0].questions.map((q) => [q.id, (q as { accept: string[] }).accept[0]]));
+  const hard = Object.fromEntries(
+    LISTENING[2].questions.map((q) => [q.id, q.kind === 'gap' ? q.accept[0] : (q as { answer: number }).answer]),
+  );
+  const e = scoreSection('L', LISTENING, easy);
+  const h = scoreSection('L', LISTENING, hard);
+  assert.equal(e.correct, 4);
+  assert.equal(h.correct, 4);
+  assert.ok(h.band > e.band, `${h.band} > ${e.band}`);
+});
+
+test('band tổng IELTS: trung bình 4 kỹ năng, .25 làm tròn lên .5, .75 lên 1', () => {
+  assert.equal(overallIelts({ L: 6.5, R: 6.5, W: 5, S: 7 }), 6.5); // 6.25 → 6.5
+  assert.equal(overallIelts({ L: 4, R: 3.5, W: 4, S: 4 }), 4); // 3.875 → 4
+  assert.equal(overallIelts({ L: 6, R: 6.5, W: 6, S: 6 }), 6); // 6.125 → 6
+  assert.equal(overallIelts({ L: 7, R: 7, W: 7, S: 8 }), 7.5); // 7.25 → 7.5
+  assert.equal(overallIelts({ L: 6, R: 6 }), null);
+  assert.equal(weakestSkill({ L: 6, R: 7, W: 5.5 }), 'W');
+  assert.equal(weakestSkill({}), null);
 });
