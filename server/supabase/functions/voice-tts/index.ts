@@ -266,25 +266,36 @@ function similarity(script: string, heard: string): number {
   return Math.max(0, 1 - prev[b.length] / a.length);
 }
 
-// Lời dặn giọng đọc, viết bằng tiếng Việt: lời dặn tiếng Anh làm giọng ra lơ lớ như người nước ngoài đọc tiếng Việt
-// (góp ý chủ app 30/11/2026). Văn bản mỗi câu một dòng; dòng trống là sang đoạn.
-const STYLE: Record<Job['kind'], string> = {
-  khan:
-    'Hãy đọc to bài văn khấn tiếng Việt dưới đây, đúng từng chữ, bằng giọng người Việt bản xứ, phát âm chuẩn, ' +
-    'không lơ lớ giọng nước ngoài. Người đọc là chủ gia đình đang cầm hương khấn trước bàn thờ gia tiên: ' +
-    'giọng nam trầm, ấm, thành kính, đọc chậm, đều, nhỏ nhẹ như lời khấn thầm. Không đọc như đọc tin, không kịch, ' +
-    'không vui tươi. Giữ đúng mọi dấu thanh. Hết mỗi dòng ngừng khoảng một giây, gặp dòng trống ngừng khoảng hai giây. ' +
-    '"Nam mô A Di Đà Phật" đọc chậm, nhẹ, kéo dài từng chữ. Không đọc lời dặn này, không thêm, không bỏ chữ nào.',
+// Lời dặn giọng đọc theo khung Google khuyên dùng cho Gemini TTS (hồ sơ giọng, ghi chú đạo diễn, lời đọc): mô hình chỉ
+// đọc phần TRANSCRIPT. Ghi chú viết tiếng Việt vì ghi chú tiếng Anh làm giọng lơ lớ (góp ý chủ app 30/11/2026); không
+// có khung thì bản lite đọc luôn cả lời dặn (đã gặp: nghe lại khớp 0,13).
+const STYLE: Record<Job['kind'], { profile: string; notes: string }> = {
+  khan: {
+    profile: 'Chủ gia đình người Việt, giọng nam trầm, ấm, đang cầm hương khấn trước bàn thờ gia tiên.',
+    notes:
+      'Giọng người Việt bản xứ, phát âm chuẩn, không lơ lớ giọng nước ngoài. Thành kính, đọc chậm, đều, nhỏ nhẹ như ' +
+      'lời khấn thầm; không như đọc tin, không kịch, không vui tươi. Giữ đúng mọi dấu thanh. Hết mỗi dòng ngừng khoảng ' +
+      'một giây, gặp dòng trống ngừng khoảng hai giây. "Nam mô A Di Đà Phật" đọc chậm, nhẹ, kéo dài từng chữ. ' +
+      'Đọc đúng từng chữ của lời đọc, không thêm, không bỏ.',
+  },
   // Kinh: theo bản tụng mẫu chủ app gửi 30/11/2026 (Chú Đại Bi, sư thầy tụng nhanh): giọng nam trung ấm, tụng nhanh,
   // đều, khoảng 2,5 chữ mỗi giây, một cao độ tụng. Nhịp mõ, chuông do CI dựng (scripts/chant_mix.py, chant-style.json).
-  kinh:
-    'Hãy tụng bài kinh Phật dưới đây bằng tiếng Việt, đọc âm Hán Việt, đúng từng chữ, giọng người Việt bản xứ, ' +
-    'phát âm chuẩn như một vị sư thầy Việt Nam, tuyệt đối không lơ lớ giọng nước ngoài. Giọng nam trung, ấm, vang, ' +
-    'thành kính, an tĩnh. Tụng nhanh và đều như đang theo tiếng mõ, khoảng hai đến ba chữ mỗi giây, mỗi chữ một ' +
-    'tiếng mõ, chữ nào cũng rõ, đúng dấu thanh, giữ gần như một cao độ tụng, chỉ lên xuống nhẹ theo dấu tiếng Việt. ' +
-    'Không hát, không ngân kéo dài, không rung giọng, không ngắt kịch tính. Hết mỗi dòng lấy hơi thật ngắn rồi tụng ' +
-    'tiếp, gặp dòng trống nghỉ lâu hơn một chút. Không đọc lời dặn này, không thêm, không bỏ chữ nào.',
+  kinh: {
+    profile: 'Một vị sư thầy Việt Nam tụng kinh trong chánh điện, giọng nam trung, ấm, vang, thành kính, an tĩnh.',
+    notes:
+      'Tụng bằng tiếng Việt, âm Hán Việt, giọng người Việt bản xứ, phát âm chuẩn, tuyệt đối không lơ lớ giọng nước ' +
+      'ngoài. Tụng nhanh và đều như theo tiếng mõ, khoảng hai đến ba chữ mỗi giây, mỗi chữ một tiếng mõ, chữ nào cũng ' +
+      'rõ, đúng dấu thanh, giữ gần như một cao độ tụng, chỉ lên xuống nhẹ theo dấu tiếng Việt. Không hát, không ngân ' +
+      'kéo dài, không rung giọng, không ngắt kịch tính. Hết mỗi dòng lấy hơi thật ngắn, gặp dòng trống nghỉ lâu hơn ' +
+      'một chút. Đọc đúng từng chữ của lời tụng, không thêm, không bỏ.',
+  },
 };
+
+/** Lời gửi Gemini TTS: chỉ phần TRANSCRIPT được đọc thành tiếng. */
+function ttsPrompt(kind: Job['kind'], script: string): string {
+  const st = STYLE[kind];
+  return `# AUDIO PROFILE\n${st.profile}\n\n### DIRECTOR'S NOTES\n${st.notes}\n\n#### TRANSCRIPT\n${script}`;
+}
 
 async function synthesize(model: string, j: Job): Promise<Uint8Array> {
   const voiceName = j.config.voices?.[j.kind] ?? j.config.voice;
@@ -293,7 +304,7 @@ async function synthesize(model: string, j: Job): Promise<Uint8Array> {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': Deno.env.get('GEMINI_API_KEY') ?? '' },
       body: JSON.stringify({
-        contents: [{ role: 'user', parts: [{ text: `${STYLE[j.kind]}\n\n${j.script}` }] }],
+        contents: [{ role: 'user', parts: [{ text: ttsPrompt(j.kind, j.script) }] }],
         generationConfig: {
           responseModalities: ['AUDIO'],
           temperature: 0.6,
