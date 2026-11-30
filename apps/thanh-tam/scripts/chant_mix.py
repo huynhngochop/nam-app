@@ -37,12 +37,14 @@ def style_for(styles, iid):
 
 # ---------- âm mõ, chuông (tổng hợp) ----------
 
-def mo_hit(np, rng, vel=1.0):
+def mo_hit(np, rng, vel=1.0, hz=470.0):
     """Mõ gỗ: khối gỗ rỗng cộng hưởng vài tần số, tắt rất nhanh, có tiếng gõ đầu dùi. Mỗi tiếng hơi khác nhau."""
     n = int(RATE * 0.32)
     t = np.arange(n) / RATE
     j = 1 + rng.uniform(-0.015, 0.015)
-    modes = [(470 * j, 0.060, 1.0), (1090 * j, 0.034, 0.42), (1900 * j, 0.018, 0.20), (3150 * j, 0.009, 0.08)]
+    # Tỉ lệ họa âm giữ như mõ nhỏ (470 Hz); mõ lớn chánh điện trầm hơn (bản mẫu Chú Đại Bi ≈ 290 Hz).
+    k = hz / 470.0
+    modes = [(470 * k * j, 0.060, 1.0), (1090 * k * j, 0.034, 0.42), (1900 * k * j, 0.018, 0.20), (3150 * k * j, 0.009, 0.08)]
     s = sum(a * np.exp(-t / d) * np.sin(2 * np.pi * f * t + rng.uniform(0, 0.3)) for f, d, a in modes)
     click = rng.normal(0, 1, n) * np.exp(-t / 0.0018)
     s = s + 0.35 * click
@@ -50,12 +52,12 @@ def mo_hit(np, rng, vel=1.0):
     return (s / np.abs(s).max() * vel).astype(np.float32)
 
 
-def bell_hit(np, rng, vel=1.0, dur=8.0):
+def bell_hit(np, rng, vel=1.0, dur=8.0, hz=233.0):
     """Chuông gia trì: họa âm không điều hòa của chuông đồng, mỗi họa âm là cặp tần số sát nhau nên ngân "đập" nhẹ,
     tắt chậm; tiếng dùi gõ ngắn ở đầu."""
     n = int(RATE * dur)
     t = np.arange(n) / RATE
-    f0 = 233.0 * (1 + rng.uniform(-0.004, 0.004))
+    f0 = hz * (1 + rng.uniform(-0.004, 0.004))
     parts = [(1.0, 1.0, 6.5), (2.73, 0.55, 3.6), (5.18, 0.32, 2.0), (8.40, 0.17, 1.1), (12.1, 0.08, 0.55)]
     s = np.zeros(n)
     for r, a, d in parts:
@@ -279,10 +281,10 @@ def render(np, lines, style, seed=7):
     peak = np.abs(voice).max()
     if peak > 0:
         voice *= 0.8 / peak
-    bells = [bell_hit(np, rng) for _ in range(3)]
+    bells = [bell_hit(np, rng, hz=style.get('bell_hz', 233.0)) for _ in range(3)]
     for pos, kind, vel in events:
         pos = max(0, pos)
-        s = mo_hit(np, rng, vel * style['mo_level']) if kind == 'mo' else bells[int(rng.integers(3))] * vel * style['bell_level']
+        s = mo_hit(np, rng, vel * style['mo_level'], style.get('mo_hz', 470.0)) if kind == 'mo' else bells[int(rng.integers(3))] * vel * style['bell_level']
         end = min(total, pos + len(s))
         perc[pos:end] += s[: end - pos]
 
@@ -322,7 +324,9 @@ def selftest():
         s = style_for(styles, iid)
         for key in ('bpm', 'hold', 'bell_every', 'intro', 'outro', 'fill'):
             assert key in s, (iid, key)
-        assert 40 <= s['bpm'] <= 160, iid
+        # Tụng nhanh (Chú Đại Bi theo bản mẫu) tới 182 nhịp; trên 200 thì chữ không kịp rõ.
+        assert 40 <= s['bpm'] <= 200, iid
+        assert 150 <= s.get('mo_hz', 470) <= 800 and 120 <= s.get('bell_hz', 233) <= 500, iid
     s = style_for(styles, 'kinh-tan-phat')
     B = 60000 / s['bpm']
     # Chữ đọc kéo rất dài (3 giây, như AI ngân quá đà) vẫn bị nén về đúng số nhịp.
