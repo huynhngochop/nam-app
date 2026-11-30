@@ -26,7 +26,7 @@
   "kinh-tam-quy-y": { "_": "Tam quy y, câu ngắn", "bpm": 72, "hold": 2, "line_rest": 1, "fill": 0.92 },
   "kinh-hoi-huong": { "_": "Hồi hướng, kết khóa lễ", "bpm": 80, "hold": 2, "bell_every": 2, "outro": "full", "fill": 0.92 },
   "kinh-bat-nha": { "_": "Bát Nhã Tâm Kinh", "bpm": 100, "hold": 2, "bell_every": 2 },
-  "kinh-dai-bi": { "_": "Chú Đại Bi: đều, liền, chuông thưa", "bpm": 108, "hold": 1, "bell_every": 3, "bell_rest": 1 },
+  "kinh-dai-bi": { "_": "Chú Đại Bi theo bản mẫu chủ app gửi 30/11/2026: tụng nhanh ≈ 2,5 chữ/giây (một biến ≈ 3 phút), liền hơi, chuông khai 3 tiếng + dồn mõ, chuông kết", "bpm": 150, "hold": 1, "line_rest": 0, "bell_every": 99, "bell_rest": 1, "intro": "full", "outro": "full", "fill": 0.92, "max_speed": 2.4 },
   "kinh-vang-sanh": { "_": "Chú Vãng Sanh", "bpm": 104, "hold": 2, "bell_every": 1 },
   "kinh-a-di-da": { "_": "Kinh A Di Đà: câu dài, chuông cuối mỗi đoạn", "bpm": 104, "hold": 2, "bell_every": 1 },
   "kinh-pho-mon": { "_": "Phổ Môn: câu ngắn, chuông mỗi 4 câu", "bpm": 104, "hold": 2, "bell_every": 4 },
