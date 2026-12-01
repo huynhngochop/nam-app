@@ -180,7 +180,8 @@ async function listen(c: Check) {
   const began = Date.now();
   let retryLater: Date | null = null;
   for (const model of await listenModels(c.config.check_prefer ?? [])) {
-    if (Date.now() - began > 60_000) break;
+    // Mỗi mô hình nghe tối đa 45 giây (thần chú phiên âm làm bản flash nghĩ rất lâu), còn giờ thì thử mô hình kế.
+    if (Date.now() - began > 95_000) break;
     try {
       const heard = await transcribe(model, audio);
       const score = similarity(c.script, heard);
@@ -228,7 +229,7 @@ async function transcribe(model: string, wavBase64: string): Promise<string> {
       ],
       generationConfig: { temperature: 0 },
     }),
-    signal: AbortSignal.timeout(90_000),
+    signal: AbortSignal.timeout(45_000),
   });
   if (res.status === 429) throw new QuotaError('quota', retryAt(await res.text()));
   if (!res.ok) throw new Error(`gemini ${res.status}: ${(await res.text()).slice(0, 300)}`);
