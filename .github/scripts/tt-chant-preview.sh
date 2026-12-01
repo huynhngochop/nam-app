@@ -24,6 +24,13 @@ for f in kinh-assets/kinh-*.m4a kinh-dl/kinh-*.m4a; do
   cp "$f" "out/$id.m4a"
 done
 
+# Giọng gốc chưa trộn (để soát khi bản trộn nghe thiếu giọng): nối các tệp WAV máy chủ đọc của bài kinh-dai-bi.
+for id in kinh-dai-bi; do
+  ls .voice-cache/"$id".p*-t*.wav >/dev/null 2>&1 || continue
+  ls .voice-cache/"$id".p*-t*.wav | sort -V | sed "s/^/file '/; s/$/'/" | sed "s#file '#file '$PWD/#" > raw-list.txt
+  ffmpeg -v error -y -f concat -safe 0 -i raw-list.txt -c:a aac -b:a 48k "out/$id-giong-goc.m4a" && echo "giọng gốc: out/$id-giong-goc.m4a"
+done
+
 progress=$(curl -fsS "$BASE/thanh-tam/jobs.json" |
   jq -r '"Máy chủ đã đọc xong \(.done)/\(.total) đoạn (văn khấn + kinh). Gói Gemini miễn phí đọc vài đoạn mỗi ngày."' ||
   echo "")
