@@ -116,7 +116,9 @@ def _stretch(np, x, speed):
         except FileNotFoundError:
             _HAS_RB = False
     if _HAS_RB:
-        af = f'rubberband=tempo={speed:.4f}:transients=smooth:detector=soft:window=standard:smoothing=on:formant=preserved'
+        # Không bật smoothing=on: với ffmpeg hiện tại nó làm biên độ ra gấp ~80 lần, cả giọng bị chuẩn hóa nhỏ tới mức
+        # bản trộn chỉ còn chuông mõ (chủ app báo 01/12/2026).
+        af = f'rubberband=tempo={speed:.4f}:transients=smooth:detector=soft:window=standard:formant=preserved'
     else:
         steps, r = [], speed
         while r > 2.0:
@@ -132,7 +134,13 @@ def _stretch(np, x, speed):
          '-f', 'f32le', '-ar', str(RATE), '-ac', '1', '-'],
         input=x.astype('<f4').tobytes(), capture_output=True, check=True)
     y = np.frombuffer(p.stdout, dtype='<f4').astype(np.float32)
-    return y if len(y) > 0 else x
+    if len(y) == 0 or not np.isfinite(y).all():
+        return x
+    # Chặn lỗi biên độ của bộ co giãn: chữ ra to hơn hẳn chữ vào thì đưa về đúng mức cũ.
+    px, py = float(np.abs(x).max()), float(np.abs(y).max())
+    if py > 1.5 * px + 1e-3:
+        y *= px / py
+    return y
 
 
 def _fade(np, x, ms_in=6, ms_out=25):
@@ -342,7 +350,19 @@ def selftest():
     assert max(d) <= B * (s['hold'] + s['line_rest'] + s['bell_rest']) + 2, max(d)
     assert len(cues) == 4 and all(c[1] > 0 for c in cues.values())
     assert abs(len(mix) / RATE * 1000 - ms) < 2 and np.abs(mix).max() <= 0.96
-    print(f'chant_mix selftest ok: {len(beats)} chữ, nhịp {B:.0f} ms, bài {ms / 1000:.1f} giây')
+    # Lỗi 01/12/2026: bộ co giãn làm vài chữ to gấp ~80 lần, giọng bị chuẩn hóa mất hẳn, bản trộn chỉ còn chuông mõ.
+    # Giữ: co giãn không làm to chữ, và giọng trong bản trộn phải nghe rõ ngang mõ.
+    y = _stretch(np, (0.5 * np.sin(2 * np.pi * 150 * np.arange(RATE) / RATE)).astype(np.float32), 1.5)
+    assert np.abs(y).max() <= 0.76, np.abs(y).max()
+    quiet = dict(s, mo_level=0.0, bell_level=0.0)
+    voice_only, *_ = render(np, lines, quiet)
+    n = min(len(mix), len(voice_only))
+    g = float(np.dot(mix[:n], voice_only[:n]) / max(1e-9, np.dot(voice_only[:n], voice_only[:n])))
+    v_rms = np.sqrt(((g * voice_only[:n]) ** 2).mean())
+    p_rms = np.sqrt(((mix[:n] - g * voice_only[:n]) ** 2).mean())
+    assert v_rms > 0.5 * p_rms, (float(v_rms), float(p_rms))
+    print(f'chant_mix selftest ok: {len(beats)} chữ, nhịp {B:.0f} ms, bài {ms / 1000:.1f} giây, '
+          f'giọng/chuông mõ {20 * np.log10(v_rms / max(p_rms, 1e-9)):+.1f} dB')
 
 
 def demo(out):
