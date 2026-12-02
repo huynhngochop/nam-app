@@ -144,9 +144,9 @@ Deno.serve(async (req) => {
   const b = (body.bands ?? {}) as Record<string, unknown>;
   const bands = Object.fromEntries(["L", "R", "W", "S"].map((k) => [k, band(b[k])]));
   const overall = band(body.overall);
-  const target = band(body.target);
+  const goal = band(body.target);
   const notes = list(body.notes, 6, 200);
-  const input = `Bands: ${JSON.stringify(bands)}. Overall: ${overall ?? "not available"}.${target ? ` Target band: ${target}.` : ""}
+  const input = `Bands: ${JSON.stringify(bands)}. Overall: ${overall ?? "not available"}.${goal ? ` Target band: ${goal}.` : ""}
 Notes from the sections:\n${notes.map((n) => `- ${n}`).join("\n") || "(none)"}`;
   let raw: string;
   try {

@@ -95,7 +95,7 @@ async function geminiJSON(messages: Msg[], model: string, maxTokens: number): Pr
       generationConfig: { temperature: 0.4, maxOutputTokens: maxTokens, responseMimeType: "application/json" },
     }),
     signal,
-  }), 25_000);
+  }), maxTokens > 2000 ? 45_000 : 25_000); // chấm Viết kèm bản viết lại cần lâu hơn
   if (res.status === 429) throw new RateLimited("gemini");
   if (!res.ok) throw new AiUnavailable(`gemini ${res.status}: ${(await res.text()).slice(0, 200)}`);
   const j = await res.json();
@@ -115,7 +115,7 @@ const DEFAULT_CHAIN = {
 
 export async function chatJSON(messages: Msg[], tier: "chat" | "grade" = "chat"): Promise<{ text: string; provider: string }> {
   const chain = list(tier === "chat" ? "CHAT_CHAIN" : "GRADE_CHAIN", DEFAULT_CHAIN[tier]);
-  const budget = tier === "chat" ? 1200 : 2400; // model suy luận dùng thêm token để nghĩ
+  const budget = tier === "chat" ? 1200 : 4000; // model suy luận dùng thêm token để nghĩ; chấm Viết kèm bản viết lại
   let last: unknown;
   for (const item of chain) {
     const [provider, ...rest] = item.split(":");
