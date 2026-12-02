@@ -63,6 +63,19 @@ echo "assess summary: $sres"
 echo "$sres" | jq -e '(.summary_vi | length) > 20' > /dev/null || fail "AI nhận xét tổng lỗi: $sres"
 echo "::notice title=Xuan English AI::Nhận xét tổng: $(echo "$sres" | jq -r .summary_vi | cut -c1-200)"
 
+# Luyện Viết Task 2: chấm đủ bài + bản viết lại ở band mục tiêu
+pbody=$(jq -n --arg t "$essay" '{kind:"writing", task:2, target:7, prompt:"Some people think children should start learning a foreign language at primary school rather than secondary school. Do the advantages outweigh the disadvantages?", text:$t}')
+pres=$(call assess -H 'Content-Type: application/json' -d "$pbody")
+echo "assess practice writing: $(echo "$pres" | jq -c 'del(.rewrite)')"
+echo "$pres" | jq -e '.overall >= 1 and (.rewrite | length) > 200 and (.priorities_vi | length) >= 2' > /dev/null || fail "Chấm luyện Viết lỗi: $pres"
+echo "::notice title=Xuan English AI::Luyện Viết: $(echo "$pres" | jq -r '.overall') · bản band 7: $(echo "$pres" | jq -r .rewrite | cut -c1-160)…"
+
+# Gợi ý khi bí ý (nói 1:1)
+hres=$(call assess -H 'Content-Type: application/json' -d '{"kind":"hint","question":"What is the most difficult part of your job?","part":1,"target":7}')
+echo "assess hint: $hres"
+echo "$hres" | jq -e '(.sample | length) > 40 and (.ideas_vi | length) >= 2' > /dev/null || fail "AI gợi ý lỗi: $hres"
+echo "::notice title=Xuan English AI::Gợi ý: $(echo "$hres" | jq -r .sample | cut -c1-200)"
+
 if [ -z "$err_id" ]; then
   echo "::warning title=Xuan English AI::Giám khảo không bắt được lỗi nào trong 3 câu có lỗi cố ý (prompt cần xem lại)"
   exit 0
