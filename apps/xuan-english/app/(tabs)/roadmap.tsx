@@ -179,8 +179,8 @@ function SkillPlan() {
         );
       })}
       <T v="caption" weight="semibold">
-        Mỗi ngày {goal.minutesPerDay} phút: Từ vựng + Ngữ pháp {base}'
-        {inPlan.map((k) => ` · ${SKILL_VI[k]} ~${Math.round(rest * (alloc[k] ?? 0))}'`).join('')}
+        Mỗi ngày {goal.minutesPerDay} phút: Từ vựng + Ngữ pháp {base} phút
+        {inPlan.map((k) => ` · ${SKILL_VI[k]} ~${Math.round(rest * (alloc[k] ?? 0))} phút`).join('')}
       </T>
       <T v="caption" muted>
         {writingRequired(level)
