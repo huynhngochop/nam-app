@@ -143,6 +143,24 @@ def _stretch(np, x, speed):
     return y
 
 
+def _shift(np, x, semitones):
+    """Nâng hoặc hạ giọng `semitones` nửa cung, giữ âm sắc (formant) và độ dài. Bản mẫu Chú Đại Bi tụng quanh 180 Hz,
+    giọng AI nam quanh 135 Hz nên nâng khoảng 5 nửa cung. Không có rubberband thì giữ nguyên."""
+    out = subprocess.run(['ffmpeg', '-hide_banner', '-filters'], capture_output=True, text=True).stdout
+    if ' rubberband ' not in out or not semitones:
+        return x
+    ratio = 2 ** (semitones / 12)
+    p = subprocess.run(
+        ['ffmpeg', '-v', 'error', '-f', 'f32le', '-ar', str(RATE), '-ac', '1', '-i', '-', '-af',
+         f'rubberband=pitch={ratio:.5f}:formant=preserved:pitchq=quality', '-f', 'f32le', '-ar', str(RATE), '-ac', '1', '-'],
+        input=x.astype('<f4').tobytes(), capture_output=True, check=True)
+    y = np.frombuffer(p.stdout, dtype='<f4').astype(np.float32)
+    if len(y) == 0 or not np.isfinite(y).all():
+        return x
+    px, py = float(np.abs(x).max()), float(np.abs(y).max())
+    return y * (px / py) if py > 1.5 * px + 1e-3 else y
+
+
 def _fade(np, x, ms_in=6, ms_out=25):
     x = x.copy()
     a, b = min(len(x), RATE * ms_in // 1000), min(len(x), RATE * ms_out // 1000)
@@ -214,6 +232,27 @@ def split_syllables(np, seg, n, onsets_ms):
 
 # ---------- dựng cả bài ----------
 
+def _place_syllables(np, rng, seg, n, onsets, t, B, style, events, beats, voice_parts):
+    """Mỗi chữ một nhịp mõ: cắt dòng thành từng chữ, co giãn từng chữ vào vừa nhịp. Trả về vị trí sau dòng."""
+    hold = style['hold']
+    pieces = split_syllables(np, seg, n, onsets)
+    for si, p in enumerate(pieces):
+        final = si == len(pieces) - 1
+        slots = hold if final else 1
+        y, need = fit_syllable(np, p, slots * B, style['fill'], style['max_speed'], style['min_speed'])
+        used = max(slots, need)
+        # Mõ gõ ngay đầu chữ (người gõ hơi lệch tay vài mili giây), chữ đầu dòng nhấn hơn.
+        jitter = int(rng.normal(0, RATE * 0.004))
+        vel = (1.0 if si == 0 else 0.86) * rng.uniform(0.94, 1.0)
+        events.append((t + jitter, 'mo', vel))
+        beats.append(round(t * 1000 / RATE))
+        voice_parts.append((t + int(RATE * 0.012), y))
+        for k in range(1, used):  # nhịp ngân: mõ vẫn giữ nhịp, nhẹ hơn
+            events.append((t + k * B + int(rng.normal(0, RATE * 0.004)), 'mo', 0.7 * rng.uniform(0.92, 1.0)))
+        t += used * B
+    return t
+
+
 def render(np, lines, style, seed=7):
     """lines: [(cue_index, mẫu âm của dòng, số chữ, mốc đầu chữ ms)] theo thứ tự bài.
     Trả về (pcm float32, cues {cue_index: [bắt đầu ms, dài ms]}, beats [ms từng chữ], tổng ms)."""
@@ -245,22 +284,26 @@ def render(np, lines, style, seed=7):
     hold = style['hold']
     for li, (ci, seg, n, onsets) in enumerate(lines):
         last_line = li == len(lines) - 1
-        pieces = split_syllables(np, seg, n, onsets)
         start = t
-        for si, p in enumerate(pieces):
-            final = si == len(pieces) - 1
-            slots = hold if final else 1
-            y, need = fit_syllable(np, p, slots * B, style['fill'], style['max_speed'], style['min_speed'])
-            used = max(slots, need)
-            # Mõ gõ ngay đầu chữ (người gõ hơi lệch tay vài mili giây), chữ đầu dòng nhấn hơn.
-            jitter = int(rng.normal(0, RATE * 0.004))
-            vel = (1.0 if si == 0 else 0.86) * rng.uniform(0.94, 1.0)
-            events.append((t + jitter, 'mo', vel))
-            beats.append(round(t * 1000 / RATE))
+        if style.get('legato'):
+            # Liền hơi (bản mẫu Chú Đại Bi): giữ nguyên cả câu như người tụng, chỉ co giãn đều cho vừa số nhịp,
+            # mõ gõ đều theo nhịp. Không cắt từng chữ nên không bị giật, giọng giữ được lên xuống tự nhiên.
+            y = _trim(np, seg)
+            beats_n = max(1, n + hold - 1)
+            want = beats_n * B * style['fill']
+            if len(y):
+                speed = min(max(len(y) / want, style['min_speed']), style['max_speed'])
+                y = _fade(np, _stretch(np, y, speed), 10, 60)
+                beats_n = max(beats_n, math.ceil(len(y) / B - 0.05))
             voice_parts.append((t + int(RATE * 0.012), y))
-            for k in range(1, used):  # nhịp ngân: mõ vẫn giữ nhịp, nhẹ hơn
-                events.append((t + k * B + int(rng.normal(0, RATE * 0.004)), 'mo', 0.7 * rng.uniform(0.92, 1.0)))
-            t += used * B
+            for k in range(beats_n):
+                vel = (1.0 if k == 0 else 0.86) * rng.uniform(0.94, 1.0)
+                events.append((t + k * B + int(rng.normal(0, RATE * 0.004)), 'mo', vel))
+                if k < n:
+                    beats.append(round((t + k * B) * 1000 / RATE))
+            t += beats_n * B
+        else:
+            t = _place_syllables(np, rng, seg, n, onsets, t, B, style, events, beats, voice_parts)
         bell_here = last_line or ((li + 1) % style['bell_every'] == 0)
         if bell_here:
             # Chuông thỉnh vào chữ cuối câu.
@@ -286,6 +329,9 @@ def render(np, lines, style, seed=7):
     for pos, y in voice_parts:
         end = min(total, pos + len(y))
         voice[pos:end] += y[: end - pos]
+    if style.get('pitch_st'):
+        voice = _shift(np, voice, style['pitch_st'])[:total]
+        voice = np.pad(voice, (0, total - len(voice)))
     peak = np.abs(voice).max()
     if peak > 0:
         voice *= 0.8 / peak
@@ -361,6 +407,9 @@ def selftest():
     v_rms = np.sqrt(((g * voice_only[:n]) ** 2).mean())
     p_rms = np.sqrt(((mix[:n] - g * voice_only[:n]) ** 2).mean())
     assert v_rms > 0.5 * p_rms, (float(v_rms), float(p_rms))
+    # Kiểu liền hơi (legato) cũng phải giữ đủ giọng và đúng số nhịp mõ cho mỗi chữ.
+    lg, _, lg_beats, _ = render(np, lines, dict(s, legato=True))
+    assert len(lg_beats) == len(beats) and np.abs(lg).max() > 0.5, len(lg_beats)
     print(f'chant_mix selftest ok: {len(beats)} chữ, nhịp {B:.0f} ms, bài {ms / 1000:.1f} giây, '
           f'giọng/chuông mõ {20 * np.log10(v_rms / max(p_rms, 1e-9)):+.1f} dB')
 
