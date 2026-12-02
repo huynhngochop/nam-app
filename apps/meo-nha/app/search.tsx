@@ -21,10 +21,10 @@ import {
   useTheme,
 } from '@nam/ui';
 import { track } from '@nam/core';
-import { CATEGORIES, CategoryId, Tip } from '../src/data/tips';
+import { CATEGORIES, CategoryId } from '../src/data/tips';
 import { useMeo } from '../src/store';
 import { looksLikeQuestion, searchTips, SortKey, suggestions, TRENDING } from '../src/lib/search';
-import { FeedAd, TipRow } from '../src/components';
+import { TipRow } from '../src/components';
 
 const SORTS: { key: SortKey; label: string }[] = [
   { key: 'popular', label: 'Phổ biến' },
@@ -62,11 +62,7 @@ export default function Search() {
   };
 
   const ask = looksLikeQuestion(q);
-  const rows: (Tip | 'ad')[] = [];
-  results.forEach((t, i) => {
-    rows.push(t);
-    if (i === 1 || (i > 1 && (i - 1) % 8 === 0)) rows.push('ad');
-  });
+  const rows = results;
 
   return (
     <Screen padded={false}>
@@ -151,8 +147,7 @@ export default function Search() {
       ) : (
         <FlashList
           data={rows}
-          keyExtractor={(r, i) => (r === 'ad' ? `ad${i}` : r.id)}
-          getItemType={(r) => (r === 'ad' ? 'ad' : 'tip')}
+          keyExtractor={(r) => r.id}
           contentContainerStyle={{ paddingHorizontal: layout.gutter, paddingBottom: 24 }}
           ListHeaderComponent={
             <View style={{ gap: 10, paddingVertical: 10 }}>
@@ -185,15 +180,7 @@ export default function Search() {
               onAction={() => router.push({ pathname: '/ask', params: { q: submitted } })}
             />
           }
-          renderItem={({ item }) =>
-            item === 'ad' ? (
-              <View style={{ paddingVertical: 8 }}>
-                <FeedAd />
-              </View>
-            ) : (
-              <TipRow tip={item} />
-            )
-          }
+          renderItem={({ item }) => <TipRow tip={item} />}
         />
       )}
       <Sheet visible={sortOpen} onClose={() => setSortOpen(false)} title="Sắp xếp">

@@ -1,0 +1,44 @@
+# Thêm thư viện cho một app mà không cần máy có mạng tới npm.
+# Cách dùng: trên một nhánh (không phải main), tạo file .github/deps-request.txt, mỗi dòng: "<thư mục app> <gói> [gói...]"
+#   ví dụ:  xuan-english expo-speech
+# Đẩy lên → workflow chạy `npx expo install` (chọn đúng phiên bản theo Expo SDK), cập nhật package.json + package-lock.json,
+# xoá file yêu cầu và commit lại lên chính nhánh đó.
+name: Thêm thư viện
+
+on:
+  push:
+    branches-ignore: [main, apk-builds]
+    paths: ['.github/deps-request.txt']
+
+permissions:
+  contents: write
+
+jobs:
+  install:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Cài gói theo yêu cầu
+        run: |
+          while read -r app pkgs; do
+            [ -z "$app" ] && continue
+            case "$app" in \#*) continue ;; esac
+            test -f "apps/$app/package.json" || { echo "::error::không có apps/$app"; exit 1; }
+            echo "::group::$app: $pkgs"
+            (cd "apps/$app" && npx expo install $pkgs)
+            echo "::endgroup::"
+            echo "::notice title=Đã thêm::$app ← $pkgs"
+          done < .github/deps-request.txt
+      - name: Commit lockfile
+        run: |
+          git rm -q .github/deps-request.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898900+github-actions[bot]@users.noreply.github.com"
+          git add -A package.json package-lock.json apps/*/package.json
+          git commit -m "Thêm thư viện theo .github/deps-request.txt"
+          git push

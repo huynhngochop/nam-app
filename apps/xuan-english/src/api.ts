@@ -239,6 +239,62 @@ export function gradeSession(sessionId: string) {
   });
 }
 
+/* ───────────── Bài kiểm tra đầu vào: Viết + nhận xét tổng ───────────── */
+
+export type WritingFix = { wrong: string; right: string; vi: string };
+export type WritingScores = {
+  tr: number;
+  cc: number;
+  lr: number;
+  gra: number;
+  overall: number;
+  strengths_vi: string[];
+  priorities_vi: string[];
+  fixes: WritingFix[];
+  /** Bài của người học viết lại ở band mục tiêu, giữ nguyên ý (chỉ có ở phần luyện Viết). */
+  rewrite?: string;
+};
+/**
+ * AI chấm bài viết theo 4 tiêu chí của IELTS Writing (1 lượt AI).
+ * Không có `opts`: bài viết rút gọn của bài kiểm tra đầu vào. Có `opts`: bài luyện Task 1/Task 2 đủ thời gian,
+ * kèm bản viết lại ở band mục tiêu.
+ */
+export function assessWriting(prompt: string, text: string, opts?: { task: 1 | 2; target: number; data?: string }) {
+  return call<WritingScores>('/functions/v1/assess', {
+    body: JSON.stringify({ kind: 'writing', prompt, text, ...(opts ?? {}) }),
+    json: true,
+    timeoutMs: 90_000,
+  });
+}
+export type HintResult = {
+  ideas_vi: string[];
+  opener: string;
+  sample: string;
+  phrases: { en: string; vi: string }[];
+};
+/** AI viết gợi ý trả lời cho đúng câu hỏi nói: ý, câu mở đầu, câu mẫu ở band mục tiêu (1 lượt AI). */
+export function fetchHint(question: string, part: 1 | 2 | 3, target: number) {
+  return call<HintResult>('/functions/v1/assess', {
+    body: JSON.stringify({ kind: 'hint', question, part, target }),
+    json: true,
+    timeoutMs: 20_000,
+  });
+}
+export type SummaryResult = { summary_vi: string; priorities_vi: string[] };
+/** AI viết nhận xét tổng 4 kỹ năng và 3 việc nên ưu tiên (1 lượt AI). */
+export function assessSummary(input: {
+  bands: Partial<Record<'L' | 'R' | 'W' | 'S', number>>;
+  overall: number | null;
+  notes: string[];
+  target?: number;
+}) {
+  return call<SummaryResult>('/functions/v1/assess', {
+    body: JSON.stringify({ kind: 'summary', ...input }),
+    json: true,
+    timeoutMs: 45_000,
+  });
+}
+
 /* ───────────── Đọc dữ liệu của chính mình (RLS) ───────────── */
 
 export type LearnerError = {
@@ -289,6 +345,18 @@ export function fetchErrorEvents(errorId: string) {
 /** Điểm thi IELTS thật người dùng nhập — dùng để hiệu chỉnh cách chấm. */
 export function saveRealScore(userId: string, b: { fc: number; lr: number; gra: number; p: number; overall: number }) {
   return rest<null>('band_snapshots', { method: 'POST', body: { user_id: userId, source: 'real_exam', ...b } });
+}
+/** Lưu band 4 kỹ năng (bài kiểm tra đầu vào hoặc điểm thi thật) để theo dõi tiến bộ. */
+export function saveSkillResult(
+  userId: string,
+  source: 'test' | 'real_exam',
+  b: Partial<Record<'L' | 'R' | 'W' | 'S', number>>,
+  overall: number | null,
+) {
+  return rest<null>('skill_results', {
+    method: 'POST',
+    body: { user_id: userId, source, listening: b.L, reading: b.R, writing: b.W, speaking: b.S, overall },
+  });
 }
 export function saveProfile(row: Record<string, unknown>) {
   return rest<null>('profiles?on_conflict=id', {

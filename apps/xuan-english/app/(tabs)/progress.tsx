@@ -2,7 +2,8 @@ import React, { useMemo } from 'react';
 import { View } from 'react-native';
 import { router } from 'expo-router';
 import { dateKey } from '@nam/core';
-import { AdBanner, AppBar, Button, Card, IconButton, ListItem, Row, Screen, SectionHeader, T, useTheme } from '@nam/ui';
+import { AppBar, Button, Card, IconButton, ListItem, Row, Screen, SectionHeader, T, useTheme } from '@nam/ui';
+import { SKILL_VI, SKILLS } from '../../src/assessment';
 import { adjust, CRITERIA, weekIndexOf } from '../../src/plan';
 import { errorStats, useXuan } from '../../src/store';
 
@@ -14,7 +15,7 @@ export default function Progress() {
   const errors = useXuan((s) => s.errors);
   const sessions = useXuan((s) => s.sessions);
   const goal = useXuan((s) => s.goal);
-  const isPro = useXuan((s) => s.isPro);
+  const skills = useXuan((s) => s.skills);
   const applyAllocation = useXuan((s) => s.applyAllocation);
   const set = useXuan((s) => s.set);
   const today = dateKey(new Date());
@@ -141,6 +142,42 @@ export default function Progress() {
         onPress={() => router.push({ pathname: '/session', params: { kind: 'mock', mode: 'exam' } })}
       />
 
+      <SectionHeader
+        title="Band 4 kỹ năng"
+        action={skills ? 'Kiểm tra lại' : 'Làm bài kiểm tra'}
+        onAction={() => router.push('/test')}
+      />
+      {skills ? (
+        <Card onPress={() => router.push('/test/result')}>
+          <Row between>
+            {SKILLS.map((k) => (
+              <View key={k} style={{ alignItems: 'center', gap: 2 }}>
+                <T v="caption" muted>
+                  {SKILL_VI[k]}
+                </T>
+                <T v="headline">{skills.bands[k] !== undefined ? skills.bands[k]!.toFixed(1) : '–'}</T>
+              </View>
+            ))}
+            <View style={{ alignItems: 'center', gap: 2 }}>
+              <T v="caption" muted>
+                Tổng
+              </T>
+              <T v="headline" accent>
+                {skills.overall !== null ? skills.overall.toFixed(1) : '–'}
+              </T>
+            </View>
+          </Row>
+          <T v="caption" muted>
+            {skills.source === 'real_exam' ? 'Điểm thi thật' : 'Bài kiểm tra trong app'} ·{' '}
+            {new Date(skills.at).toLocaleDateString('vi-VN')}
+          </T>
+        </Card>
+      ) : (
+        <Card variant="fill" onPress={() => router.push('/test')}>
+          <T v="body">Làm bài kiểm tra Nghe · Đọc · Viết · Nói để biết band IELTS hiện tại.</T>
+        </Card>
+      )}
+
       {sessions.length ? <SectionHeader title="Buổi gần đây" /> : null}
       {sessions.slice(0, 8).map((s) => (
         <ListItem
@@ -152,7 +189,6 @@ export default function Progress() {
           right={<T v="headline">{s.overall?.toFixed(1) ?? '–'}</T>}
         />
       ))}
-      <AdBanner hidden={isPro} />
     </Screen>
   );
 }

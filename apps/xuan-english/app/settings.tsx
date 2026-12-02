@@ -21,7 +21,6 @@ import {
 import { saveProfile, serverEnabled, signOut } from '../src/api';
 import { scheduleDaily } from '../src/notify';
 import { useXuan, type Settings } from '../src/store';
-import { voiceAvailable } from '../src/voice';
 
 const HOURS = [7, 12, 18, 20, 21];
 
@@ -97,11 +96,6 @@ export default function SettingsScreen() {
         value={s.accent}
         onChange={(accent) => update({ accent })}
       />
-      {!voiceAvailable() ? (
-        <T v="caption" muted>
-          Bản này giám khảo hiện câu hỏi bằng chữ. Giọng đọc sẽ có ở bản cập nhật.
-        </T>
-      ) : null}
       <T v="caption" muted>
         Tốc độ nói
       </T>

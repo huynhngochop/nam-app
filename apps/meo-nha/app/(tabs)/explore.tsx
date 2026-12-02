@@ -17,13 +17,13 @@ import {
   useLayout,
   useTheme,
 } from '@nam/ui';
-import { getConfig, greeting, track, useOnline } from '@nam/core';
+import { greeting, track, useOnline } from '@nam/core';
 import { CATEGORIES, Tip, tipById } from '../../src/data/tips';
 import { useMeo } from '../../src/store';
 import { dailyTip, feedFor, warmSearchIndex } from '../../src/lib/search';
-import { FeedAd, TipDetail, TipRow } from '../../src/components';
+import { TipDetail, TipRow } from '../../src/components';
 
-type FeedRow = { kind: 'tip'; tip: Tip } | { kind: 'ad'; key: string };
+type FeedRow = { kind: 'tip'; tip: Tip };
 
 /** Tab Khám phá: mẹo hôm nay, danh mục, bảng tin (vẫn dùng được khi mất mạng). Tablet/máy gập mở ngang: danh sách + chi tiết cạnh nhau. */
 export default function Explore() {
@@ -42,14 +42,12 @@ export default function Explore() {
   const today = useMemo(() => dailyTip(interests), [interests, hidden]);
   const rows = useMemo<FeedRow[]>(() => {
     const src = feedFor(interests);
-    const adEvery = getConfig().adEveryN;
     const out: FeedRow[] = [];
     src.forEach((t, i) => {
       out.push({ kind: 'tip', tip: t });
-      if (online && (i + 1) % adEvery === 0) out.push({ kind: 'ad', key: `ad${i}` });
     });
     return out;
-  }, [interests, online, hidden]);
+  }, [interests, hidden]);
 
   const open = useCallback(
     (id: string) => {
@@ -106,8 +104,7 @@ export default function Explore() {
   const list = (
     <FlashList
       data={rows}
-      keyExtractor={(r) => (r.kind === 'tip' ? r.tip.id : r.key)}
-      getItemType={(r) => r.kind}
+      keyExtractor={(r) => r.tip.id}
       ListHeaderComponent={header}
       ListEmptyComponent={
         !online ? (
@@ -125,15 +122,7 @@ export default function Explore() {
           <View style={{ height: 24 }} />
         )
       }
-      renderItem={({ item }) =>
-        item.kind === 'ad' ? (
-          <View style={{ paddingVertical: 8 }}>
-            <FeedAd />
-          </View>
-        ) : (
-          <TipRow tip={item.tip} onPress={() => open(item.tip.id)} />
-        )
-      }
+      renderItem={({ item }) => <TipRow tip={item.tip} onPress={() => open(item.tip.id)} />}
       contentContainerStyle={{ paddingHorizontal: layout.gutter }}
     />
   );

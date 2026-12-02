@@ -8,11 +8,17 @@
  *   EXPO_PUBLIC_ADMOB_BANNER_ANDROID / _IOS; thiếu mã thật thì không hiện quảng cáo, không bao giờ hiện quảng cáo thử
  *   cho người dùng thật (vi phạm chính sách AdMob).
  * - Banner luôn có nhãn "Quảng cáo". Không tải được thì thu lại hẳn, không để khoảng trống.
+ * - Vị trí (quy tắc chung cho mọi app, 29/11/2026): một banner, cố định, không chèn vào giữa nội dung hay danh sách.
+ *   Có thanh menu dưới → ngay trên thanh menu (`TabBarWithAd`, tải một lần cho cả cụm tab).
+ *   Không có thanh menu dưới → dưới cùng màn hình: đặt `<AdBanner />` trong `footer` của `Screen`, sau nút chính.
  */
 import React, { useEffect, useState } from 'react';
 import { InteractionManager, Platform, View } from 'react-native';
+// expo-router dựng thanh tab bằng thư viện này (luôn có sẵn cùng expo-router)
+import { BottomTabBar, type BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import mobileAds, { AdsConsent, BannerAd, BannerAdSize, TestIds } from 'react-native-google-mobile-ads';
 import { T } from './components/base';
+import { useTheme } from './theme';
 
 const variant = process.env.EXPO_PUBLIC_APP_VARIANT ?? '';
 const isTestBuild = __DEV__ || variant === 'development' || variant === 'preview';
@@ -81,6 +87,24 @@ export function AdBanner({ hidden }: AdBannerProps) {
         onAdLoaded={() => setLoaded(true)}
         onAdFailedToLoad={() => setFailed(true)}
       />
+    </View>
+  );
+}
+
+/**
+ * Thanh tab kèm banner quảng cáo cố định ngay phía trên. Dùng trong (tabs)/_layout.tsx:
+ *   <Tabs screenOptions={opts} tabBar={(p) => <TabBarWithAd {...p} hidden={isPro} />}>
+ * Trên tablet (thanh tab dọc bên trái) không chèn banner để không che nội dung.
+ */
+export function TabBarWithAd({ hidden, ...props }: BottomTabBarProps & { hidden?: boolean }) {
+  const { c } = useTheme();
+  const route = props.state.routes[props.state.index];
+  const pos = props.descriptors[route.key]?.options.tabBarPosition;
+  if (pos === 'left' || pos === 'right') return <BottomTabBar {...props} />;
+  return (
+    <View style={{ backgroundColor: c.surface }}>
+      <AdBanner hidden={hidden} />
+      <BottomTabBar {...props} />
     </View>
   );
 }
