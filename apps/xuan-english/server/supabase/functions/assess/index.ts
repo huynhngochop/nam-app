@@ -1,11 +1,15 @@
-// POST /functions/v1/assess — bài kiểm tra đầu vào.
-//   {kind:"writing", prompt, text}  → AI chấm bài viết theo 4 tiêu chí IELTS Writing (TR, CC, LR, GRA)
+// POST /functions/v1/assess — chấm Viết, nhận xét tổng, gợi ý khi nói.
+//   {kind:"writing", prompt, text}  → AI chấm bài viết đầu vào theo 4 tiêu chí IELTS Writing (TR, CC, LR, GRA)
+//   {kind:"writing", prompt, text, task:1|2, target, data?} → bài luyện Task 1/2 đủ thời gian + bản viết lại ở band mục tiêu
+//   {kind:"hint", question, part, target} → ý để nói, câu mở đầu, câu trả lời mẫu kiểu người bản xứ ở band mục tiêu
 //   {kind:"summary", bands, overall, notes, target?} → AI viết nhận xét tổng 4 kỹ năng và 3 việc nên ưu tiên
 // Mỗi lần gọi tốn 1 lượt AI trong hạn mức ngày (cùng hạn mức với luyện nói).
 import { admin, aiErrorResponse, cors, FREE_DAILY_TURNS, json, PRO_DAILY_TURNS, requireUser } from "../_shared/http.ts";
 import { chatJSON } from "../_shared/llm.ts";
 
 const MIN_WORDS = 80;
+/** Bài luyện: chấm cả bài ngắn (người mới viết vài câu), điểm tiêu chí đầu tự hạ khi thiếu số từ. */
+const PRACTICE_MIN_WORDS = 40;
 const MAX_CHARS = 6000;
 
 const band = (x: unknown) => {
@@ -33,6 +37,22 @@ Return ONLY JSON:
 {"tr":n,"cc":n,"lr":n,"gra":n,"strengths_vi":["..."],"priorities_vi":["...","..."],"fixes":[{"wrong":"<learner's exact words>","right":"<corrected>","vi":"<Vietnamese explanation, max 20 words>"}]}
 strengths_vi: 1–2 items, priorities_vi: 2–3 items, fixes: the 3–5 most important mistakes. Vietnamese texts short and concrete about this essay.`;
 
+const practiceSystem = (task: 1 | 2, target: number) => `You are a certified IELTS Writing examiner. Score this full Task ${task} answer with the public IELTS Writing band descriptors:
+${task === 1 ? "Task Achievement" : "Task Response"} (tr), Coherence and Cohesion (cc), Lexical Resource (lr), Grammatical Range and Accuracy (gra).
+${task === 1 ? "Task 1 needs at least 150 words, a clear overview and accurate data comparisons." : "Task 2 needs at least 250 words, a clear position, developed and supported ideas."}
+Under the minimum word count, the first criterion drops by up to 1 band. Bands in 0.5 steps, full range 1–9. Be calibrated.
+Also rewrite the learner's answer at band ${target.toFixed(1)}: keep their ideas, structure and paragraphs, only upgrade language, accuracy and cohesion. Natural, not over-decorated.
+Return ONLY JSON:
+{"tr":n,"cc":n,"lr":n,"gra":n,"strengths_vi":["..."],"priorities_vi":["...","...","..."],"fixes":[{"wrong":"<learner's exact words>","right":"<corrected>","vi":"<Vietnamese explanation, max 20 words>"}],"rewrite":"<full rewritten answer>"}
+priorities_vi: exactly the 3 most useful things to reach the next half band, each starting with the criterion in brackets, e.g. "(GRA) ...". fixes: 3–5 most important mistakes.`;
+
+const HINT_SYSTEM = (part: number, target: number) => `You help a Vietnamese learner who is stuck on an IELTS Speaking Part ${part} question.
+Write a natural answer like an educated native speaker at band ${target.toFixed(1)}: relaxed spoken English, contractions, 1 concrete personal detail, no memorised-sounding idioms.
+Length: Part 1 = 2–3 sentences; Part 2 = 6–8 sentences; Part 3 = 3–4 sentences with a reason and an example.
+Return ONLY JSON:
+{"ideas_vi":["<3 short idea bullets in Vietnamese, max 12 words>"],"opener":"<first words to start the answer, ending with …>","sample":"<the answer>","phrases":[{"en":"<useful phrase used in the sample>","vi":"<Vietnamese meaning>"}]}
+phrases: 3–4 items that appear exactly in the sample.`;
+
 const SUMMARY_SYSTEM = `You are an IELTS teacher for Vietnamese learners. You receive estimated bands for Listening (L), Reading (R), Writing (W), Speaking (S) from a placement test, plus notes.
 Write in Vietnamese, friendly and concrete. Return ONLY JSON:
 {"summary_vi":"<2-3 sentences: overall level in plain words, strongest and weakest skill>","priorities_vi":["<3 concrete things to focus on first, max 20 words each>"]}
@@ -45,7 +65,11 @@ Deno.serve(async (req) => {
   if (user instanceof Response) return user;
   const body = await req.json().catch(() => ({})) as Record<string, unknown>;
   const kind = body.kind;
-  if (kind !== "writing" && kind !== "summary") return json({ error: "bad kind" }, 400);
+  if (kind !== "writing" && kind !== "summary" && kind !== "hint") return json({ error: "bad kind" }, 400);
+  const task = body.task === 1 || body.task === 2 ? body.task : null;
+  const target = band(body.target) ?? 7;
+  const question = clip(body.question, 400);
+  if (kind === "hint" && !question) return json({ error: "question required" }, 400);
 
   // kiểm tra đầu vào trước khi tốn lượt
   const prompt = clip(body.prompt, 600);
@@ -53,8 +77,9 @@ Deno.serve(async (req) => {
   if (kind === "writing") {
     const words = text ? text.split(/\s+/).length : 0;
     if (!prompt) return json({ error: "prompt required" }, 400);
-    if (words < MIN_WORDS) {
-      return json({ error: "too_short", message_vi: `Bài cần ít nhất ${MIN_WORDS} từ để chấm (hiện ${words} từ).` }, 422);
+    const min = task ? PRACTICE_MIN_WORDS : MIN_WORDS;
+    if (words < min) {
+      return json({ error: "too_short", message_vi: `Bài cần ít nhất ${min} từ để chấm (hiện ${words} từ).` }, 422);
     }
   }
 
@@ -67,9 +92,10 @@ Deno.serve(async (req) => {
   if (kind === "writing") {
     let raw: string;
     try {
+      const data = clip(body.data, 800);
       raw = (await chatJSON([
-        { role: "system", content: WRITING_SYSTEM },
-        { role: "user", content: `Question: ${prompt}\n\nEssay:\n${text}` },
+        { role: "system", content: task ? practiceSystem(task, target) : WRITING_SYSTEM },
+        { role: "user", content: `Question: ${prompt}${data ? `\nData: ${data}` : ""}\n\nAnswer:\n${text}` },
       ], "grade")).text;
     } catch (e) {
       return aiErrorResponse(e);
@@ -87,9 +113,31 @@ Deno.serve(async (req) => {
       strengths_vi: list(j.strengths_vi, 2),
       priorities_vi: list(j.priorities_vi, 3),
       fixes,
+      ...(task ? { rewrite: clip(j.rewrite, MAX_CHARS) } : {}),
     };
     await admin.from("writing_attempts").insert({ user_id: user.id, prompt, body: text, scores });
     return json(scores);
+  }
+
+  if (kind === "hint") {
+    const part = body.part === 2 || body.part === 3 ? body.part : 1;
+    let raw: string;
+    try {
+      raw = (await chatJSON([
+        { role: "system", content: HINT_SYSTEM(part, target) },
+        { role: "user", content: question },
+      ], "chat")).text;
+    } catch (e) {
+      return aiErrorResponse(e);
+    }
+    const j = parse(raw);
+    const sample = clip(j.sample, 1500);
+    if (!sample) return json({ error: "hint_failed" }, 502);
+    const phrases = (Array.isArray(j.phrases) ? j.phrases : [])
+      .map((p: Record<string, unknown>) => ({ en: clip(p?.en, 80), vi: clip(p?.vi, 80) }))
+      .filter((p) => p.en && sample.toLowerCase().includes(p.en.toLowerCase()))
+      .slice(0, 4);
+    return json({ ideas_vi: list(j.ideas_vi, 3, 80), opener: clip(j.opener, 120), sample, phrases });
   }
 
   // summary

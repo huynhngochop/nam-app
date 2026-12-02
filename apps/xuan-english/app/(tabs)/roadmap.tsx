@@ -3,8 +3,11 @@ import { View } from 'react-native';
 import { router } from 'expo-router';
 import { dateKey } from '@nam/core';
 import { AppBar, Badge, Button, Card, EmptyState, IconButton, ProgressBar, Row, Screen, T, useTheme } from '@nam/ui';
-import { CRITERIA, CRITERION_VI, phaseOf, weekIndexOf } from '../../src/plan';
+import { CRITERIA, CRITERION_VI, overallOf, phaseOf, weekIndexOf } from '../../src/plan';
 import { useXuan } from '../../src/store';
+import { allocate4, fillBands, levelOf, skillsInPlan } from '../../src/plan4';
+import { SKILLS, SKILL_VI } from '../../src/assessment';
+import { writingRequired } from '../../src/writing';
 
 /** 2 · Lộ trình cá nhân hoá: band dự kiến theo tuần, phân bổ thời gian, 4 giai đoạn. */
 export default function Roadmap() {
@@ -74,7 +77,9 @@ export default function Roadmap() {
         </Row>
       </Card>
 
-      <T v="headline">Phân bổ thời gian theo điểm yếu</T>
+      <SkillPlan />
+
+      <T v="headline">Trong phần Nói: chia theo tiêu chí yếu</T>
       <View style={{ flexDirection: 'row', height: 12, borderRadius: 6, overflow: 'hidden' }}>
         {CRITERIA.map((k, n) => (
           <View key={k} style={{ flex: plan.allocation[k], backgroundColor: colors[n] }} />
@@ -118,5 +123,70 @@ export default function Roadmap() {
       })}
       <Button title="Bắt đầu bài hôm nay" onPress={() => router.navigate('/(tabs)/today')} />
     </Screen>
+  );
+}
+
+/** 18 · Lộ trình 4 kỹ năng: hiện tại → mục tiêu từng kỹ năng, cách chia phút mỗi ngày, quy tắc Viết từ 5.0. */
+function SkillPlan() {
+  const { c } = useTheme();
+  const goal = useXuan((s) => s.goal);
+  const skills = useXuan((s) => s.skills);
+  const bands = useXuan((s) => s.bands);
+  if (!goal) return null;
+  const known = skills?.bands ?? {};
+  const level = levelOf(known, overallOf(bands));
+  const b = fillBands(known, level);
+  const inPlan = skillsInPlan(level);
+  const alloc = allocate4(b, goal.target, inPlan);
+  const base = Math.min(15, Math.max(8, Math.round(goal.minutesPerDay * 0.25)));
+  const rest = goal.minutesPerDay - base;
+  const lo = 3;
+  const span = Math.max(1, 9 - lo);
+  return (
+    <Card>
+      <T v="headline">Hiện tại → mục tiêu từng kỹ năng</T>
+      {SKILLS.map((k) => {
+        const opt = !inPlan.includes(k);
+        return (
+          <Row key={k} gap={10}>
+            <T v="body" weight="semibold" style={{ width: 44 }} color={opt ? c.inkMuted : undefined}>
+              {SKILL_VI[k]}
+            </T>
+            <View style={{ flex: 1, height: 10, borderRadius: 5, backgroundColor: c.surface2 }}>
+              <View
+                style={{
+                  width: `${Math.max(4, ((b[k] - lo) / span) * 100)}%`,
+                  height: 10,
+                  borderRadius: 5,
+                  backgroundColor: opt ? c.line : c.a,
+                }}
+              />
+              <View
+                style={{
+                  position: 'absolute',
+                  left: `${((goal.target - lo) / span) * 100}%`,
+                  top: -3,
+                  width: 2,
+                  height: 16,
+                  backgroundColor: c.ink,
+                }}
+              />
+            </View>
+            <T v="caption" muted style={{ width: 70, textAlign: 'right' }}>
+              {b[k].toFixed(1)} → {goal.target.toFixed(1)}
+            </T>
+          </Row>
+        );
+      })}
+      <T v="caption" weight="semibold">
+        Mỗi ngày {goal.minutesPerDay} phút: Từ vựng + Ngữ pháp {base}'
+        {inPlan.map((k) => ` · ${SKILL_VI[k]} ~${Math.round(rest * (alloc[k] ?? 0))}'`).join('')}
+      </T>
+      <T v="caption" muted>
+        {writingRequired(level)
+          ? 'Kỹ năng thiếu nhiều nhận nhiều giờ hơn, không kỹ năng nào dưới 15%. Ngày 7 mỗi tuần thi thử một phần.'
+          : 'Viết vào giáo án hằng ngày từ band 5.0. Dưới 5.0, Viết là tùy chọn, giờ đó dồn cho Từ vựng và Ngữ pháp.'}
+      </T>
+    </Card>
   );
 }

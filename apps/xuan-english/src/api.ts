@@ -251,13 +251,33 @@ export type WritingScores = {
   strengths_vi: string[];
   priorities_vi: string[];
   fixes: WritingFix[];
+  /** Bài của người học viết lại ở band mục tiêu, giữ nguyên ý (chỉ có ở phần luyện Viết). */
+  rewrite?: string;
 };
-/** AI chấm bài viết Task 2 rút gọn theo 4 tiêu chí của IELTS Writing (1 lượt AI). */
-export function assessWriting(prompt: string, text: string) {
+/**
+ * AI chấm bài viết theo 4 tiêu chí của IELTS Writing (1 lượt AI).
+ * Không có `opts`: bài viết rút gọn của bài kiểm tra đầu vào. Có `opts`: bài luyện Task 1/Task 2 đủ thời gian,
+ * kèm bản viết lại ở band mục tiêu.
+ */
+export function assessWriting(prompt: string, text: string, opts?: { task: 1 | 2; target: number; data?: string }) {
   return call<WritingScores>('/functions/v1/assess', {
-    body: JSON.stringify({ kind: 'writing', prompt, text }),
+    body: JSON.stringify({ kind: 'writing', prompt, text, ...(opts ?? {}) }),
     json: true,
-    timeoutMs: 60_000,
+    timeoutMs: 90_000,
+  });
+}
+export type HintResult = {
+  ideas_vi: string[];
+  opener: string;
+  sample: string;
+  phrases: { en: string; vi: string }[];
+};
+/** AI viết gợi ý trả lời cho đúng câu hỏi nói: ý, câu mở đầu, câu mẫu ở band mục tiêu (1 lượt AI). */
+export function fetchHint(question: string, part: 1 | 2 | 3, target: number) {
+  return call<HintResult>('/functions/v1/assess', {
+    body: JSON.stringify({ kind: 'hint', question, part, target }),
+    json: true,
+    timeoutMs: 20_000,
   });
 }
 export type SummaryResult = { summary_vi: string; priorities_vi: string[] };

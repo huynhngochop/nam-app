@@ -11,10 +11,12 @@ export type Skill = 'L' | 'R' | 'W' | 'S';
 export const SKILLS: Skill[] = ['L', 'R', 'W', 'S'];
 export const SKILL_VI: Record<Skill, string> = { L: 'Nghe', R: 'Đọc', W: 'Viết', S: 'Nói' };
 
-export type Question =
+/** `explain`: giải thích đáp án (tiếng Việt), hiện sau khi chấm ở phần luyện tập. */
+export type Question = { explain?: string } & (
   | { id: string; kind: 'gap'; prompt: string; accept: string[] }
   | { id: string; kind: 'mcq'; prompt: string; options: string[]; answer: number }
-  | { id: string; kind: 'tfng'; prompt: string; answer: 'T' | 'F' | 'NG' };
+  | { id: string; kind: 'tfng'; prompt: string; answer: 'T' | 'F' | 'NG' }
+);
 
 export type Level = 'easy' | 'mid' | 'hard';
 export const LEVEL_VI: Record<Level, string> = { easy: 'Dễ', mid: 'Vừa', hard: 'Khó' };

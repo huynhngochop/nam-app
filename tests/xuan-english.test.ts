@@ -1,6 +1,20 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  allocate4,
+  dailyLesson4,
+  levelOf,
+  progress4,
+  skillsInPlan,
+  weekSlots,
+  MIN_SHARE,
+} from '../apps/xuan-english/src/plan4';
+import { buildQueue, review, vocabStats, wordById, allDecks, INTERVALS } from '../apps/xuan-english/src/vocab';
+import { GRAMMAR, recommendGrammar } from '../apps/xuan-english/src/grammar';
+import { listenSets, readSets, nextSet, weakestType, scoreSet } from '../apps/xuan-english/src/practice';
+import { currentStep, nextTask, writingRequired } from '../apps/xuan-english/src/writing';
+import { hintDelay, localHint, questionKind } from '../apps/xuan-english/src/hints';
+import {
   adjust,
   allocate,
   bandLabel,
@@ -309,4 +323,136 @@ test('band tổng IELTS: trung bình 4 kỹ năng, .25 làm tròn lên .5, .75 l
   assert.equal(overallIelts({ L: 6, R: 6 }), null);
   assert.equal(weakestSkill({ L: 6, R: 7, W: 5.5 }), 'W');
   assert.equal(weakestSkill({}), null);
+});
+
+/* ───────────── Học đủ 4 kỹ năng (02/12/2026) ───────────── */
+const day4 = (over: Partial<Parameters<typeof dailyLesson4>[0]> = {}) =>
+  dailyLesson4({
+    dayIndex: 0,
+    minutes: 50,
+    target: 7,
+    known: { L: 6.5, R: 6, W: 5.5, S: 6 },
+    speakingOverall: 6,
+    speakPart: 1,
+    vocabDue: 20,
+    grammar: { id: 'relative', title: 'Mệnh đề quan hệ rút gọn', fromErrors: 4 },
+    newErrors: 0,
+    dueRecalls: 0,
+    ...over,
+  });
+
+test('Viết bắt buộc từ 5.0, dưới 5.0 là tùy chọn', () => {
+  assert.equal(writingRequired(5), true);
+  assert.equal(writingRequired(4.5), false);
+  assert.deepEqual(skillsInPlan(4.5), ['L', 'R', 'S']);
+  const low = day4({ known: { L: 4.5, R: 4.5, W: 4, S: 4.5 }, target: 5.5 });
+  const opt = low.filter((x) => x.optional);
+  assert.equal(opt.length, 1);
+  assert.equal(opt[0].kind, 'write');
+  assert.ok(!low.some((x) => x.kind === 'write' && !x.optional));
+  // việc tùy chọn không tính vào tiến độ
+  assert.equal(progress4(low, ['write-opt']).done, 0);
+  // từ 5.0 không còn việc tùy chọn
+  assert.ok(!day4().some((x) => x.optional));
+});
+
+test('Chia giờ 4 kỹ năng: thiếu nhiều nhận nhiều, không dưới 15%, tổng = 1', () => {
+  const a = allocate4({ L: 7.5, R: 6, W: 5, S: 6 }, 7, ['L', 'R', 'W', 'S']);
+  assert.ok(a.W! > a.R! && a.R! > a.L! - 1e-9);
+  for (const v of Object.values(a)) assert.ok(v! >= MIN_SHARE - 0.011);
+  const sum = Object.values(a).reduce((x, y) => x + y!, 0);
+  assert.ok(Math.abs(sum - 1) < 0.03);
+  // lịch tuần: kỹ năng yếu nhất có nhiều lượt nhất, mọi kỹ năng đều có lượt
+  const slots = weekSlots(a);
+  const cnt = (k: string) => slots.filter((s) => s === k).length;
+  assert.equal(slots.length, 12);
+  assert.ok(cnt('W') >= cnt('L'));
+  for (const k of ['L', 'R', 'W', 'S']) assert.ok(cnt(k) >= 1, k);
+});
+
+test('Giáo án ngày: có nền tảng, đủ phút, ngày 7 thi thử xoay vòng', () => {
+  for (let d = 0; d < 14; d++) {
+    const it = day4({ dayIndex: d });
+    assert.ok(it.some((x) => x.kind === 'vocab') && it.some((x) => x.kind === 'grammar'));
+    const mins = it.filter((x) => !x.optional).reduce((a, x) => a + x.minutes, 0);
+    assert.equal(mins, 50, `ngày ${d}`);
+    if (d % 7 === 6) assert.ok(it.some((x) => x.kind === 'mock'));
+  }
+  assert.notEqual(
+    day4({ dayIndex: 6 }).find((x) => x.kind === 'mock')?.skill,
+    day4({ dayIndex: 13 }).find((x) => x.kind === 'mock')?.skill,
+  );
+  assert.equal(levelOf({ L: 6.5, R: 6, W: 5.5, S: 6 }, 5), 6);
+  assert.equal(levelOf({}, 5.5), 5.5);
+});
+
+test('Thẻ từ: ôn ngắt quãng 1-3-7-14-30, quên thì ôn lại ngay', () => {
+  assert.deepEqual(INTERVALS, [0, 1, 3, 7, 14, 30]);
+  let s = review(undefined, 'good', 0);
+  assert.equal(s.box, 1);
+  s = review(s, 'good', 0);
+  assert.equal(s.due, 3 * 86_400_000);
+  const forgot = review(s, 'again', 0);
+  assert.equal(forgot.box, 0);
+  assert.equal(forgot.lapses, 1);
+  assert.ok(forgot.due < 3_600_000);
+  const q = buildQueue(
+    { [allDecks()[0].words[0].id]: { box: 1, due: 0, seen: 1, lapses: 0 } },
+    { band: 6, newCount: 5, now: 10 },
+  );
+  assert.equal(q.length, 6);
+  assert.equal(q[0], allDecks()[0].words[0].id);
+  assert.equal(new Set(q).size, q.length);
+  assert.equal(vocabStats({ a: { box: 4, due: 0, seen: 3, lapses: 0 } }, 1).mastered, 1);
+  for (const d of allDecks()) for (const w of d.words) assert.ok(w.word && w.vi && w.example, w.id);
+  assert.ok(wordById(allDecks()[1].words[0].id));
+});
+
+test('Ngữ pháp: chọn bài theo lỗi thật, đáp án hợp lệ', () => {
+  for (const g of GRAMMAR)
+    for (const q of g.quiz) assert.ok(q.answer >= 0 && q.answer < q.options.length && q.why, `${g.id}: ${q.q}`);
+  const errs = [
+    { code: 'VN-07', status: 'repairing' as const, occurrences: 3 },
+    { code: 'VN-01', status: 'repairing' as const, occurrences: 1 },
+    { code: 'VN-04', status: 'closed' as const, occurrences: 9 },
+  ];
+  const r = recommendGrammar(errs, {}, 6);
+  assert.equal(r.lesson.id, 'presperf');
+  assert.equal(r.fromErrors, 3);
+  assert.equal(recommendGrammar([], {}, 4.5).lesson.band <= 5.5, true);
+});
+
+test('Nghe/Đọc: bài luyện có giải thích, gợi ý dạng câu yếu', () => {
+  for (const s of [...listenSets(), ...readSets()]) assert.ok(s.questions.length > 0, s.id);
+  const own = [...listenSets(), ...readSets()].filter((s) => s.id.startsWith('lp-') || s.id.startsWith('rp-'));
+  for (const s of own) for (const q of s.questions) assert.ok(q.explain, q.id);
+  const logs = [
+    { set: 'rp-bees', skill: 'R' as const, type: 'tfng' as const, correct: 2, total: 5, at: 1 },
+    { set: 'rt-r2', skill: 'R' as const, type: 'mcq' as const, correct: 4, total: 4, at: 2 },
+  ];
+  assert.equal(weakestType(logs, 'R'), 'tfng');
+  assert.equal(nextSet(readSets(), logs, 'tfng').type, 'tfng');
+  const bees = readSets().find((s) => s.id === 'rp-bees')!;
+  assert.equal(scoreSet(bees.questions, { rpb1: 'T', rpb2: 'NG' }).correct, 2);
+});
+
+test('Viết: bước đoạn văn, đề kế tiếp không lặp', () => {
+  assert.equal(currentStep('', 2), 0);
+  assert.equal(currentStep('Intro here.\n\nBody one', 2), 1);
+  const a = nextTask([]);
+  const b = nextTask([a.id]);
+  assert.notEqual(a.id, b.id);
+});
+
+test('Gợi ý nói: dạng câu hỏi, chờ 15 giây rồi chậm dần', () => {
+  assert.equal(hintDelay(0), 15);
+  assert.equal(hintDelay(3), 20);
+  assert.equal(hintDelay(6), 30);
+  assert.equal(questionKind('Do you like music?'), 'like');
+  assert.equal(questionKind('Why did you choose that field?'), 'why');
+  assert.equal(questionKind('Has your hometown changed much in recent years?'), 'change');
+  assert.equal(questionKind('Do you think online courses will replace schools?'), 'opinion');
+  const h = localHint('What is the most difficult part of it?');
+  assert.equal(h.ideas.length, 3);
+  assert.ok(h.sample.length > 40 && !h.ai);
 });

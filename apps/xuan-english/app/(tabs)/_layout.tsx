@@ -17,8 +17,8 @@ export default function TabsLayout() {
         options={{ title: 'Lộ trình', tabBarIcon: ({ color }) => <Icon name="map" color={color} size={22} /> }}
       />
       <Tabs.Screen
-        name="practice"
-        options={{ title: 'Luyện nói', tabBarIcon: ({ color }) => <Icon name="mic" color={color} size={22} /> }}
+        name="learn"
+        options={{ title: 'Học', tabBarIcon: ({ color }) => <Icon name="book-open" color={color} size={22} /> }}
       />
       <Tabs.Screen
         name="notebook"
