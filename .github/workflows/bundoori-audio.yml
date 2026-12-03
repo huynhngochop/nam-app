@@ -1,0 +1,40 @@
+# Bundoori: tạo giọng đọc mẫu (Google Chirp 3 HD) cho câu, từ, kana, văn mẫu và tải lên Supabase Storage (nam-cloud).
+# Chỉ tạo mục mới hoặc đã sửa (so manifest). Thiếu secret thì bỏ qua, không đỏ.
+# Cần: secrets.GOOGLE_TTS_API_KEY, secrets.NAM_CLOUD_SERVICE_KEY; bucket public "bundoori-audio" trên nam-cloud.
+name: Bundoori audio
+
+on:
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: 'Số mục tối đa lần này (để trống = tất cả mục cần tạo)'
+        required: false
+        default: '20'
+  push:
+    branches: [main]
+    paths:
+      - 'apps/bundoori/src/content/**'
+      - 'apps/bundoori/src/kana.ts'
+      - 'apps/bundoori/scripts/tts.ts'
+
+concurrency:
+  group: bundoori-audio
+  cancel-in-progress: false
+
+jobs:
+  tts:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      GOOGLE_TTS_API_KEY: ${{ secrets.GOOGLE_TTS_API_KEY }}
+      NAM_CLOUD_URL: ${{ vars.NAM_CLOUD_URL || 'https://zmyniorgbzpconhyxhtu.supabase.co' }}
+      NAM_CLOUD_SERVICE_KEY: ${{ secrets.NAM_CLOUD_SERVICE_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Liệt kê mục cần tạo
+        run: npx --yes tsx@4 apps/bundoori/scripts/tts.ts --dry
+      - name: Tạo giọng và tải lên
+        run: npx --yes tsx@4 apps/bundoori/scripts/tts.ts --limit "${{ inputs.limit || '100000' }}"

@@ -1,6 +1,6 @@
 /** Sinh từ design system "Năm App" (tokens.json). Đổi màu ở đây, không viết cứng trong màn hình. */
 export type SchemeName = 'light' | 'dark';
-export type AppId = 'meo' | 'nhip' | 'sansang' | 'hen' | 'vi' | 'xuan';
+export type AppId = 'meo' | 'nhip' | 'sansang' | 'hen' | 'vi' | 'xuan' | 'bundoori';
 
 const base = {
   light: {
@@ -44,6 +44,11 @@ const accents: Record<AppId, Record<SchemeName, { a: string; a2: string; at: str
   xuan: {
     light: { a: '#3043b8', a2: '#b87300', at: '#eef1fd' },
     dark: { a: '#9aaaf7', a2: '#f5b648', at: '#1c2440' },
+  },
+  // Bundoori (học tiếng Nhật): đỏ son + chàm, nền giấy washi.
+  bundoori: {
+    light: { a: '#b8382a', a2: '#2d4a7a', at: '#fbe9e5' },
+    dark: { a: '#f08a78', a2: '#9db6e3', at: '#3a1d19' },
   },
 };
 
