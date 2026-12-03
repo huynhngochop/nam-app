@@ -25,7 +25,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        app: [vi-gon, hen-dep, nhip, meo-nha, xuan-english]
+        app: [vi-gon, hen-dep, nhip, meo-nha, xuan-english, bundoori]
     env:
       A: node .github/scripts/annotate.mjs
       EXPO_PUBLIC_APP_VARIANT: preview

@@ -1,0 +1,65 @@
+{
+  "expo": {
+    "name": "Bundoori",
+    "slug": "bundoori",
+    "scheme": "bundoori",
+    "version": "1.0.0",
+    "orientation": "default",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "vn.namapp.bundoori",
+      "infoPlist": {
+        "NSMicrophoneUsageDescription": "Bundoori cần micro để ghi giọng bạn đọc theo câu mẫu và so với giọng mẫu."
+      }
+    },
+    "android": {
+      "package": "vn.namapp.bundoori",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#b8382a"
+      },
+      "permissions": ["android.permission.RECORD_AUDIO"],
+      "edgeToEdgeEnabled": true,
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "output": "single",
+      "bundler": "metro"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-sqlite",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#fbf8f3",
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 160,
+          "dark": {
+            "backgroundColor": "#141311"
+          }
+        }
+      ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Bundoori cần micro để ghi giọng bạn đọc theo câu mẫu và so với giọng mẫu."
+        }
+      ],
+      "../../packages/core/plugins/with-android-release"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  },
+  "react-native-google-mobile-ads": {
+    "android_app_id": "ca-app-pub-3940256099942544~3347511713",
+    "ios_app_id": "ca-app-pub-3940256099942544~1458002511",
+    "delay_app_measurement_init": true,
+    "user_tracking_usage_description": "Cho phép để quảng cáo phù hợp hơn với bạn. Bạn vẫn dùng app đầy đủ nếu không cho phép.",
+    "sk_ad_network_items": ["cstr6suwn9.skadnetwork"]
+  }
+}
