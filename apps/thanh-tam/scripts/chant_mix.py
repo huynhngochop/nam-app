@@ -161,6 +161,40 @@ def _shift(np, x, semitones):
     return y * (px / py) if py > 1.5 * px + 1e-3 else y
 
 
+def _sing(np, x, glide_st=0.0, vib_st=0.0, vib_hz=5.2, seed=0):
+    """Chữ ngân cuối câu như sư thầy tụng: giữ giọng một lúc rồi hạ dần `glide_st` nửa cung (âm < 0 là hạ),
+    rung nhẹ `vib_st` nửa cung khi ngân. Đọc mẫu với tốc độ đổi dần (đổi cao độ và độ dài cùng lúc, như hát chậm
+    lại); độ dài sau đó do bộ co giãn giữ cao độ đưa về đúng số nhịp, nên đường giai điệu vẫn còn."""
+    if len(x) < RATE // 10 or (not glide_st and not vib_st):
+        return x
+    n = len(x)
+    rng = np.random.default_rng(seed)
+    ph = rng.uniform(0, 2 * np.pi)
+    # Hạ giọng thì đọc chậm hơn nên chữ ra dài hơn; độ dài ra phụ thuộc đường giai điệu, tính lại vài lần cho khớp
+    # để giọng hạ đủ `glide_st` đúng ở cuối chữ.
+    est = n
+    for _ in range(4):
+        u = np.arange(est) / est
+        # Giữ 40 % đầu, hạ dần theo nửa chu kỳ cos tới cuối; rung tăng dần từ 30 %.
+        g = glide_st * (0.5 - 0.5 * np.cos(np.pi * np.clip((u - 0.4) / 0.6, 0, 1)))
+        v = vib_st * np.clip((u - 0.3) / 0.3, 0, 1) * np.sin(2 * np.pi * vib_hz * np.arange(est) / RATE + ph)
+        step = 2 ** ((g + v) / 12)
+        pos = np.concatenate([[0.0], np.cumsum(step)[:-1]])
+        got = int(np.searchsorted(pos, n - 1))
+        if got < est:
+            pos = pos[:got]
+            if est - got < RATE // 200:
+                break
+            est = got
+        else:  # chưa đọc hết chữ: kéo dài thêm
+            est = int(est + (n - 1 - pos[-1]) / step[-1]) + 2
+    pos = pos[pos < n - 1]
+    i = pos.astype(np.int64)
+    f = (pos - i).astype(np.float32)
+    y = x[i] * (1 - f) + x[i + 1] * f
+    return y.astype(np.float32)
+
+
 def _fade(np, x, ms_in=6, ms_out=25):
     x = x.copy()
     a, b = min(len(x), RATE * ms_in // 1000), min(len(x), RATE * ms_out // 1000)
@@ -288,13 +322,33 @@ def render(np, lines, style, seed=7):
         if style.get('legato'):
             # Liền hơi (bản mẫu Chú Đại Bi): giữ nguyên cả câu như người tụng, chỉ co giãn đều cho vừa số nhịp,
             # mõ gõ đều theo nhịp. Không cắt từng chữ nên không bị giật, giọng giữ được lên xuống tự nhiên.
-            y = _trim(np, seg)
-            beats_n = max(1, n + hold - 1)
-            want = beats_n * B * style['fill']
-            if len(y):
+            # Có `glide_st`/`vibrato_st` (tụng ngân, 08/12/2026): tách chữ cuối câu ra ngân đủ `hold` nhịp, hạ giọng
+            # và rung nhẹ như sư thầy; phần đầu câu vẫn liền hơi.
+            sing = bool(style.get('glide_st') or style.get('vibrato_st'))
+            body, tail = seg, None
+            if sing:
+                pieces = split_syllables(np, seg, n, onsets)
+                body = np.concatenate(pieces[:-1]) if n > 1 else seg[:0]
+                tail = _trim(np, pieces[-1])
+            y = _trim(np, body)
+            body_beats = max(0, n - 1) if sing else max(1, n + hold - 1)
+            beats_n = body_beats
+            if len(y) and body_beats:
+                want = body_beats * B * style['fill']
                 speed = min(max(len(y) / want, style['min_speed']), style['max_speed'])
-                y = _fade(np, _stretch(np, y, speed), 10, 60)
+                y = _stretch(np, y, speed)
                 beats_n = max(beats_n, math.ceil(len(y) / B - 0.05))
+            if sing:
+                y = np.pad(y, (0, max(0, beats_n * B - len(y))))
+                if len(tail):
+                    z = _sing(np, tail, style.get('glide_st', 0.0), style.get('vibrato_st', 0.0), seed=li)
+                    want = hold * B * style.get('hold_fill', 0.96)
+                    speed = min(max(len(z) / want, style.get('hold_min_speed', 0.35)), style['max_speed'])
+                    z = _fade(np, _stretch(np, z, speed), 10, 160)
+                    y = np.concatenate([y, z])
+                beats_n = max(beats_n + hold, math.ceil(len(y) / B - 0.05))
+            if len(y):
+                y = _fade(np, y, 10, 60)
             voice_parts.append((t + int(RATE * 0.012), y))
             for k in range(beats_n):
                 vel = (1.0 if k == 0 else 0.86) * rng.uniform(0.94, 1.0)
@@ -368,6 +422,18 @@ def _fake_line(np, rng, n, syl_ms, hold_ms=0):
     return x, on
 
 
+def _pitch(np, x):
+    """Cao độ (Hz) của một đoạn bằng tự tương quan, đủ cho kiểm thử với tông sin."""
+    x = x - x.mean()
+    c = np.fft.irfft(np.abs(np.fft.rfft(x, 2 * len(x))) ** 2)[: len(x)]
+    lo, hi = RATE // 400, RATE // 60
+    k = lo + int(np.argmax(c[lo:hi]))
+    if 0 < k < len(c) - 1:  # nội suy parabol quanh đỉnh
+        a, b, d = c[k - 1], c[k], c[k + 1]
+        k = k + 0.5 * (a - d) / (a - 2 * b + d)
+    return RATE / k
+
+
 def selftest():
     import numpy as np
 
@@ -410,6 +476,24 @@ def selftest():
     # Kiểu liền hơi (legato) cũng phải giữ đủ giọng và đúng số nhịp mõ cho mỗi chữ.
     lg, _, lg_beats, _ = render(np, lines, dict(s, legato=True))
     assert len(lg_beats) == len(beats) and np.abs(lg).max() > 0.5, len(lg_beats)
+    # Tụng ngân (08/12/2026, chủ app: "tụng ngân, hơi giống hát như sư thầy"): chữ cuối hạ giọng đúng glide_st.
+    tone = (0.5 * np.sin(2 * np.pi * 160 * np.arange(RATE) / RATE)).astype(np.float32)
+    sung = _sing(np, tone, glide_st=-2.0, vib_st=0.0)
+    head, end = _pitch(np, sung[: RATE // 5]), _pitch(np, sung[-RATE // 5:])
+    assert abs(head - 160) < 3 and abs(12 * math.log2(end / head) + 2.0) < 0.35, (head, end)
+    assert len(sung) > len(tone)  # hạ giọng thì chữ dài ra (ngân)
+    vib = _sing(np, tone, glide_st=0.0, vib_st=0.4)
+    assert abs(_pitch(np, vib) - 160) < 3 and abs(len(vib) - len(tone)) < RATE // 50
+    # Kiểu ngân: vẫn mỗi chữ một nhịp mõ, chữ cuối câu chiếm đủ `hold` nhịp và có giọng tới gần hết chỗ ngân.
+    sg = dict(s, legato=True, hold=3, glide_st=-2.0, vibrato_st=0.3)
+    sm, sc, sb, _ = render(np, lines, dict(sg, mo_level=0.0, bell_level=0.0, wet=0.0))
+    assert len(sb) == len(beats), len(sb)
+    Bs = int(RATE * 60 / sg['bpm'])
+    for ci, (st_ms, dur_ms) in sc.items():
+        assert dur_ms >= (7 - 1 + 3) * Bs * 1000 / RATE - 2, (ci, dur_ms)
+        a = int((st_ms + dur_ms) * RATE / 1000) - Bs  # nhịp ngân cuối cùng
+        e_tail = np.sqrt((sm[a: a + Bs // 2] ** 2).mean())
+        assert e_tail > 0.02, (ci, float(e_tail))
     print(f'chant_mix selftest ok: {len(beats)} chữ, nhịp {B:.0f} ms, bài {ms / 1000:.1f} giây, '
           f'giọng/chuông mõ {20 * np.log10(v_rms / max(p_rms, 1e-9)):+.1f} dB')
 
