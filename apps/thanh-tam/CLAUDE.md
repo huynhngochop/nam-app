@@ -83,12 +83,9 @@ Khung hình giật trên emulator dùng đồ họa phần mềm nên chưa kế
   thì màn tụng không gõ mõ, thỉnh chuông thêm. Toàn bộ 54 đoạn kinh được đọc lại theo kiểu mới. Nghe thử: Releases `thanh-tam-kinh-thu`
   (workflow `thanh-tam-kinh-thu.yml`, 3 giờ một lần). Giá: không thêm thư viện; bản cài thêm ≈ 40 % dung lượng mỗi bài kinh đóng sẵn.
   Thử tay: nghe trên loa điện thoại, so với video mẫu; chỉnh nhịp / chỗ chuông chỉ cần sửa `chant-style.json`.
-- **Tụng ngân, hơi giống hát (08/12/2026, góp ý chủ app: "thêm chuông mõ, tụng ngân và hơi giống hát như sư thầy tụng"):**
-  mọi bài kinh tụng liền hơi (`legato`), chữ cuối câu tách ra ngân đủ `hold` = 3 nhịp, giữ giọng rồi hạ `glide_st` = −1,8
-  nửa cung và rung nhẹ `vibrato_st` = 0,25 nửa cung (`_sing` trong `chant_mix.py`, có selftest đo cao độ). Lời dặn Gemini
-  (voice-tts bản 14) đổi từ "không hát, không ngân" sang tụng ngân nga có giai điệu, chữ cuối dòng ngân 1–2 giây rồi xuống
-  giọng; `too_long` nới lên 2 giây/chữ. Về kiểu cũ: đặt `glide_st`, `vibrato_st` = 0. Giá: không thêm thư viện; bài kinh dài
-  thêm khoảng 1 nhịp mỗi câu (≈ 5–10 % dung lượng tệp kinh).
+- 08/12/2026: đã thử kiểu tụng ngân, hơi giống hát (chữ cuối câu ngân 3 nhịp, hạ giọng, rung nhẹ; commit f254176).
+  Chủ app nghe xong chọn **bỏ ngân, giữ giọng tụng đều như ban đầu, chỉ thêm chuông mõ theo nhịp**: đã hoàn tác cả bộ trộn
+  lẫn lời dặn Gemini (voice-tts bản 15 = nội dung bản 13). Đừng thêm lại ngân nếu chủ app chưa yêu cầu.
 
 ## Gửi câu hỏi + hỏi đáp mới (vòng 20, nam-cloud)
 

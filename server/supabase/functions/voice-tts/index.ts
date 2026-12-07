@@ -279,18 +279,16 @@ const STYLE: Record<Job['kind'], { profile: string; notes: string }> = {
       'một giây, gặp dòng trống ngừng khoảng hai giây. "Nam mô A Di Đà Phật" đọc chậm, nhẹ, kéo dài từng chữ. ' +
       'Đọc đúng từng chữ của lời đọc, không thêm, không bỏ.',
   },
-  // Kinh: theo bản tụng mẫu chủ app gửi 30/11/2026 (Chú Đại Bi, sư thầy tụng nhanh), giọng nam trung ấm, đều theo mõ.
-  // 08/12/2026 chủ app: "tụng ngân và hơi giống hát như sư thầy tụng" → tụng có giai điệu, liền hơi, ngân chữ cuối
-  // câu rồi hạ giọng. CI vẫn đặt chữ vào nhịp mõ, kéo chữ ngân đủ số nhịp, thêm chuông (scripts/chant_mix.py, chant-style.json).
+  // Kinh: theo bản tụng mẫu chủ app gửi 30/11/2026 (Chú Đại Bi, sư thầy tụng nhanh): giọng nam trung ấm, tụng nhanh,
+  // đều, khoảng 2,5 chữ mỗi giây, một cao độ tụng. Nhịp mõ, chuông do CI dựng (scripts/chant_mix.py, chant-style.json).
   kinh: {
     profile: 'Một vị sư thầy Việt Nam tụng kinh trong chánh điện, giọng nam trung, ấm, vang, thành kính, an tĩnh.',
     notes:
       'Tụng bằng tiếng Việt, âm Hán Việt, giọng người Việt bản xứ, phát âm chuẩn, tuyệt đối không lơ lớ giọng nước ' +
-      'ngoài. Tụng như sư thầy tụng kinh: giọng ngân nga, có giai điệu, hơi giống hát, liền hơi cả câu, đều theo ' +
-      'tiếng mõ, khoảng hai chữ mỗi giây, chữ nào cũng rõ và đúng dấu thanh. Giai điệu lên xuống nhẹ quanh một cao độ ' +
-      'tụng, theo dấu tiếng Việt. Chữ cuối mỗi dòng ngân dài khoảng một đến hai giây rồi hạ giọng xuống nhẹ, như sư ' +
-      'thầy xuống câu. Không rung giọng quá mức, không kịch tính, không như đọc. Hết mỗi dòng lấy hơi ngắn, gặp dòng ' +
-      'trống nghỉ lâu hơn một chút. Đọc đúng từng chữ của lời tụng, không thêm, không bỏ.',
+      'ngoài. Tụng nhanh và đều như theo tiếng mõ, khoảng hai đến ba chữ mỗi giây, mỗi chữ một tiếng mõ, chữ nào cũng ' +
+      'rõ, đúng dấu thanh, giữ gần như một cao độ tụng, chỉ lên xuống nhẹ theo dấu tiếng Việt. Không hát, không ngân ' +
+      'kéo dài, không rung giọng, không ngắt kịch tính. Hết mỗi dòng lấy hơi thật ngắn, gặp dòng trống nghỉ lâu hơn ' +
+      'một chút. Đọc đúng từng chữ của lời tụng, không thêm, không bỏ.',
   },
 };
 
@@ -363,9 +361,8 @@ function retryAt(body: string): Date {
  */
 function checkLength(script: string, ms: number, kind: Job['kind']) {
   const syllables = script.split(/\s+/).filter(Boolean).length;
-  // Kinh tụng ngân (08/12/2026) ~0,5–0,9 giây mỗi chữ cộng chữ cuối dòng ngân 1–2 giây; quá 2 giây mỗi chữ là kéo
-  // lan man, đọc lại.
-  const perSyllable = kind === 'kinh' ? 2000 : 1500;
+  // Kinh giờ tụng đều ~0,5–0,8 giây mỗi chữ (CI dựng nhịp, ngân); bản kéo chữ quá 1,6 giây mỗi chữ là đọc sai kiểu, đọc lại.
+  const perSyllable = kind === 'kinh' ? 1600 : 1500;
   if (ms < syllables * 150) throw new Error(`too_short ${ms}ms/${syllables}`);
   if (ms > syllables * perSyllable + 20_000) throw new Error(`too_long ${ms}ms/${syllables}`);
 }
