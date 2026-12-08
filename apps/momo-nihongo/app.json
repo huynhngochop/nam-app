@@ -44,7 +44,8 @@
           "imageWidth": 180
         }
       ],
-      "../../packages/core/plugins/with-android-release"
+      "../../packages/core/plugins/with-android-release",
+      "expo-iap"
     ]
   },
   "react-native-google-mobile-ads": {
