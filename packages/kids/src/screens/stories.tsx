@@ -9,7 +9,7 @@ import { FREE_STORIES_PER_VALUE, FREE_WORDS, shelf, showsText, storyUnlocked, VA
 import { hush, say } from '../speech';
 import { Mascot, Critter } from '../ui/art';
 import { Bob, SceneView } from '../ui/scene';
-import { BigButton, Card, KScreen, KText, LockBadge, Pill, RoundButton, TopBar } from '../ui/kit';
+import { BigButton, Card, KScreen, KText, LockBadge, Pill, RoundButton, SettingsGear, TopBar } from '../ui/kit';
 import { useContent } from './home';
 
 export function StoriesScreen() {
@@ -31,7 +31,10 @@ export function StoriesScreen() {
             Chạm vào nhân vật, các bạn sẽ cử động và nói chuyện
           </KText>
         </View>
-        {isPro ? <Pill label="PRO" tone="accent" /> : null}
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+          {isPro ? <Pill label="PRO" tone="accent" /> : null}
+          <SettingsGear />
+        </View>
       </View>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
         {VALUES.map((v) => (

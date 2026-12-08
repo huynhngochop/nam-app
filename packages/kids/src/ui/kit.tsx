@@ -191,6 +191,13 @@ export function KScreen({
   );
 }
 
+/** Nút bánh răng góc trên bên phải các tab: mở Cài đặt (qua cổng phụ huynh). */
+export function SettingsGear() {
+  return (
+    <RoundButton icon="settings" label="Cài đặt, dành cho bố mẹ" size={48} onPress={() => router.push('/settings')} />
+  );
+}
+
 export function TopBar({ title, right, onBack }: { title?: string; right?: ReactNode; onBack?: () => void }) {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56 }}>

@@ -6,7 +6,7 @@ import { useKids } from '../config';
 import { useKid } from '../store';
 import { HIRAGANA, kanaRows } from '../content';
 import { say } from '../speech';
-import { BigButton, Card, KScreen, KText, RoundButton, TopBar } from '../ui/kit';
+import { BigButton, Card, KScreen, KText, RoundButton, SettingsGear, TopBar } from '../ui/kit';
 import { useContent } from './home';
 
 /** Bảng 46 chữ hiragana: đã thuộc / đang học / chưa mở. Chữ cái miễn phí hết. */
@@ -18,11 +18,14 @@ export function KanaScreen() {
   const next = HIRAGANA.find((k) => !done.includes(k.k))?.k;
   return (
     <KScreen scroll>
-      <View>
-        <KText v="h1">ひらがな</KText>
-        <KText v="small" muted>
-          Bảng chữ cái · bé đã thuộc {done.length}/{HIRAGANA.length}. Chạm để nghe và tập viết.
-        </KText>
+      <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 8 }}>
+        <View style={{ flex: 1 }}>
+          <KText v="h1">ひらがな</KText>
+          <KText v="small" muted>
+            Bảng chữ cái · bé đã thuộc {done.length}/{HIRAGANA.length}. Chạm để nghe và tập viết.
+          </KText>
+        </View>
+        <SettingsGear />
       </View>
       <View style={{ gap: 8 }}>
         {kanaRows().map((row) => (

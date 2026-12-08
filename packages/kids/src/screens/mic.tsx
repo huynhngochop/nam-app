@@ -7,7 +7,7 @@ import { useKid, type Clip } from '../store';
 import { fitsBand, micLeft, micSeconds } from '../logic/rules';
 import { hush, say } from '../speech';
 import { useClipPlayer, useVoiceRecorder } from '../recorder';
-import { BigButton, Card, KScreen, KText, Pill, TopBar } from '../ui/kit';
+import { BigButton, Card, KScreen, KText, Pill, SettingsGear, TopBar } from '../ui/kit';
 import { useContent } from './home';
 
 const STARTERS = {
@@ -91,6 +91,7 @@ export function MicScreen() {
             </KText>
           </Pressable>
         )}
+        <SettingsGear />
       </View>
       <Pressable
         onPress={() => say(question.text, cfg.ttsLang)}

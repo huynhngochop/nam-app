@@ -8,7 +8,7 @@ import type { ValueId } from '../content/types';
 import { VALUES } from '../logic/rules';
 import { Mascot } from '../ui/art';
 import { Bob } from '../ui/scene';
-import { Card, KScreen, KText } from '../ui/kit';
+import { Card, KScreen, KText, SettingsGear } from '../ui/kit';
 
 const ICON: Record<ValueId, React.ComponentProps<typeof Feather>['name']> = {
   good: 'heart',
@@ -19,7 +19,10 @@ const ICON: Record<ValueId, React.ComponentProps<typeof Feather>['name']> = {
   brave: 'sun',
 };
 
-/** Vườn giá trị: mỗi truyện đọc xong tặng sticker giá trị của truyện đó. */
+/**
+ * Vườn giá trị: mỗi truyện đọc xong tặng sticker giá trị của truyện đó. Sticker chưa nhận vẫn hiện đúng hình nhưng
+ * mờ đi (không dùng ổ khoá), để bé biết mình sắp nhận được gì.
+ */
 export function StickersScreen() {
   const cfg = useKids();
   const { c } = cfg;
@@ -28,6 +31,12 @@ export function StickersScreen() {
   const kana = useKid((s) => s.kanaDone);
   return (
     <KScreen scroll>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+        <KText v="h1" style={{ flex: 1 }}>
+          Sticker của bé
+        </KText>
+        <SettingsGear />
+      </View>
       <Card
         bg={c.accent}
         style={{ borderBottomColor: c.accentDark, flexDirection: 'row', alignItems: 'center', gap: 14 }}
@@ -59,16 +68,19 @@ export function StickersScreen() {
           return (
             <View
               key={v.id}
-              accessibilityLabel={`${v.vi}${on ? ', đã nhận' : ', chưa nhận'}`}
+              accessibilityLabel={`Sticker ${v.vi}${on ? ', đã nhận' : ', chưa nhận'}`}
               style={{
                 width: '31%',
                 borderRadius: 22,
                 paddingVertical: 12,
                 alignItems: 'center',
                 gap: 6,
-                backgroundColor: on ? c.card : '#F1EBDD',
+                backgroundColor: c.card,
                 borderBottomWidth: on ? 4 : 0,
                 borderBottomColor: c.line,
+                borderWidth: on ? 0 : 2,
+                borderColor: c.line,
+                borderStyle: on ? 'solid' : 'dashed',
               }}
             >
               <View
@@ -76,15 +88,19 @@ export function StickersScreen() {
                   width: 60,
                   height: 60,
                   borderRadius: 30,
-                  backgroundColor: on ? c.soft : '#E2D9C6',
+                  backgroundColor: c.soft,
                   alignItems: 'center',
                   justifyContent: 'center',
+                  opacity: on ? 1 : 0.3,
                 }}
               >
-                <Feather name={on ? ICON[v.id] : 'lock'} size={28} color={on ? c.accent : '#9C8F78'} />
+                <Feather name={ICON[v.id]} size={28} color={on ? c.accent : c.muted} />
               </View>
               <KText v="tiny" center muted={!on}>
                 {v.vi}
+              </KText>
+              <KText v="tiny" center color={on ? c.green : c.muted}>
+                {on ? 'Đã nhận' : 'Chưa nhận'}
               </KText>
             </View>
           );
@@ -99,30 +115,43 @@ export function StickersScreen() {
             </KText>
           </View>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-            {kana.map((k) => (
-              <View
-                key={k}
-                style={{
-                  width: 48,
-                  height: 48,
-                  borderRadius: 12,
-                  borderWidth: 2,
-                  borderColor: c.line,
-                  borderStyle: 'dashed',
-                  backgroundColor: '#fff',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
-              >
-                <Text style={{ fontSize: 22, fontWeight: '800', color: c.accent }}>{k}</Text>
-              </View>
-            ))}
+            {HIRAGANA.map(({ k }) => {
+              const got = kana.includes(k);
+              return (
+                <View
+                  key={k}
+                  accessibilityLabel={`Tem ${k}${got ? ', đã sưu tầm' : ', chưa sưu tầm'}`}
+                  style={{
+                    width: 48,
+                    height: 48,
+                    borderRadius: 12,
+                    borderWidth: 2,
+                    borderColor: got ? c.accent : c.line,
+                    borderStyle: got ? 'solid' : 'dashed',
+                    backgroundColor: '#fff',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                >
+                  <Text
+                    style={{
+                      fontSize: 22,
+                      fontWeight: '800',
+                      color: got ? c.accent : c.muted,
+                      opacity: got ? 1 : 0.35,
+                    }}
+                  >
+                    {k}
+                  </Text>
+                </View>
+              );
+            })}
           </View>
         </>
       ) : null}
       {stickers.length < VALUES.length ? (
         <KText v="small" muted center>
-          Đọc xong một truyện của chủ đề còn khoá để mở sticker đó nhé!
+          Sticker mờ là sticker bé chưa nhận. Đọc xong một truyện của chủ đề đó là nhận được ngay!
         </KText>
       ) : null}
     </KScreen>

@@ -9,7 +9,7 @@ import { AGE_BANDS, fitsBand, gamesLeft, storyUnlocked, topicsFor, valueName } f
 import type { AgeBand } from '../content/types';
 import { Critter } from '../ui/art';
 import { SceneView } from '../ui/scene';
-import { Bubble, Card, KScreen, KText, LockBadge, Pill } from '../ui/kit';
+import { Bubble, Card, KScreen, KText, LockBadge, Pill, SettingsGear } from '../ui/kit';
 import { useAccess } from './access';
 
 export function useContent() {
@@ -82,23 +82,26 @@ export function HomeScreen() {
             <KText v="h2">{name || 'yêu'}</KText>
           </View>
         </View>
-        <Pressable
-          onPress={() => router.push('/settings')}
-          accessibilityRole="button"
-          accessibilityLabel={`${stars} ngôi sao. Góc bố mẹ`}
-          style={{
-            flexDirection: 'row',
-            alignItems: 'center',
-            gap: 6,
-            backgroundColor: c.card,
-            borderRadius: 999,
-            paddingHorizontal: 14,
-            minHeight: 44,
-          }}
-        >
-          <Feather name="star" size={20} color={c.sunDark} />
-          <KText v="h2">{stars}</KText>
-        </Pressable>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+          <Pressable
+            onPress={() => router.push('/(tabs)/stickers')}
+            accessibilityRole="button"
+            accessibilityLabel={`${stars} ngôi sao. Xem sticker`}
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: 6,
+              backgroundColor: c.card,
+              borderRadius: 999,
+              paddingHorizontal: 14,
+              minHeight: 44,
+            }}
+          >
+            <Feather name="star" size={20} color={c.sunDark} />
+            <KText v="h2">{stars}</KText>
+          </Pressable>
+          <SettingsGear />
+        </View>
       </View>
 
       <Bubble line={cfg.greeting} showText={band !== 'a'} />
