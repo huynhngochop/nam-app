@@ -1,0 +1,50 @@
+# TẠM THỜI (xoá sau khi chạy): dựng package-lock cho 2 app trẻ em mới (Pip English, Momo Nihongo),
+# cài expo-speech + expo-iap đúng bản Expo SDK 54, định dạng mã, rồi chạy lint/typecheck/test và đẩy kết quả lại nhánh.
+name: Kids apps · bootstrap
+
+on:
+  push:
+    branches: [feat/kids-apps]
+    paths: ['.github/workflows/kids-bootstrap.yml', '.github/kids-bootstrap.txt']
+
+permissions:
+  contents: write
+
+jobs:
+  bootstrap:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feat/kids-apps
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: npm install (thêm workspace mới vào lockfile)
+        run: npm install --no-audit --no-fund --ignore-scripts 2>&1 | tail -20
+      - name: expo install expo-speech expo-iap
+        run: |
+          set -e
+          for a in pip-english momo-nihongo; do
+            (cd apps/$a && npx expo install expo-speech expo-iap -- --no-audit --no-fund --ignore-scripts 2>&1 | tail -15)
+          done
+          grep -h '"expo-speech"\|"expo-iap"' apps/pip-english/package.json apps/momo-nihongo/package.json
+      - name: Định dạng + sửa lint tự động
+        run: |
+          npx prettier --write packages/kids apps/pip-english apps/momo-nihongo tests/kids.test.ts packages/ui/src/ads.tsx packages/ui/src/tokens.ts .github/apk-budget.json package.json > /dev/null
+          npx eslint --fix packages/kids apps/pip-english apps/momo-nihongo tests/kids.test.ts || true
+      - name: Lint
+        run: npx eslint packages/kids apps/pip-english apps/momo-nihongo tests/kids.test.ts packages/ui 2>&1 | tail -60 || true
+      - name: Typecheck
+        run: |
+          for a in pip-english momo-nihongo; do echo "== $a"; (cd apps/$a && npx tsc --noEmit 2>&1 | tail -60) || true; done
+      - name: Test
+        run: npm test 2>&1 | tail -30 || true
+      - name: Đẩy lockfile + mã đã định dạng
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add -A package-lock.json package.json apps/pip-english apps/momo-nihongo packages tests
+          git commit -m "Kids apps: lockfile, expo-speech + expo-iap (SDK 54), định dạng" || echo "không có gì đổi"
+          git push origin HEAD:feat/kids-apps

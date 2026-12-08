@@ -1,0 +1,232 @@
+import React, { useMemo } from 'react';
+import { Pressable, Text, View, useWindowDimensions } from 'react-native';
+import { router } from 'expo-router';
+import Feather from '@expo/vector-icons/Feather';
+import { useKids } from '../config';
+import { useKid } from '../store';
+import { loadContent } from '../content';
+import { fitsBand, storyUnlocked, topicsFor, valueName } from '../logic/rules';
+import { Critter } from '../ui/art';
+import { SceneView } from '../ui/scene';
+import { Bubble, Card, KScreen, KText, Pill } from '../ui/kit';
+
+export function useContent() {
+  const { lang } = useKids();
+  return useMemo(() => loadContent(lang), [lang]);
+}
+
+/** Số theo ngày để đổi "Truyện hôm nay" và "Hộp bí ẩn" mỗi ngày. */
+function daySeed() {
+  const d = new Date();
+  return d.getFullYear() * 400 + d.getMonth() * 32 + d.getDate();
+}
+
+export function HomeScreen() {
+  const cfg = useKids();
+  const { c } = cfg;
+  const { width } = useWindowDimensions();
+  const content = useContent();
+  const name = useKid((s) => s.childName);
+  const avatar = useKid((s) => s.avatar);
+  const band = useKid((s) => s.band);
+  const stars = useKid((s) => s.stars);
+  const isPro = useKid((s) => s.isPro);
+  const done = useKid((s) => s.storiesDone);
+  const seen = useKid((s) => s.wordsSeen);
+
+  const today = useMemo(() => {
+    const open = content.stories.filter((s) => fitsBand(s.minBand, band) && storyUnlocked(content.stories, s, isPro));
+    const fresh = open.filter((s) => !done.includes(s.id));
+    const list = fresh.length ? fresh : open;
+    return list[daySeed() % Math.max(1, list.length)];
+  }, [content, band, isPro, done]);
+
+  const topics = useMemo(() => topicsFor(content.topics, band), [content, band]);
+  const mystery = useMemo(() => {
+    const all = topics.flatMap((t) => t.words.map((w, i) => ({ t, i, w })));
+    return all[(daySeed() * 7) % all.length];
+  }, [topics]);
+
+  return (
+    <KScreen scroll>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+          <View
+            style={{
+              width: 52,
+              height: 52,
+              borderRadius: 26,
+              backgroundColor: c.card,
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <Critter who={avatar as never} size={44} />
+          </View>
+          <View>
+            <KText v="small" muted>
+              Chào bé
+            </KText>
+            <KText v="h2">{name || 'yêu'}</KText>
+          </View>
+        </View>
+        <Pressable
+          onPress={() => router.push('/settings')}
+          accessibilityRole="button"
+          accessibilityLabel={`${stars} ngôi sao. Góc bố mẹ`}
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 6,
+            backgroundColor: c.card,
+            borderRadius: 999,
+            paddingHorizontal: 14,
+            minHeight: 44,
+          }}
+        >
+          <Feather name="star" size={20} color={c.sunDark} />
+          <KText v="h2">{stars}</KText>
+        </Pressable>
+      </View>
+
+      <Bubble line={cfg.greeting} showText={band !== 'a'} />
+
+      {today ? (
+        <Card
+          onPress={() => router.push(`/story/${today.id}`)}
+          bg={c.accent}
+          style={{ padding: 0, overflow: 'hidden', borderBottomColor: c.accentDark }}
+          label={`Truyện hôm nay: ${today.title.vi}`}
+        >
+          <SceneView scene={today.pages[0].scene} width={width - 40} height={150} />
+          <View style={{ padding: 14, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+            <View style={{ flex: 1, gap: 4 }}>
+              <Pill label={`Truyện hôm nay · ${valueName(today.value)}`} />
+              <KText v="h2" color="#FFFFFF">
+                {today.title.text}
+              </KText>
+              <KText v="small" color="#E8ECFF">
+                {today.title.vi}
+              </KText>
+            </View>
+            <View
+              style={{
+                width: 56,
+                height: 56,
+                borderRadius: 28,
+                backgroundColor: '#fff',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              <Feather name="play" size={26} color={c.accent} />
+            </View>
+          </View>
+        </Card>
+      ) : null}
+
+      <View style={{ flexDirection: 'row', gap: 12 }}>
+        <Card
+          onPress={() => router.push('/game-listen')}
+          style={{ flex: 1, alignItems: 'center', gap: 6 }}
+          label="Trò chơi nghe và chọn"
+        >
+          <Feather name="headphones" size={30} color={c.accent} />
+          <KText v="small" center>
+            Nghe và chọn
+          </KText>
+        </Card>
+        {cfg.lang === 'en' ? (
+          <Card
+            onPress={() => router.push('/game-spy')}
+            style={{ flex: 1, alignItems: 'center', gap: 6 }}
+            label="Trò chơi tìm trong tranh"
+          >
+            <Feather name="search" size={30} color={c.green} />
+            <KText v="small" center>
+              Tìm trong tranh
+            </KText>
+          </Card>
+        ) : (
+          <Card
+            onPress={() => router.push('/game-fish')}
+            style={{ flex: 1, alignItems: 'center', gap: 6 }}
+            label="Trò chơi bắt cá chữ"
+          >
+            <Feather name="anchor" size={30} color={c.green} />
+            <KText v="small" center>
+              Bắt cá chữ
+            </KText>
+          </Card>
+        )}
+        {cfg.lang === 'ja' ? (
+          <Card
+            onPress={() => router.push('/(tabs)/kana')}
+            style={{ flex: 1, alignItems: 'center', gap: 6 }}
+            label="Bảng chữ hiragana"
+          >
+            <Text style={{ fontSize: 30, color: c.accent, fontWeight: '800' }}>あ</Text>
+            <KText v="small" center>
+              Chữ cái
+            </KText>
+          </Card>
+        ) : null}
+      </View>
+
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' }}>
+        <KText v="h2">Thế giới từ vựng</KText>
+        <KText v="small" muted>
+          {topics.length} thế giới
+        </KText>
+      </View>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
+        {topics.map((t) => {
+          const learned = t.words.filter((w) => seen.includes(w.id)).length;
+          return (
+            <Card
+              key={t.id}
+              onPress={() => router.push(`/topic/${t.id}`)}
+              bg={t.tint}
+              style={{ width: '47.5%', flexDirection: 'row', alignItems: 'center', gap: 10 }}
+              label={t.title.vi}
+            >
+              <Text style={{ fontSize: 40 }}>{t.emoji}</Text>
+              <View style={{ flex: 1 }}>
+                <KText v="body" lines={1}>
+                  {t.title.text}
+                </KText>
+                <KText v="tiny" muted>
+                  {t.title.vi} · {learned}/{t.words.length}
+                </KText>
+              </View>
+            </Card>
+          );
+        })}
+        {mystery ? (
+          <Card
+            onPress={() => router.push({ pathname: '/word/[id]', params: { id: mystery.t.id, i: String(mystery.i) } })}
+            bg={c.night}
+            style={{
+              width: '47.5%',
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: 10,
+              borderBottomColor: '#120C22',
+            }}
+            label="Hộp bí ẩn: từ mới hôm nay"
+          >
+            <Feather name="gift" size={36} color={c.sun} />
+            <View style={{ flex: 1 }}>
+              <KText v="body" color="#fff">
+                Hộp bí ẩn
+              </KText>
+              <KText v="tiny" color="#D9D3EA">
+                Từ mới hôm nay
+              </KText>
+            </View>
+          </Card>
+        ) : null}
+      </View>
+    </KScreen>
+  );
+}
