@@ -7,5 +7,9 @@ import share1 from './share-1';
 import share2 from './share-2';
 import share3 from './share-3';
 import share4 from './share-4';
+import self1 from './self-1';
+import self2 from './self-2';
+import self3 from './self-3';
+import self4 from './self-4';
 
-export const MORE_STORIES: string[] = [share1, share2, share3, share4];
+export const MORE_STORIES: string[] = [share1, share2, share3, share4, self1, self2, self3, self4];
