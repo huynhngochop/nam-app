@@ -38,7 +38,8 @@ export function HomeScreen() {
 
   const today = useMemo(() => {
     const open = content.stories.filter((s) => fitsBand(s.minBand, band) && storyUnlocked(content.stories, s, isPro));
-    const fresh = open.filter((s) => !done.includes(s.id));
+    const read = new Set(done);
+    const fresh = open.filter((s) => !read.has(s.id));
     const list = fresh.length ? fresh : open;
     return list[daySeed() % Math.max(1, list.length)];
   }, [content, band, isPro, done]);

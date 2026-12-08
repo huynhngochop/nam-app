@@ -1,11 +1,21 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, View, useWindowDimensions } from 'react-native';
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
+import { FlashList } from '@shopify/flash-list';
 import Feather from '@expo/vector-icons/Feather';
 import { useKids } from '../config';
 import { useKid } from '../store';
 import type { Choice, Story, ValueId } from '../content';
-import { FREE_STORIES_PER_VALUE, FREE_WORDS, shelf, showsText, storyUnlocked, VALUES, valueName } from '../logic/rules';
+import {
+  FREE_STORIES_PER_VALUE,
+  FREE_WORDS,
+  shelf,
+  showsText,
+  storyUnlocked,
+  VALUES,
+  valueName,
+  type ShelfItem,
+} from '../logic/rules';
 import { hush, say } from '../speech';
 import { Mascot, Critter } from '../ui/art';
 import { Bob, SceneView } from '../ui/scene';
@@ -21,9 +31,15 @@ export function StoriesScreen() {
   const done = useKid((s) => s.storiesDone);
   const [value, setValue] = useState<ValueId>('share');
   const items = useMemo(() => shelf(stories, value, band, isPro), [stories, value, band, isPro]);
-  const total = stories.filter((s) => s.value === value).length;
-  return (
-    <KScreen scroll>
+  const total = useMemo(() => stories.filter((s) => s.value === value).length, [stories, value]);
+  const read = useMemo(() => new Set(done), [done]);
+  // Hơn 1.000 truyện: kệ dùng FlashList (CLAUDE.md), chỉ dựng các thẻ đang hiện trên màn hình.
+  const renderItem = useCallback(
+    ({ item }: { item: ShelfItem }) => <ShelfCard item={item} read={read.has(item.story.id)} />,
+    [read],
+  );
+  const header = (
+    <View style={{ gap: 16, paddingBottom: 12 }}>
       <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between' }}>
         <View style={{ flex: 1 }}>
           <KText v="h1">Truyện tranh động</KText>
@@ -62,67 +78,86 @@ export function StoriesScreen() {
           ? `${total} truyện`
           : `${Math.min(FREE_STORIES_PER_VALUE, total)} truyện miễn phí · ${Math.max(0, total - FREE_STORIES_PER_VALUE)} truyện Pro`}
       </KText>
-      <View style={{ gap: 12 }}>
-        {items.map(({ story, locked }) => (
-          <Card
-            key={story.id}
-            onPress={() =>
-              router.push(locked ? { pathname: '/locked', params: { story: story.id } } : `/story/${story.id}`)
-            }
-            style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}
-            label={`${story.title.vi}${locked ? ', bản Pro' : ''}`}
-          >
-            <View
-              style={{
-                width: 84,
-                height: 84,
-                borderRadius: 20,
-                backgroundColor: c.soft,
-                alignItems: 'center',
-                justifyContent: 'center',
-                overflow: 'hidden',
-              }}
-            >
-              <Critter who={story.pages[0].scene.actors[0].who} size={70} />
-              {locked ? (
-                <View
-                  style={{
-                    position: 'absolute',
-                    top: 0,
-                    left: 0,
-                    right: 0,
-                    bottom: 0,
-                    backgroundColor: 'rgba(42,33,64,0.5)',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}
-                >
-                  <LockBadge />
-                </View>
-              ) : null}
-            </View>
-            <View style={{ flex: 1, gap: 2 }}>
-              <KText v="body">{story.title.text}</KText>
-              <KText v="small" muted>
-                {story.title.vi}
-              </KText>
-              <KText v="tiny" color={locked ? c.muted : c.accent}>
-                {locked ? 'Bản Pro' : done.includes(story.id) ? '★ Đã đọc · Tranh động' : 'Tranh động'}
-              </KText>
-            </View>
-          </Card>
-        ))}
-      </View>
-      {!isPro ? (
-        <Card bg={c.soft}>
-          <KText v="small">
-            Bản miễn phí: mỗi chủ đề đọc được {FREE_STORIES_PER_VALUE} truyện. Truyện có ổ khoá dành cho bản Pro.
-          </KText>
-        </Card>
-      ) : null}
+    </View>
+  );
+  const footer = !isPro ? (
+    <Card bg={c.soft} style={{ marginTop: 4 }}>
+      <KText v="small">
+        Bản miễn phí: mỗi chủ đề đọc được {FREE_STORIES_PER_VALUE} truyện. Truyện có ổ khoá dành cho bản Pro.
+      </KText>
+    </Card>
+  ) : null;
+  return (
+    <KScreen pad={false}>
+      <FlashList
+        data={items}
+        extraData={read}
+        keyExtractor={(x) => x.story.id}
+        renderItem={renderItem}
+        ListHeaderComponent={header}
+        ListFooterComponent={footer}
+        ItemSeparatorComponent={Gap}
+        contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 12, paddingBottom: 16 }}
+        showsVerticalScrollIndicator={false}
+      />
     </KScreen>
   );
 }
+
+function Gap() {
+  return <View style={{ height: 12 }} />;
+}
+
+const ShelfCard = React.memo(function ShelfCard({ item, read }: { item: ShelfItem; read: boolean }) {
+  const { c } = useKids();
+  const { story, locked } = item;
+  return (
+    <Card
+      onPress={() => router.push(locked ? { pathname: '/locked', params: { story: story.id } } : `/story/${story.id}`)}
+      style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}
+      label={`${story.title.vi}${locked ? ', bản Pro' : ''}`}
+    >
+      <View
+        style={{
+          width: 84,
+          height: 84,
+          borderRadius: 20,
+          backgroundColor: c.soft,
+          alignItems: 'center',
+          justifyContent: 'center',
+          overflow: 'hidden',
+        }}
+      >
+        <Critter who={story.pages[0].scene.actors[0].who} size={70} />
+        {locked ? (
+          <View
+            style={{
+              position: 'absolute',
+              top: 0,
+              left: 0,
+              right: 0,
+              bottom: 0,
+              backgroundColor: 'rgba(42,33,64,0.5)',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <LockBadge />
+          </View>
+        ) : null}
+      </View>
+      <View style={{ flex: 1, gap: 2 }}>
+        <KText v="body">{story.title.text}</KText>
+        <KText v="small" muted>
+          {story.title.vi}
+        </KText>
+        <KText v="tiny" color={locked ? c.muted : c.accent}>
+          {locked ? 'Bản Pro' : read ? '★ Đã đọc · Tranh động' : 'Tranh động'}
+        </KText>
+      </View>
+    </Card>
+  );
+});
 
 /** Chữ sáng lên lần lượt theo giọng đọc (ước lượng theo độ dài từ). */
 function Karaoke({ text, playing, onEnd }: { text: string; playing: number; onEnd?: () => void }) {

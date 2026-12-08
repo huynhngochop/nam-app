@@ -27,12 +27,23 @@ import {
 } from '../packages/kids/src/logic/rules';
 
 for (const lang of ['en', 'ja'] as const) {
-  test(`nội dung ${lang}: đọc được, đủ 6 giá trị × 4 truyện`, () => {
+  test(`nội dung ${lang}: ≥ 1.000 truyện, mỗi giá trị ≥ 160 truyện trải đủ 4 lứa tuổi`, () => {
     const c = loadContent(lang);
     assert.ok(c.topics.length >= 40);
-    for (const v of VALUES) assert.equal(c.stories.filter((s) => s.value === v.id).length, 4, v.id);
-    if (lang === 'ja') {
-      for (const s of c.stories) for (const p of s.pages) assert.ok(p.line.romaji, `${s.id} thiếu romaji`);
+    assert.ok(c.stories.length >= 1000, `chỉ có ${c.stories.length} truyện`);
+    assert.equal(new Set(c.stories.map((s) => s.id)).size, c.stories.length, 'trùng id truyện');
+    for (const v of VALUES) {
+      const mine = c.stories.filter((s) => s.value === v.id);
+      assert.ok(mine.length >= 160, `${v.id}: ${mine.length}`);
+      for (const b of ['a', 'b', 'c', 'd'] as const)
+        assert.ok(mine.filter((s) => s.minBand === b).length >= 40, `${v.id}.${b}`);
+    }
+    for (const s of c.stories) {
+      assert.ok(s.title.text && s.title.vi && s.lesson.text && s.parentQ && s.micQ.text, `${s.id} thiếu chữ`);
+      for (const p of s.pages) {
+        assert.ok(p.line.text && p.line.vi, `${s.id} thiếu lời`);
+        if (lang === 'ja') assert.ok(p.line.romaji, `${s.id} thiếu romaji`);
+      }
     }
   });
 }
@@ -96,10 +107,19 @@ test('bản miễn phí mở 3 truyện mỗi giá trị, Pro mở hết', () =>
   const { stories } = loadContent('en');
   const share = stories.filter((s) => s.value === 'share');
   assert.deepEqual(
-    share.map((s) => storyUnlocked(stories, s, false)),
-    [true, true, true, false],
+    share.slice(0, 5).map((s) => storyUnlocked(stories, s, false)),
+    [true, true, true, false, false],
   );
+  assert.equal(share.filter((s) => storyUnlocked(stories, s, false)).length, 3);
   assert.ok(share.every((s) => storyUnlocked(stories, s, true)));
+});
+
+test('kệ hơn 1.000 truyện vẫn nhanh: tra khoá và dựng kệ mọi giá trị dưới 50 ms', () => {
+  const { stories } = loadContent('en');
+  const t = performance.now();
+  for (const v of VALUES) for (const b of ['a', 'b', 'c', 'd'] as const) shelf(stories, v.id, b, false);
+  for (const s of stories) storyUnlocked(stories, s, false);
+  assert.ok(performance.now() - t < 50, `mất ${Math.round(performance.now() - t)} ms`);
 });
 
 test('Mic Dũng Cảm: 3 lượt tổng cộng, Pro không giới hạn', () => {

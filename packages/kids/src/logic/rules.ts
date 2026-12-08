@@ -71,12 +71,28 @@ export function valueName(v: ValueId): string {
 }
 
 /** Thứ tự truyện trong một giá trị (theo nội dung). 3 truyện đầu miễn phí. */
+const storyIndexCache = new WeakMap<Story[], Map<Story, number>>();
+
+/** Vị trí của truyện trong giá trị của nó (0, 1, 2…). Tính một lần cho cả kho rồi tra O(1): kho có hơn 1.000 truyện. */
 export function storyIndex(stories: Story[], story: Story): number {
-  return stories.filter((s) => s.value === story.value).indexOf(story);
+  let map = storyIndexCache.get(stories);
+  if (!map) {
+    map = new Map();
+    const seen = new Map<string, number>();
+    for (const s of stories) {
+      const i = seen.get(s.value) ?? 0;
+      map.set(s, i);
+      seen.set(s.value, i + 1);
+    }
+    storyIndexCache.set(stories, map);
+  }
+  return map.get(story) ?? -1;
 }
 
 export function storyUnlocked(stories: Story[], story: Story, isPro: boolean): boolean {
-  return isPro || storyIndex(stories, story) < FREE_STORIES_PER_VALUE;
+  if (isPro) return true;
+  const i = storyIndex(stories, story);
+  return i >= 0 && i < FREE_STORIES_PER_VALUE;
 }
 
 export function micLeft(used: number, isPro: boolean): number {
