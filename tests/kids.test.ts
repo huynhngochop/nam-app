@@ -18,8 +18,7 @@ import {
 for (const lang of ['en', 'ja'] as const) {
   test(`nội dung ${lang}: đọc được, đủ 6 giá trị × 4 truyện`, () => {
     const c = loadContent(lang);
-    assert.ok(c.topics.length >= 10);
-    for (const t of c.topics) assert.ok(t.words.length >= 8, `${t.id} thiếu từ`);
+    assert.ok(c.topics.length >= 40);
     for (const v of VALUES) assert.equal(c.stories.filter((s) => s.value === v.id).length, 4, v.id);
     if (lang === 'ja') {
       for (const s of c.stories) for (const p of s.pages) assert.ok(p.line.romaji, `${s.id} thiếu romaji`);
@@ -27,9 +26,23 @@ for (const lang of ['en', 'ja'] as const) {
   });
 }
 
-test('id từ vựng không trùng', () => {
-  const ids = loadContent('en').topics.flatMap((t) => t.words.map((w) => w.id));
-  assert.equal(new Set(ids).size, ids.length);
+test('kho từ vựng đầy đủ: ≥ 850 từ, mỗi chủ đề 8–30 từ, id không trùng, đủ 4 lứa tuổi', () => {
+  for (const lang of ['en', 'ja'] as const) {
+    const { topics } = loadContent(lang);
+    const words = topics.flatMap((t) => t.words);
+    assert.ok(words.length >= 850, `${lang}: mới có ${words.length} từ`);
+    assert.equal(new Set(words.map((w) => w.id)).size, words.length);
+    assert.equal(new Set(topics.map((t) => t.id)).size, topics.length);
+    for (const t of topics) {
+      assert.ok(t.words.length >= 8 && t.words.length <= 30, `${t.id}: ${t.words.length} từ`);
+      for (const w of t.words) assert.ok(w.emoji && w.text && w.vi, w.id);
+    }
+    for (const b of ['a', 'b', 'c', 'd'])
+      assert.ok(
+        topics.some((t) => t.minBand === b),
+        `thiếu lứa ${b}`,
+      );
+  }
 });
 
 test('bản miễn phí mở 3 truyện mỗi giá trị, Pro mở hết', () => {

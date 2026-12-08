@@ -5,7 +5,7 @@ import Feather from '@expo/vector-icons/Feather';
 import { useKids } from '../config';
 import { useKid } from '../store';
 import { HIRAGANA, type Word } from '../content';
-import { gameOptions, shuffle, showsText } from '../logic/rules';
+import { fitsBand, gameOptions, shuffle, showsText } from '../logic/rules';
 import { hush, say } from '../speech';
 import { useClipPlayer, useVoiceRecorder } from '../recorder';
 import { BigButton, Card, KScreen, KText, RoundButton, TopBar } from '../ui/kit';
@@ -179,12 +179,16 @@ export function GameListenScreen() {
   const [picked, setPicked] = useState<string | null>(null);
   const pool = useMemo(() => {
     const t = content.topics.find((x) => x.id === topicId);
-    return t ? t.words : content.topics.flatMap((x) => x.words);
-  }, [content, topicId]);
+    return t ? t.words : content.topics.filter((x) => fitsBand(x.minBand, band)).flatMap((x) => x.words);
+  }, [content, topicId, band]);
   const rounds = 5;
   const q = useMemo(() => {
     const seed = Date.now() % 9973;
-    const options = shuffle(pool, seed + round).slice(0, gameOptions(band));
+    // Tranh phải khác nhau (vd. "mẹ" và "cô" cùng một hình thì bỏ bớt) để bé chọn được.
+    const seen = new Set<string>();
+    const options = shuffle(pool, seed + round)
+      .filter((w) => !seen.has(w.emoji) && seen.add(w.emoji))
+      .slice(0, gameOptions(band));
     return { options, answer: options[(seed + round) % options.length] };
   }, [pool, band, round]);
   const prompt = cfg.lang === 'en' ? `Where is the ${q.answer.text}?` : `${q.answer.text} は どれ？`;
@@ -287,7 +291,8 @@ export function GameSpyScreen() {
   const [found, setFound] = useState<string[]>([]);
   const color = SPY_COLORS[round % SPY_COLORS.length];
   const grid = useMemo(() => {
-    const all = content.topics.flatMap((t) => t.words);
+    const seen = new Set<string>();
+    const all = content.topics.flatMap((t) => t.words).filter((w) => !seen.has(w.emoji) && seen.add(w.emoji));
     const hits = shuffle(
       all.filter((w) => w.color === color.id),
       round + 3,

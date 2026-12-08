@@ -1,11 +1,12 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Pressable, Text, View, useWindowDimensions } from 'react-native';
 import { router } from 'expo-router';
 import Feather from '@expo/vector-icons/Feather';
 import { useKids } from '../config';
 import { useKid } from '../store';
 import { loadContent } from '../content';
-import { fitsBand, storyUnlocked, topicsFor, valueName } from '../logic/rules';
+import { AGE_BANDS, fitsBand, storyUnlocked, topicsFor, valueName } from '../logic/rules';
+import type { AgeBand } from '../content/types';
 import { Critter } from '../ui/art';
 import { SceneView } from '../ui/scene';
 import { Bubble, Card, KScreen, KText, Pill } from '../ui/kit';
@@ -42,10 +43,14 @@ export function HomeScreen() {
   }, [content, band, isPro, done]);
 
   const topics = useMemo(() => topicsFor(content.topics, band), [content, band]);
+  // Kệ chủ đề theo lứa tuổi: mặc định đúng tuổi bé, bé chạm để xem lứa khác (mọi từ đều miễn phí).
+  const [shelfBand, setShelfBand] = useState<AgeBand>(band);
+  const shelfTopics = useMemo(() => content.topics.filter((t) => t.minBand === shelfBand), [content, shelfBand]);
+  const totalWords = useMemo(() => content.topics.reduce((n, t) => n + t.words.length, 0), [content]);
   const mystery = useMemo(() => {
-    const all = topics.flatMap((t) => t.words.map((w, i) => ({ t, i, w })));
+    const all = topics.filter((t) => fitsBand(t.minBand, band)).flatMap((t) => t.words.map((w, i) => ({ t, i, w })));
     return all[(daySeed() * 7) % all.length];
-  }, [topics]);
+  }, [topics, band]);
 
   return (
     <KScreen scroll>
@@ -176,11 +181,37 @@ export function HomeScreen() {
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' }}>
         <KText v="h2">Thế giới từ vựng</KText>
         <KText v="small" muted>
-          {topics.length} thế giới
+          {content.topics.length} chủ đề · {totalWords} từ
         </KText>
       </View>
+      <View style={{ flexDirection: 'row', gap: 8 }}>
+        {AGE_BANDS.map((b) => (
+          <Pressable
+            key={b.id}
+            onPress={() => setShelfBand(b.id)}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: shelfBand === b.id }}
+            accessibilityLabel={`Từ vựng ${b.range}`}
+            style={{
+              flex: 1,
+              minHeight: 48,
+              borderRadius: 16,
+              backgroundColor: shelfBand === b.id ? c.accent : c.card,
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <KText v="small" color={shelfBand === b.id ? '#fff' : c.ink}>
+              {b.name}
+            </KText>
+            <KText v="tiny" color={shelfBand === b.id ? '#E8ECFF' : c.muted}>
+              {b.range.replace(' tuổi', '')}
+            </KText>
+          </Pressable>
+        ))}
+      </View>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
-        {topics.map((t) => {
+        {shelfTopics.map((t) => {
           const learned = t.words.filter((w) => seen.includes(w.id)).length;
           return (
             <Card
