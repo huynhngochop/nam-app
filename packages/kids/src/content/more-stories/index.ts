@@ -11,5 +11,22 @@ import self1 from './self-1';
 import self2 from './self-2';
 import self3 from './self-3';
 import self4 from './self-4';
+import listen1 from './listen-1';
+import listen2 from './listen-2';
+import listen3 from './listen-3';
+import listen4 from './listen-4';
 
-export const MORE_STORIES: string[] = [share1, share2, share3, share4, self1, self2, self3, self4];
+export const MORE_STORIES: string[] = [
+  share1,
+  share2,
+  share3,
+  share4,
+  self1,
+  self2,
+  self3,
+  self4,
+  listen1,
+  listen2,
+  listen3,
+  listen4,
+];
