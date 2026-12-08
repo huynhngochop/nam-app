@@ -5,6 +5,7 @@ import { parsePhrases, parseStories, ContentError } from '../packages/kids/src/c
 import { fold, savedItems, search } from '../packages/kids/src/logic/search';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import { createRequire } from 'node:module';
 import {
   FREE_GAME_PLAYS,
   FREE_MIC_TURNS,
@@ -227,4 +228,17 @@ test('46 chữ hiragana', () => {
 
 test('báo lỗi nội dung sai', () => {
   assert.throws(() => parseStories('# x | share | a\nT a ~ b ~ c\n', 'en'), ContentError);
+});
+
+test('đóng gói: bỏ cột ngôn ngữ không dùng vẫn đọc ra đúng truyện, bundle nhẹ hơn', async () => {
+  const req = createRequire(import.meta.url);
+  const { stripText } = req('../packages/kids/strip-lang.js') as { stripText: (s: string, l: string) => string };
+  const { STORIES_TXT } = await import('../packages/kids/src/content/stories');
+  const { MORE_STORIES } = await import('../packages/kids/src/content/more-stories');
+  const STORIES_ALL = [STORIES_TXT, ...MORE_STORIES].join('\n');
+  for (const lang of ['en', 'ja'] as const) {
+    const slim = stripText(STORIES_ALL, lang);
+    assert.ok(slim.length < STORIES_ALL.length * 0.8, `${lang}: ${slim.length}/${STORIES_ALL.length}`);
+    assert.deepEqual(parseStories(slim, lang), parseStories(STORIES_ALL, lang), lang);
+  }
 });
