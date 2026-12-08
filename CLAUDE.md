@@ -12,6 +12,10 @@ Monorepo npm workspaces: `apps/*` (Expo SDK 54, React Native 0.81, expo-router),
   - danh sách dài dùng FlashList, cache phép tính nặng, việc nặng để sau khi màn đầu hiện ra.
 - Trước khi thêm thư viện: ước lượng dung lượng tăng thêm và ghi vào mô tả PR. Có cách nhẹ hơn thì dùng cách đó.
 - Báo cáo dung lượng APK trước và sau khi thay đổi đụng tới thư viện, tài nguyên hoặc native.
+- **Vị trí quảng cáo** (quy tắc chung cho mọi app, 29/11/2026): một banner duy nhất, cố định, không cuộn theo nội dung, không chèn vào giữa danh sách.
+  - Có thanh menu dưới → banner ngay trên thanh menu: `<Tabs tabBar={(p) => <TabBarWithAd {...p} hidden={noAds} />}>` (`@nam/ui`).
+  - Không có thanh menu dưới → banner dưới cùng màn hình, dưới nút chính ở đáy (nằm trong `footer` của `Screen`, sau nút), có nhãn "Quảng cáo" và khoảng cách với nút.
+  - Không đặt ở màn đang làm việc chính (thu tiền, ghi âm, làm bài kiểm tra); ẩn với người đã mua bản không quảng cáo.
 - Chạy được khi không có mạng. Phần cần máy chủ đi qua `outbox` và chỉ bật khi có cấu hình.
 - Giá để trống `PRICE_*`, chưa điền.
 - Ngày và tháng theo giờ máy: dùng `dateKey()` / `monthKey()`, không dùng `toISOString().slice(...)`.

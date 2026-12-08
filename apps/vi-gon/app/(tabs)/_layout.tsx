@@ -1,11 +1,13 @@
 import React from 'react';
 import { Tabs } from 'expo-router';
-import { Icon, useAdaptiveTabOptions } from '@nam/ui';
+import { Icon, TabBarWithAd, useAdaptiveTabOptions } from '@nam/ui';
+import { useVi } from '../../src/store';
 
 export default function TabsLayout() {
   const opts = useAdaptiveTabOptions();
+  const noAds = useVi((s) => s.isPro);
   return (
-    <Tabs screenOptions={opts}>
+    <Tabs screenOptions={opts} tabBar={(p) => <TabBarWithAd {...p} hidden={noAds} />}>
       <Tabs.Screen
         name="home"
         options={{ title: 'Tổng quan', tabBarIcon: ({ color }) => <Icon name="pie-chart" color={color} size={22} /> }}

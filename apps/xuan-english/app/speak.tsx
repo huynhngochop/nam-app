@@ -1,8 +1,8 @@
 import React, { useMemo, useState } from 'react';
 import { router } from 'expo-router';
 import { AppBar, Card, Chip, Chips, Grid, Icon, ListItem, Row, Screen, SectionHeader, T, useTheme } from '@nam/ui';
-import { useXuan } from '../../src/store';
-import { topics, type Topic } from '../../src/topics';
+import { useXuan } from '../src/store';
+import { topics, type Topic } from '../src/topics';
 
 const PARTS = [
   { key: 0, label: 'Tất cả' },
@@ -11,7 +11,7 @@ const PARTS = [
   { key: 3, label: 'Part 3' },
 ] as const;
 
-/** 11 · Luyện nói: chọn kiểu luyện + ngân hàng đề (có sẵn trong máy, dùng được khi ngoại tuyến). */
+/** 11 · Nói (mở từ tab Học): chọn kiểu luyện + ngân hàng đề (có sẵn trong máy, dùng được khi ngoại tuyến). */
 export default function Practice() {
   const { c } = useTheme();
   const practiced = useXuan((s) => s.practiced);
@@ -35,7 +35,7 @@ export default function Practice() {
 
   return (
     <Screen scroll>
-      <AppBar large title="Luyện nói" />
+      <AppBar title="Nói" onBack={() => router.back()} />
       <Card
         variant="accent"
         onPress={() => router.push({ pathname: '/session', params: { kind: 'mock', mode: 'exam' } })}

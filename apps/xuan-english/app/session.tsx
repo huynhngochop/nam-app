@@ -7,6 +7,7 @@ import { Badge, Button, Card, Dialog, Icon, IconButton, Row, Segmented, T, useTh
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   ApiError,
+  fetchHint,
   sendTurn,
   serverEnabled,
   startSession,
@@ -19,6 +20,7 @@ import { useXuan } from '../src/store';
 import { pickTopic, topicById } from '../src/topics';
 import { speak, stopSpeaking } from '../src/voice';
 import { CLOSE_AFTER } from '../src/loop';
+import { hintDelay, hintKey, localHint, questionKind, type HintCard } from '../src/hints';
 
 type Bubble =
   | { kind: 'examiner'; text: string }
@@ -54,13 +56,22 @@ export default function SessionScreen() {
   const [retryUri, setRetryUri] = useState<string | null>(null);
   const [quit, setQuit] = useState(false);
   const offlineQ = useRef(0);
+  // Gợi ý khi bí ý: câu hỏi đang chờ trả lời, lúc giám khảo hỏi xong, thẻ gợi ý đang mở
+  const [question, setQuestion] = useState<string | null>(null);
+  const [askedAt, setAskedAt] = useState<number | null>(null);
+  const [hint, setHint] = useState<{ card: HintCard; auto: boolean } | null>(null);
+  const target = useXuan((s) => s.goal?.target ?? 7);
   const scroll = useRef<ScrollView>(null);
   const rec = useSpeechRecorder();
 
   const say = useCallback(
     (text: string) => {
       setBubbles((b) => [...b, { kind: 'examiner', text }]);
-      speak(text, settings.accent, settings.speed);
+      setQuestion(text);
+      setAskedAt(null);
+      setHint(null);
+      // đồng hồ gợi ý bắt đầu khi giám khảo đọc xong câu hỏi
+      speak(text, settings.accent, settings.speed, () => setAskedAt(Date.now()));
     },
     [settings.accent, settings.speed],
   );
@@ -151,6 +162,43 @@ export default function SessionScreen() {
     }
   };
 
+  const openHint = useCallback(
+    (auto: boolean) => {
+      if (!question) return;
+      const st = useXuan.getState();
+      const kindQ = questionKind(question);
+      st.noteHint(kindQ);
+      const key = hintKey(question, target);
+      const cached = st.hintCache[key];
+      setHint({ card: cached ?? localHint(question), auto });
+      if (cached || !online) return;
+      // câu mẫu thật do AI viết cho đúng câu hỏi; lỗi mạng thì giữ khung dựng sẵn
+      const part = kind === 'part3' ? 3 : kind === 'part2' ? 2 : 1;
+      fetchHint(question, part, target)
+        .then((r) => {
+          const card: HintCard = {
+            ideas: r.ideas_vi,
+            opener: r.opener,
+            sample: r.sample,
+            phrases: r.phrases,
+            ai: true,
+          };
+          st.cacheHint(key, card);
+          setHint((h) => (h ? { ...h, card } : h));
+        })
+        .catch(() => undefined);
+    },
+    [question, target, online, kind],
+  );
+
+  // 15 giây sau câu hỏi mà chưa bấm nói → tự mở gợi ý (chỉ chế độ Luyện tập; dùng nhiều thì chậm dần)
+  useEffect(() => {
+    if (mode !== 'practice' || !askedAt || !question || hint || rec.isRecording || busy) return;
+    const used = useXuan.getState().hintUse[questionKind(question)] ?? 0;
+    const t = setTimeout(() => openHint(true), hintDelay(used) * 1000);
+    return () => clearTimeout(t);
+  }, [mode, askedAt, question, hint, rec.isRecording, busy, openHint]);
+
   const canGrade = !!sessionId && turns > 0;
   const leave = () => {
     setQuit(false);
@@ -204,6 +252,14 @@ export default function SessionScreen() {
         {bubbles.map((b, i) => (
           <BubbleView key={i} b={b} />
         ))}
+        {hint ? (
+          <HintPanel
+            card={hint.card}
+            auto={hint.auto}
+            onClose={() => setHint(null)}
+            onListen={() => speak(hint.card.sample, settings.accent, 'slow')}
+          />
+        ) : null}
         {busy ? <ActivityIndicator color="#9aaaf7" style={{ alignSelf: 'flex-start', marginTop: 4 }} /> : null}
         {!online ? (
           <Card style={{ backgroundColor: '#1c2538', borderColor: '#2c3a66' }}>
@@ -247,7 +303,17 @@ export default function SessionScreen() {
           >
             <Icon name={rec.isRecording ? 'square' : 'mic'} size={30} color="#121826" />
           </Pressable>
-          <View style={{ width: 44 }} />
+          {mode === 'practice' && question ? (
+            <IconButton
+              icon="zap"
+              label="Gợi ý"
+              onPress={() => (hint ? setHint(null) : openHint(false))}
+              color="#f5a524"
+              bg="#2a2416"
+            />
+          ) : (
+            <View style={{ width: 44 }} />
+          )}
         </Row>
         {rec.permission === 'denied' ? (
           <T v="caption" color="#f28b82" center>
@@ -381,6 +447,95 @@ const BubbleView = React.memo(function BubbleView({ b }: { b: Bubble }) {
           ) : null}
         </View>
       ))}
+    </View>
+  );
+});
+
+/** Thẻ gợi ý 3 tầng: ý để nói → câu mở đầu → câu mẫu kiểu người bản xứ (nghe được, lưu cụm từ được). */
+const HintPanel = React.memo(function HintPanel({
+  card,
+  auto,
+  onClose,
+  onListen,
+}: {
+  card: HintCard;
+  auto: boolean;
+  onClose: () => void;
+  onListen: () => void;
+}) {
+  const toast = useToast();
+  const savePhrase = useXuan((s) => s.savePhrase);
+  return (
+    <View
+      style={{
+        backgroundColor: '#2a2416',
+        borderRadius: 16,
+        borderWidth: 2,
+        borderColor: '#f5a524',
+        padding: 14,
+        gap: 10,
+      }}
+    >
+      <Row between>
+        <T v="headline" color="#f7e3b8">
+          {auto ? 'Bí ý? Gợi ý cho bạn' : 'Gợi ý trả lời'}
+        </T>
+        <Pressable accessibilityRole="button" accessibilityLabel="Ẩn gợi ý" onPress={onClose} hitSlop={12}>
+          <T v="caption" color="#c9b68f">
+            Ẩn
+          </T>
+        </Pressable>
+      </Row>
+      <View style={{ gap: 4 }}>
+        <T v="caption" weight="semibold" color="#c9b68f">
+          1 · Ý ĐỂ NÓI
+        </T>
+        {card.ideas.map((x) => (
+          <T key={x} v="body" color="#fff3da">
+            • {x}
+          </T>
+        ))}
+      </View>
+      <View style={{ gap: 4 }}>
+        <T v="caption" weight="semibold" color="#c9b68f">
+          2 · CÂU MỞ ĐẦU
+        </T>
+        <T v="body" weight="semibold" color="#ffffff">
+          {card.opener}
+        </T>
+      </View>
+      <View style={{ gap: 6, backgroundColor: '#3a311c', borderRadius: 12, padding: 12 }}>
+        <T v="caption" weight="semibold" color="#f5c97a">
+          3 · {card.ai ? 'CÂU MẪU THEO ĐÚNG CÂU HỎI' : 'KHUNG CÂU MẪU (đang chờ AI hoặc ngoại tuyến)'}
+        </T>
+        <T v="body" color="#ffffff" style={{ lineHeight: 24 }}>
+          {card.sample}
+        </T>
+        <Row gap={16}>
+          <Pressable accessibilityRole="button" onPress={onListen} hitSlop={8}>
+            <T v="caption" weight="semibold" color="#f5c97a">
+              ▶ Nghe câu mẫu
+            </T>
+          </Pressable>
+          {card.phrases.length ? (
+            <Pressable
+              accessibilityRole="button"
+              hitSlop={8}
+              onPress={() => {
+                card.phrases.forEach((p) => savePhrase(p.en, p.vi));
+                toast(`Đã lưu ${card.phrases.length} cụm từ vào Từ vựng`);
+              }}
+            >
+              <T v="caption" weight="semibold" color="#f5c97a">
+                + Lưu {card.phrases.length} cụm từ
+              </T>
+            </Pressable>
+          ) : null}
+        </Row>
+      </View>
+      <T v="caption" color="#c9b68f">
+        Nói bằng ý của bạn là tốt nhất. Câu mẫu chỉ để mượn khung và cụm từ.
+      </T>
     </View>
   );
 });

@@ -1,12 +1,14 @@
 import React from 'react';
 import { Tabs } from 'expo-router';
-import { Icon, useAdaptiveTabOptions } from '@nam/ui';
+import { Icon, TabBarWithAd, useAdaptiveTabOptions } from '@nam/ui';
+import { useMeo } from '../../src/store';
 
 /** Tab dưới trên điện thoại; thanh dọc bên trái trên tablet ngang / máy gập mở ngang. */
 export default function TabsLayout() {
   const opts = useAdaptiveTabOptions();
+  const noAds = useMeo((s) => s.noAds);
   return (
-    <Tabs screenOptions={opts}>
+    <Tabs screenOptions={opts} tabBar={(p) => <TabBarWithAd {...p} hidden={noAds} />}>
       <Tabs.Screen
         name="explore"
         options={{ title: 'Khám phá', tabBarIcon: ({ color }) => <Icon name="home" color={color} size={22} /> }}
