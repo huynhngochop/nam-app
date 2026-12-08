@@ -2,7 +2,8 @@
 module.exports = function (api) {
   api.cache(true);
   return {
-    presets: ['babel-preset-expo'],
+    // babel-preset-expo nằm trong node_modules của expo (không hoist ra gốc monorepo).
+    presets: [require.resolve('babel-preset-expo', { paths: [require('path').dirname(require.resolve('expo'))] })],
     plugins: [[require.resolve('../../packages/kids/strip-lang.js'), { lang: 'en' }]],
   };
 };
