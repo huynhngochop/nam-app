@@ -11,3 +11,4 @@ export { MicScreen, MicLimitScreen } from './screens/mic';
 export { KanaScreen, TraceScreen } from './screens/kana';
 export { SettingsScreen, ProScreen, TimeUpScreen } from './screens/parents';
 export { StickersScreen } from './screens/stickers';
+export { TogetherScreen, TogetherListScreen, SearchScreen } from './screens/together';

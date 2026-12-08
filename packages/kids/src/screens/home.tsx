@@ -47,6 +47,7 @@ export function HomeScreen() {
   const [shelfBand, setShelfBand] = useState<AgeBand>(band);
   const shelfTopics = useMemo(() => content.topics.filter((t) => t.minBand === shelfBand), [content, shelfBand]);
   const totalWords = useMemo(() => content.topics.reduce((n, t) => n + t.words.length, 0), [content]);
+  const phraseCount = useMemo(() => content.phrases.reduce((n, s) => n + s.phrases.length, 0), [content]);
   const mystery = useMemo(() => {
     const all = topics.filter((t) => fitsBand(t.minBand, band)).flatMap((t) => t.words.map((w, i) => ({ t, i, w })));
     return all[(daySeed() * 7) % all.length];
@@ -176,6 +177,33 @@ export function HomeScreen() {
             </KText>
           </Card>
         ) : null}
+      </View>
+
+      <View style={{ flexDirection: 'row', gap: 12 }}>
+        <Card
+          onPress={() => router.push('/together')}
+          bg={c.night}
+          style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, borderBottomColor: '#120C22' }}
+          label={`Bố mẹ cùng học: ${phraseCount} câu nói hằng ngày, miễn phí`}
+        >
+          <Feather name="users" size={30} color={c.sun} />
+          <View style={{ flex: 1 }}>
+            <KText v="body" color="#fff">
+              Bố mẹ cùng học
+            </KText>
+            <KText v="tiny" color="#D9D3EA">
+              {phraseCount} câu nói hằng ngày · miễn phí
+            </KText>
+          </View>
+        </Card>
+        <Card
+          onPress={() => router.push('/search')}
+          style={{ width: 76, alignItems: 'center', justifyContent: 'center', gap: 4 }}
+          label="Tìm từ và câu"
+        >
+          <Feather name="search" size={28} color={c.accent} />
+          <KText v="tiny">Tìm</KText>
+        </Card>
       </View>
 
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' }}>

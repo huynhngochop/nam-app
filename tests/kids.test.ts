@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadContent, HIRAGANA } from '../packages/kids/src/content';
-import { parseStories, ContentError } from '../packages/kids/src/content/parse';
+import { parsePhrases, parseStories, ContentError } from '../packages/kids/src/content/parse';
+import { fold, savedItems, search } from '../packages/kids/src/logic/search';
 import {
   FREE_MIC_TURNS,
   fitsBand,
@@ -26,11 +27,11 @@ for (const lang of ['en', 'ja'] as const) {
   });
 }
 
-test('kho từ vựng đầy đủ: ≥ 850 từ, mỗi chủ đề 8–30 từ, id không trùng, đủ 4 lứa tuổi', () => {
+test('kho từ vựng đầy đủ: ≥ 1.500 từ, mỗi chủ đề 8–30 từ, id không trùng, đủ 4 lứa tuổi', () => {
   for (const lang of ['en', 'ja'] as const) {
     const { topics } = loadContent(lang);
     const words = topics.flatMap((t) => t.words);
-    assert.ok(words.length >= 850, `${lang}: mới có ${words.length} từ`);
+    assert.ok(words.length >= 1500, `${lang}: mới có ${words.length} từ`);
     assert.equal(new Set(words.map((w) => w.id)).size, words.length);
     assert.equal(new Set(topics.map((t) => t.id)).size, topics.length);
     for (const t of topics) {
@@ -43,6 +44,42 @@ test('kho từ vựng đầy đủ: ≥ 850 từ, mỗi chủ đề 8–30 từ,
         `thiếu lứa ${b}`,
       );
   }
+});
+
+test('Bố mẹ cùng học: ≥ 550 câu, mỗi tình huống 8–30 câu, có cả câu bố mẹ và câu con', () => {
+  for (const lang of ['en', 'ja'] as const) {
+    const { phrases } = loadContent(lang);
+    const all = phrases.flatMap((s) => s.phrases);
+    assert.ok(all.length >= 550, `${lang}: mới có ${all.length} câu`);
+    assert.equal(new Set(all.map((p) => p.id)).size, all.length);
+    assert.equal(new Set(phrases.map((s) => s.id)).size, phrases.length);
+    for (const s of phrases) {
+      assert.ok(s.phrases.length >= 8 && s.phrases.length <= 30, `${s.id}: ${s.phrases.length} câu`);
+      assert.ok(s.phrases.some((p) => p.who === 'P') && s.phrases.some((p) => p.who === 'C'), s.id);
+      if (lang === 'ja') for (const p of s.phrases) assert.ok(p.romaji, `${p.id} thiếu romaji`);
+    }
+  }
+  const bad = ['## x | 🙂 | #fff | a ~ b ~ c ~ d', 'X | a ~ b ~ c ~ d'].join(String.fromCharCode(10));
+  assert.throws(() => parsePhrases(bad, 'en'), ContentError);
+  assert.throws(() => parsePhrases('P | a ~ b ~ c ~ d', 'en'), ContentError);
+});
+
+test('tìm kiếm: không dấu, khớp nghĩa Việt, romaji và chữ ngoại ngữ; lưu lại theo id', () => {
+  assert.equal(fold('Cảm ơn, Đà Lạt!'), 'cam on da lat');
+  assert.equal(fold('arigatō'), 'arigato');
+  const en = loadContent('en');
+  const ja = loadContent('ja');
+  assert.equal(search(en, 'con meo')[0]?.text, 'cat');
+  assert.ok(search(en, 'cam on').some((h) => h.kind === 'phrase'));
+  assert.ok(search(ja, 'arigato').some((h) => h.text.includes('ありがとう')));
+  assert.ok(search(ja, 'ねこ').some((h) => h.kind === 'word'));
+  assert.deepEqual(search(en, '   '), []);
+  assert.ok(search(en, 'a').length <= 60);
+  const ids = [search(en, 'thank you')[0].id, 'khong-ton-tai.1'];
+  assert.deepEqual(
+    savedItems(en, ids).map((h) => h.id),
+    [ids[0]],
+  );
 });
 
 test('bản miễn phí mở 3 truyện mỗi giá trị, Pro mở hết', () => {

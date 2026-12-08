@@ -51,4 +51,9 @@ export type Story = {
 
 export type Kana = { k: string; romaji: string; strokes: number };
 
-export type Content = { lang: Lang; topics: VocabTopic[]; stories: Story[] };
+/** Câu "Bố mẹ cùng học": P = bố mẹ nói, C = con nói. */
+export type Phrase = Line & { id: string; who: 'P' | 'C' };
+
+export type PhraseSection = { id: string; emoji: string; tint: string; title: Line; phrases: Phrase[] };
+
+export type Content = { lang: Lang; topics: VocabTopic[]; stories: Story[]; phrases: PhraseSection[] };

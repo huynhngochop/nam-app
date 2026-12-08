@@ -16,6 +16,10 @@
  *   = <bài học 4 cột>
  *   ? <câu bố mẹ hỏi bé, tiếng Việt>
  *   M <câu hỏi cho Mic Dũng Cảm 4 cột>
+ *
+ * Bố mẹ cùng học:
+ *   ## <id> | <emoji> | <màu nền> | <tên tình huống 4 cột>
+ *   P|C | <câu 4 cột>                     (P = bố mẹ nói, C = con nói)
  */
 import type {
   Actor,
@@ -28,6 +32,8 @@ import type {
   Line,
   Mood,
   Page,
+  Phrase,
+  PhraseSection,
   Prop,
   Story,
   ValueId,
@@ -189,6 +195,44 @@ export function parseStories(src: string, lang: Lang): Story[] {
   return stories;
 }
 
-export function parseContent(vocab: string, stories: string, lang: Lang): Content {
-  return { lang, topics: parseVocab(vocab, lang), stories: parseStories(stories, lang) };
+const SPEAKERS = ['P', 'C'] as const;
+
+export function parsePhrases(src: string, lang: Lang): PhraseSection[] {
+  const sections: PhraseSection[] = [];
+  let cur: PhraseSection | null = null;
+  src.split('\n').forEach((rawLine, i) => {
+    const line = rawLine.trim();
+    const where = `câu bố mẹ dòng ${i + 1}`;
+    if (!line || line.startsWith('//')) return;
+    if (line.startsWith('## ')) {
+      const [id, emoji, tint, title] = line
+        .slice(3)
+        .split('|')
+        .map((s) => s.trim());
+      if (sections.some((s) => s.id === id)) throw new ContentError(`${where}: trùng id ${id}`);
+      cur = { id, emoji, tint, title: parseLine(title ?? '', lang, where), phrases: [] };
+      sections.push(cur);
+      return;
+    }
+    if (!cur) throw new ContentError(`${where}: câu nằm ngoài tình huống`);
+    const s = cur as PhraseSection;
+    const bar = line.indexOf('|');
+    const who = oneOf(line.slice(0, bar).trim(), SPEAKERS, 'người nói', where);
+    const phrase: Phrase = {
+      id: `${s.id}.${s.phrases.length + 1}`,
+      who,
+      ...parseLine(line.slice(bar + 1), lang, where),
+    };
+    s.phrases.push(phrase);
+  });
+  return sections;
+}
+
+export function parseContent(vocab: string, stories: string, lang: Lang, phrases = ''): Content {
+  return {
+    lang,
+    topics: parseVocab(vocab, lang),
+    stories: parseStories(stories, lang),
+    phrases: parsePhrases(phrases, lang),
+  };
 }

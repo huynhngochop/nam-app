@@ -27,6 +27,8 @@ type State = {
   limitMin: number;
   showVi: boolean;
   romaji: boolean;
+  /** Từ và câu bố mẹ đánh dấu để ôn lại (mới lưu đứng đầu). */
+  saved: string[];
 
   set: (p: Partial<State>) => void;
   seeWord: (id: string) => void;
@@ -35,6 +37,7 @@ type State = {
   doneKana: (k: string) => void;
   addPlay: (ms: number) => void;
   grantBonus: (min: number) => void;
+  toggleSaved: (id: string) => void;
 };
 
 const MAX_CLIPS = 12;
@@ -60,6 +63,7 @@ export const useKid = create<State>()(
       limitMin: 30,
       showVi: true,
       romaji: true,
+      saved: [],
 
       set: (p) => set(p),
       seeWord: (id) => {
@@ -88,6 +92,8 @@ export const useKid = create<State>()(
           const day = dateKey(new Date());
           return { bonus: { day, min: (s.bonus.day === day ? s.bonus.min : 0) + min } };
         }),
+      toggleSaved: (id) =>
+        set((s) => ({ saved: s.saved.includes(id) ? s.saved.filter((x) => x !== id) : [id, ...s.saved] })),
     }),
     {
       name: 'kids',
