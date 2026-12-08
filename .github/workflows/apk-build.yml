@@ -1,5 +1,7 @@
 # Build 4 file APK cài thử (release, biến thể preview, ký bằng khóa debug) — không cần EXPO_TOKEN.
 # Chạy mỗi lần main đổi mã app; APK được đẩy lên nhánh apk-builds (tải trực tiếp từ GitHub).
+# Chạy tay trên nhánh khác (chưa gộp main): APK lên pre-release "preview-<tên nhánh>", không đụng apk-builds,
+# nên lần build main sau không xoá mất bản thử của nhánh đó.
 # Có .github/release-notes/v<phiên bản>.md thì tạo thêm GitHub Release kèm 4 APK (một lần cho mỗi phiên bản).
 # Bản lên Google Play vẫn build bằng EAS (eas-build.yml, cần EXPO_TOKEN và khóa ký thật).
 name: APK cài thử
@@ -8,7 +10,8 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['apps/**', 'packages/**', 'package-lock.json', '.github/workflows/apk-build.yml', '.github/release-notes/**']
+    paths:
+      ['apps/**', 'packages/**', 'package-lock.json', '.github/workflows/apk-build.yml', '.github/release-notes/**']
 
 permissions:
   contents: write
@@ -90,7 +93,7 @@ jobs:
       # Tạo GitHub Release vX.Y.Z (kèm tag) khi main có ghi chú .github/release-notes/vX.Y.Z.md cho phiên bản
       # hiện tại trong app.json mà release đó chưa có. Đổi số phiên bản + thêm ghi chú = ra bản mới.
       - name: Tạo GitHub Release
-        if: needs.apk.result == 'success'
+        if: needs.apk.result == 'success' && github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
@@ -101,7 +104,24 @@ jobs:
           if gh release view "$tag" --repo "$REPO" > /dev/null 2>&1; then echo "$tag đã có, bỏ qua."; exit 0; fi
           gh release create "$tag" apks/*.apk --repo "$REPO" --target "${{ github.sha }}" --title "$tag" --notes-file "$notes"
           echo "::notice title=release::đã tạo $tag"
+      - name: Bản thử của nhánh lên pre-release
+        if: github.ref != 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          tag="preview-${BRANCH//\//-}"
+          notes="APK cài thử của nhánh $BRANCH (commit ${{ github.sha }}, run ${{ github.run_id }}). Bản preview ký bằng khóa debug, mua trong app giả lập; chỉ để cài thử."
+          if gh release view "$tag" --repo "$REPO" > /dev/null 2>&1; then
+            gh release upload "$tag" apks/*.apk --repo "$REPO" --clobber
+            gh release edit "$tag" --repo "$REPO" --notes "$notes"
+          else
+            gh release create "$tag" apks/*.apk --repo "$REPO" --target "${{ github.sha }}" --prerelease --title "Bản thử: $BRANCH" --notes "$notes"
+          fi
+          echo "::notice title=pre-release::https://github.com/$REPO/releases/tag/$tag"
       - name: Đẩy lên nhánh apk-builds
+        if: github.ref == 'refs/heads/main'
         run: |
           cd apks
           ls -la
