@@ -19,6 +19,10 @@ import good1 from './good-1';
 import good2 from './good-2';
 import good3 from './good-3';
 import good4 from './good-4';
+import speak1 from './speak-1';
+import speak2 from './speak-2';
+import speak3 from './speak-3';
+import speak4 from './speak-4';
 
 export const MORE_STORIES: string[] = [
   share1,
@@ -37,4 +41,8 @@ export const MORE_STORIES: string[] = [
   good2,
   good3,
   good4,
+  speak1,
+  speak2,
+  speak3,
+  speak4,
 ];
