@@ -155,6 +155,8 @@ declare module 'react-native-svg' {
   export type Line = any;
   export const Polyline: any;
   export type Polyline = any;
+  export const Ellipse: any;
+  export type Ellipse = any;
   export const G: any;
   export type G = any;
   export const Defs: any;
@@ -305,24 +307,98 @@ declare module '@expo-google-fonts/be-vietnam-pro' {
   export const BeVietnamPro_700Bold: any;
   export type BeVietnamPro_700Bold = any;
 }
-declare module 'expo-font' {
-  export function useFonts(map: Record<string, any>): [boolean, Error | null];
+declare module 'expo-speech' {
+  export const speak: any;
+  export const stop: any;
+  export const isSpeakingAsync: any;
+  export const getAvailableVoicesAsync: any;
 }
+declare module 'react-native-reanimated' {
+  const Animated: any;
+  namespace Animated {
+    type ScrollView = any;
+  }
+  export default Animated;
+  export const useSharedValue: any;
+  export function useAnimatedRef<T = any>(): any;
+  export const useFrameCallback: any;
+  export const useAnimatedScrollHandler: any;
+  export const scrollTo: any;
+  export const runOnJS: any;
+  export const runOnUI: any;
+}
+declare module '@expo-google-fonts/be-vietnam-pro/400Regular' {
+  export const BeVietnamPro_400Regular: any;
+}
+declare module '@expo-google-fonts/be-vietnam-pro/500Medium' {
+  export const BeVietnamPro_500Medium: any;
+}
+declare module '@expo-google-fonts/be-vietnam-pro/600SemiBold' {
+  export const BeVietnamPro_600SemiBold: any;
+}
+declare module '@expo-google-fonts/be-vietnam-pro/700Bold' {
+  export const BeVietnamPro_700Bold: any;
+}
+declare module 'expo-font' {
+  export function useFonts(map: Record<string, unknown>): [boolean, Error | null];
+}
+declare module 'react-native-webview' {
+  export const WebView: any;
+  export type WebView = any;
+}
+
 declare module 'react-native-google-mobile-ads' {
   import type { ComponentType } from 'react';
-  export const TestIds: { ADAPTIVE_BANNER: string; BANNER: string };
-  export const BannerAdSize: { ANCHORED_ADAPTIVE_BANNER: string; INLINE_ADAPTIVE_BANNER: string; BANNER: string };
-  export const BannerAd: ComponentType<{
-    unitId: string;
-    size: string;
-    onAdLoaded?: () => void;
-    onAdFailedToLoad?: (error: Error) => void;
-  }>;
+  const mobileAds: () => {
+    initialize(): Promise<unknown>;
+    setRequestConfiguration(c: Record<string, unknown>): Promise<void>;
+  };
+  export default mobileAds;
   export const AdsConsent: {
     gatherConsent(): Promise<{ canRequestAds: boolean }>;
     getConsentInfo(): Promise<{ canRequestAds: boolean }>;
   };
-  export default function mobileAds(): { initialize(): Promise<unknown> };
+  export const MaxAdContentRating: { G: string; PG: string; T: string; MA: string };
+  export const TestIds: { ADAPTIVE_BANNER: string; BANNER: string; NATIVE: string };
+  export const BannerAdSize: { ANCHORED_ADAPTIVE_BANNER: string; INLINE_ADAPTIVE_BANNER: string; BANNER: string };
+  export const BannerAd: ComponentType<{
+    unitId: string;
+    size: string;
+    requestOptions?: Record<string, unknown>;
+    onAdLoaded?: () => void;
+    onAdFailedToLoad?: (error: Error) => void;
+  }>;
+  export const NativeAdView: any;
+  export const NativeAsset: any;
+  export const NativeMediaView: any;
+  export const NativeAssetType: {
+    ICON: string;
+    HEADLINE: string;
+    BODY: string;
+    ADVERTISER: string;
+    CALL_TO_ACTION: string;
+  };
+  export class NativeAd {
+    static createForAdRequest(unitId: string, options?: Record<string, unknown>): Promise<NativeAd>;
+    headline: string;
+    body?: string;
+    advertiser?: string;
+    callToAction?: string;
+    icon?: { url: string };
+    mediaContent?: { aspectRatio: number };
+    destroy(): void;
+  }
+}
+
+declare module '@react-navigation/bottom-tabs' {
+  import type { ComponentType } from 'react';
+  export type BottomTabBarProps = {
+    state: { index: number; routes: { key: string; name: string }[] };
+    descriptors: Record<string, { options: { tabBarPosition?: 'top' | 'bottom' | 'left' | 'right' } }>;
+    navigation: unknown;
+    insets: { top: number; right: number; bottom: number; left: number };
+  };
+  export const BottomTabBar: ComponentType<BottomTabBarProps>;
 }
 
 declare module 'expo-speech' {

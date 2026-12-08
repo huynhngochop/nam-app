@@ -7,6 +7,7 @@
 | **Hẹn Đẹp** | `apps/hen-dep` | Lịch hẹn cho salon / spa / nail: lịch theo thợ, khách, doanh thu, link đặt lịch, đọc bảng giá, soạn tin ưu đãi |
 | **Ví Gọn** | `apps/vi-gon` | Sổ chi tiêu trên máy: đọc tin ngân hàng, ngân sách, quỹ, hỏi đáp tính trên máy, sao lưu mã hóa |
 | **Xuan English** | `apps/xuan-english` | Luyện nói IELTS 1:1 với giám khảo AI: lộ trình theo trình độ, ngày thi và band mục tiêu; vòng sửa lỗi "lỗi nào sửa dứt lỗi đó". Máy chủ Supabase free trong `apps/xuan-english/server` |
+| **Thành Tâm** | `apps/thanh-tam` | Sổ tay cúng lễ tại gia: văn khấn tự điền tên, lễ vật theo miền, chế độ khấn chữ to, lịch âm, sổ giỗ, dấu hiệu & mẹo, Tuổi & năm, nhân tướng tự chọn, kinh tụng có giọng đọc AI. Mọi thứ chạy trên máy. |
 
 Thư viện dùng chung:
 - `packages/ui`: design tokens, các component, bố cục thích ứng.
@@ -19,12 +20,12 @@ Cần Node 20 trở lên, Xcode (iOS) hoặc Android Studio (Android).
 ```bash
 npm install
 # Đồng bộ phiên bản thư viện với Expo SDK 54 (bắt buộc ở lần đầu):
-for a in meo-nha nhip hen-dep vi-gon xuan-english; do (cd apps/$a && npx expo install --fix); done
+for a in meo-nha nhip hen-dep vi-gon xuan-english thanh-tam; do (cd apps/$a && npx expo install --fix); done
 
 # Chạy một app (dev build, vì app có module native: SQLite, thông báo, âm thanh, sinh trắc học):
 cd apps/vi-gon
 npx expo run:android      # hoặc: npx expo run:ios
-# Các lần sau chỉ cần: npm run vi   (ở thư mục gốc: meo | nhip | hen | vi | xuan)
+# Các lần sau chỉ cần: npm run vi   (ở thư mục gốc: meo | nhip | hen | vi | xuan | tt)
 ```
 
 Build cài đặt: `npx eas build -p android --profile preview` (cấu hình nằm trong `eas.json` của từng app).

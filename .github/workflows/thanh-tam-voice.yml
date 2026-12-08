@@ -1,0 +1,131 @@
+# Giọng đọc mẫu cho văn khấn và kinh của Thành Tâm (Releases, thẻ thanh-tam-voice).
+# 1. Giọng AI (Gemini, máy chủ Supabase voice-tts): đăng ai-jobs.json (danh sách đoạn cần đọc); máy chủ nạp lại mỗi
+#    6 giờ và đọc dần theo lượt miễn phí. Job `apk` của Thành Tâm QA đóng các bài đã đọc xong vào bản cài.
+# 2. Giọng Google Chirp (cũ, cần secret GOOGLE_TTS_KEY): app tải từng bài khi người dùng cần.
+# Giọng: Google Cloud Text-to-Speech, Chirp 3 HD tiếng Việt (khóa API ở secret GOOGLE_TTS_KEY); nhịp đọc như người khấn.
+# Nghe thử trước: Actions → chạy tay với ô "thu" (vd khan-gia-tien-thuong) → đăng ở thẻ thanh-tam-voice-thu, không đụng bản chính.
+# Chạy lại khi chữ văn khấn, kinh hoặc cách tách câu thay đổi; app so mã băm để biết bài nào cần tải lại.
+name: Thành Tâm · giọng đọc mẫu
+
+on:
+  push:
+    # wip/thanh-tam-edge: tạo lại giọng mà không hủy lượt QA đang chạy trên feat/thanh-tam
+    branches: [feat/thanh-tam, wip/thanh-tam-edge]
+    paths:
+      - apps/thanh-tam/src/data/kinh.ts
+      - apps/thanh-tam/src/data/kinhText.ts
+      - apps/thanh-tam/src/data/prayers.ts
+      - apps/thanh-tam/src/lib/prayer.ts
+      - apps/thanh-tam/src/lib/voiceCues.ts
+      - apps/thanh-tam/scripts/gen_voice.py
+      - apps/thanh-tam/scripts/voice_ai.py
+      - apps/thanh-tam/scripts/voice-text.ts
+      - .github/workflows/thanh-tam-voice.yml
+  workflow_dispatch:
+    inputs:
+      thu:
+        description: 'Nghe thử: các mã bài cách nhau dấu cách (vd khan-gia-tien-thuong kinh-bat-nha). Để trống = tạo đủ và đăng bản chính.'
+        default: ''
+
+permissions:
+  contents: write
+
+concurrency:
+  group: thanh-tam-voice
+  cancel-in-progress: true
+
+jobs:
+  voice:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Danh sách đoạn cho giọng AI (ai-jobs.json)
+        if: inputs.thu == ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          npm i -g tsx@4.20.5 --no-audit --no-fund
+          tsx apps/thanh-tam/scripts/voice-text.ts > voice-text.json
+          python3 apps/thanh-tam/scripts/voice_ai.py jobs voice-text.json ai-jobs.json
+          gh release view thanh-tam-voice >/dev/null 2>&1 || gh release create thanh-tam-voice --prerelease --title "Thành Tâm · giọng đọc mẫu" --notes "Giọng đọc mẫu cho văn khấn và kinh của Thành Tâm." --target "$GITHUB_SHA"
+          gh release upload thanh-tam-voice ai-jobs.json --clobber
+      - name: Có khóa giọng Google chưa
+        id: key
+        env:
+          K: ${{ secrets.GOOGLE_TTS_KEY }}
+        run: |
+          if [ -z "$K" ]; then
+            echo "::warning::Chưa có secret GOOGLE_TTS_KEY: giữ nguyên giọng đang đăng, không tạo lại"
+            echo "ok=0" >>"$GITHUB_OUTPUT"
+          else
+            echo "ok=1" >>"$GITHUB_OUTPUT"
+          fi
+      - name: Xuất danh sách câu
+        if: steps.key.outputs.ok == '1'
+        run: |
+          npm i -g tsx@4.20.5 --no-audit --no-fund
+          tsx apps/thanh-tam/scripts/voice-text.ts > voice-text.json
+          node -e 'const j=require("./voice-text.json");console.log(j.length+" bài, "+j.reduce((a,x)=>a+x.cues.length,0)+" câu")'
+      - name: Cài ffmpeg
+        if: steps.key.outputs.ok == '1'
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+      - name: Tạo âm thanh
+        if: steps.key.outputs.ok == '1'
+        env:
+          GOOGLE_TTS_KEY: ${{ secrets.GOOGLE_TTS_KEY }}
+          THU: ${{ inputs.thu }}
+        run: |
+          ENGINE=$(node -p 'require("./voice-text.json")[0].engine')
+          if [ -n "$THU" ]; then
+            # Nghe thử luôn bằng giọng Google, kể cả khi app vẫn đang dùng giọng cũ
+            TTS_ENGINE=google-chirp3hd-charon python3 apps/thanh-tam/scripts/gen_voice.py voice-text.json - voice-out $THU
+          elif [ "$ENGINE" = piper ]; then
+            echo "::notice::App đang dùng giọng Piper đã đăng (VOICE_ENGINE=piper): không tạo lại. Đổi VOICE_ENGINE sang google-chirp3hd-charon để tạo giọng mới."
+            echo "skip" > voice-skip
+          else
+            python3 apps/thanh-tam/scripts/gen_voice.py voice-text.json - voice-out
+          fi
+      - name: Đăng bản nghe thử (thanh-tam-voice-thu)
+        if: steps.key.outputs.ok == '1' && inputs.thu != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release view thanh-tam-voice-thu >/dev/null 2>&1 || gh release create thanh-tam-voice-thu --prerelease --title "Thành Tâm · nghe thử giọng đọc" --notes "Bản nghe thử, chưa dùng trong app." --target "$GITHUB_SHA"
+          gh release upload thanh-tam-voice-thu voice-out/*.m4a --clobber
+          for f in voice-out/*.m4a; do echo "https://github.com/$GITHUB_REPOSITORY/releases/download/thanh-tam-voice-thu/$(basename "$f")" | tee -a "$GITHUB_STEP_SUMMARY"; done
+      - name: Kiểm tra đủ bài, mã băm khớp
+        if: steps.key.outputs.ok == '1' && inputs.thu == ''
+        run: |
+          [ -f voice-skip ] && exit 0
+          node -e '
+            const items=require("./voice-text.json"); const m=require("./voice-out/manifest.json");
+            let bad=0;
+            for (const it of items) {
+              const x=m.items[it.id];
+              if (!x) { console.log("THIẾU", it.id); bad++; continue; }
+              if (x.hash!==it.hash) { console.log("SAI MÃ", it.id); bad++; }
+              if (x.cues.length!==it.cues.length) { console.log("SAI SỐ CÂU", it.id); bad++; }
+            }
+            const mb=Object.values(m.items).reduce((a,x)=>a+x.bytes,0)/1048576;
+            const min=Object.values(m.items).reduce((a,x)=>a+x.ms,0)/60000;
+            console.log("Tổng: "+mb.toFixed(1)+" MB, "+min.toFixed(0)+" phút");
+            require("fs").appendFileSync(process.env.GITHUB_STEP_SUMMARY, "Giọng đọc mẫu: "+items.length+" bài, "+mb.toFixed(1)+" MB, "+min.toFixed(0)+" phút\n");
+            process.exit(bad?1:0);'
+      - name: Đăng lên Releases (thanh-tam-voice)
+        if: steps.key.outputs.ok == '1' && inputs.thu == ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          [ -f voice-skip ] && exit 0
+          {
+            echo "Giọng đọc mẫu cho văn khấn và kinh của Thành Tâm. App tự tải từng bài khi cần."
+            echo ""
+            echo "Giọng tạo sẵn bằng Google Cloud Text-to-Speech (Chirp 3 HD tiếng Việt), đọc chậm, ngắt hơi như người khấn."
+          } > voice-notes.md
+          gh release view thanh-tam-voice >/dev/null 2>&1 || gh release create thanh-tam-voice --prerelease --title "Thành Tâm · giọng đọc mẫu" --notes-file voice-notes.md --target "$GITHUB_SHA"
+          gh release upload thanh-tam-voice voice-out/*.m4a --clobber
+          gh release upload thanh-tam-voice voice-out/manifest.json --clobber
