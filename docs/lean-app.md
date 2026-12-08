@@ -4,20 +4,20 @@
 
 ## Phần máy tự kiểm (CI đỏ nếu sai)
 
-| Kiểm tra | Ở đâu |
-| --- | --- |
-| APK release arm64 không vượt ngân sách | `.github/apk-budget.json`, bước "Ngân sách dung lượng" trong `android-native.yml` (chạy với mọi PR đụng `apps/**`, `packages/**`) |
-| Không import gói gốc kéo cả bộ tài nguyên (`@expo/vector-icons`, `@expo-google-fonts/<họ>`, `lodash`, `moment`) | `no-restricted-imports` trong `eslint.config.js` |
-| Mọi màn hình mở được, không văng | `smoke-apk.sh` trên máy ảo |
-| Nội dung có sẵn hợp lệ (ví dụ kho mẹo Mẹo Nhà) | `validateTips` + test |
+| Kiểm tra                                                                                                        | Ở đâu                                                                                                                             |
+| --------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| APK release arm64 không vượt ngân sách                                                                          | `.github/apk-budget.json`, bước "Ngân sách dung lượng" trong `android-native.yml` (chạy với mọi PR đụng `apps/**`, `packages/**`) |
+| Không import gói gốc kéo cả bộ tài nguyên (`@expo/vector-icons`, `@expo-google-fonts/<họ>`, `lodash`, `moment`) | `no-restricted-imports` trong `eslint.config.js`                                                                                  |
+| Mọi màn hình mở được, không văng                                                                                | `smoke-apk.sh` trên máy ảo                                                                                                        |
+| Nội dung có sẵn hợp lệ (ví dụ kho mẹo Mẹo Nhà)                                                                  | `validateTips` + test                                                                                                             |
 
 Số đo APK release arm64, 11/2026:
 
-| App | Trước | Sau |
-| --- | --- | --- |
-| Ví Gọn | 35,3 MB | 24,1 MB |
+| App     | Trước   | Sau     |
+| ------- | ------- | ------- |
+| Ví Gọn  | 35,3 MB | 24,1 MB |
 | Hẹn Đẹp | 35,8 MB | 24,8 MB |
-| Nhịp | 39,2 MB | 25,7 MB |
+| Nhịp    | 39,2 MB | 25,7 MB |
 | Mẹo Nhà | 35,0 MB | 24,2 MB |
 
 Trước đây APK cài thử gộp hai loại chip nên nặng 52–56 MB.
@@ -25,10 +25,16 @@ Trước đây APK cài thử gộp hai loại chip nên nặng 52–56 MB.
 Khoảng 15 MB là lõi React Native, Hermes và Expo, phần này không giảm được nếu vẫn dùng React Native. Phần còn lại là mã và tài nguyên của app: tối ưu ở đó.
 
 Lần nâng ngân sách 11/2026: thêm quảng cáo Google (`react-native-google-mobile-ads` 15.x, SDK 24.x) làm mỗi APK nặng thêm khoảng 2,4 MB (24,1–25,7 MB → 26,6–28,1 MB).
+
 - **Lý do giữ:** đây là nguồn doanh thu của bản miễn phí.
 - **Đã giảm thiệt hại:** SDK chỉ khởi động sau khi màn đầu vẽ xong, người mua bản không quảng cáo không tải banner nào.
 - **Không chọn mạng quảng cáo khác:** chỉ dùng một mạng, không thêm SDK trung gian (mediation).
 - **Phiên bản:** bản 16 (SDK 25) chưa dùng được vì cần Kotlin 2.3, Expo SDK 54 mới có Kotlin 2.1.
+
+Lần nâng ngân sách 12/2026 (Pip English, Momo Nihongo): gộp hơn 1.000 truyện vào APK để nâng lên Pro không phải tải thêm gì, mỗi APK nặng thêm khoảng 2 MB (25,96 → 28,2 MB trước khi giảm). Ngân sách hai app: 27.500 → 29.000 KB.
+
+- **Lý do giữ:** app chạy hoàn toàn offline, truyện là nội dung chính của bản Pro.
+- **Đã giảm thiệt hại:** truyện viết chung 4 cột (anh, nhật, romaji, việt); `packages/kids/strip-lang.js` (plugin Babel trong `babel.config.js` của hai app) bỏ cột app không dùng lúc đóng gói, Pip bỏ chữ Nhật và romaji, Momo bỏ tiếng Anh (chữ truyện còn khoảng 65–77%). Kệ truyện dùng FlashList, chỉ dựng thẻ đang hiện.
 
 Muốn nâng ngân sách: ghi lý do trong PR (tính năng gì, nặng bao nhiêu, đã thử cách nhẹ hơn chưa) rồi mới sửa `apk-budget.json`.
 

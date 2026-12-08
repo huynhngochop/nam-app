@@ -1,0 +1,55 @@
+{
+  "expo": {
+    "name": "Pip English",
+    "slug": "pip-english",
+    "scheme": "pipenglish",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "vn.namapp.pip"
+    },
+    "android": {
+      "versionCode": 1,
+      "package": "vn.namapp.pip",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#3B5BDB"
+      },
+      "edgeToEdgeEnabled": true,
+      "predictiveBackGestureEnabled": false,
+      "blockedPermissions": [
+        "android.permission.ACCESS_FINE_LOCATION",
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "com.google.android.gms.permission.AD_ID"
+      ]
+    },
+    "web": {
+      "output": "single",
+      "bundler": "metro"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-sqlite",
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Cho phép để bé nói theo và tự nói ý mình. Giọng bé chỉ lưu trong máy."
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#3B5BDB",
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 180
+        }
+      ],
+      "../../packages/core/plugins/with-android-release",
+      "expo-iap"
+    ]
+  }
+}

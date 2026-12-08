@@ -19,6 +19,8 @@
     "hen": "npm --workspace @nam/hen-dep run start",
     "vi": "npm --workspace @nam/vi-gon run start",
     "xuan": "npm --workspace @nam/xuan-english run start",
+    "pip": "npm --workspace @nam/pip-english run start",
+    "momo": "npm --workspace @nam/momo-nihongo run start",
     "tt": "npm --workspace @nam/thanh-tam run start"
   },
   "dependencies": {

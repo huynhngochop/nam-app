@@ -1,6 +1,6 @@
 /** Sinh từ design system "Năm App" (tokens.json). Đổi màu ở đây, không viết cứng trong màn hình. */
 export type SchemeName = 'light' | 'dark';
-export type AppId = 'meo' | 'nhip' | 'sansang' | 'hen' | 'vi' | 'xuan' | 'tt';
+export type AppId = 'meo' | 'nhip' | 'sansang' | 'hen' | 'vi' | 'xuan' | 'pip' | 'momo' | 'tt';
 
 const base = {
   light: {
@@ -45,6 +45,9 @@ const accents: Record<AppId, Record<SchemeName, { a: string; a2: string; at: str
     light: { a: '#3043b8', a2: '#b87300', at: '#eef1fd' },
     dark: { a: '#9aaaf7', a2: '#f5b648', at: '#1c2440' },
   },
+  // App trẻ em (giao diện luôn sáng, màu riêng trong packages/kids/src/config.ts).
+  pip: { light: { a: '#3b5bdb', a2: '#f2614c', at: '#e3e8ff' }, dark: { a: '#3b5bdb', a2: '#f2614c', at: '#e3e8ff' } },
+  momo: { light: { a: '#c2386b', a2: '#f2614c', at: '#ffe1ea' }, dark: { a: '#c2386b', a2: '#f2614c', at: '#ffe1ea' } },
   tt: { light: { a: '#6e3b1f', a2: '#b8862b', at: '#f6ece0' }, dark: { a: '#e0b07a', a2: '#d9ab5a', at: '#33241a' } },
 };
 

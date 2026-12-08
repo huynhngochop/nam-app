@@ -11,7 +11,13 @@
  */
 import React, { useEffect, useState } from 'react';
 import { InteractionManager, Platform, View } from 'react-native';
-import mobileAds, { AdsConsent, BannerAd, BannerAdSize, TestIds } from 'react-native-google-mobile-ads';
+import mobileAds, {
+  AdsConsent,
+  BannerAd,
+  BannerAdSize,
+  MaxAdContentRating,
+  TestIds,
+} from 'react-native-google-mobile-ads';
 import { T } from './components/base';
 
 const variant = process.env.EXPO_PUBLIC_APP_VARIANT ?? '';
@@ -23,6 +29,15 @@ const releaseBannerId = Platform.select({
 const bannerUnitId = isTestBuild ? TestIds.ADAPTIVE_BANNER : releaseBannerId;
 
 let adsReady: Promise<boolean> | null = null;
+let childAudience = false;
+
+/**
+ * App dành cho trẻ em (Pip English, Momo Nihongo) gọi một lần trước khi hiện banner: gắn cờ trẻ em và chưa đủ tuổi
+ * đồng ý, chỉ nội dung mức G, không cá nhân hoá (chính sách Google Play Families, COPPA).
+ */
+export function setAdAudience(audience: 'general' | 'child') {
+  childAudience = audience === 'child';
+}
 
 /** Hỏi đồng ý rồi khởi động SDK, đúng một lần cho cả app. Trả về false nếu không được phép tải quảng cáo. */
 function startAds(): Promise<boolean> {
@@ -34,6 +49,13 @@ function startAds(): Promise<boolean> {
         if (!canRequestAds) {
           resolve(false);
           return;
+        }
+        if (childAudience) {
+          await mobileAds().setRequestConfiguration({
+            maxAdContentRating: MaxAdContentRating.G,
+            tagForChildDirectedTreatment: true,
+            tagForUnderAgeOfConsent: true,
+          });
         }
         await mobileAds().initialize();
         resolve(true);
@@ -78,6 +100,7 @@ export function AdBanner({ hidden }: AdBannerProps) {
       <BannerAd
         unitId={bannerUnitId}
         size={BannerAdSize.ANCHORED_ADAPTIVE_BANNER}
+        requestOptions={{ requestNonPersonalizedAdsOnly: childAudience }}
         onAdLoaded={() => setLoaded(true)}
         onAdFailedToLoad={() => setFailed(true)}
       />
