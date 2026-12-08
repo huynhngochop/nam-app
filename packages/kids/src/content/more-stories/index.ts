@@ -23,6 +23,10 @@ import speak1 from './speak-1';
 import speak2 from './speak-2';
 import speak3 from './speak-3';
 import speak4 from './speak-4';
+import brave1 from './brave-1';
+import brave2 from './brave-2';
+import brave3 from './brave-3';
+import brave4 from './brave-4';
 
 export const MORE_STORIES: string[] = [
   share1,
@@ -45,4 +49,8 @@ export const MORE_STORIES: string[] = [
   speak2,
   speak3,
   speak4,
+  brave1,
+  brave2,
+  brave3,
+  brave4,
 ];
