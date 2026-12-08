@@ -1,6 +1,6 @@
 /** Sinh từ design system "Năm App" (tokens.json). Đổi màu ở đây, không viết cứng trong màn hình. */
 export type SchemeName = 'light' | 'dark';
-export type AppId = 'meo' | 'nhip' | 'sansang' | 'hen' | 'vi' | 'xuan';
+export type AppId = 'meo' | 'nhip' | 'sansang' | 'hen' | 'vi' | 'xuan' | 'tt';
 
 const base = {
   light: {
@@ -45,6 +45,18 @@ const accents: Record<AppId, Record<SchemeName, { a: string; a2: string; at: str
     light: { a: '#3043b8', a2: '#b87300', at: '#eef1fd' },
     dark: { a: '#9aaaf7', a2: '#f5b648', at: '#1c2440' },
   },
+  tt: { light: { a: '#6e3b1f', a2: '#b8862b', at: '#f6ece0' }, dark: { a: '#e0b07a', a2: '#d9ab5a', at: '#33241a' } },
+};
+
+/** Chế độ khấn của Thành Tâm luôn tối ấm. */
+export const ttNight = {
+  bg: '#1a1410',
+  ink: '#f3e6d3',
+  inkMuted: '#bfa98c',
+  field: '#e9c48c',
+  gold: '#d9ab5a',
+  soft: 'rgba(255,255,255,0.08)',
+  now: 'rgba(217,171,90,0.16)',
 };
 
 /** Màn tập trung của Nhịp luôn tối. */
