@@ -115,6 +115,7 @@ function parseScene(raw: string, where: string): Page['scene'] {
 
 export function parseStories(src: string, lang: Lang): Story[] {
   const stories: Story[] = [];
+  const seen = new Set<string>();
   let cur: Story | null = null;
   let scene: Page['scene'] | null = null;
   const done = (s: Story | null) => {
@@ -136,7 +137,8 @@ export function parseStories(src: string, lang: Lang): Story[] {
         .slice(2)
         .split('|')
         .map((s) => s.trim());
-      if (stories.some((s) => s.id === id)) throw new ContentError(`${where}: trùng id ${id}`);
+      if (seen.has(id)) throw new ContentError(`${where}: trùng id ${id}`);
+      seen.add(id);
       const empty: Line = { text: '', vi: '' };
       cur = {
         id,
