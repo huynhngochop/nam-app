@@ -1,11 +1,21 @@
 import React, { ReactNode, useEffect, useMemo, useState } from 'react';
-import { Pressable, Switch, View } from 'react-native';
+import { Linking, Pressable, Switch, View } from 'react-native';
 import { router } from 'expo-router';
 import Feather from '@expo/vector-icons/Feather';
 import { buy, PURCHASE_MESSAGES, restorePurchases, storePrice } from '@nam/core';
 import { useKids } from '../config';
 import { minutesLeftToday, useKid } from '../store';
-import { AGE_BANDS, FREE_MIC_TURNS, FREE_STORIES_PER_VALUE, PRICE_PRO_FALLBACK, VALUES } from '../logic/rules';
+import {
+  AGE_BANDS,
+  FREE_GAME_PLAYS,
+  FREE_MIC_TURNS,
+  FREE_PHRASES,
+  FREE_STORIES_PER_VALUE,
+  FREE_WORDS,
+  PRICE_PRO_FALLBACK,
+  VALUES,
+} from '../logic/rules';
+import { manageUrl } from '../billing';
 import { useContent } from './home';
 import { say } from '../speech';
 import { Mascot } from '../ui/art';
@@ -64,7 +74,7 @@ function ParentGate({ children }: { children: ReactNode }) {
         ))}
       </View>
       <KText v="small" muted center>
-        Không có quảng cáo trong khu vực bố mẹ.
+        App không có quảng cáo.
       </KText>
     </KScreen>
   );
@@ -158,8 +168,8 @@ function Settings() {
           </KText>
           <KText v="small" color="#D9D3EA">
             {s.isPro
-              ? 'Không quảng cáo · mở hết truyện · nói không giới hạn'
-              : `${FREE_STORIES_PER_VALUE} truyện mỗi chủ đề · ${FREE_MIC_TURNS} lượt nói dùng thử · có quảng cáo`}
+              ? 'Gói năm · mở hết từ, câu, truyện · nói và chơi không giới hạn'
+              : `${FREE_WORDS} từ · ${FREE_PHRASES} câu bố mẹ · ${FREE_STORIES_PER_VALUE} truyện mỗi chủ đề · ${FREE_MIC_TURNS} lượt nói · ${FREE_GAME_PLAYS} lượt chơi`}
           </KText>
         </View>
         {s.isPro ? null : <BigButton label="Xem Pro" tone="sun" small onPress={() => router.push('/pro')} />}
@@ -232,8 +242,7 @@ function Settings() {
       <View style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-start' }}>
         <Feather name="shield" size={20} color={c.green} />
         <KText v="small" muted style={{ flex: 1 }}>
-          Không tài khoản, không thu thập dữ liệu của bé. Giọng bé chỉ lưu trong máy. Quảng cáo dành cho trẻ em, không
-          cá nhân hoá, và không có ở trang này.
+          Không tài khoản, không thu thập dữ liệu của bé. Giọng bé chỉ lưu trong máy. App không có quảng cáo.
         </KText>
       </View>
     </KScreen>
@@ -259,11 +268,17 @@ function Pro() {
   useEffect(() => {
     storePrice(cfg.proProductId).then(setPrice);
   }, [cfg.proProductId]);
+  const content = useContent();
+  const words = content.topics.reduce((n, t) => n + t.words.length, 0);
+  const phrases = content.phrases.reduce((n, p) => n + p.phrases.length, 0);
   const rows: [string, string, string][] = [
-    ['Từ vựng, trò chơi' + (cfg.lang === 'ja' ? ', bảng chữ' : ''), 'Đầy đủ', 'Đầy đủ'],
+    ['Từ vựng', `${FREE_WORDS} từ`, `Đủ ${words} từ`],
+    ['Bố mẹ cùng học', `${FREE_PHRASES} câu`, `Đủ ${phrases} câu`],
     ['Truyện tranh động', `${FREE_STORIES_PER_VALUE} / chủ đề`, 'Mở hết'],
-    ['Mic Dũng Cảm', `${FREE_MIC_TURNS} lượt dùng thử`, 'Không giới hạn'],
-    ['Quảng cáo', 'Có banner', 'Không có'],
+    ['Mic Dũng Cảm', `${FREE_MIC_TURNS} lượt`, 'Không giới hạn'],
+    ['Trò chơi', `${FREE_GAME_PLAYS} lượt`, 'Không giới hạn'],
+    ...(cfg.lang === 'ja' ? ([['Bảng chữ, tập viết', 'Đầy đủ', 'Đầy đủ']] as [string, string, string][]) : []),
+    ['Quảng cáo', 'Không có', 'Không có'],
   ];
   return (
     <KScreen scroll bg={PARENT_BG}>
@@ -298,26 +313,40 @@ function Pro() {
         ))}
       </Card>
       {isPro ? (
-        <Card bg="#DFF3D8">
-          <KText v="h2">Đã mở Pro. Cảm ơn bố mẹ!</KText>
-        </Card>
+        <>
+          <Card bg="#DFF3D8">
+            <KText v="h2">Đã mở Pro. Cảm ơn bố mẹ!</KText>
+            <KText v="small" muted>
+              Gói năm tự gia hạn qua Google Play. Bố mẹ huỷ hoặc đổi cách trả tiền trong Google Play.
+            </KText>
+          </Card>
+          <BigButton
+            label="Quản lý gói trên Google Play"
+            tone="white"
+            small
+            onPress={() => Linking.openURL(manageUrl(cfg.proProductId, cfg.androidPackage))}
+          />
+        </>
       ) : (
         <>
           <Card style={{ alignItems: 'center', gap: 4 }}>
             <KText v="small" muted>
-              Mua một lần, dùng mãi, không gia hạn
+              Gói năm · tự gia hạn mỗi năm
             </KText>
-            <KText v="hero">{price ?? PRICE_PRO_FALLBACK}</KText>
+            <KText v="hero">{price ? `${price} / năm` : PRICE_PRO_FALLBACK}</KText>
+            <KText v="tiny" muted center>
+              Huỷ bất cứ lúc nào trong Google Play, Pro vẫn dùng được đến hết năm đã trả.
+            </KText>
           </Card>
           <BigButton
-            label={busy ? 'Đang mở Google Play…' : 'Mua qua Google Play'}
+            label={busy ? 'Đang mở Google Play…' : 'Đăng ký qua Google Play'}
             disabled={busy}
             onPress={async () => {
               setBusy(true);
               const r = await buy(cfg.proProductId);
               setBusy(false);
               setMsg(PURCHASE_MESSAGES[r.status]);
-              if (r.status === 'success') set({ isPro: true });
+              if (r.status === 'success') set({ isPro: true, proCheckedAt: Date.now() });
             }}
           />
           <BigButton
@@ -327,9 +356,9 @@ function Pro() {
             onPress={async () => {
               const owned = await restorePurchases();
               if (owned.includes(cfg.proProductId)) {
-                set({ isPro: true });
+                set({ isPro: true, proCheckedAt: Date.now() });
                 setMsg('Đã khôi phục bản Pro.');
-              } else setMsg('Chưa thấy giao dịch Pro trên tài khoản Google Play này.');
+              } else setMsg('Chưa thấy gói Pro còn hạn trên tài khoản Google Play này.');
             }}
           />
         </>

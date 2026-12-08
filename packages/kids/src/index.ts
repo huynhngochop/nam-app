@@ -5,7 +5,14 @@ export * from './logic/rules';
 export { KidsRoot, KidsIndex, KidsTabs } from './screens/root';
 export { WelcomeScreen } from './screens/welcome';
 export { HomeScreen } from './screens/home';
-export { TopicScreen, WordScreen, GameListenScreen, GameSpyScreen, GameFishScreen } from './screens/learn';
+export {
+  TopicScreen,
+  WordScreen,
+  GameListenScreen,
+  GameSpyScreen,
+  GameFishScreen,
+  GameLimitScreen,
+} from './screens/learn';
 export { StoriesScreen, StoryScreen, LockedScreen } from './screens/stories';
 export { MicScreen, MicLimitScreen } from './screens/mic';
 export { KanaScreen, TraceScreen } from './screens/kana';

@@ -1,5 +1,5 @@
 /**
- * "Bố mẹ cùng học" (miễn phí cho mọi người): câu nói hằng ngày giữa bố mẹ và con theo tình huống,
+ * "Bố mẹ cùng học": câu nói hằng ngày giữa bố mẹ và con theo tình huống (bản miễn phí mở 50 câu, Pro mở hết),
  * tìm từ/câu không dấu, và danh sách đã lưu. Danh sách dài dùng FlashList (CLAUDE.md).
  */
 import React, { useCallback, useMemo, useState } from 'react';
@@ -13,6 +13,7 @@ import { say } from '../speech';
 import { savedItems, search, type Hit } from '../logic/search';
 import { BigButton, Card, KScreen, KText, TopBar } from '../ui/kit';
 import { useContent } from './home';
+import { useAccess } from './access';
 
 const SAVED = 'saved';
 
@@ -50,14 +51,15 @@ function IconTap({
   );
 }
 
-/** Một dòng câu nói hoặc từ: chạm để nghe, nút nghe chậm, nút lưu. */
-const ItemRow = React.memo(function ItemRow({ item, saved }: { item: Hit; saved: boolean }) {
+/** Một dòng câu nói hoặc từ: chạm để nghe, nút nghe chậm, nút lưu. Mục của bản Pro thì hiện ổ khoá. */
+const ItemRow = React.memo(function ItemRow({ item, saved, locked }: { item: Hit; saved: boolean; locked: boolean }) {
   const cfg = useKids();
   const { c } = cfg;
   const romaji = useKid((s) => s.romaji);
   const toggleSaved = useKid((s) => s.toggleSaved);
   const play = (slow?: boolean) => say(item.text, cfg.ttsLang, { slow });
   const isWord = item.kind === 'word';
+  const openPro = () => router.push(isWord ? { pathname: '/locked', params: { topic: item.group } } : '/pro');
   const badge = isWord
     ? { label: 'Từ', bg: c.soft, fg: c.ink }
     : item.who === 'C'
@@ -65,14 +67,14 @@ const ItemRow = React.memo(function ItemRow({ item, saved }: { item: Hit; saved:
       : { label: 'Bố mẹ nói', bg: c.accent, fg: '#FFFFFF' };
   return (
     <Pressable
-      onPress={() => play()}
+      onPress={locked ? openPro : () => play()}
       onLongPress={
-        isWord
+        isWord && !locked
           ? () => router.push({ pathname: '/word/[id]', params: { id: item.group, i: String(item.index) } })
           : undefined
       }
       accessibilityRole="button"
-      accessibilityLabel={`Nghe: ${item.text}. ${item.vi}`}
+      accessibilityLabel={locked ? `${item.vi}. Bản Pro` : `Nghe: ${item.text}. ${item.vi}`}
       style={({ pressed }) => ({
         backgroundColor: c.card,
         borderRadius: 20,
@@ -83,7 +85,7 @@ const ItemRow = React.memo(function ItemRow({ item, saved }: { item: Hit; saved:
         flexDirection: 'row',
         alignItems: 'center',
         gap: 10,
-        opacity: pressed ? 0.85 : 1,
+        opacity: pressed ? 0.85 : locked ? 0.7 : 1,
       })}
     >
       {isWord ? <Text style={{ fontSize: 34 }}>{item.emoji}</Text> : null}
@@ -111,33 +113,44 @@ const ItemRow = React.memo(function ItemRow({ item, saved }: { item: Hit; saved:
           {item.vi}
         </KText>
       </View>
-      <View style={{ alignItems: 'center' }}>
-        <IconTap icon="volume-2" label="Nghe" onPress={() => play()} color={c.accent} />
-        <IconTap icon="clock" label="Nghe chậm" onPress={() => play(true)} color={c.muted} />
-        <IconTap
-          icon="star"
-          label={saved ? 'Bỏ lưu' : 'Lưu lại'}
-          onPress={() => toggleSaved(item.id)}
-          color={saved ? c.ink : c.muted}
-          filled={saved ? c.sun : undefined}
-        />
-      </View>
+      {locked ? (
+        <IconTap icon="lock" label="Mở bằng bản Pro" onPress={openPro} color={c.ink} filled={c.sun} />
+      ) : (
+        <View style={{ alignItems: 'center' }}>
+          <IconTap icon="volume-2" label="Nghe" onPress={() => play()} color={c.accent} />
+          <IconTap icon="clock" label="Nghe chậm" onPress={() => play(true)} color={c.muted} />
+          <IconTap
+            icon="star"
+            label={saved ? 'Bỏ lưu' : 'Lưu lại'}
+            onPress={() => toggleSaved(item.id)}
+            color={saved ? c.ink : c.muted}
+            filled={saved ? c.sun : undefined}
+          />
+        </View>
+      )}
     </Pressable>
   );
 });
 
 function HitList({ data, empty }: { data: Hit[]; empty: React.ReactNode }) {
   const saved = useKid((s) => s.saved);
+  const access = useAccess();
   const savedSet = useMemo(() => new Set(saved), [saved]);
   const render = useCallback(
-    ({ item }: { item: Hit }) => <ItemRow item={item} saved={savedSet.has(item.id)} />,
-    [savedSet],
+    ({ item }: { item: Hit }) => (
+      <ItemRow
+        item={item}
+        saved={savedSet.has(item.id)}
+        locked={item.kind === 'word' ? !access.wordOpen(item.id) : !access.phraseOpen(item.id)}
+      />
+    ),
+    [savedSet, access],
   );
   if (!data.length) return <>{empty}</>;
   return (
     <FlashList
       data={data}
-      extraData={savedSet}
+      extraData={[savedSet, access]}
       keyExtractor={(h) => `${h.kind}:${h.id}`}
       renderItem={render}
       keyboardShouldPersistTaps="handled"
@@ -150,9 +163,10 @@ export function TogetherScreen() {
   const { c } = useKids();
   const content = useContent();
   const saved = useKid((s) => s.saved);
+  const access = useAccess();
   const total = useMemo(() => content.phrases.reduce((n, s) => n + s.phrases.length, 0), [content]);
   return (
-    <KScreen scroll ad>
+    <KScreen scroll standalone>
       <TopBar
         title="Bố mẹ cùng học"
         right={
@@ -175,7 +189,10 @@ export function TogetherScreen() {
       />
       <KText muted>
         {total} câu nói hằng ngày giữa bố mẹ và con, chia theo {content.phrases.length} tình huống. Chạm vào câu để
-        nghe, chạm đồng hồ để nghe chậm, chạm ngôi sao để lưu lại ôn sau. Mục này miễn phí.
+        nghe, chạm đồng hồ để nghe chậm, chạm ngôi sao để lưu lại ôn sau.
+        {access.isPro
+          ? ''
+          : ` Bản miễn phí mở ${access.freePhrases} câu (vài câu đầu của mỗi tình huống); bản Pro mở hết.`}
       </KText>
       <Card
         onPress={() => router.push(`/together/${SAVED}`)}
@@ -205,7 +222,10 @@ export function TogetherScreen() {
                 {s.title.vi}
               </KText>
               <KText v="tiny" muted lines={1}>
-                {s.title.text} · {s.phrases.length}
+                {s.title.text} ·{' '}
+                {access.isPro
+                  ? s.phrases.length
+                  : `${s.phrases.filter((p) => access.phraseOpen(p.id)).length}/${s.phrases.length}`}
               </KText>
             </View>
           </Card>
@@ -250,7 +270,7 @@ export function TogetherListScreen() {
     );
 
   return (
-    <KScreen ad bg={section?.tint}>
+    <KScreen standalone bg={section?.tint}>
       <TopBar title={section ? `${section.emoji} ${section.title.vi}` : 'Đã lưu'} />
       <HitList
         data={data}
@@ -270,7 +290,7 @@ export function SearchScreen() {
   const [q, setQ] = useState('');
   const hits = useMemo(() => search(content, q), [content, q]);
   return (
-    <KScreen ad>
+    <KScreen standalone>
       <TopBar title="Tìm từ và câu" />
       <View
         style={{

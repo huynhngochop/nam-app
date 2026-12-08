@@ -247,7 +247,7 @@ export function MicLimitScreen() {
       <KText color="#D9D3EA" center>
         {left > 0
           ? 'Mỗi lượt là một lần bé tự nói ý mình với ' + (cfg.mascot === 'pip' ? 'Pip' : 'Momo') + '.'
-          : `Giỏi quá! Đó là 3 lượt nói miễn phí. Muốn nói tiếp với ${cfg.mascot === 'pip' ? 'Pip' : 'Momo'} thì nhờ bố mẹ nhé. Bé vẫn đọc truyện và chơi được.`}
+          : `Giỏi quá! Đó là 3 lượt nói miễn phí. Muốn nói tiếp với ${cfg.mascot === 'pip' ? 'Pip' : 'Momo'} thì nhờ bố mẹ nhé. Bé vẫn đọc truyện và học từ được.`}
       </KText>
       {clips.length ? (
         <Card bg="rgba(255,255,255,0.08)" style={{ borderBottomColor: 'transparent', gap: 10 }}>

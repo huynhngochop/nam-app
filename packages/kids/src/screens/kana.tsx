@@ -123,7 +123,7 @@ export function TraceScreen() {
   }
   const enough = strokes.length >= kana.strokes;
   return (
-    <KScreen ad>
+    <KScreen standalone>
       <TopBar
         title={`Tập viết chữ "${kana.romaji}"`}
         right={

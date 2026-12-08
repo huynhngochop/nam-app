@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
 import { router } from 'expo-router';
-import { fonts } from '@nam/ui';
+import { fonts } from '@nam/ui/src/tokens';
 import { useKids } from '../config';
 import { useKid } from '../store';
 import { AGE_BANDS } from '../logic/rules';

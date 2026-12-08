@@ -3,11 +3,21 @@ import assert from 'node:assert/strict';
 import { loadContent, HIRAGANA } from '../packages/kids/src/content';
 import { parsePhrases, parseStories, ContentError } from '../packages/kids/src/content/parse';
 import { fold, savedItems, search } from '../packages/kids/src/logic/search';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { join } from 'node:path';
 import {
+  FREE_GAME_PLAYS,
   FREE_MIC_TURNS,
+  FREE_PHRASES,
+  FREE_WORDS,
+  PRO_OFFLINE_GRACE_DAYS,
   fitsBand,
+  freePhraseIds,
+  freeTopicIds,
   gameOptions,
+  gamesLeft,
   micLeft,
+  nextProState,
   overLimit,
   shelf,
   showsText,
@@ -97,6 +107,75 @@ test('Mic Dũng Cảm: 3 lượt tổng cộng, Pro không giới hạn', () => 
   assert.equal(micLeft(3, false), 0);
   assert.equal(micLeft(9, false), 0);
   assert.equal(micLeft(99, true), Infinity);
+});
+
+test('trò chơi: 3 lượt tổng cộng, Pro không giới hạn', () => {
+  assert.equal(FREE_GAME_PLAYS, 3);
+  assert.equal(gamesLeft(0, false), 3);
+  assert.equal(gamesLeft(3, false), 0);
+  assert.equal(gamesLeft(7, false), 0);
+  assert.equal(gamesLeft(7, true), Infinity);
+});
+
+test('bản miễn phí: tối đa 500 từ (trọn chủ đề, đủ 4 lứa tuổi) và 50 câu bố mẹ', () => {
+  for (const lang of ['en', 'ja'] as const) {
+    const { topics, phrases } = loadContent(lang);
+    const ids = freeTopicIds(topics);
+    const open = topics.filter((t) => ids.has(t.id));
+    const words = open.reduce((n, t) => n + t.words.length, 0);
+    assert.ok(words <= FREE_WORDS && words >= FREE_WORDS - 30, `${lang}: ${words} từ miễn phí`);
+    for (const b of ['a', 'b', 'c', 'd'] as const)
+      assert.ok(
+        open.some((t) => t.minBand === b),
+        `thiếu lứa ${b}`,
+      );
+    const free = freePhraseIds(phrases);
+    assert.equal(free.size, FREE_PHRASES);
+    // Tình huống nào cũng nghe thử được ít nhất 2 câu.
+    for (const s of phrases) assert.ok(s.phrases.filter((p) => free.has(p.id)).length >= 2, s.id);
+  }
+});
+
+test('gói Pro theo năm: còn gói, hết gói, và giữ Pro khi offline trong hạn', () => {
+  const day = 86_400_000;
+  const now = 1_800_000_000_000;
+  const pro = { isPro: true, proCheckedAt: now - 10 * day };
+  assert.deepEqual(nextProState({ isPro: false, proCheckedAt: 0 }, 'active', now), { isPro: true, proCheckedAt: now });
+  assert.equal(nextProState(pro, 'none', now).isPro, false);
+  assert.equal(nextProState(pro, 'unknown', now).isPro, true);
+  const old = { isPro: true, proCheckedAt: now - (PRO_OFFLINE_GRACE_DAYS + 1) * day };
+  assert.equal(nextProState(old, 'unknown', now).isPro, false);
+  assert.equal(nextProState({ isPro: false, proCheckedAt: 0 }, 'unknown', now).isPro, false);
+});
+
+test('app trẻ em không có quảng cáo: không nhập @nam/ui (có thư viện quảng cáo) hay thư viện quảng cáo', () => {
+  const files: string[] = [];
+  const walk = (dir: string) => {
+    for (const f of readdirSync(dir)) {
+      const p = join(dir, f);
+      if (statSync(p).isDirectory()) walk(p);
+      else if (/\.(ts|tsx)$/.test(f)) files.push(p);
+    }
+  };
+  for (const d of [
+    'packages/kids/src',
+    'apps/pip-english/app',
+    'apps/pip-english/src',
+    'apps/momo-nihongo/app',
+    'apps/momo-nihongo/src',
+  ])
+    walk(join(process.cwd(), d));
+  for (const f of files) {
+    const src = readFileSync(f, 'utf8');
+    assert.ok(!/from '@nam\/ui'/.test(src), `${f} nhập lối vào chung @nam/ui`);
+    assert.ok(!src.includes('react-native-google-mobile-ads'), `${f} nhập thư viện quảng cáo`);
+  }
+  for (const app of ['pip-english', 'momo-nihongo']) {
+    const pkg = JSON.parse(readFileSync(join(process.cwd(), 'apps', app, 'package.json'), 'utf8'));
+    assert.equal(pkg.dependencies['react-native-google-mobile-ads'], undefined, app);
+    const cfg = JSON.parse(readFileSync(join(process.cwd(), 'apps', app, 'app.json'), 'utf8'));
+    assert.ok(cfg.expo.android.blockedPermissions.includes('com.google.android.gms.permission.AD_ID'), app);
+  }
 });
 
 test('lứa tuổi: lọc truyện, ẩn chữ cho bé 2–3 tuổi', () => {

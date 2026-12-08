@@ -13,8 +13,12 @@ type State = {
   avatar: string;
   band: AgeBand;
   isPro: boolean;
+  /** Lần cuối Google Play xác nhận còn gói Pro (ms). 0 = chưa từng. */
+  proCheckedAt: number;
   /** Số lượt Mic Dũng Cảm đã dùng (tổng cộng, không hồi lại). */
   micUsed: number;
+  /** Số lần đã vào chơi trò chơi (bản miễn phí có 3 lượt tổng cộng). */
+  gamesPlayed: number;
   clips: Clip[];
   stickers: ValueId[];
   wordsSeen: string[];
@@ -34,6 +38,7 @@ type State = {
   seeWord: (id: string) => void;
   finishStory: (id: string, value: ValueId) => void;
   recordMic: (clip: Clip) => void;
+  playGame: () => void;
   doneKana: (k: string) => void;
   addPlay: (ms: number) => void;
   grantBonus: (min: number) => void;
@@ -51,7 +56,9 @@ export const useKid = create<State>()(
       avatar: 'bear',
       band: 'b',
       isPro: false,
+      proCheckedAt: 0,
       micUsed: 0,
+      gamesPlayed: 0,
       clips: [],
       stickers: [],
       wordsSeen: [],
@@ -76,6 +83,7 @@ export const useKid = create<State>()(
           stickers: s.stickers.includes(value) ? s.stickers : [...s.stickers, value],
           stars: s.stars + 3,
         })),
+      playGame: () => set((s) => ({ gamesPlayed: s.gamesPlayed + 1 })),
       recordMic: (clip) =>
         set((s) => ({ micUsed: s.micUsed + 1, clips: [clip, ...s.clips].slice(0, MAX_CLIPS), stars: s.stars + 2 })),
       doneKana: (k) => {

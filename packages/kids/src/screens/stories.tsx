@@ -5,7 +5,7 @@ import Feather from '@expo/vector-icons/Feather';
 import { useKids } from '../config';
 import { useKid } from '../store';
 import type { Choice, Story, ValueId } from '../content';
-import { FREE_STORIES_PER_VALUE, shelf, showsText, storyUnlocked, VALUES, valueName } from '../logic/rules';
+import { FREE_STORIES_PER_VALUE, FREE_WORDS, shelf, showsText, storyUnlocked, VALUES, valueName } from '../logic/rules';
 import { hush, say } from '../speech';
 import { Mascot, Critter } from '../ui/art';
 import { Bob, SceneView } from '../ui/scene';
@@ -203,7 +203,7 @@ export function StoryScreen() {
 
   if (page && phase.kind === 'page') {
     return (
-      <KScreen pad={false} ad>
+      <KScreen pad={false} standalone>
         <View>
           <SceneView
             scene={page.scene}
@@ -316,7 +316,7 @@ export function StoryScreen() {
 
   if (phase.kind === 'choice') {
     return (
-      <KScreen scroll ad bg={c.soft}>
+      <KScreen scroll standalone bg={c.soft}>
         <TopBar title="Bé sẽ làm gì?" />
         <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 8 }}>
           <Mascot kind={cfg.mascot} size={70} />
@@ -348,7 +348,7 @@ export function StoryScreen() {
   if (phase.kind === 'outcome') {
     const good = phase.choice.good;
     return (
-      <KScreen ad bg={good ? '#DFF3D8' : c.soft}>
+      <KScreen standalone bg={good ? '#DFF3D8' : c.soft}>
         <TopBar title={good ? 'Hay quá!' : 'Mình thử nghĩ lại nhé'} />
         <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 14 }}>
           <Bob>
@@ -392,7 +392,7 @@ function StoryEnd({ story, onReplay }: { story: Story; onReplay: () => void }) {
   const { c } = cfg;
   const romaji = useKid((s) => s.romaji);
   return (
-    <KScreen scroll ad>
+    <KScreen scroll standalone>
       <View style={{ alignItems: 'center', gap: 6, paddingTop: 10 }}>
         <KText v="hero" center>
           {cfg.lang === 'en' ? 'The End' : 'おしまい'}
@@ -445,12 +445,16 @@ function StoryEnd({ story, onReplay }: { story: Story; onReplay: () => void }) {
   );
 }
 
-/** Bé chạm truyện Pro: không hiện giá, chỉ mời đọc truyện miễn phí hoặc gọi bố mẹ (Google Play Families). */
+/**
+ * Bé chạm truyện hoặc chủ đề từ của bản Pro: không hiện giá, chỉ mời học phần miễn phí hoặc gọi bố mẹ
+ * (Google Play Families). `?story=` cho truyện, `?topic=` cho chủ đề từ.
+ */
 export function LockedScreen() {
-  const { story: sid } = useLocalSearchParams<{ story?: string }>();
+  const { story: sid, topic: tid } = useLocalSearchParams<{ story?: string; topic?: string }>();
   const cfg = useKids();
   const { c } = cfg;
-  const { stories } = useContent();
+  const { stories, topics } = useContent();
+  const topic = tid ? topics.find((t) => t.id === tid) : undefined;
   const story = stories.find((s) => s.id === sid);
   const value = story?.value ?? 'share';
   const total = stories.filter((s) => s.value === value).length;
@@ -475,15 +479,33 @@ export function LockedScreen() {
             </View>
           </View>
         </Bob>
-        <KText v="h1" center>
-          Truyện này đang ngủ trong rương Pro
-        </KText>
-        <KText v="body" center muted>
-          Chủ đề &quot;{valueName(value)}&quot; có {Math.min(FREE_STORIES_PER_VALUE, total)} truyện miễn phí cho bé đọc
-          thoả thích. Muốn mở thêm thì nhờ bố mẹ nhé!
-        </KText>
+        {topic ? (
+          <>
+            <KText v="h1" center>
+              {topic.emoji} Chủ đề này đang ngủ trong rương Pro
+            </KText>
+            <KText v="body" center muted>
+              Bản miễn phí có {FREE_WORDS} từ để bé học thoả thích. Muốn mở chủ đề &quot;{topic.title.vi}&quot; thì nhờ
+              bố mẹ nhé!
+            </KText>
+          </>
+        ) : (
+          <>
+            <KText v="h1" center>
+              Truyện này đang ngủ trong rương Pro
+            </KText>
+            <KText v="body" center muted>
+              Chủ đề &quot;{valueName(value)}&quot; có {Math.min(FREE_STORIES_PER_VALUE, total)} truyện miễn phí cho bé
+              đọc thoả thích. Muốn mở thêm thì nhờ bố mẹ nhé!
+            </KText>
+          </>
+        )}
       </View>
-      <BigButton label="Đọc truyện miễn phí" icon="book-open" onPress={() => router.replace('/(tabs)/stories')} />
+      {topic ? (
+        <BigButton label="Học từ miễn phí" icon="grid" onPress={() => router.replace('/(tabs)')} />
+      ) : (
+        <BigButton label="Đọc truyện miễn phí" icon="book-open" onPress={() => router.replace('/(tabs)/stories')} />
+      )}
       <BigButton label="Gọi bố mẹ" icon="lock" tone="white" small onPress={() => router.push('/pro')} />
     </KScreen>
   );

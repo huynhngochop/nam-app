@@ -29,8 +29,10 @@ export type KidsConfig = {
   mascot: 'pip' | 'momo';
   /** Giọng đọc của máy (đọc offline nếu máy đã có giọng đó). */
   ttsLang: string;
-  /** Mã sản phẩm "mua một lần" trên Google Play. */
+  /** Mã gói đăng ký Pro theo năm (tự gia hạn) trên Google Play. */
   proProductId: string;
+  /** Tên gói Android, để mở trang quản lý gói đăng ký trên Google Play. */
+  androidPackage: string;
   greeting: Line;
   /** Tab thứ ba: Pip = Bé nói, Momo = Tập viết chữ. */
   thirdTab: 'mic' | 'kana';

@@ -1,17 +1,27 @@
 /**
  * Luật bản Miễn phí / Pro và lứa tuổi. Thuần TypeScript để test được (tests/kids.test.ts).
  *
- * Miễn phí: toàn bộ từ vựng, mỗi giá trị (chủ đề truyện) mở 3 truyện, 3 lượt Mic Dũng Cảm tính tổng cộng
- * (không hồi lại mỗi ngày), có banner quảng cáo.
- * Pro (mua một lần): không quảng cáo, mở hết truyện, nói không giới hạn.
+ * Không có quảng cáo ở cả hai bản (quyết định 08/12/2026).
+ * Miễn phí: 500 từ (trọn chủ đề, chia đều các lứa tuổi), 50 câu "Bố mẹ cùng học", mỗi giá trị (chủ đề truyện)
+ * mở 3 truyện, 3 lượt Mic Dũng Cảm và 3 lượt chơi trò chơi, đều tính tổng cộng (không hồi lại mỗi ngày).
+ * Pro (gói năm, tự gia hạn): mở hết từ, câu, truyện, nói không giới hạn.
  */
-import type { AgeBand, Story, ValueId, VocabTopic } from '../content/types';
+import type { AgeBand, PhraseSection, Story, ValueId, VocabTopic } from '../content/types';
 
 export const FREE_STORIES_PER_VALUE = 3;
 export const FREE_MIC_TURNS = 3;
+export const FREE_GAME_PLAYS = 3;
+export const FREE_WORDS = 500;
+export const FREE_PHRASES = 50;
 
-/** Giá người dùng chọn (08/12/2026): Pro mua một lần 299.000 ₫ mỗi app. Giá thật lấy từ Google Play theo productId. */
-export const PRICE_PRO_FALLBACK = '299.000 ₫';
+/** Giá người dùng chọn (08/12/2026): gói Pro 299.000 ₫ / năm mỗi app. Giá thật lấy từ Google Play theo productId. */
+export const PRICE_PRO_FALLBACK = '299.000 ₫ / năm';
+
+/**
+ * Máy không vào được Google Play bao lâu thì vẫn giữ Pro (ngày). Gói năm tự gia hạn; quá hạn này mà chưa kiểm tra
+ * lại được thì tạm về bản miễn phí, lần sau có mạng sẽ tự mở lại.
+ */
+export const PRO_OFFLINE_GRACE_DAYS = 45;
 
 export const AGE_BANDS: { id: AgeBand; range: string; name: string; note: string }[] = [
   {
@@ -73,6 +83,11 @@ export function micLeft(used: number, isPro: boolean): number {
   return isPro ? Infinity : Math.max(0, FREE_MIC_TURNS - used);
 }
 
+/** Lượt chơi trò chơi còn lại (một lượt = vào một trò chơi, chơi hết các vòng). */
+export function gamesLeft(played: number, isPro: boolean): number {
+  return isPro ? Infinity : Math.max(0, FREE_GAME_PLAYS - played);
+}
+
 export type ShelfItem = { story: Story; locked: boolean };
 /** Kệ truyện theo giá trị, lọc theo lứa tuổi bé. */
 export function shelf(stories: Story[], value: ValueId, kid: AgeBand, isPro: boolean): ShelfItem[] {
@@ -82,8 +97,75 @@ export function shelf(stories: Story[], value: ValueId, kid: AgeBand, isPro: boo
     .filter((x) => fitsBand(x.story.minBand, kid) || x.locked);
 }
 
+const freeTopicCache = new WeakMap<VocabTopic[], Set<string>>();
+
+/**
+ * Chủ đề mở ở bản miễn phí: lấy trọn chủ đề, lần lượt xoay vòng các lứa tuổi (Mầm, Chồi, Lá, Cây) theo thứ tự
+ * nội dung, cho tới khi đủ tối đa FREE_WORDS từ. Bé lứa nào cũng có chủ đề miễn phí, và không có chủ đề mở dở.
+ */
+export function freeTopicIds(topics: VocabTopic[]): Set<string> {
+  const cached = freeTopicCache.get(topics);
+  if (cached) return cached;
+  const queues = (Object.keys(ORDER) as AgeBand[]).map((b) => topics.filter((t) => t.minBand === b));
+  const free = new Set<string>();
+  let total = 0;
+  for (let round = 0; queues.some((q) => round < q.length); round++)
+    for (const q of queues) {
+      const t = q[round];
+      if (t && total + t.words.length <= FREE_WORDS) {
+        free.add(t.id);
+        total += t.words.length;
+      }
+    }
+  freeTopicCache.set(topics, free);
+  return free;
+}
+
+const freePhraseCache = new WeakMap<PhraseSection[], Set<string>>();
+
+/** Câu miễn phí: xoay vòng các tình huống (câu 1 của mọi tình huống, rồi câu 2…) cho tới đủ FREE_PHRASES câu. */
+export function freePhraseIds(sections: PhraseSection[]): Set<string> {
+  const cached = freePhraseCache.get(sections);
+  if (cached) return cached;
+  const free = new Set<string>();
+  const longest = Math.max(0, ...sections.map((s) => s.phrases.length));
+  for (let i = 0; i < longest && free.size < FREE_PHRASES; i++)
+    for (const s of sections) {
+      if (free.size >= FREE_PHRASES) break;
+      const p = s.phrases[i];
+      if (p) free.add(p.id);
+    }
+  freePhraseCache.set(sections, free);
+  return free;
+}
+
+export function topicUnlocked(topics: VocabTopic[], topicId: string, isPro: boolean): boolean {
+  return isPro || freeTopicIds(topics).has(topicId);
+}
+
+export function phraseUnlocked(sections: PhraseSection[], phraseId: string, isPro: boolean): boolean {
+  return isPro || freePhraseIds(sections).has(phraseId);
+}
+
+/**
+ * Trạng thái Pro sau một lần hỏi Google Play.
+ * - 'active': còn gói → Pro, ghi lại lúc kiểm tra.
+ * - 'none': Play trả lời chắc chắn là không có gói (hết hạn, đã huỷ, hoàn tiền) → về miễn phí.
+ * - 'unknown': không hỏi được (mất mạng, bản thử) → giữ nguyên, trừ khi đã quá PRO_OFFLINE_GRACE_DAYS.
+ */
+export function nextProState(
+  prev: { isPro: boolean; proCheckedAt: number },
+  result: 'active' | 'none' | 'unknown',
+  now: number,
+): { isPro: boolean; proCheckedAt: number } {
+  if (result === 'active') return { isPro: true, proCheckedAt: now };
+  if (result === 'none') return { isPro: false, proCheckedAt: prev.proCheckedAt };
+  const stale = prev.isPro && prev.proCheckedAt > 0 && now - prev.proCheckedAt > PRO_OFFLINE_GRACE_DAYS * 86_400_000;
+  return stale ? { isPro: false, proCheckedAt: prev.proCheckedAt } : prev;
+}
+
 export function topicsFor(topics: VocabTopic[], kid: AgeBand): VocabTopic[] {
-  // Từ vựng mở hết ở mọi bản; bé nhỏ thấy chủ đề hợp tuổi trước, chủ đề khó hơn xếp sau.
+  // Bé nhỏ thấy chủ đề hợp tuổi trước, chủ đề khó hơn xếp sau.
   return [...topics].sort((x, y) => Number(!fitsBand(x.minBand, kid)) - Number(!fitsBand(y.minBand, kid)));
 }
 

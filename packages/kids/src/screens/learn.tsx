@@ -1,15 +1,16 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing, Pressable, Text, View, useWindowDimensions } from 'react-native';
-import { router, useLocalSearchParams } from 'expo-router';
+import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import Feather from '@expo/vector-icons/Feather';
 import { useKids } from '../config';
 import { useKid } from '../store';
 import { HIRAGANA, type Word } from '../content';
-import { fitsBand, gameOptions, shuffle, showsText } from '../logic/rules';
+import { FREE_GAME_PLAYS, fitsBand, gameOptions, gamesLeft, shuffle, showsText } from '../logic/rules';
 import { hush, say } from '../speech';
 import { useClipPlayer, useVoiceRecorder } from '../recorder';
 import { BigButton, Card, KScreen, KText, RoundButton, TopBar } from '../ui/kit';
 import { useContent } from './home';
+import { useAccess } from './access';
 
 function NotFound() {
   return (
@@ -23,14 +24,34 @@ function NotFound() {
   );
 }
 
+/**
+ * Một lượt chơi trò chơi: bản miễn phí có FREE_GAME_PLAYS lượt tổng cộng. Quyết định lúc vào màn (không đổi giữa
+ * chừng), và trừ lượt đúng một lần. Hết lượt thì màn trò chơi chuyển sang /game-limit.
+ */
+function useGameTurn(): boolean {
+  const [ok] = useState(() => {
+    const s = useKid.getState();
+    return gamesLeft(s.gamesPlayed, s.isPro) > 0;
+  });
+  const counted = useRef(false);
+  useEffect(() => {
+    if (!ok || counted.current) return;
+    counted.current = true;
+    useKid.getState().playGame();
+  }, [ok]);
+  return ok;
+}
+
 export function TopicScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const cfg = useKids();
   const topic = useContent().topics.find((t) => t.id === id);
   const seen = useKid((s) => s.wordsSeen);
+  const access = useAccess();
   if (!topic) return <NotFound />;
+  if (!access.topicOpen(topic.id)) return <Redirect href={{ pathname: '/locked', params: { topic: topic.id } }} />;
   return (
-    <KScreen scroll ad bg={topic.tint}>
+    <KScreen scroll standalone bg={topic.tint}>
       <TopBar title={`${topic.title.text} · ${topic.title.vi}`} />
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
         {topic.words.map((w, i) => (
@@ -74,16 +95,19 @@ export function WordScreen() {
   const player = useClipPlayer(clip);
   const pop = useRef(new Animated.Value(1)).current;
   const word: Word | undefined = topic?.words[idx];
+  const access = useAccess();
+  const open = !!topic && access.topicOpen(topic.id);
 
   useEffect(() => {
-    if (!word) return;
+    if (!word || !open) return;
     seeWord(word.id);
     setClip(null);
     say(word.text, cfg.ttsLang, { slow: band === 'a' });
     return () => hush();
-  }, [word, cfg.ttsLang, band, seeWord]);
+  }, [word, open, cfg.ttsLang, band, seeWord]);
 
   if (!topic || !word) return <NotFound />;
+  if (!open) return <Redirect href={{ pathname: '/locked', params: { topic: topic.id } }} />;
   const n = topic.words.length;
   const bounce = () => {
     Animated.sequence([
@@ -93,7 +117,7 @@ export function WordScreen() {
     say(word.text, cfg.ttsLang);
   };
   return (
-    <KScreen ad bg={topic.tint}>
+    <KScreen standalone bg={topic.tint}>
       <TopBar
         title={`${idx + 1}/${n}`}
         right={<RoundButton icon="grid" label="Danh sách từ" size={52} onPress={() => router.back()} />}
@@ -173,14 +197,15 @@ export function GameListenScreen() {
   const { topic: topicId } = useLocalSearchParams<{ topic?: string }>();
   const cfg = useKids();
   const { c } = cfg;
-  const content = useContent();
+  const access = useAccess();
+  const turn = useGameTurn();
   const band = useKid((s) => s.band);
   const [round, setRound] = useState(0);
   const [picked, setPicked] = useState<string | null>(null);
   const pool = useMemo(() => {
-    const t = content.topics.find((x) => x.id === topicId);
-    return t ? t.words : content.topics.filter((x) => fitsBand(x.minBand, band)).flatMap((x) => x.words);
-  }, [content, topicId, band]);
+    const t = access.openTopics.find((x) => x.id === topicId);
+    return t ? t.words : access.openTopics.filter((x) => fitsBand(x.minBand, band)).flatMap((x) => x.words);
+  }, [access, topicId, band]);
   const rounds = 5;
   const q = useMemo(() => {
     const seed = Date.now() % 9973;
@@ -193,13 +218,15 @@ export function GameListenScreen() {
   }, [pool, band, round]);
   const prompt = cfg.lang === 'en' ? `Where is the ${q.answer.text}?` : `${q.answer.text} は どれ？`;
   useEffect(() => {
+    if (!turn) return;
     say(prompt, cfg.ttsLang);
     return () => hush();
-  }, [prompt, cfg.ttsLang]);
+  }, [prompt, cfg.ttsLang, turn]);
 
+  if (!turn) return <Redirect href="/game-limit" />;
   if (round >= rounds) {
     return (
-      <KScreen ad>
+      <KScreen standalone>
         <TopBar title="Giỏi quá!" />
         <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12 }}>
           <Feather name="award" size={96} color={c.sunDark} />
@@ -207,13 +234,13 @@ export function GameListenScreen() {
             Bé chơi xong {rounds} câu rồi!
           </KText>
         </View>
-        <BigButton label="Chơi lại" icon="refresh-cw" onPress={() => setRound(0)} />
+        <BigButton label="Chơi lại" icon="refresh-cw" onPress={() => router.replace('/game-listen')} />
       </KScreen>
     );
   }
   const right = picked === q.answer.id;
   return (
-    <KScreen ad bg={c.soft}>
+    <KScreen standalone bg={c.soft}>
       <TopBar title={`Câu ${round + 1}/${rounds}`} />
       <View style={{ alignItems: 'center', gap: 8 }}>
         <RoundButton
@@ -287,12 +314,19 @@ export function GameSpyScreen() {
   const cfg = useKids();
   const { c } = cfg;
   const content = useContent();
+  const access = useAccess();
+  const turn = useGameTurn();
   const [round, setRound] = useState(0);
   const [found, setFound] = useState<string[]>([]);
   const color = SPY_COLORS[round % SPY_COLORS.length];
   const grid = useMemo(() => {
     const seen = new Set<string>();
-    const all = content.topics.flatMap((t) => t.words).filter((w) => !seen.has(w.emoji) && seen.add(w.emoji));
+    // Bản miễn phí dùng tranh của chủ đề mở; màu nào chưa đủ tranh thì mượn tranh chung (trò chơi màu, không dạy từ).
+    const open = access.openTopics.flatMap((t) => t.words);
+    const enough = open.filter((w) => w.color === color.id).length >= 3;
+    const all = (enough ? open : content.topics.flatMap((t) => t.words)).filter(
+      (w) => !seen.has(w.emoji) && seen.add(w.emoji),
+    );
     const hits = shuffle(
       all.filter((w) => w.color === color.id),
       round + 3,
@@ -302,16 +336,18 @@ export function GameSpyScreen() {
       round + 11,
     ).slice(0, 6);
     return shuffle([...hits, ...rest], round + 5);
-  }, [content, color, round]);
+  }, [content, access, color, round]);
   const need = grid.filter((w) => w.color === color.id).length;
   const prompt = `I spy something ${color.en}!`;
   useEffect(() => {
+    if (!turn) return;
     say(prompt, cfg.ttsLang);
     return () => hush();
-  }, [prompt, cfg.ttsLang]);
+  }, [prompt, cfg.ttsLang, turn]);
   const doneAll = found.length >= need;
+  if (!turn) return <Redirect href="/game-limit" />;
   return (
-    <KScreen ad bg="#DFF3D8">
+    <KScreen standalone bg="#DFF3D8">
       <TopBar title={prompt} />
       <KText muted>
         Tìm {need} thứ {color.vi} trong tranh · {found.length}/{need}
@@ -416,17 +452,20 @@ export function GameFishScreen() {
   const cfg = useKids();
   const { c } = cfg;
   const { width } = useWindowDimensions();
+  const turn = useGameTurn();
   const [round, setRound] = useState(0);
   const [picked, setPicked] = useState<string | null>(null);
   const opts = useMemo(() => shuffle(HIRAGANA, round * 13 + 7).slice(0, 4), [round]);
   const answer = opts[round % opts.length];
   useEffect(() => {
+    if (!turn) return;
     say(answer.k, cfg.ttsLang);
     return () => hush();
-  }, [answer, cfg.ttsLang]);
+  }, [answer, cfg.ttsLang, turn]);
   const colors = ['#FFC83D', '#F48FB1', '#9BD36A', '#FFB866'];
+  if (!turn) return <Redirect href="/game-limit" />;
   return (
-    <KScreen ad>
+    <KScreen standalone>
       <TopBar
         title="Bắt cá chữ"
         right={
@@ -473,6 +512,40 @@ export function GameFishScreen() {
       <KText v="h2" center color={picked === answer.k ? c.green : c.ink}>
         {picked === answer.k ? `すごい！ Đúng rồi, chữ "${answer.romaji}"!` : 'Momo đọc một chữ… cá nào nhỉ?'}
       </KText>
+    </KScreen>
+  );
+}
+
+/** Hết 3 lượt chơi miễn phí (tổng cộng): khen bé, mời học từ và đọc truyện. Không hiện giá (Google Play Families). */
+export function GameLimitScreen() {
+  const cfg = useKids();
+  const { c } = cfg;
+  return (
+    <KScreen standalone bg={c.night}>
+      <TopBar />
+      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12 }}>
+        <View style={{ flexDirection: 'row', gap: 12 }}>
+          {Array.from({ length: FREE_GAME_PLAYS }, (_, i) => (
+            <Feather key={i} name="award" size={56} color={c.sun} />
+          ))}
+        </View>
+        <KText v="h1" color="#fff" center>
+          Bé đã chơi đủ {FREE_GAME_PLAYS} lượt rồi!
+        </KText>
+        <KText color="#D9D3EA" center>
+          Giỏi quá! Đó là {FREE_GAME_PLAYS} lượt chơi miễn phí. Bé vẫn học từ và đọc truyện được. Muốn chơi tiếp thì nhờ
+          bố mẹ nhé!
+        </KText>
+      </View>
+      <BigButton label="Học từ" icon="grid" tone="sun" onPress={() => router.replace('/(tabs)')} />
+      <BigButton
+        label="Đọc truyện"
+        icon="book-open"
+        tone="white"
+        small
+        onPress={() => router.replace('/(tabs)/stories')}
+      />
+      <BigButton label="Gọi bố mẹ" icon="lock" tone="white" small onPress={() => router.push('/pro')} />
     </KScreen>
   );
 }

@@ -3,15 +3,13 @@ import { AppState, InteractionManager, Pressable, View } from 'react-native';
 import { Redirect, Stack, Tabs, router, usePathname } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Feather from '@expo/vector-icons/Feather';
-import { AppShell, AdBanner, setAdAudience } from '@nam/ui';
-import { restorePurchases } from '@nam/core';
+// Nhập thẳng tệp: lối vào chung của @nam/ui kéo theo thư viện quảng cáo, app trẻ em không có quảng cáo.
+import { AppShell } from '@nam/ui/src/shell';
 import { KidsContext, useKids, type KidsConfig } from '../config';
 import { minutesLeftToday, useKid } from '../store';
-import { installBilling } from '../billing';
+import { checkPro, installBilling } from '../billing';
+import { nextProState } from '../logic/rules';
 import { KText } from '../ui/kit';
-
-// App dành cho trẻ em: quảng cáo gắn cờ trẻ em, nội dung mức G, không cá nhân hoá (Google Play Families).
-setAdAudience('child');
 
 /** Đếm giờ chơi mỗi phút khi app đang mở; hết giờ bố mẹ đặt thì chuyển sang màn "Hết giờ chơi". */
 function usePlayClock() {
@@ -38,11 +36,13 @@ export function KidsRoot({ config }: { config: KidsConfig }) {
   const hydrated = useKid((s) => s.hydrated);
   useEffect(() => {
     if (!hydrated) return;
-    // Nối cửa hàng sau khi màn đầu hiện ra; đã mua Pro trên máy này thì mở lại (Play nhớ giao dịch, chạy cả khi offline).
+    // Nối cửa hàng sau khi màn đầu hiện ra, rồi hỏi Play gói năm còn hạn không (hết hạn hoặc đã huỷ thì về miễn phí).
     const task = InteractionManager.runAfterInteractions(async () => {
       installBilling();
-      const owned = await restorePurchases();
-      if (owned.includes(config.proProductId)) useKid.getState().set({ isPro: true });
+      const result = await checkPro(config.proProductId);
+      const s = useKid.getState();
+      const next = nextProState({ isPro: s.isPro, proCheckedAt: s.proCheckedAt }, result, Date.now());
+      if (next.isPro !== s.isPro || next.proCheckedAt !== s.proCheckedAt) s.set(next);
     });
     return () => task.cancel();
   }, [hydrated, config.proProductId]);
@@ -79,16 +79,12 @@ const TAB_META: Record<string, { label: string; icon: React.ComponentProps<typeo
   stickers: { label: 'Sticker', icon: 'star' },
 };
 
-/** Menu dưới; banner quảng cáo cố định ngay phía trên menu, cách 12 px để bé không bấm nhầm. */
+/** Menu dưới (app trẻ em không có quảng cáo). */
 function KidsTabBar({ state, navigation }: TabBarProps) {
   const { c } = useKids();
-  const isPro = useKid((s) => s.isPro);
   const insets = useSafeAreaInsets();
   return (
     <View style={{ backgroundColor: c.bg }}>
-      <View style={{ paddingBottom: isPro ? 0 : 12 }}>
-        <AdBanner hidden={isPro} />
-      </View>
       <View
         style={{
           flexDirection: 'row',

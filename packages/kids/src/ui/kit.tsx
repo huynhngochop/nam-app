@@ -7,7 +7,8 @@ import { Pressable, ScrollView, StyleProp, Text, TextStyle, View, ViewStyle } fr
 import Feather from '@expo/vector-icons/Feather';
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { AdBanner, fonts } from '@nam/ui';
+// Nhập thẳng từng tệp của @nam/ui: lối vào chung của @nam/ui có kèm thư viện quảng cáo, app trẻ em không dùng.
+import { fonts } from '@nam/ui/src/tokens';
 import { useKids, type KidColors } from '../config';
 import { useKid } from '../store';
 import type { Line } from '../content/types';
@@ -159,27 +160,26 @@ export function RoundButton({
 }
 
 /**
- * Khung màn hình. `ad`: màn không có menu dưới thì banner nằm sát đáy (quy tắc banner của chủ app).
- * Bản Pro không bao giờ có quảng cáo.
+ * Khung màn hình. `standalone`: màn không có menu dưới, chừa vùng an toàn ở đáy (thanh điều hướng của máy).
+ * App trẻ em không có quảng cáo.
  */
 export function KScreen({
   children,
   bg,
   scroll,
-  ad,
+  standalone,
   pad = true,
 }: {
   children: ReactNode;
   bg?: string;
   scroll?: boolean;
-  ad?: boolean;
+  standalone?: boolean;
   pad?: boolean;
 }) {
   const { c } = useKids();
-  const isPro = useKid((s) => s.isPro);
   const inner = pad ? { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 16, gap: 16 } : undefined;
   return (
-    <SafeAreaView edges={ad ? ['top', 'bottom'] : ['top']} style={{ flex: 1, backgroundColor: bg ?? c.bg }}>
+    <SafeAreaView edges={standalone ? ['top', 'bottom'] : ['top']} style={{ flex: 1, backgroundColor: bg ?? c.bg }}>
       {scroll ? (
         <ScrollView contentContainerStyle={inner} showsVerticalScrollIndicator={false}>
           {children}
@@ -187,7 +187,6 @@ export function KScreen({
       ) : (
         <View style={[{ flex: 1 }, inner]}>{children}</View>
       )}
-      {ad ? <AdBanner hidden={isPro} /> : null}
     </SafeAreaView>
   );
 }

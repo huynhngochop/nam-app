@@ -5,11 +5,12 @@ import Feather from '@expo/vector-icons/Feather';
 import { useKids } from '../config';
 import { useKid } from '../store';
 import { loadContent } from '../content';
-import { AGE_BANDS, fitsBand, storyUnlocked, topicsFor, valueName } from '../logic/rules';
+import { AGE_BANDS, fitsBand, gamesLeft, storyUnlocked, topicsFor, valueName } from '../logic/rules';
 import type { AgeBand } from '../content/types';
 import { Critter } from '../ui/art';
 import { SceneView } from '../ui/scene';
-import { Bubble, Card, KScreen, KText, Pill } from '../ui/kit';
+import { Bubble, Card, KScreen, KText, LockBadge, Pill } from '../ui/kit';
+import { useAccess } from './access';
 
 export function useContent() {
   const { lang } = useKids();
@@ -43,15 +44,20 @@ export function HomeScreen() {
   }, [content, band, isPro, done]);
 
   const topics = useMemo(() => topicsFor(content.topics, band), [content, band]);
-  // Kệ chủ đề theo lứa tuổi: mặc định đúng tuổi bé, bé chạm để xem lứa khác (mọi từ đều miễn phí).
+  const access = useAccess();
+  const gamesPlayed = useKid((s) => s.gamesPlayed);
+  const gamesLeftNow = gamesLeft(gamesPlayed, access.isPro);
+  // Kệ chủ đề theo lứa tuổi: mặc định đúng tuổi bé, bé chạm để xem lứa khác. Chủ đề có khoá thuộc bản Pro.
   const [shelfBand, setShelfBand] = useState<AgeBand>(band);
   const shelfTopics = useMemo(() => content.topics.filter((t) => t.minBand === shelfBand), [content, shelfBand]);
   const totalWords = useMemo(() => content.topics.reduce((n, t) => n + t.words.length, 0), [content]);
   const phraseCount = useMemo(() => content.phrases.reduce((n, s) => n + s.phrases.length, 0), [content]);
   const mystery = useMemo(() => {
-    const all = topics.filter((t) => fitsBand(t.minBand, band)).flatMap((t) => t.words.map((w, i) => ({ t, i, w })));
-    return all[(daySeed() * 7) % all.length];
-  }, [topics, band]);
+    const all = topics
+      .filter((t) => fitsBand(t.minBand, band) && access.topicOpen(t.id))
+      .flatMap((t) => t.words.map((w, i) => ({ t, i, w })));
+    return all.length ? all[(daySeed() * 7) % all.length] : undefined;
+  }, [topics, band, access]);
 
   return (
     <KScreen scroll>
@@ -131,6 +137,13 @@ export function HomeScreen() {
         </Card>
       ) : null}
 
+      {Number.isFinite(gamesLeftNow) ? (
+        <KText v="small" muted center>
+          {gamesLeftNow > 0
+            ? `Trò chơi: còn ${gamesLeftNow} lượt chơi miễn phí`
+            : 'Trò chơi: đã dùng hết lượt chơi miễn phí'}
+        </KText>
+      ) : null}
       <View style={{ flexDirection: 'row', gap: 12 }}>
         <Card
           onPress={() => router.push('/game-listen')}
@@ -184,7 +197,7 @@ export function HomeScreen() {
           onPress={() => router.push('/together')}
           bg={c.night}
           style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, borderBottomColor: '#120C22' }}
-          label={`Bố mẹ cùng học: ${phraseCount} câu nói hằng ngày, miễn phí`}
+          label={`Bố mẹ cùng học: ${phraseCount} câu nói hằng ngày`}
         >
           <Feather name="users" size={30} color={c.sun} />
           <View style={{ flex: 1 }}>
@@ -192,7 +205,9 @@ export function HomeScreen() {
               Bố mẹ cùng học
             </KText>
             <KText v="tiny" color="#D9D3EA">
-              {phraseCount} câu nói hằng ngày · miễn phí
+              {access.isPro
+                ? `${phraseCount} câu nói hằng ngày`
+                : `${access.freePhrases}/${phraseCount} câu mở miễn phí`}
             </KText>
           </View>
         </Card>
@@ -209,7 +224,9 @@ export function HomeScreen() {
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' }}>
         <KText v="h2">Thế giới từ vựng</KText>
         <KText v="small" muted>
-          {content.topics.length} chủ đề · {totalWords} từ
+          {access.isPro
+            ? `${content.topics.length} chủ đề · ${totalWords} từ`
+            : `${access.freeWords}/${totalWords} từ miễn phí`}
         </KText>
       </View>
       <View style={{ flexDirection: 'row', gap: 8 }}>
@@ -241,13 +258,14 @@ export function HomeScreen() {
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
         {shelfTopics.map((t) => {
           const learned = t.words.filter((w) => seen.includes(w.id)).length;
+          const open = access.topicOpen(t.id);
           return (
             <Card
               key={t.id}
-              onPress={() => router.push(`/topic/${t.id}`)}
+              onPress={() => router.push(open ? `/topic/${t.id}` : { pathname: '/locked', params: { topic: t.id } })}
               bg={t.tint}
-              style={{ width: '47.5%', flexDirection: 'row', alignItems: 'center', gap: 10 }}
-              label={t.title.vi}
+              style={{ width: '47.5%', flexDirection: 'row', alignItems: 'center', gap: 10, opacity: open ? 1 : 0.75 }}
+              label={open ? t.title.vi : `${t.title.vi}, bản Pro`}
             >
               <Text style={{ fontSize: 40 }}>{t.emoji}</Text>
               <View style={{ flex: 1 }}>
@@ -255,9 +273,10 @@ export function HomeScreen() {
                   {t.title.text}
                 </KText>
                 <KText v="tiny" muted>
-                  {t.title.vi} · {learned}/{t.words.length}
+                  {t.title.vi} · {open ? `${learned}/${t.words.length}` : 'Pro'}
                 </KText>
               </View>
+              {open ? null : <LockBadge />}
             </Card>
           );
         })}

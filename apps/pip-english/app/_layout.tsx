@@ -6,4 +6,4 @@ export default function RootLayout() {
   return <KidsRoot config={config} />;
 }
 
-export { ErrorBoundary } from '@nam/ui';
+export { ErrorBoundary } from '@nam/ui/src/exit';
