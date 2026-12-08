@@ -14,11 +14,15 @@ module.exports = defineConfig([
       'qa/seeds/**',
       // Crawler chạy ngoài monorepo, Playwright cài riêng trong CI.
       'qa/crawl.mjs',
+      'qa/viewports.mjs',
+      'qa/uat-thanh-tam.mjs',
       'qa-out/**',
       '**/expo-env.d.ts',
       'tests/typestubs/**',
       // Máy chủ Supabase Edge Functions chạy bằng Deno (import jsr:, biến Deno), không theo cấu hình Expo.
       'apps/*/server/**',
+      // Hàm máy chủ Supabase (Deno), triển khai riêng, không thuộc app.
+      'server/**',
     ],
   },
   {
