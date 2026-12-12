@@ -4,8 +4,15 @@ import { Badge, Card, Grid, ListItem, Row, Screen, SectionHeader, T, Thumb, useT
 import { getLimit } from '@nam/core';
 import { useHen } from '../../src/store';
 import { hasServer } from '../../src/messages';
+import { bookingPageOn } from '../../src/cloudSync';
 
-const PLAN_LABEL = { trial: 'Dùng thử', basic: 'Cơ bản', standard: 'Tiêu chuẩn', chain: 'Chuỗi' } as const;
+const PLAN_LABEL = {
+  trial: 'Miễn phí',
+  year: 'Năm',
+  basic: 'Cơ bản',
+  standard: 'Tiêu chuẩn',
+  chain: 'Chuỗi',
+} as const;
 
 /** Tab Tiệm · menu quản lý. Tablet: các nhóm xếp 2 cột. */
 export default function ShopTab() {
@@ -15,7 +22,7 @@ export default function ShopTab() {
   const quota = getLimit(
     state.plan.code === 'chain'
       ? 'AI_QUOTA_CHAIN'
-      : state.plan.code === 'standard'
+      : state.plan.code === 'standard' || state.plan.code === 'year'
         ? 'AI_QUOTA_STANDARD'
         : 'AI_QUOTA_BASIC',
     10,
@@ -35,7 +42,10 @@ export default function ShopTab() {
         <Row between>
           <T v="headline">{`Gói ${PLAN_LABEL[state.plan.code]}`}</T>
           {state.plan.code === 'trial' ? (
-            <Badge label={`Còn ${trialDays} ngày`} tone={trialDays <= 5 ? 'warning' : 'accent'} />
+            <Badge
+              label={trialDays > 60 ? 'Tới 31/12/2027' : `Còn ${trialDays} ngày`}
+              tone={trialDays <= 14 ? 'warning' : 'accent'}
+            />
           ) : null}
         </Row>
         <T v="caption">{`Lượt AI tháng này: ${used}/${quota}`}</T>
@@ -58,6 +68,27 @@ export default function ShopTab() {
             subtitle={`${state.campaigns.length} chiến dịch đã gửi`}
             chevron
             onPress={() => router.push('/campaign')}
+          />
+          <ListItem
+            left={<Thumb icon="gift" color={c.a} bg={c.at} />}
+            title="Thu hút khách"
+            subtitle="Tem, quà, ưu đãi, giờ vàng, mùa lễ, nhận cọc"
+            chevron
+            onPress={() => router.push('/loyalty')}
+          />
+          <ListItem
+            left={<Thumb icon="image" color={c.a} bg={c.at} />}
+            title="Ảnh tác phẩm & thợ"
+            subtitle={bookingPageOn() ? `${state.shop.photos?.length ?? 0}/12 ảnh` : 'Cần bật trang đặt lịch'}
+            chevron
+            onPress={() => router.push('/photos')}
+          />
+          <ListItem
+            left={<Thumb icon="star" color={c.a} bg={c.at} />}
+            title="Đánh giá & danh sách chờ"
+            subtitle={`${state.reviews.length} đánh giá · ${state.waitlist.filter((w) => !w.done).length} khách chờ`}
+            chevron
+            onPress={() => router.push('/reviews')}
             divider={false}
           />
         </Card>

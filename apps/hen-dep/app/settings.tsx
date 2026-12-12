@@ -24,6 +24,7 @@ import { hasCloud, shortMoney } from '@nam/core';
 import { useHen, useOutbox } from '../src/store';
 import { hasServer } from '../src/messages';
 import { bookingPageOn } from '../src/cloudSync';
+import { useKhach } from '../src/khach/store';
 import Constants from 'expo-constants';
 
 const DAYS = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
@@ -268,6 +269,16 @@ export default function Settings() {
       <View style={{ gap: 8 }}>
         <Button title="Nạp dữ liệu mẫu" variant="secondary" size="md" onPress={() => setAsk('demo')} />
         <Button title="Xóa toàn bộ dữ liệu tiệm" variant="danger" size="md" onPress={() => setAsk('clear')} />
+        <Button
+          title="Chuyển sang giao diện khách"
+          variant="text"
+          size="md"
+          icon="repeat"
+          onPress={() => {
+            useKhach.getState().setMode('khach');
+            router.replace('/' as never);
+          }}
+        />
         <Button title="Đăng xuất" variant="text" size="md" onPress={() => setAsk('logout')} />
       </View>
       <T v="caption" muted center>

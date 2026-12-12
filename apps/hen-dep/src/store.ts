@@ -3,8 +3,22 @@ import { persist } from 'zustand/middleware';
 import { bigKvStorage, createOutbox, getConfig, hasCloud, uid } from '@nam/core';
 import type { ThemePref } from '@nam/ui';
 import { nextBookingCode } from './codes';
+import { discounted } from './loyalty';
 import { DEFAULT_SHOP, SEED_CUSTOMERS, SEED_SERVICES, SEED_STAFF, seedBookings } from './seed';
-import { Booking, BookingStatus, Campaign, Customer, Hours, Plan, Service, Shop, Staff } from './types';
+import {
+  Booking,
+  BookingStatus,
+  Campaign,
+  Customer,
+  FREE_UNTIL,
+  Hours,
+  Plan,
+  Review,
+  Service,
+  Shop,
+  Staff,
+  WaitItem,
+} from './types';
 import type { CloudLink } from './cloudSync';
 
 /** Hàng chờ thay đổi gửi máy chủ (HD-C15). Mọi thao tác ghi đều ghi vào đây; dữ liệu đã nằm trên máy nên dùng được khi ngoại tuyến. */
@@ -28,6 +42,12 @@ type State = {
   lastBookingCode: number;
   /** Đã bật đồng bộ nhiều máy (nam-cloud): nhóm tiệm, vai trò, link đặt lịch, con trỏ đồng bộ. */
   cloud: CloudLink | null;
+  /** Đánh giá khách gửi qua link riêng (kéo về từ máy chủ). */
+  reviews: Review[];
+  /** Khách xin vào danh sách chờ khi ngày đó đã kín. */
+  waitlist: WaitItem[];
+  /** Link riêng đã cấp cho khách, theo 9 số cuối SĐT. */
+  links: Record<string, { token: string; ref: string }>;
   set: (p: Partial<State>) => void;
   setShop: (p: Partial<Shop>) => void;
   upsertService: (s: Omit<Service, 'id' | 'order'> & { id?: string }) => void;
@@ -37,6 +57,8 @@ type State = {
   removeCustomer: (id: string) => void;
   upsertStaff: (s: Omit<Staff, 'id'> & { id?: string }) => void;
   upsertCustomer: (c: Omit<Customer, 'id' | 'createdAt'> & { id?: string }) => string;
+  /** Sửa vài trường của khách (tem tặng, thẻ liệu trình, quà đã nhận). */
+  patchCustomer: (id: string, p: Partial<Customer>) => void;
   createBooking: (b: Omit<Booking, 'id' | 'code' | 'synced' | 'status'> & { status?: BookingStatus }) => Booking;
   updateBooking: (id: string, p: Partial<Booking>) => void;
   addCampaign: (c: Omit<Campaign, 'id' | 'sentAt'>) => void;
@@ -60,10 +82,14 @@ export const useHen = create<State>()(
       customers: [],
       bookings: [],
       campaigns: [],
-      plan: { code: 'trial', trialEndsAt: Date.now() + 30 * 86400000 },
+      // Miễn phí cho mọi tiệm tới hết 31/12/2027; từ 2028 gói năm 299.000đ.
+      plan: { code: 'trial', trialEndsAt: FREE_UNTIL },
       aiUsed: { month: '', count: 0 },
       lastBookingCode: 3000,
       cloud: null,
+      reviews: [],
+      waitlist: [],
+      links: {},
       set: (p) => set(p),
       setShop: (p) => {
         set((s) => ({ shop: { ...s.shop, ...p, settings: { ...s.shop.settings, ...(p.settings ?? {}) } } }));
@@ -125,6 +151,10 @@ export const useHen = create<State>()(
         enqueue('customer.upsert', { ...c, id });
         return id;
       },
+      patchCustomer: (id, p) => {
+        set((s) => ({ customers: s.customers.map((x) => (x.id === id ? { ...x, ...p, id } : x)) }));
+        enqueue('customer.upsert', { id });
+      },
       createBooking: (bk) => {
         const next = nextBookingCode(get().bookings, get().lastBookingCode);
         const newBooking: Booking = {
@@ -157,6 +187,14 @@ export const useHen = create<State>()(
     }),
     {
       name: 'hen-dep',
+      version: 1,
+      // v1: giai đoạn miễn phí kéo tới hết 2027 cho cả tiệm đang dùng thử.
+      migrate: (persisted, from) => {
+        const st = persisted as { plan?: Plan };
+        if (from < 1 && st.plan?.code === 'trial')
+          st.plan = { ...st.plan, trialEndsAt: Math.max(st.plan.trialEndsAt, FREE_UNTIL) };
+        return st as never;
+      },
       // Store lớn (hàng chục nghìn lịch hẹn): gom các lần ghi, xả khi app chuyển nền (IT3).
       storage: bigKvStorage<unknown>(),
       partialize: ({ hydrated, ...rest }) => rest as never,
@@ -169,7 +207,11 @@ export const useHen = create<State>()(
 export const svcOf = (ids: string[], services: Service[]) =>
   ids.map((id) => services.find((s) => s.id === id)).filter(Boolean) as Service[];
 export const priceOf = (b: Booking, services: Service[]) =>
-  b.payment?.amount ?? svcOf(b.serviceIds, services).reduce((a, s) => a + s.price, 0);
+  b.payment?.amount ??
+  discounted(
+    svcOf(b.serviceIds, services).reduce((a, s) => a + s.price, 0),
+    b.discountPct,
+  );
 export const durationOf = (ids: string[], services: Service[]) =>
   svcOf(ids, services).reduce((a, s) => a + s.durationMin, 0);
 export const isActive = (b: Booking) => b.status !== 'cancelled' && b.status !== 'no_show';

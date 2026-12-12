@@ -31,8 +31,8 @@ test('nhân viên vẫn vào được Lịch, Khách, lịch hẹn, hồ sơ kh�
 test('chủ tiệm vào được mọi màn; chưa đăng nhập thì về màn đăng nhập', () => {
   assert.equal(redirectFor(['(tabs)', 'revenue'], 'owner'), null);
   assert.equal(redirectFor(['settings'], 'owner'), null);
-  assert.equal(redirectFor(['(tabs)', 'revenue'], null), '/auth');
-  assert.equal(redirectFor(['auth'], null), null);
+  assert.equal(redirectFor(['(tabs)', 'revenue'], null, 'tiem'), '/auth');
+  assert.equal(redirectFor(['auth'], null, 'tiem'), null);
   assert.equal(redirectFor([], null), null); // "/" tự chuyển hướng trong index.tsx
 });
 
