@@ -2,13 +2,15 @@ import React from 'react';
 import { Tabs } from 'expo-router';
 import { Icon, useAdaptiveTabOptions } from '@nam/ui';
 import { useHen } from '../../src/store';
+import { TabBarWithAd } from '../../src/adBar';
 
-/** Nhân viên chỉ thấy Lịch và Khách. */
+/** Nhân viên chỉ thấy Lịch và Khách. Quảng cáo cố định trên thanh menu, ẩn khi tiệm đã trả phí. */
 export default function TabsLayout() {
   const opts = useAdaptiveTabOptions();
   const isStaff = useHen((s) => s.auth?.role === 'staff');
+  const paid = useHen((s) => s.plan.code !== 'trial');
   return (
-    <Tabs screenOptions={opts}>
+    <Tabs screenOptions={opts} tabBar={(p) => <TabBarWithAd {...p} hidden={paid} />}>
       <Tabs.Screen
         name="calendar"
         options={{ title: 'Lịch', tabBarIcon: ({ color }) => <Icon name="calendar" color={color} size={22} /> }}

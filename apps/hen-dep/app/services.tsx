@@ -23,6 +23,7 @@ import {
 } from '@nam/ui';
 import { vnd } from '@nam/core';
 import { useHen } from '../src/store';
+import { cycleOf } from '../src/loyalty';
 import { parsePrice } from '../src/priceBoard';
 import { Service } from '../src/types';
 
@@ -72,6 +73,7 @@ export default function Services() {
       price: price!,
       staffIds: edit.staffIds!,
       visible: edit.visible ?? true,
+      cycleDays: edit.cycleDays,
     });
     toast('Đã lưu dịch vụ', { tone: 'success' });
     setEdit(null);
@@ -152,6 +154,20 @@ export default function Services() {
                 format={(n) => `${n} phút`}
               />
             </Row>
+            <Row between>
+              <T v="body">Nên làm lại sau</T>
+              <Stepper
+                value={edit.cycleDays ?? cycleOf({ name: edit.name ?? '', group: edit.group })}
+                min={3}
+                max={180}
+                step={edit.cycleDays && edit.cycleDays >= 30 ? 10 : 1}
+                onChange={(n) => setEdit({ ...edit, cycleDays: n })}
+                format={(n) => `${n} ngày`}
+              />
+            </Row>
+            <T v="caption" muted>
+              Khách được nhắc làm lại và thấy đồng hồ độ mới theo số ngày này.
+            </T>
             <T v="caption" muted weight="semibold">
               Nhóm
             </T>

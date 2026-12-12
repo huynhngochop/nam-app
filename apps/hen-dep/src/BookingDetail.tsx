@@ -19,7 +19,10 @@ import {
 import { hhmm, shortDate, track, vnd } from '@nam/core';
 import { Booking, SOURCE_LABEL, STATUS_LABEL } from './types';
 import { customerStats, priceOf, svcOf, useHen } from './store';
-import { openSms, reminderText, thanksText } from './messages';
+import { confirmText, openSms, reminderText, thanksText } from './messages';
+import { customerLink } from './cloudSync';
+import { completeBooking, priceWithPackage, usablePackages } from './rewards';
+import { BankQr } from './BankQr';
 
 const NEXT: Partial<Record<Booking['status'], { label: string; to: Booking['status'] }>> = {
   confirmed: { label: 'Khách đã đến', to: 'checked_in' },
@@ -35,6 +38,8 @@ export function BookingDetail({ booking, onClose }: { booking: Booking; onClose?
   const [amount, setAmount] = useState(String(priceOf(booking, state.services)));
   const [method, setMethod] = useState<'cash' | 'transfer' | 'card'>('cash');
   const [cancelAsk, setCancelAsk] = useState(false);
+  const [pkgId, setPkgId] = useState<string | null>(null);
+  const packages = usablePackages(booking);
   const cust = state.customers.find((x) => x.id === booking.customerId);
   const staff = state.staff.find((x) => x.id === booking.staffId);
   const stats = customerStats(booking.customerId, state.bookings, state.services);
@@ -50,10 +55,21 @@ export function BookingDetail({ booking, onClose }: { booking: Booking; onClose?
   };
   const finish = () => {
     const value = Number(amount.replace(/\D/g, '')) || 0;
-    state.updateBooking(booking.id, { status: 'completed', payment: { amount: value, method, paidAt: Date.now() } });
+    const note = completeBooking(
+      booking,
+      value,
+      method,
+      packages.find((p) => p.id === pkgId),
+    );
     setPay(false);
-    toast(`Đã thu ${vnd(value)}`, { tone: 'success' });
-    track('booking_completed', { amount: value, method });
+    toast(note ?? `Đã thu ${vnd(value)}`, { tone: 'success' });
+    track('booking_completed', { amount: value, method, pkg: !!pkgId });
+  };
+  /** Mở Tin nhắn với nội dung kèm link riêng của khách (khi đã bật trang đặt lịch). */
+  const sms = async (make: (link?: string | null) => string) => {
+    if (!cust?.phone) return;
+    const link = await customerLink(cust.phone);
+    await openSms(cust.phone, make(link?.url)).catch(() => toast('Không mở được Tin nhắn'));
   };
 
   return (
@@ -103,6 +119,11 @@ export function BookingDetail({ booking, onClose }: { booking: Booking; onClose?
           ],
           ['Thợ', staff?.name ?? '—'],
           ['Nguồn', SOURCE_LABEL[booking.source]],
+          ...(booking.partySize ? [['Đi cùng', `Nhóm ${booking.partySize} người`]] : []),
+          ...(booking.discountPct ? [['Ưu đãi', `${booking.offerLabel ?? 'Giảm'} ${booking.discountPct}%`]] : []),
+          ...(booking.deposit
+            ? [['Cọc', `${vnd(booking.deposit.amount)} · ${booking.deposit.paid ? 'đã nhận' : 'chưa nhận'}`]]
+            : []),
           ['Tạm tính', vnd(priceOf(booking, state.services))],
         ].map(([k, v]) => (
           <Row key={k} between>
@@ -147,6 +168,22 @@ export function BookingDetail({ booking, onClose }: { booking: Booking; onClose?
         />
       ) : null}
       {next ? <Button title={next.label} onPress={() => setStatus(next.to)} /> : null}
+      {booking.deposit && !booking.deposit.paid && booking.status === 'confirmed' ? (
+        <Button
+          title="Đã nhận tiền cọc"
+          icon="check-circle"
+          variant="secondary"
+          onPress={() => state.updateBooking(booking.id, { deposit: { ...booking.deposit!, paid: true } })}
+        />
+      ) : null}
+      {booking.status === 'confirmed' && cust?.phone ? (
+        <Button
+          title="Gửi tin xác nhận kèm link"
+          icon="send"
+          variant="secondary"
+          onPress={() => sms((link) => confirmText(state.shop, cust, booking, state.services, link))}
+        />
+      ) : null}
       {booking.status === 'confirmed' && !late && cust?.phone ? (
         <Button
           title="Gửi tin nhắc khách"
@@ -165,9 +202,7 @@ export function BookingDetail({ booking, onClose }: { booking: Booking; onClose?
           title="Gửi tin cảm ơn & xin góp ý"
           icon="heart"
           variant="secondary"
-          onPress={() =>
-            openSms(cust.phone!, thanksText(state.shop, cust)).catch(() => toast('Không mở được Tin nhắn'))
-          }
+          onPress={() => sms((link) => thanksText(state.shop, cust, link))}
         />
       ) : null}
       {booking.payment ? (
@@ -183,6 +218,24 @@ export function BookingDetail({ booking, onClose }: { booking: Booking; onClose?
         title="Thu tiền"
         footer={<Button title="Xác nhận" onPress={finish} />}
       >
+        {packages.length ? (
+          <Row wrap>
+            {packages.map((p) => (
+              <Chip
+                key={p.id}
+                icon="layers"
+                label={`Trừ thẻ ${p.name} (còn ${p.total - p.used})`}
+                selected={pkgId === p.id}
+                onPress={() => {
+                  const on = pkgId !== p.id;
+                  setPkgId(on ? p.id : null);
+                  const full = priceOf(booking, state.services);
+                  setAmount(String(on ? priceWithPackage(booking, p, full) : full));
+                }}
+              />
+            ))}
+          </Row>
+        ) : null}
         <TextField
           label="Tổng tiền"
           keyboardType="number-pad"
@@ -201,9 +254,17 @@ export function BookingDetail({ booking, onClose }: { booking: Booking; onClose?
           ))}
         </Row>
         {method === 'transfer' ? (
-          <T v="caption" muted>
-            Mã VietQR của tiệm hiện ở đây khi đã khai báo tài khoản nhận tiền.
-          </T>
+          state.shop.settings.bank?.account ? (
+            <BankQr
+              bank={state.shop.settings.bank}
+              amount={Number(amount.replace(/\D/g, '')) || undefined}
+              info={`${state.shop.name} ${booking.code}`}
+            />
+          ) : (
+            <T v="caption" muted>
+              Khai báo tài khoản nhận tiền ở Tiệm → Thu hút khách để hiện mã VietQR.
+            </T>
+          )
         ) : null}
       </Sheet>
       <Dialog

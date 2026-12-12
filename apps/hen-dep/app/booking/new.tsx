@@ -21,6 +21,7 @@ import {
 import { addDays, fold, hhmm, shortDate, track, vnd } from '@nam/core';
 import { durationOf, overlaps, useHen } from '../../src/store';
 import { confirmText, openSms } from '../../src/messages';
+import { customerLink } from '../../src/cloudSync';
 
 /** HD-C07 · Tạo lịch hẹn (khách gọi điện / vãng lai). Chạm ô trống trên lịch điền sẵn thợ + giờ. */
 export default function NewBooking() {
@@ -116,9 +117,9 @@ export default function NewBooking() {
     const latest = useHen.getState();
     const who = latest.customers.find((x) => x.id === cid);
     if (notify && who?.phone)
-      openSms(who.phone, confirmText(latest.shop, who, booking, latest.services)).catch(() =>
-        toast('Không mở được Tin nhắn'),
-      );
+      customerLink(who.phone)
+        .then((link) => openSms(who.phone!, confirmText(latest.shop, who, booking, latest.services, link?.url)))
+        .catch(() => toast('Không mở được Tin nhắn'));
   };
 
   return (
