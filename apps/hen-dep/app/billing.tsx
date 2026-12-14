@@ -3,77 +3,75 @@ import { router } from 'expo-router';
 import { Paywall, useToast } from '@nam/ui';
 import { buy, getLimit, getPrice, PURCHASE_MESSAGES, restorePurchases, track } from '@nam/core';
 import { useHen } from '../src/store';
-import { Plan } from '../src/types';
+import { FREE_UNTIL, YEAR_PRICE } from '../src/types';
 
-/** HD-C14 · Gói dịch vụ cho tiệm (B2B). Giá chốt sau — hiện ô PRICE_B2B_*. */
+const PRODUCT = 'hendep.year';
+const YEAR_TEXT = `${YEAR_PRICE.toLocaleString('vi-VN')}đ/năm`;
+
+/**
+ * HD-C14 · Gói cho tiệm. Khách dùng miễn phí. Tiệm miễn phí tới hết 31/12/2027; từ 01/01/2028 là gói năm 299.000đ
+ * (sản phẩm hendep.year trên Google Play). Trong giai đoạn miễn phí không cho mua để không ai bị trừ tiền sớm.
+ */
 export default function Billing() {
   const toast = useToast();
   const state = useHen();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const trialDays = Math.max(0, Math.ceil((state.plan.trialEndsAt - Date.now()) / 86400000));
-  const codeOf = (id: string): Plan['code'] =>
-    id.includes('chain') ? 'chain' : id.includes('standard') ? 'standard' : 'basic';
+  const free = Date.now() < FREE_UNTIL;
+  const paidUntil = state.plan.paidUntil ? new Date(state.plan.paidUntil).toLocaleDateString('vi-VN') : null;
+  const activate = () =>
+    state.set({ plan: { ...state.plan, code: 'year', cycle: 'year', paidUntil: Date.now() + 365 * 86400000 } });
 
   return (
     <Paywall
       title="Gói cho tiệm"
       reason={
-        state.plan.code === 'trial'
-          ? `Bạn đang dùng thử, còn ${trialDays} ngày. Hết hạn vẫn xem được lịch cũ.`
-          : undefined
+        state.plan.code === 'year'
+          ? `Tiệm đang dùng gói năm${paidUntil ? `, tới ${paidUntil}` : ''}.`
+          : free
+            ? `Hẹn Đẹp miễn phí cho tiệm tới hết 31/12/2027. Từ 01/01/2028 là ${YEAR_TEXT}. Khách của tiệm luôn dùng miễn phí.`
+            : `Giai đoạn miễn phí đã kết thúc. Gia hạn ${YEAR_TEXT} để tiếp tục nhận lịch và nhắc khách.`
       }
       benefits={[
-        'Không giới hạn lịch hẹn và khách',
-        'Nhắc lịch trước 24 giờ / 2 giờ',
-        `Gói Tiêu chuẩn: ${getLimit('AI_QUOTA_STANDARD', 60)} lượt AI/tháng (đọc bảng giá, soạn ưu đãi)`,
-        'Gói Chuỗi: nhiều chi nhánh, báo cáo gộp',
+        'Không giới hạn lịch hẹn, khách và thợ',
+        'Trang đặt lịch, link riêng cho từng khách, nhắc lịch',
+        'Tem, quà, ưu đãi, giờ vàng, mùa lễ, đánh giá thật',
+        `${getLimit('AI_QUOTA_STANDARD', 60)} lượt AI mỗi tháng (đọc bảng giá, soạn ưu đãi)`,
+        'Không có quảng cáo trong phần quản lý tiệm',
       ]}
       plans={[
         {
-          id: 'hendep.standard.month',
-          label: 'Tiêu chuẩn',
-          priceKey: 'PRICE_B2B_STANDARD_MONTH',
-          price: getPrice('PRICE_B2B_STANDARD_MONTH'),
-          sub: 'Tới 5 thợ',
-          tag: 'Phổ biến',
-        },
-        {
-          id: 'hendep.basic.month',
-          label: 'Cơ bản',
-          priceKey: 'PRICE_B2B_BASIC_MONTH',
-          price: getPrice('PRICE_B2B_BASIC_MONTH'),
-          sub: '1–2 thợ',
-        },
-        {
-          id: 'hendep.chain.month',
-          label: 'Chuỗi',
-          priceKey: 'PRICE_B2B_CHAIN_MONTH',
-          price: getPrice('PRICE_B2B_CHAIN_MONTH'),
-          sub: 'Nhiều chi nhánh',
+          id: PRODUCT,
+          label: 'Gói năm',
+          priceKey: 'PRICE_HENDEP_YEAR',
+          price: getPrice('PRICE_HENDEP_YEAR') ?? YEAR_TEXT,
+          sub: free ? 'Bắt đầu tính phí từ 01/01/2028' : 'Trả một lần mỗi năm',
         },
       ]}
-      ctaFor={() => 'Đăng ký'}
+      ctaFor={() => (free ? 'Đang miễn phí' : 'Đăng ký')}
       busy={busy}
       error={error}
       onClose={() => router.back()}
       onRestore={async () => {
         const ids = await restorePurchases();
-        const id = ids.find((i) => i.startsWith('hendep.'));
-        if (id) {
-          state.set({ plan: { ...state.plan, code: codeOf(id), cycle: 'month' } });
+        if (ids.some((i) => i.startsWith('hendep.'))) {
+          activate();
           toast('Đã khôi phục gói', { tone: 'success' });
           router.back();
         } else toast('Không tìm thấy giao dịch cũ');
       }}
       onBuy={async (p) => {
+        if (free) {
+          toast('Tiệm đang được miễn phí tới hết 2027, chưa cần đăng ký');
+          return;
+        }
         setBusy(true);
         setError(null);
         track('b2b_purchase_started', { productId: p.id });
         const result = await buy(p.id);
         setBusy(false);
         if (result.status === 'success') {
-          state.set({ plan: { ...state.plan, code: codeOf(p.id), cycle: 'month' } });
+          activate();
           toast(PURCHASE_MESSAGES.success, { tone: 'success' });
           router.back();
         } else if (result.status !== 'cancelled')

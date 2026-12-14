@@ -84,7 +84,7 @@ export default function Scan() {
   const quota = getLimit(
     state.plan.code === 'chain'
       ? 'AI_QUOTA_CHAIN'
-      : state.plan.code === 'standard'
+      : state.plan.code === 'standard' || state.plan.code === 'year'
         ? 'AI_QUOTA_STANDARD'
         : 'AI_QUOTA_BASIC',
     10,

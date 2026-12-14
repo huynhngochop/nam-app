@@ -1,7 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { View } from 'react-native';
 import {
-  AdBanner,
   BarChart,
   Card,
   EmptyState,
@@ -223,7 +222,6 @@ export default function Revenue() {
           </T>
         </>
       )}
-      <AdBanner hidden={state.plan.code !== 'trial'} />
     </Screen>
   );
 }

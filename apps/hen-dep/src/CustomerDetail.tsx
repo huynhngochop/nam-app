@@ -21,6 +21,7 @@ import {
 import { shortDate, shortMoney, track } from '@nam/core';
 import { customerStats, svcOf, useHen } from './store';
 import { STATUS_LABEL } from './types';
+import { CustomerLoyalty } from './CustomerLoyalty';
 
 /** HD-C09 · Hồ sơ khách. Dùng chung cho màn riêng (điện thoại) và cột phải (tablet). id = "new" để thêm khách. */
 export function CustomerDetail({ id, embedded }: { id: string; embedded?: boolean }) {
@@ -189,6 +190,7 @@ export function CustomerDetail({ id, embedded }: { id: string; embedded?: boolea
         </Card>
       ) : null}
       {customer.birthday ? <T v="caption" muted>{`Sinh nhật: ${customer.birthday}`}</T> : null}
+      <CustomerLoyalty customer={customer} />
       {!customer.marketingConsent ? (
         <T v="caption" muted>
           Khách chưa đồng ý nhận tin ưu đãi — không có trong chiến dịch.

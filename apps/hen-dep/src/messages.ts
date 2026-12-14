@@ -16,12 +16,20 @@ export function bookingContact(shop: Shop) {
 
 const when = (b: Booking) => `${hhmm(new Date(b.startAt))} ${shortDate(new Date(b.startAt))}`;
 
-export function confirmText(shop: Shop, cust: Customer, b: Booking, services: Service[]) {
+/** link: link riêng của khách (xem lịch, tự đổi / hủy, tích tem). Không có thì để số điện thoại của tiệm. */
+export function confirmText(shop: Shop, cust: Customer, b: Booking, services: Service[], link?: string | null) {
   const svc = svcOf(b.serviceIds, services)
     .map((x) => x.name)
     .join(', ');
-  const call = shop.phone ? ` Đổi / hủy lịch: ${shop.phone}.` : '';
-  return `${shop.name} xác nhận lịch hẹn của ${cust.name}: ${svc}, ${when(b)}. Mã ${b.code}.${call}`;
+  const offer = b.discountPct ? ` Ưu đãi ${b.offerLabel ?? ''} giảm ${b.discountPct}%.`.replace('  ', ' ') : '';
+  const deposit =
+    b.deposit && !b.deposit.paid ? ` Vui lòng chuyển cọc ${b.deposit.amount.toLocaleString('vi-VN')}đ để giữ chỗ.` : '';
+  const more = link
+    ? ` Xem lịch, đổi / hủy và tích tem: ${link.replace('https://', '')}`
+    : shop.phone
+      ? ` Đổi / hủy lịch: ${shop.phone}.`
+      : '';
+  return `${shop.name} xác nhận lịch hẹn của ${cust.name}: ${svc}, ${when(b)}. Mã ${b.code}.${offer}${deposit}${more}`;
 }
 
 export function reminderText(shop: Shop, cust: Customer, b: Booking) {
@@ -39,6 +47,15 @@ export async function openSms(phone: string, body: string) {
   await Linking.openURL(url);
 }
 
-export function thanksText(shop: Shop, cust: Customer) {
-  return `Cảm ơn ${cust.name} đã ghé ${shop.name} hôm nay! Bạn thấy dịch vụ thế nào? Trả lời tin này để góp ý giúp tiệm nhé.`;
+export function thanksText(shop: Shop, cust: Customer, link?: string | null) {
+  const how = link
+    ? `Chấm sao và xem tem của bạn tại: ${link.replace('https://', '')}`
+    : 'Trả lời tin này để góp ý giúp tiệm nhé.';
+  return `Cảm ơn ${cust.name} đã ghé ${shop.name} hôm nay! Bạn thấy dịch vụ thế nào? ${how}`;
+}
+
+/** Nhắc khách đến hạn làm lại (đồng hồ độ mới), kèm link đặt lại 1 chạm. */
+export function dueText(shop: Shop, cust: Customer, service: string, link?: string | null) {
+  const book = link ? ` Đặt lại 1 chạm: ${link.replace('https://', '')}` : ` Đặt lịch: ${bookingContact(shop)}`;
+  return `${shop.name} chào ${cust.name}! Đã tới lúc làm mới ${service.toLowerCase()} rồi đó.${book}`;
 }
