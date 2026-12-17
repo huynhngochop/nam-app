@@ -1,6 +1,6 @@
 /** Sinh từ design system "Năm App" (tokens.json). Đổi màu ở đây, không viết cứng trong màn hình. */
 export type SchemeName = 'light' | 'dark';
-export type AppId = 'meo' | 'nhip' | 'sansang' | 'hen' | 'vi' | 'xuan' | 'pip' | 'momo' | 'tt' | 'kl';
+export type AppId = 'meo' | 'nhip' | 'sansang' | 'hen' | 'vi' | 'xuan' | 'pip' | 'momo' | 'tt' | 'kl' | 'ev';
 
 const base = {
   light: {
@@ -63,6 +63,19 @@ const accents: Record<AppId, Record<SchemeName, Accent>> = {
       line: '#e5d7c3',
     },
     dark: { a: '#9cc78f', a2: '#f08a7c', at: '#22301d', bg: '#17130f', surface: '#211b16', surface2: '#2d251e' },
+  },
+  // Dựng Video (edit video offline): tím oải hương + san hô; mặc định nền tối để xem video rõ màu.
+  ev: {
+    light: { a: '#5b3fd6', a2: '#c4501f', at: '#ece8fd' },
+    dark: {
+      a: '#a996ff',
+      a2: '#ff8a57',
+      at: '#2a2347',
+      bg: '#0f0d17',
+      surface: '#1a1726',
+      surface2: '#262236',
+      line: '#332e45',
+    },
   },
 };
 

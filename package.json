@@ -22,7 +22,8 @@
     "pip": "npm --workspace @nam/pip-english run start",
     "momo": "npm --workspace @nam/momo-nihongo run start",
     "tt": "npm --workspace @nam/thanh-tam run start",
-    "kl": "npm --workspace @nam/khoe-lai run start"
+    "kl": "npm --workspace @nam/khoe-lai run start",
+    "ev": "npm --workspace @nam/edit-video run start"
   },
   "dependencies": {
     "expo-asset": "~12.0.14"
