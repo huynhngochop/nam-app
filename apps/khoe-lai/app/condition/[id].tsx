@@ -142,7 +142,7 @@ export default function ConditionScreen() {
                     justifyContent: 'center',
                   }}
                 >
-                  <PoseFigure pose={e.pose} size={64} />
+                  <PoseFigure id={e.id} size={60} />
                 </View>
                 <View style={{ flex: 1 }}>
                   <T v="headline">{e.name}</T>

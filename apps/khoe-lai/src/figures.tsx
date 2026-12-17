@@ -1,138 +1,20 @@
-import React, { memo, useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, Animated, Easing, View } from 'react-native';
-import Svg, { Circle, Line, Path } from 'react-native-svg';
+import React, { memo, useEffect, useMemo, useState } from 'react';
+import { AccessibilityInfo, View } from 'react-native';
+import Svg, { Circle, G, Line, Path, Rect } from 'react-native-svg';
 import { useTheme } from '@nam/ui';
-import type { Pose } from './data/types';
+import { MOTIONS } from './data/motions';
+import { arrowPath, arrows as arrowsOf, mix, movingSegments, solve, type Prop } from './lib/rig';
 
 /**
- * Hình minh họa tư thế, vẽ bằng nét (vài trăm byte mỗi hình, không ảnh).
- * Hai lớp: thân (đứng yên) và phần đang vận động (màu nhấn). Ở màn tập, lớp vận động lắc qua lại bằng Animated
- * của React Native (chạy trên luồng giao diện, không thêm thư viện). Bật Giảm chuyển động trong máy thì hình đứng yên.
- * Chú thích nằm ngoài hình (chữ thường) để phóng to và đọc được bằng TalkBack.
+ * Mô hình người có khớp (src/lib/rig.ts), vẽ bằng SVG: thân, đầu và tay chân dạng khối bo tròn, không ảnh.
+ * - Đoạn cơ thể đang vận động tô màu xanh lá thuốc; mũi tên đỏ son chỉ hướng cử động (đổi chiều khi động tác quay về).
+ * - Hình động chạy ~30 khung/giây chỉ khi đang hiện và đang tập; bật Giảm chuyển động thì đứng yên ở tư thế cuối, vẫn có mũi tên.
+ * - Danh sách (ảnh nhỏ) vẽ một lần ở tư thế cuối, không mũi tên.
  */
-type Stroke = { stroke: string; strokeWidth: number; strokeLinecap: 'round'; strokeLinejoin: 'round' };
-type Draw = {
-  still: (p: Stroke, floor: string) => React.ReactNode;
-  act: (a: Stroke) => React.ReactNode;
-  /** Điểm xoay (hệ tọa độ 220×150) và biên độ của lớp vận động. */
-  x: number;
-  y: number;
-  deg: number;
-};
-
-const DRAW: Record<Pose, Draw> = {
-  'nam-ngua': {
-    still: (p) => (
-      <>
-        <Circle cx={40} cy={122} r={13} fill="none" {...p} />
-        <Line x1={53} y1={128} x2={130} y2={128} {...p} />
-        <Line x1={95} y1={128} x2={120} y2={112} {...p} />
-      </>
-    ),
-    act: (a) => <Path d="M130 128 L152 104 L182 128" fill="none" {...a} />,
-    x: 130,
-    y: 128,
-    deg: -18,
-  },
-  'nam-sap': {
-    still: (p) => (
-      <>
-        <Line x1={130} y1={130} x2={200} y2={132} {...p} />
-        <Line x1={64} y1={114} x2={64} y2={138} {...p} />
-      </>
-    ),
-    act: (a) => (
-      <>
-        <Circle cx={44} cy={104} r={13} fill="none" {...a} />
-        <Path d="M56 112 L130 130" fill="none" {...a} />
-      </>
-    ),
-    x: 130,
-    y: 130,
-    deg: 8,
-  },
-  bo: {
-    still: (p) => (
-      <>
-        <Line x1={64} y1={82} x2={64} y2={138} {...p} />
-        <Path d="M140 82 L140 138 L180 138" fill="none" {...p} />
-        <Circle cx={42} cy={74} r={13} fill="none" {...p} />
-      </>
-    ),
-    act: (a) => <Line x1={56} y1={82} x2={140} y2={82} {...a} />,
-    x: 98,
-    y: 82,
-    deg: 6,
-  },
-  'nam-nghieng': {
-    still: (p) => (
-      <>
-        <Circle cx={40} cy={110} r={13} fill="none" {...p} />
-        <Line x1={53} y1={118} x2={128} y2={124} {...p} />
-        <Path d="M128 124 L156 104 L176 128" fill="none" {...p} />
-      </>
-    ),
-    act: (a) => <Path d="M128 122 L158 92" fill="none" {...a} />,
-    x: 128,
-    y: 123,
-    deg: -20,
-  },
-  ngoi: {
-    still: (p, floor) => (
-      <>
-        <Path d="M70 138 L70 100 L120 100 L120 138" fill="none" stroke={floor} strokeWidth={5} />
-        <Circle cx={92} cy={30} r={13} fill="none" {...p} />
-        <Line x1={92} y1={44} x2={92} y2={96} {...p} />
-        <Path d="M92 58 L114 76" fill="none" {...p} />
-      </>
-    ),
-    act: (a) => <Path d="M92 96 L136 96 L150 138" fill="none" {...a} />,
-    x: 92,
-    y: 96,
-    deg: -16,
-  },
-  tuong: {
-    still: (p, floor) => (
-      <>
-        <Line x1={190} y1={10} x2={190} y2={138} stroke={floor} strokeWidth={6} />
-        <Circle cx={120} cy={30} r={13} fill="none" {...p} />
-        <Line x1={116} y1={44} x2={104} y2={92} {...p} />
-        <Path d="M104 92 L132 138 M104 92 L76 138" fill="none" {...p} />
-      </>
-    ),
-    act: (a) => <Path d="M118 54 L186 48" fill="none" {...a} />,
-    x: 118,
-    y: 54,
-    deg: -10,
-  },
-  tay: {
-    still: (p) => <Path d="M30 90 L120 90" fill="none" {...p} />,
-    act: (a) => <Path d="M120 90 L150 76 L168 84 M150 90 L172 94 M148 100 L166 108" fill="none" {...a} />,
-    x: 120,
-    y: 90,
-    deg: -14,
-  },
-  'ban-chan': {
-    still: (p) => <Path d="M70 20 L76 104 L70 124" fill="none" {...p} />,
-    act: (a) => <Path d="M76 104 C 90 128, 140 132, 176 120" fill="none" {...a} />,
-    x: 76,
-    y: 104,
-    deg: -12,
-  },
-  dung: {
-    still: (p) => (
-      <>
-        <Circle cx={110} cy={24} r={13} fill="none" {...p} />
-        <Line x1={110} y1={38} x2={110} y2={92} {...p} />
-        <Path d="M110 92 L94 138 M110 92 L126 138" fill="none" {...p} />
-      </>
-    ),
-    act: (a) => <Path d="M110 56 L84 82 M110 56 L136 82" fill="none" {...a} />,
-    x: 110,
-    y: 56,
-    deg: -14,
-  },
-};
+const VB_TOP = -24;
+const VB_H = 174;
+const PERIOD = 3600;
+const FRAME_MS = 33;
 
 function useReduceMotion() {
   const [reduce, setReduce] = useState(false);
@@ -146,67 +28,149 @@ function useReduceMotion() {
   return reduce;
 }
 
+/** Pha động tác: k 0 → 1 → 0, `back` = đang quay về tư thế đầu. */
+function usePhase(run: boolean) {
+  const [ph, setPh] = useState({ k: 1, back: false });
+  useEffect(() => {
+    if (!run) {
+      setPh({ k: 1, back: false });
+      return;
+    }
+    let raf = 0;
+    let last = 0;
+    const t0 = Date.now();
+    const tick = () => {
+      const now = Date.now();
+      if (now - last >= FRAME_MS) {
+        last = now;
+        const a = (((now - t0) % PERIOD) / PERIOD) * 2 * Math.PI;
+        setPh({ k: (1 - Math.cos(a)) / 2, back: Math.sin(a) < 0 });
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [run]);
+  return ph;
+}
+
+function PropShape({ p, fill, line }: { p: Prop; fill: string; line: string }) {
+  switch (p) {
+    case 'ghe':
+      return (
+        <G>
+          <Rect x={68} y={108} width={42} height={6} rx={2} fill={fill} />
+          <Line x1={72} y1={108} x2={72} y2={66} stroke={line} strokeWidth={5} strokeLinecap="round" />
+          <Line x1={72} y1={114} x2={72} y2={140} stroke={line} strokeWidth={4} />
+          <Line x1={106} y1={114} x2={106} y2={140} stroke={line} strokeWidth={4} />
+        </G>
+      );
+    case 'tuong':
+      return <Rect x={192} y={VB_TOP} width={10} height={164} fill={fill} />;
+    case 'tuong-trai':
+      return <Rect x={18} y={VB_TOP} width={10} height={164} fill={fill} />;
+    case 'tham':
+      return <Rect x={24} y={136} width={176} height={5} rx={2} fill={fill} />;
+    case 'ban':
+      return (
+        <G>
+          <Rect x={168} y={66} width={46} height={6} rx={2} fill={fill} />
+          <Line x1={208} y1={72} x2={208} y2={140} stroke={line} strokeWidth={4} />
+        </G>
+      );
+  }
+}
+
 export const PoseFigure = memo(function PoseFigure({
-  pose,
+  id,
   size = 220,
   animate,
   playing = true,
 }: {
-  pose: Pose;
+  /** Id bài tập (src/data/motions.ts). */
+  id: string;
   size?: number;
-  /** Lớp vận động chuyển động qua lại (màn tập, chi tiết bài). */
+  /** Hình động có mũi tên (màn tập, chi tiết bài). Không bật: ảnh nhỏ tĩnh. */
   animate?: boolean;
   playing?: boolean;
 }) {
-  const { c } = useTheme();
+  const { c, scheme } = useTheme();
   const reduce = useReduceMotion();
-  const t = useRef(new Animated.Value(0)).current;
-  const d = DRAW[pose] ?? DRAW.dung;
-  const run = !!animate && playing && !reduce;
-  useEffect(() => {
-    if (!run) {
-      t.stopAnimation();
-      t.setValue(0);
-      return;
-    }
-    const loop = Animated.loop(
-      Animated.sequence([
-        Animated.timing(t, { toValue: 1, duration: 1800, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
-        Animated.timing(t, { toValue: 0, duration: 1800, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
-      ]),
-    );
-    loop.start();
-    return () => loop.stop();
-  }, [run, t]);
-  const p: Stroke = { stroke: c.ink, strokeWidth: 5, strokeLinecap: 'round', strokeLinejoin: 'round' };
-  const a: Stroke = { ...p, stroke: c.a, strokeWidth: 6 };
+  const motion = MOTIONS[id];
+  const run = !!animate && playing && !reduce && !!motion;
+  const { k, back } = usePhase(run);
+  const moved = useMemo(() => (motion ? movingSegments(motion) : new Set<string>()), [motion]);
+  const extra = motion?.extra;
   const w = size;
-  const h = size * 0.6;
-  // viewBox 220×150 vừa khít theo chiều cao (preserveAspectRatio mặc định), căn giữa theo chiều ngang.
-  const k = h / 150;
-  const ox = (w - 220 * k) / 2;
-  const rotate = t.interpolate({ inputRange: [0, 1], outputRange: ['0deg', `${d.deg}deg`] });
+  const h = (size * VB_H) / 220;
+  if (!motion) return <View style={{ width: w, height: h }} />;
+  const pose = mix(motion.a, motion.b, k);
+  const body = solve(pose, motion.view);
+  const arrows = animate ? [...arrowsOf(motion, pose), ...(extra ?? [])] : [];
+  const dark = scheme === 'dark';
+  const skin = dark ? ['#6e5946', '#8c7258'] : ['#b8946d', '#d2b08a'];
+  const act = dark ? ['#4f7a45', c.a] : ['#2d5326', c.a];
+  const propFill = dark ? '#3a3027' : '#e2d3bd';
+  const propLine = dark ? '#5a4a3b' : '#c9b597';
+  const arrowCol = dark ? '#f08a7c' : '#a4342a';
+  const segs = body.segments;
+  const torso = segs[0];
+  const limbs = segs.slice(1);
+  const drawSeg = (s: (typeof segs)[number]) => (
+    <Line
+      key={s.key}
+      x1={s.from.x}
+      y1={s.from.y}
+      x2={s.to.x}
+      y2={s.to.y}
+      stroke={moved.has(s.key) ? act[s.side === 0 ? 0 : 1] : skin[s.side === 0 ? 0 : 1]}
+      strokeWidth={s.width}
+      strokeLinecap="round"
+    />
+  );
+  const sideView = motion.view === 'side';
+  const far = sideView ? limbs.filter((s) => s.side === 0) : [];
+  const near = sideView ? limbs.filter((s) => s.side === 1) : [];
+  const legsF = sideView ? [] : limbs.filter((s) => /thigh|shin|foot/.test(s.key));
+  const armsF = sideView ? [] : limbs.filter((s) => /upper|fore|hand/.test(s.key));
+  // Mắt nhỏ cho biết hướng mặt (hình nghiêng).
+  const fwd = ((90 - pose.t - pose.h) * Math.PI) / 180;
+  const eye = { x: body.head.x + Math.sin(fwd) * 5, y: body.head.y + Math.cos(fwd) * 5 - 2 };
   return (
     <View style={{ width: w, height: h }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-      <Svg width={w} height={h} viewBox="0 0 220 150">
-        <Line x1={10} y1={142} x2={210} y2={142} stroke={c.line} strokeWidth={4} strokeLinecap="round" />
-        {d.still(p, c.line)}
+      <Svg width={w} height={h} viewBox={`0 ${VB_TOP} 220 ${VB_H}`}>
+        <Line x1={10} y1={141} x2={210} y2={141} stroke={propLine} strokeWidth={3} strokeLinecap="round" />
+        {(motion.props ?? []).map((p) => (
+          <PropShape key={p} p={p} fill={propFill} line={propLine} />
+        ))}
+        {far.map(drawSeg)}
+        {legsF.map(drawSeg)}
+        <Line
+          x1={torso.from.x}
+          y1={torso.from.y}
+          x2={torso.to.x}
+          y2={torso.to.y}
+          stroke={moved.has('torso') ? act[1] : skin[1]}
+          strokeWidth={torso.width}
+          strokeLinecap="round"
+        />
+        <Circle cx={body.head.x} cy={body.head.y} r={10.5} fill={skin[1]} />
+        {sideView ? <Circle cx={eye.x} cy={eye.y} r={1.6} fill={c.ink} /> : null}
+        {near.map(drawSeg)}
+        {armsF.map(drawSeg)}
+        {arrows.map((a, i) => {
+          const { d, tip } = arrowPath(a, back);
+          const nx = -tip.uy;
+          const ny = tip.ux;
+          const head = `M${tip.x + tip.ux * 5} ${tip.y + tip.uy * 5} L${tip.x - tip.ux * 3 + nx * 4.5} ${tip.y - tip.uy * 3 + ny * 4.5} L${tip.x - tip.ux * 3 - nx * 4.5} ${tip.y - tip.uy * 3 - ny * 4.5} Z`;
+          return (
+            <G key={i}>
+              <Path d={d} fill="none" stroke={arrowCol} strokeWidth={2.4} strokeLinecap="round" />
+              <Path d={head} fill={arrowCol} />
+            </G>
+          );
+        })}
       </Svg>
-      <Animated.View
-        style={{
-          position: 'absolute',
-          left: 0,
-          top: 0,
-          width: w,
-          height: h,
-          transformOrigin: [ox + d.x * k, d.y * k, 0],
-          transform: [{ rotate }],
-        }}
-      >
-        <Svg width={w} height={h} viewBox="0 0 220 150">
-          {d.act(a)}
-        </Svg>
-      </Animated.View>
     </View>
   );
 });

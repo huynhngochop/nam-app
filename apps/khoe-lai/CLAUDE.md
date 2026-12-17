@@ -10,7 +10,7 @@ Quy tắc chung ở `/CLAUDE.md`. Thiết kế: canvas "Khỏe Lại – app bà
   - `tips.ts`: mẹo / thuốc / dân gian có nhãn bằng chứng; `NOTES` là câu lưu ý bắt buộc, sửa ở đây chứ không viết lại trong màn.
   - `sources.ts`: nguồn + `REVIEWER` (để `null` tới khi có bác sĩ / KTV PHCN duyệt; app hiện "đang chờ duyệt").
 - `src/lib/program.ts`: lộ trình 4 giai đoạn, viết riêng hoặc dựng theo vùng (có bộ nhớ đệm).
-- `src/figures.tsx`: hình tư thế vẽ bằng SVG (không ảnh).
+- `src/figures.tsx` + `src/lib/rig.ts` + `src/data/motions.ts`: mô hình người có khớp (thân, đầu, tay, cẳng tay, bàn tay, đùi, cẳng chân, bàn chân) vẽ bằng SVG. Mỗi bài có tư thế đầu/cuối; app nội suy ~30 khung/giây, tô xanh đoạn đang vận động, mũi tên đỏ son chỉ hướng (tự sinh từ khớp đổi góc; xoay quanh trục dọc thì vẽ tay trong `extra`). Kiểm thử chặn bài thiếu chuyển động và chi xuyên sàn.
 
 ## Nguồn và trách nhiệm
 
@@ -51,10 +51,15 @@ Quy tắc chung ở `/CLAUDE.md`. Thiết kế: canvas "Khỏe Lại – app bà
 - Email liên hệ `huynhngochop@gmail.com` (như chính sách của các app khác); nút "Báo sai / yêu cầu gỡ" đã hiện.
 - `store/`: chính sách riêng tư, nội dung trang Google Play.
 
+## Vòng 3 (17/12)
+
+- Kho bài: 56 → 117 bài (`exercises2.ts`, dạng bảng một dòng một bài), kiểm thử yêu cầu ≥ 100.
+- Hình minh họa: mô hình người có khớp thay hình que; mũi tên theo hướng cử động, đổi chiều khi quay về.
+
 ## Số đo
 
 | Chỉ số                  | Đo gần nhất                                                             |
 | ----------------------- | ----------------------------------------------------------------------- |
-| Mã JS (Hermes, android) | 3,72 MB (`expo export`, 17/12/2026, vòng 2)                             |
-| APK arm64               | 26.480 KB (CI 17/12/2026, vòng 2; trước 26.472 KB); ngân sách 28.200 KB |
+| Mã JS (Hermes, android) | 3,78 MB (`expo export`, 17/12/2026, vòng 3: 117 bài + mô hình người)    |
+| APK arm64               | 26.516 KB (CI 17/12/2026, vòng 3; trước 26.480 KB); ngân sách 28.200 KB |
 | Mở thử trên máy ảo      | 15 màn không văng, nút Quay lại đạt (CI 17/12/2026)                     |

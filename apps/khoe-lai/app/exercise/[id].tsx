@@ -41,7 +41,7 @@ export default function ExerciseScreen() {
             paddingVertical: 12,
           }}
         >
-          <PoseFigure pose={ex.pose} size={260} animate />
+          <PoseFigure id={ex.id} size={260} animate />
         </View>
         {ex.folk ? <FolkSeal /> : null}
         <T v="display" accessibilityRole="header">

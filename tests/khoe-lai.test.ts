@@ -9,6 +9,8 @@ import { searchConditions, searchExercises } from '../apps/khoe-lai/src/lib/sear
 
 import { canStepUp, safetyFresh } from '../apps/khoe-lai/src/lib/rules';
 import { buildReport } from '../apps/khoe-lai/src/lib/report';
+import { MOTIONS } from '../apps/khoe-lai/src/data/motions';
+import { arrows, solve } from '../apps/khoe-lai/src/lib/rig';
 
 test('khoe-lai: id bài, bệnh, nguồn không trùng', () => {
   for (const list of [EXERCISES, CONDITIONS, SOURCES, TIPS] as { id: string }[][]) {
@@ -120,4 +122,29 @@ test('khoe-lai: báo cáo gửi bác sĩ có mức đau, trước/sau, không c�
   assert.match(r, /5→3, 4→2/);
   assert.match(r, /không chẩn đoán/);
   assert.doesNotMatch(r, /\n\n\n/);
+});
+
+test('khoe-lai: kho có hơn 100 bài, bài nào cũng có hình động mô hình người', () => {
+  assert.ok(EXERCISES.length >= 100, `chỉ có ${EXERCISES.length} bài`);
+  for (const e of EXERCISES) assert.ok(MOTIONS[e.id], `${e.id}: thiếu chuyển động`);
+  for (const id of Object.keys(MOTIONS)) assert.ok(exerciseById(id), `chuyển động thừa: ${id}`);
+});
+
+test('khoe-lai: mô hình người đứng chạm đất, không chi nào xuyên sàn quá 6 điểm', () => {
+  const stand = solve(MOTIONS['di-tai-cho'].a, 'side');
+  const foot = stand.segments.find((s) => s.key === 'shin1')!.to.y;
+  assert.ok(Math.abs(foot - 140) <= 6, `bàn chân ở y=${foot}`);
+  for (const [id, m] of Object.entries(MOTIONS)) {
+    for (const p of [m.a, m.b]) {
+      for (const s of solve(p, m.view).segments)
+        assert.ok(s.to.y <= 147, `${id}: ${s.key} xuống y=${Math.round(s.to.y)}`);
+    }
+  }
+});
+
+test('khoe-lai: bài có cử động thì có mũi tên chỉ hướng', () => {
+  for (const id of ['than-kinh-toa', 'nang-tay-truoc', 'cau-mong', 'xoay-co', 'dang-chan-dung']) {
+    const m = MOTIONS[id];
+    assert.ok(arrows(m).length + (m.extra?.length ?? 0) > 0, id);
+  }
 });
