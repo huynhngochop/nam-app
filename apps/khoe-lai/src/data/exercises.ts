@@ -1,4 +1,5 @@
 import type { Exercise, Pose, Region } from './types';
+import { EXERCISES_2 } from './exercises2';
 
 /**
  * Kho bài tập. Các bước viết lại bằng lời của Khỏe Lại từ các nguồn trong `sources`.
@@ -41,7 +42,7 @@ function ex(
 
 const BYT = 'byt-phcn-2025';
 
-export const EXERCISES: Exercise[] = [
+const BASE: Exercise[] = [
   // ---------------- Cổ
   ex(
     'thu-cam',
@@ -933,6 +934,8 @@ export const EXERCISES: Exercise[] = [
     ['physiopedia'],
   ),
 ];
+
+export const EXERCISES: Exercise[] = [...BASE, ...EXERCISES_2];
 
 const byId = new Map(EXERCISES.map((e) => [e.id, e]));
 export const exerciseById = (id: string) => byId.get(id);

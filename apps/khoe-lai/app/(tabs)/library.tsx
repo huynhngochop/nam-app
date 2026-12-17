@@ -51,7 +51,7 @@ export default function Library() {
           justifyContent: 'center',
         }}
       >
-        <PoseFigure pose={e.pose} size={60} />
+        <PoseFigure id={e.id} size={58} />
       </View>
       <View style={{ flex: 1, gap: 4 }}>
         <T v="headline">{e.name}</T>

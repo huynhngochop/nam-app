@@ -205,7 +205,7 @@ export default function Session() {
             paddingVertical: 12,
           }}
         >
-          <PoseFigure pose={ex.pose} size={280} animate playing={playing && !painOpen} />
+          <PoseFigure id={ex.id} size={280} animate playing={playing && !painOpen} />
         </View>
         <Row between style={{ alignItems: 'flex-start' }}>
           <View style={{ flex: 1, gap: 4 }}>
