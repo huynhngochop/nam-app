@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { router } from 'expo-router';
+import { track } from '@nam/core';
 import { Button, Check, Icon, type IconName, Row, Screen, T, radius, useTheme } from '@nam/ui';
 import { useKL } from '../src/store';
 import { FOLK_BG, FOLK_LINE } from '../src/components';
@@ -59,7 +60,8 @@ export default function Consent() {
             disabled={!ok}
             onPress={() => {
               accept();
-              router.replace('/(tabs)/today');
+              track('consent_accepted');
+              router.replace(useKL.getState().onboarded ? '/(tabs)/today' : '/onboarding');
             }}
           />
         </View>

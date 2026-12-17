@@ -3,8 +3,8 @@ import { Pressable, ScrollView, View } from 'react-native';
 import { router } from 'expo-router';
 import { dateKey } from '@nam/core';
 import { Button, Card, Icon, ProgressBar, Row, Screen, SearchField, SectionHeader, T, radius, useTheme } from '@nam/ui';
-import { streak, useKL } from '../../src/store';
-import { startTraining, useCurrent, useDoneToday } from '../../src/hooks';
+import { canStepUp, streak, useKL } from '../../src/store';
+import { startTraining, useCurrent, useDoneToday, useHighPainToday } from '../../src/hooks';
 import { exerciseById } from '../../src/data/exercises';
 import { conditionById } from '../../src/data/conditions';
 import { stageMinutes } from '../../src/lib/program';
@@ -31,6 +31,10 @@ export default function Today() {
   const sessions = useKL((s) => s.sessions);
   const pain = useKL((s) => s.painLogs.find((p) => p.day === dateKey(new Date()))?.level);
   const logPain = useKL((s) => s.logPain);
+  const highPain = useHighPainToday();
+  const stepUp = useKL((s) => canStepUp(s, program.length));
+  const setStage = useKL((s) => s.setStage);
+  const dismissStageHint = useKL((s) => s.dismissStageHint);
   const total = stage.exercises.length;
   const days = streak(sessions);
   const next = stage.exercises[Math.min(done, total - 1)];
@@ -40,7 +44,7 @@ export default function Today() {
       <Row between style={{ paddingTop: 12 }}>
         <View style={{ flex: 1 }}>
           <T v="caption" muted>
-            {`Thứ ${now.getDay() === 0 ? 'Chủ nhật' : now.getDay() + 1}, ${now.getDate()}/${now.getMonth() + 1}`}
+            {`${now.getDay() === 0 ? 'Chủ nhật' : `Thứ ${now.getDay() + 1}`}, ${now.getDate()}/${now.getMonth() + 1}`}
           </T>
           <T v="display" accessibilityRole="header">
             Hôm nay
@@ -70,6 +74,29 @@ export default function Today() {
       </Row>
       <SearchField placeholder="Tìm bệnh hoặc bài tập…" onPress={() => router.push('/catalog')} />
 
+      {stepUp ? (
+        <Card variant="outlineAccent">
+          <T v="headline">Bạn tiến bộ rồi!</T>
+          <T v="body">
+            Đã tập đủ 5 ngày ở giai đoạn {stageIndex + 1} và đau đã giảm. Thử lên giai đoạn {stageIndex + 2}:{' '}
+            {program[stageIndex + 1].name}?
+          </T>
+          <Row gap={8}>
+            <Button title="Lên giai đoạn" size="md" full={false} onPress={() => setStage(stageIndex + 1)} />
+            <Button title="Chưa" size="md" variant="text" full={false} onPress={dismissStageHint} />
+          </Row>
+        </Card>
+      ) : null}
+      {highPain ? (
+        <Card variant="danger">
+          <T v="body">
+            <T v="body" weight="bold">
+              Hôm nay đau nhiều:
+            </T>{' '}
+            buổi tập chỉ gồm bài nhẹ của giai đoạn 1. Đau tăng nhanh hoặc tê lan thêm thì hãy đi khám.
+          </T>
+        </Card>
+      ) : null}
       <Card variant="accent">
         <T v="micro">Lộ trình hôm nay</T>
         <T v="title">{condition.name}</T>

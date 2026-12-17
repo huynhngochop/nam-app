@@ -7,6 +7,8 @@ import { NOTES, TIPS, tipsFor } from '../apps/khoe-lai/src/data/tips';
 import { programOf } from '../apps/khoe-lai/src/lib/program';
 import { searchConditions, searchExercises } from '../apps/khoe-lai/src/lib/search';
 
+import { canStepUp, safetyFresh } from '../apps/khoe-lai/src/lib/rules';
+
 test('khoe-lai: id bài, bệnh, nguồn không trùng', () => {
   for (const list of [EXERCISES, CONDITIONS, SOURCES, TIPS] as { id: string }[][]) {
     const ids = list.map((x) => x.id);
@@ -69,4 +71,35 @@ test('khoe-lai: tìm kiếm không dấu', () => {
   assert.ok(searchConditions('gối').some((c) => c.id === 'thoai-hoa-khop-goi'));
   assert.ok(searchExercises('than kinh toa').some((e) => e.id === 'than-kinh-toa'));
   assert.equal(slugify('Đau thắt lưng'), 'dau-that-lung');
+});
+
+test('khoe-lai: kiểm tra an toàn hết hạn sau 7 ngày', () => {
+  const now = new Date(2026, 11, 17, 9);
+  assert.equal(safetyFresh(undefined, now), false);
+  assert.equal(safetyFresh('2026-12-17', now), true);
+  assert.equal(safetyFresh('2026-12-11', now), true);
+  assert.equal(safetyFresh('2026-12-10', now), false);
+});
+
+test('khoe-lai: gợi ý lên giai đoạn chỉ khi tập đủ 5 ngày và đau ≤ 3', () => {
+  const now = new Date(2026, 11, 17, 9);
+  const full = (day: string) => ({ day, conditionId: 'x', stage: 0, done: 5, total: 5 });
+  const days = ['2026-12-13', '2026-12-14', '2026-12-15', '2026-12-16', '2026-12-17'];
+  const base = {
+    sessions: days.map(full),
+    painLogs: [{ day: '2026-12-17', level: 3 }],
+    conditionId: 'x',
+    stage: 0,
+    stageHintDismissed: null,
+  };
+  assert.equal(canStepUp(base, 4, now), true);
+  assert.equal(canStepUp({ ...base, sessions: base.sessions.slice(1) }, 4, now), false, 'chưa đủ 5 ngày');
+  assert.equal(canStepUp({ ...base, painLogs: [{ day: '2026-12-17', level: 5 }] }, 4, now), false, 'còn đau');
+  assert.equal(canStepUp({ ...base, stage: 3 }, 4, now), false, 'giai đoạn cuối');
+  assert.equal(canStepUp({ ...base, stageHintDismissed: '2026-12-16' }, 4, now), false, 'vừa bấm Chưa');
+  assert.equal(
+    canStepUp({ ...base, sessions: days.map((d) => ({ ...full(d), done: 2 })) }, 4, now),
+    false,
+    'buổi chưa xong',
+  );
 });

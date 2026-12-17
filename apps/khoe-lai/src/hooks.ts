@@ -3,7 +3,7 @@ import { dateKey } from '@nam/core';
 import { router } from 'expo-router';
 import { conditionById, DEFAULT_CONDITION } from './data/conditions';
 import { programOf } from './lib/program';
-import { useKL } from './store';
+import { HIGH_PAIN, safetyFresh, useKL } from './store';
 
 /** Bệnh đang theo, lộ trình và giai đoạn hiện tại. */
 export function useCurrent() {
@@ -28,12 +28,17 @@ export function useDoneToday(conditionId: string) {
 }
 
 /**
- * Vào tập một bệnh: chưa qua kiểm tra an toàn thì sang màn an toàn trước.
+ * Vào tập một bệnh: chưa qua kiểm tra an toàn (hoặc đã quá 7 ngày) thì sang màn an toàn trước.
  * Bệnh cần bác sĩ đồng ý: màn an toàn hỏi thêm xác nhận.
  */
 export function startTraining(conditionId: string) {
   const s = useKL.getState();
   s.choose(conditionId);
-  if (!s.safetyOk[conditionId]) router.push({ pathname: '/safety/[id]', params: { id: conditionId } });
+  if (!safetyFresh(s.safetyOk[conditionId])) router.push({ pathname: '/safety/[id]', params: { id: conditionId } });
   else router.push({ pathname: '/session/[id]', params: { id: conditionId } });
+}
+
+/** Hôm nay đau nhiều (≥ 7): buổi tập chỉ dùng bài nhẹ của giai đoạn 1. */
+export function useHighPainToday() {
+  return useKL((s) => (s.painLogs.find((p) => p.day === dateKey(new Date()))?.level ?? 0) >= HIGH_PAIN);
 }

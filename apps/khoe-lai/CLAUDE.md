@@ -30,13 +30,23 @@ Quy tắc chung ở `/CLAUDE.md`. Thiết kế: canvas "Khỏe Lại – app bà
 
 - Điền `[EMAIL LIÊN HỆ]`, ngày hiệu lực điều khoản; nút "Báo sai / yêu cầu gỡ" ẩn tới khi có email.
 - Chuyên gia duyệt nội dung và mức bằng chứng; luật sư xem câu chữ trách nhiệm.
-- Hình động (Lottie), video YouTube nhúng, nhắc tập hằng ngày, xuất PDF cho bác sĩ, quảng cáo xen kẽ sau buổi tập.
+- Hình động (Lottie), video YouTube nhúng, xuất PDF cho bác sĩ, quảng cáo xen kẽ sau buổi tập.
 - Tạo app trên AdMob và Google Play (khai báo app sức khỏe).
+
+## Giữ chân người dùng (vòng review 17/12)
+
+- Sau đồng ý: 3 bước chọn vùng đau → bệnh → giờ nhắc (`app/onboarding.tsx`), lần đầu đã thấy đúng lộ trình của mình.
+- Nhắc tập 1 lần/ngày (`src/notify.ts`), chạm mở Hôm nay; bật ở onboarding hoặc Cài đặt.
+- Mức đau trước (Hôm nay) và sau buổi tập (màn xong) → Tiến độ hiện "đau giảm trung bình X mức".
+- Gợi ý lên giai đoạn khi đủ 5 ngày tập trọn và đau ≤ 3 (`src/lib/rules.ts`, có kiểm thử); "Chưa" thì 3 ngày sau mới gợi ý lại.
+- An toàn: đau ≥ 7 hôm nay → chỉ bài nhẹ giai đoạn 1; kiểm tra dấu hiệu nặng hết hạn sau 7 ngày; bài bỏ vì tê lan có nút tập lại.
+- Tập tiếp từ bài đang dở trong ngày; "Rủ người thân cùng tập" (Share của hệ thống, không thêm thư viện).
+- Sự kiện `track`: consent_accepted, onboarding_completed, onboarding_condition, reminder_permission, session_finished, share_app.
 
 ## Số đo
 
-| Chỉ số                  | Đo gần nhất                                         |
-| ----------------------- | --------------------------------------------------- |
-| Mã JS (Hermes, android) | 3,49 MB (`expo export`, 17/12/2026)                 |
-| APK arm64               | 26.120 KB (CI 17/12/2026); ngân sách 28.200 KB      |
-| Mở thử trên máy ảo      | 14 màn không văng, nút Quay lại đạt (CI 17/12/2026) |
+| Chỉ số                  | Đo gần nhất                                                     |
+| ----------------------- | --------------------------------------------------------------- |
+| Mã JS (Hermes, android) | 3,71 MB (`expo export`, 17/12/2026, có nhắc tập; trước 3,49 MB) |
+| APK arm64               | 26.120 KB (CI 17/12/2026); ngân sách 28.200 KB                  |
+| Mở thử trên máy ảo      | 14 màn không văng, nút Quay lại đạt (CI 17/12/2026)             |

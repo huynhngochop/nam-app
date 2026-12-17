@@ -21,6 +21,8 @@ export default function ConditionScreen() {
   const current = useKL((s) => (s.conditionId === id ? s.stage : 0));
   const setStageStore = useKL((s) => s.setStage);
   const choose = useKL((s) => s.choose);
+  const skipped = useKL((s) => s.skipped);
+  const unskip = useKL((s) => s.unskip);
   const [st, setSt] = useState(current);
   const program = useMemo(() => (cond ? programOf(cond) : []), [cond]);
   if (!cond)
@@ -154,6 +156,25 @@ export default function ConditionScreen() {
           );
         })}
 
+        {stage.exercises.some((e) => skipped.includes(e)) ? (
+          <Card variant="fill">
+            <T v="headline">Bài bạn đã bỏ vì tê lan</T>
+            <T v="caption" muted>
+              Các bài này không có trong buổi tập. Khi bác sĩ cho phép, bấm để tập lại.
+            </T>
+            {stage.exercises
+              .filter((e) => skipped.includes(e))
+              .map((e) => (
+                <Button
+                  key={e}
+                  title={`Tập lại: ${exerciseById(e)?.name ?? e}`}
+                  size="sm"
+                  variant="secondary"
+                  onPress={() => unskip(e)}
+                />
+              ))}
+          </Card>
+        ) : null}
         <Card variant="tint">
           <Row gap={8} style={{ alignItems: 'flex-start' }}>
             <Icon name="alert-triangle" size={18} color="#b54708" />

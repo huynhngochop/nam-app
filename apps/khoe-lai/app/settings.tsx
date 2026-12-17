@@ -1,7 +1,22 @@
 import React, { useState } from 'react';
 import { View } from 'react-native';
 import { router } from 'expo-router';
-import { AppBar, Button, Card, Dialog, ListItem, Row, Screen, Segmented, T, Toggle, type ThemePref } from '@nam/ui';
+import {
+  AppBar,
+  Button,
+  Card,
+  Chip,
+  Chips,
+  Dialog,
+  ListItem,
+  Row,
+  Screen,
+  Segmented,
+  T,
+  Toggle,
+  type ThemePref,
+} from '@nam/ui';
+import { REMIND_TIMES, requestNotify } from '../src/notify';
 import { useKL } from '../src/store';
 import { goBack } from '../src/nav';
 
@@ -13,6 +28,8 @@ export default function Settings() {
   const setVoice = useKL((s) => s.setVoice);
   const wipe = useKL((s) => s.wipe);
   const consentAt = useKL((s) => s.consent?.at);
+  const remind = useKL((s) => s.remind);
+  const setRemind = useKL((s) => s.setRemind);
   const [ask, setAsk] = useState(false);
   return (
     <Screen scroll>
@@ -41,6 +58,32 @@ export default function Settings() {
         </Row>
       </Card>
       <Card>
+        <Row between>
+          <View style={{ flex: 1 }}>
+            <T v="headline">Nhắc tập mỗi ngày</T>
+            <T v="caption" muted>
+              Một thông báo mỗi ngày, không gửi gì khác
+            </T>
+          </View>
+          <Toggle
+            value={remind.on}
+            label="Nhắc tập mỗi ngày"
+            onChange={async (on) => {
+              if (on && !(await requestNotify())) return;
+              setRemind({ on });
+            }}
+          />
+        </Row>
+        {remind.on ? (
+          <Chips>
+            {REMIND_TIMES.map((t) => (
+              <Chip key={t} label={t} selected={remind.time === t} onPress={() => setRemind({ time: t })} />
+            ))}
+          </Chips>
+        ) : null}
+      </Card>
+      <Card>
+        <ListItem title="Đổi vùng đau / bệnh đang tập" chevron onPress={() => router.push('/onboarding')} />
         <ListItem title="Điều khoản sử dụng" chevron onPress={() => router.push('/terms')} />
         <ListItem
           title="Nguồn & bản quyền"

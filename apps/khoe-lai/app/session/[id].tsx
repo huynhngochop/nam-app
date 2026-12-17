@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
+import { Pressable, ScrollView, Share, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useKeepAwake } from 'expo-keep-awake';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -9,6 +9,8 @@ import { exerciseById } from '../../src/data/exercises';
 import { NOTES } from '../../src/data/tips';
 import { programOf } from '../../src/lib/program';
 import { useKL } from '../../src/store';
+import { useDoneToday, useHighPainToday } from '../../src/hooks';
+import { track } from '@nam/core';
 import { PoseFigure } from '../../src/figures';
 import { FolkSeal, Note, SourceLine } from '../../src/components';
 import { speak, stopSpeaking } from '../../src/voice';
@@ -30,14 +32,20 @@ export default function Session() {
   const voiceOn = useKL((s) => s.voice);
   const skip = useKL((s) => s.skip);
   const logSession = useKL((s) => s.logSession);
+  const setPainAfter = useKL((s) => s.setPainAfter);
+  const highPain = useHighPainToday();
+  const doneToday = useDoneToday(String(id));
+  const [after, setAfter] = useState<number | null>(null);
   const list = useMemo(() => {
     if (!cond) return [];
-    const st = programOf(cond)[Math.min(stageIndex, 3)];
+    // Đau nhiều hôm nay: chỉ bài nhẹ của giai đoạn 1.
+    const st = programOf(cond)[highPain ? 0 : Math.min(stageIndex, 3)];
     return st.exercises.map((e) => exerciseById(e)).filter((e) => !!e && !skipped.includes(e.id)) as NonNullable<
       ReturnType<typeof exerciseById>
     >[];
-  }, [cond, stageIndex, skipped]);
-  const [idx, setIdx] = useState(0);
+  }, [cond, stageIndex, skipped, highPain]);
+  // Tập tiếp từ bài đang dở hôm nay (không bắt làm lại từ đầu).
+  const [idx, setIdx] = useState(() => (doneToday > 0 && doneToday < list.length ? doneToday : 0));
   const [count, setCount] = useState(0);
   const [playing, setPlaying] = useState(true);
   const [painOpen, setPainOpen] = useState(false);
@@ -62,7 +70,8 @@ export default function Session() {
   const finish = (done: number) => {
     if (!cond || logged.current) return;
     logged.current = true;
-    logSession({ conditionId: cond.id, stage: stageIndex, done, total: list.length });
+    logSession({ conditionId: cond.id, stage: highPain ? 0 : stageIndex, done, total: list.length });
+    track('session_finished', { condition: cond.id, done, total: list.length });
     setFinished(true);
   };
   const next = () => {
@@ -90,11 +99,62 @@ export default function Session() {
 
   if (finished)
     return (
-      <Screen footer={<Button title="Về Hôm nay" onPress={() => router.replace('/(tabs)/today')} />}>
+      <Screen scroll footer={<Button title="Về Hôm nay" onPress={() => router.replace('/(tabs)/today')} />}>
         <EmptyState
           icon="check-circle"
           title="Xong buổi tập hôm nay"
-          body="Ghi lại mức đau ở màn Hôm nay để theo dõi tiến bộ. Nếu đau tăng sau khi tập, nghỉ một ngày và hỏi bác sĩ."
+          body="Cơ thể nhớ những gì bạn tập đều đặn. Hẹn bạn ngày mai."
+        />
+        <Card>
+          <T v="headline">Sau khi tập, bạn đau mức nào?</T>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+            {Array.from({ length: 11 }, (_, n) => (
+              <Pressable
+                key={n}
+                onPress={() => {
+                  setAfter(n);
+                  setPainAfter(n);
+                }}
+                accessibilityRole="button"
+                accessibilityLabel={`Mức đau ${n}`}
+                accessibilityState={{ selected: after === n }}
+                style={{
+                  width: 48,
+                  height: 44,
+                  borderRadius: 10,
+                  borderWidth: 1,
+                  borderColor: after === n ? c.a : c.line,
+                  backgroundColor: after === n ? c.a : c.surface,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                <T v="headline" color={after === n ? c.onAccent : c.ink}>
+                  {n}
+                </T>
+              </Pressable>
+            ))}
+          </View>
+          {after !== null && after >= 7 ? (
+            <T v="caption" color={c.negative} weight="semibold">
+              Đau nhiều sau khi tập: nghỉ một ngày. Nếu không đỡ hoặc tê lan thêm, hãy đi khám.
+            </T>
+          ) : after !== null ? (
+            <T v="caption" muted>
+              Đã ghi. Xem thay đổi ở tab Tiến độ.
+            </T>
+          ) : null}
+        </Card>
+        <Button
+          title="Rủ người thân cùng tập"
+          icon="share-2"
+          variant="secondary"
+          onPress={() => {
+            track('share_app', { from: 'session_done' });
+            Share.share({
+              message: `Mình đang tập "${cond.name}" mỗi ngày 15 phút với app Khỏe Lại (miễn phí). Bạn thử cùng tập nhé!`,
+            }).catch(() => {});
+          }}
         />
       </Screen>
     );

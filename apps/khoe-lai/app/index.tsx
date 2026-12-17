@@ -2,8 +2,9 @@ import React from 'react';
 import { Redirect } from 'expo-router';
 import { hasConsent, useKL } from '../src/store';
 
-/** Lần đầu (hoặc khi điều khoản đổi phiên bản): màn Đồng ý điều khoản; sau đó vào Hôm nay. */
+/** Lần đầu (hoặc khi điều khoản đổi phiên bản): Đồng ý điều khoản → chọn vùng đau, bệnh, giờ nhắc → Hôm nay. */
 export default function Index() {
   const agreed = useKL(hasConsent);
-  return <Redirect href={agreed ? '/(tabs)/today' : '/consent'} />;
+  const onboarded = useKL((s) => s.onboarded);
+  return <Redirect href={!agreed ? '/consent' : onboarded ? '/(tabs)/today' : '/onboarding'} />;
 }

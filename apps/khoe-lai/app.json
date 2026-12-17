@@ -40,6 +40,12 @@
           }
         }
       ],
+      [
+        "expo-notifications",
+        {
+          "color": "#3b6b33"
+        }
+      ],
       "../../packages/core/plugins/with-android-release"
     ],
     "experiments": {

@@ -36,6 +36,12 @@ export default function Progress() {
       return { label: DAY_LABEL[d.getDay()], done: done.has(dateKey(d)), future: d > now };
     });
   }, [sessions]);
+  const relief = useMemo(() => {
+    const both = sessions.filter((s) => s.painBefore !== undefined && s.painAfter !== undefined).slice(-10);
+    if (both.length < 2) return null;
+    const avg = both.reduce((m, s) => m + (s.painBefore! - s.painAfter!), 0) / both.length;
+    return { n: both.length, avg: Math.round(avg * 10) / 10 };
+  }, [sessions]);
   const logged = days14.filter((d) => d.level !== undefined);
   const first = logged[0]?.level;
   const last = logged[logged.length - 1]?.level;
@@ -101,6 +107,22 @@ export default function Progress() {
             : 'Chưa có dữ liệu. Ghi mức đau ở màn Hôm nay.'}
         </T>
       </Card>
+      {relief ? (
+        <Card variant="tint">
+          <T v="headline">
+            {relief.avg > 0
+              ? `Sau mỗi buổi tập, đau giảm trung bình ${relief.avg} mức`
+              : relief.avg < 0
+                ? `Sau khi tập, đau tăng trung bình ${-relief.avg} mức`
+                : 'Mức đau trước và sau khi tập như nhau'}
+          </T>
+          <T v="caption" muted>
+            {relief.avg < 0
+              ? 'Hãy giảm số lần, tập chậm hơn và hỏi bác sĩ nếu vẫn đau tăng.'
+              : `Tính trên ${relief.n} buổi gần nhất có ghi mức đau trước và sau.`}
+          </T>
+        </Card>
+      ) : null}
       <Card>
         <T v="headline">Tuần này</T>
         <Row between>
