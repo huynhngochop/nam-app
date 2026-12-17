@@ -4,7 +4,7 @@ import { Icon, IconName, T, radius, useTheme } from '@nam/ui';
 import type { AspectRatio, MediaKind, Project } from '../editor/model';
 import { formatMs, projectMs } from '../editor/ops';
 import { engineAvailable, thumbnails } from '../engine';
-import type { TemplateSummary } from './templateSource';
+import type { TemplateCard } from './templateSource';
 import { t } from '../i18n';
 
 export const ASPECT_RATIO: Record<AspectRatio, number> = {
@@ -77,7 +77,7 @@ export const TemplateTile = memo(function TemplateTile({
   width,
   onPress,
 }: {
-  item: TemplateSummary;
+  item: TemplateCard;
   width: number;
   onPress: (id: string) => void;
 }) {
@@ -85,12 +85,12 @@ export const TemplateTile = memo(function TemplateTile({
   const ratio = ASPECT_RATIO[item.aspect];
   // Ô lưới cao tối đa 1,6 lần bề ngang để video ngang và dọc nằm cùng lưới gọn gàng.
   const h = Math.min(width / ratio, width * 1.6);
-  const cells = Math.min(item.slots, 4);
+  const cells = Math.min(item.slotCount, 4);
   return (
     <Pressable
       onPress={() => onPress(item.id)}
       accessibilityRole="button"
-      accessibilityLabel={`${item.name}, ${t.templates.slots(item.slots)}, ${formatMs(item.durationMs)}`}
+      accessibilityLabel={`${item.name}, ${t.templates.slots(item.slotCount)}, ${formatMs(item.durationMs)}`}
       style={{ width, gap: 6 }}
     >
       <View
@@ -99,7 +99,7 @@ export const TemplateTile = memo(function TemplateTile({
           height: h,
           borderRadius: radius.md,
           overflow: 'hidden',
-          backgroundColor: item.colors[0],
+          backgroundColor: item.colors.bg,
           padding: 6,
           gap: 4,
           justifyContent: 'flex-end',
@@ -113,11 +113,15 @@ export const TemplateTile = memo(function TemplateTile({
                 width: cells === 1 ? '100%' : '48%',
                 flexGrow: 1,
                 borderRadius: 6,
-                backgroundColor: i % 2 ? item.colors[1] : 'rgba(255,255,255,0.28)',
+                backgroundColor: i % 2 ? item.colors.accent : 'rgba(255,255,255,0.28)',
               }}
             />
           ))}
         </View>
+        {/* Chữ tiêu đề của mẫu vẽ bằng phông hệ thống: phông thật chỉ nạp khi áp mẫu. */}
+        <T v="caption" weight="semibold" numberOfLines={2} color={item.colors.fg}>
+          {item.title}
+        </T>
         <View
           style={{
             position: 'absolute',
@@ -139,7 +143,7 @@ export const TemplateTile = memo(function TemplateTile({
           {item.name}
         </T>
         <T v="caption" muted numberOfLines={1} style={{ color: c.inkMuted }}>
-          {item.aspect} · {t.templates.slots(item.slots)}
+          {item.moodName} · {t.templates.slots(item.slotCount)}
         </T>
       </View>
     </Pressable>

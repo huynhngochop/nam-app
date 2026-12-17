@@ -28,7 +28,7 @@ import {
 } from '../apps/edit-video/src/editor/ops';
 import { metaOf, type Project } from '../apps/edit-video/src/editor/model';
 import { validateProject } from '../apps/edit-video/src/engine/timeline';
-import { fold, searchTemplates, templateById, templateCreateOptions } from '../apps/edit-video/src/ui/templateSource';
+import { applyTemplate, handTemplates } from '../apps/edit-video/src/templates';
 
 const NOW = 1_700_000_000_000;
 
@@ -154,13 +154,21 @@ test('hiển thị thời gian, dung lượng ước tính, tên mặc định',
   assert.equal(defaultName(new Date(2026, 11, 17, 9, 5)), 'Dự án 17/12 09:05');
 });
 
-test('tìm mẫu không dấu, lọc theo tỉ lệ, tạo dự án từ mẫu', () => {
-  assert.equal(fold('Đón Tết'), 'don tet');
-  assert.ok(searchTemplates({ text: 'tet' }).some((x) => x.id === 'demo-tet'));
-  assert.ok(searchTemplates({ aspect: '16:9' }).every((x) => x.aspect === '16:9'));
-  const tpl = templateById('demo-tet');
-  assert.ok(tpl);
-  const o = templateCreateOptions(tpl!, 8);
-  assert.equal(o.photoMs, 2_500);
-  assert.equal(o.aspect, '9:16');
+test('dự án áp từ mẫu (phần C) chỉnh được bằng các thao tác của màn chỉnh sửa', () => {
+  const tpl = handTemplates()[0];
+  const media = [
+    { uri: 'file:///a.jpg', kind: 'image' as const },
+    { uri: 'file:///b.mp4', kind: 'video' as const, durationMs: 8_000 },
+    { uri: 'file:///c.jpg', kind: 'image' as const },
+  ];
+  const p = applyTemplate(tpl, media, { projectId: 'tp', name: tpl.name, now: NOW }) as Project;
+  assert.deepEqual(validateProject(p), []);
+  assert.equal(p.canvas.aspect, tpl.aspect);
+  const total = projectMs(p);
+  assert.ok(total > 0);
+  const first = p.main[0];
+  const cut = splitAt(p, Math.round(clipMs(first) / 2), 'tp-cut', NOW);
+  assert.equal(cut.main.length, p.main.length + 1);
+  assert.equal(projectMs(cut), total);
+  assert.deepEqual(validateProject(cut), []);
 });

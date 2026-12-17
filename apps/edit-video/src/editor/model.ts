@@ -4,6 +4,8 @@
  *
  * Phần riêng của giao diện nằm trong `project.meta` (engine không đọc): xem `ProjectMeta`.
  */
+import type { AspectRatio, Project } from '../engine/types';
+
 export type {
   AspectRatio,
   AudioClip,
@@ -18,7 +20,6 @@ export type {
   TransitionType,
   VideoClip,
 } from '../engine/types';
-import type { AspectRatio, Project } from '../engine/types';
 
 /** Tỉ lệ khung giao diện cho chọn (engine nhận thêm 3:4, 4:3 nhưng màn hình chọn giữ gọn). */
 export const ASPECTS: AspectRatio[] = ['9:16', '16:9', '1:1', '4:5'];

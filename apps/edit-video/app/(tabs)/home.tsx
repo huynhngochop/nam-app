@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
 import { router } from 'expo-router';
 import {
@@ -15,7 +15,7 @@ import {
   useToast,
 } from '@nam/ui';
 import { selectProjectList, useProjects } from '../../src/store/projects';
-import { featuredTemplates } from '../../src/ui/templateSource';
+import { featuredCards, warmTemplatesLater } from '../../src/ui/templateSource';
 import { ProjectCard, TemplateTile } from '../../src/ui/components';
 import { pickMedia } from '../../src/ui/media';
 import { createProjectFromMedia } from '../../src/editor/create';
@@ -53,7 +53,9 @@ export default function Home() {
   const toast = useToast();
   const projects = useProjects(selectProjectList);
   const [busy, setBusy] = useState(false);
-  const featured = featuredTemplates();
+  const featured = useMemo(() => featuredCards(10), []);
+  // Dựng chỉ mục tìm mẫu sau khi màn đầu đã hiện, để màn Mẫu lọc nhanh.
+  useEffect(() => warmTemplatesLater(), []);
 
   const newProject = useCallback(async () => {
     if (busy) return;
