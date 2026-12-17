@@ -26,6 +26,8 @@ export default function Settings() {
   const setTheme = useKL((s) => s.setTheme);
   const voice = useKL((s) => s.voice);
   const setVoice = useKL((s) => s.setVoice);
+  const bigText = useKL((s) => s.bigText);
+  const setBigText = useKL((s) => s.setBigText);
   const wipe = useKL((s) => s.wipe);
   const consentAt = useKL((s) => s.consent?.at);
   const remind = useKL((s) => s.remind);
@@ -55,6 +57,15 @@ export default function Settings() {
             </T>
           </View>
           <Toggle value={voice} onChange={setVoice} label="Giọng đọc hướng dẫn" />
+        </Row>
+        <Row between>
+          <View style={{ flex: 1 }}>
+            <T v="headline">Chữ lớn khi tập</T>
+            <T v="caption" muted>
+              Dễ đọc khi đặt điện thoại xa. Cỡ chữ của máy vẫn được áp dụng.
+            </T>
+          </View>
+          <Toggle value={bigText} onChange={setBigText} label="Chữ lớn khi tập" />
         </Row>
       </Card>
       <Card>

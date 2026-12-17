@@ -26,6 +26,8 @@ type State = {
   consent: { version: number; at: number } | null;
   theme: ThemePref;
   voice: boolean;
+  /** Chữ lớn ở màn tập (người cao tuổi, đặt điện thoại xa khi tập). */
+  bigText: boolean;
   /** Đã qua bước chọn vùng đau / bệnh / giờ nhắc sau khi đồng ý điều khoản. */
   onboarded: boolean;
   remind: Remind;
@@ -44,6 +46,7 @@ type State = {
   accept: () => void;
   setTheme: (t: ThemePref) => void;
   setVoice: (v: boolean) => void;
+  setBigText: (v: boolean) => void;
   finishOnboarding: () => void;
   setRemind: (r: Partial<Remind>) => void;
   dismissStageHint: () => void;
@@ -63,6 +66,7 @@ const DEFAULTS = {
   consent: null,
   theme: 'system' as ThemePref,
   voice: true,
+  bigText: false,
   onboarded: false,
   remind: { on: false, time: '07:00' } as Remind,
   stageHintDismissed: null as string | null,
@@ -83,6 +87,7 @@ export const useKL = create<State>()(
       accept: () => set({ consent: { version: TERMS_VERSION, at: Date.now() } }),
       setTheme: (theme) => set({ theme }),
       setVoice: (voice) => set({ voice }),
+      setBigText: (bigText) => set({ bigText }),
       finishOnboarding: () => set({ onboarded: true }),
       setRemind: (r) => set((s) => ({ remind: { ...s.remind, ...r } })),
       dismissStageHint: () => set({ stageHintDismissed: dateKey(new Date()) }),

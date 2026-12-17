@@ -28,9 +28,9 @@ Quy tắc chung ở `/CLAUDE.md`. Thiết kế: canvas "Khỏe Lại – app bà
 
 ## Còn dở (ẩn hoặc chưa làm, trước khi phát hành)
 
-- Điền `[EMAIL LIÊN HỆ]`, ngày hiệu lực điều khoản; nút "Báo sai / yêu cầu gỡ" ẩn tới khi có email.
+- Điền ngày hiệu lực điều khoản; đăng `store/chinh-sach-rieng-tu.md` lên URL công khai.
 - Chuyên gia duyệt nội dung và mức bằng chứng; luật sư xem câu chữ trách nhiệm.
-- Hình động (Lottie), video YouTube nhúng, xuất PDF cho bác sĩ, quảng cáo xen kẽ sau buổi tập.
+- Video YouTube nhúng theo từng bài (cần chọn video và kênh đồng ý), quảng cáo xen kẽ sau buổi tập.
 - Tạo app trên AdMob và Google Play (khai báo app sức khỏe).
 
 ## Giữ chân người dùng (vòng review 17/12)
@@ -43,10 +43,18 @@ Quy tắc chung ở `/CLAUDE.md`. Thiết kế: canvas "Khỏe Lại – app bà
 - Tập tiếp từ bài đang dở trong ngày; "Rủ người thân cùng tập" (Share của hệ thống, không thêm thư viện).
 - Sự kiện `track`: consent_accepted, onboarding_completed, onboarding_condition, reminder_permission, session_finished, share_app.
 
+## Vòng 2 (17/12)
+
+- Hình động: lớp vận động của mỗi tư thế lắc qua lại bằng `Animated` (luồng giao diện, 0 KB); dừng khi tạm dừng / báo đau / bật Giảm chuyển động.
+- "Tìm video bài này trên YouTube": mở kết quả tìm kiếm, ghi rõ video chưa được kiểm duyệt (`src/links.ts`).
+- Chữ lớn khi tập (Cài đặt). "Gửi tiến độ cho bác sĩ": bản chữ qua bảng chia sẻ (`src/lib/report.ts`, có kiểm thử), không thêm thư viện PDF.
+- Email liên hệ `huynhngochop@gmail.com` (như chính sách của các app khác); nút "Báo sai / yêu cầu gỡ" đã hiện.
+- `store/`: chính sách riêng tư, nội dung trang Google Play.
+
 ## Số đo
 
-| Chỉ số                  | Đo gần nhất                                                     |
-| ----------------------- | --------------------------------------------------------------- |
-| Mã JS (Hermes, android) | 3,71 MB (`expo export`, 17/12/2026, có nhắc tập; trước 3,49 MB) |
-| APK arm64               | 26.120 KB (CI 17/12/2026); ngân sách 28.200 KB                  |
-| Mở thử trên máy ảo      | 14 màn không văng, nút Quay lại đạt (CI 17/12/2026)             |
+| Chỉ số                  | Đo gần nhất                                                                  |
+| ----------------------- | ---------------------------------------------------------------------------- |
+| Mã JS (Hermes, android) | 3,71 MB (`expo export`, 17/12/2026, có nhắc tập; trước 3,49 MB)              |
+| APK arm64               | 26.472 KB (CI 17/12/2026, có nhắc tập; trước 26.120 KB); ngân sách 28.200 KB |
+| Mở thử trên máy ảo      | 15 màn không văng, nút Quay lại đạt (CI 17/12/2026)                          |

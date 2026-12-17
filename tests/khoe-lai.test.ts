@@ -8,6 +8,7 @@ import { programOf } from '../apps/khoe-lai/src/lib/program';
 import { searchConditions, searchExercises } from '../apps/khoe-lai/src/lib/search';
 
 import { canStepUp, safetyFresh } from '../apps/khoe-lai/src/lib/rules';
+import { buildReport } from '../apps/khoe-lai/src/lib/report';
 
 test('khoe-lai: id bài, bệnh, nguồn không trùng', () => {
   for (const list of [EXERCISES, CONDITIONS, SOURCES, TIPS] as { id: string }[][]) {
@@ -102,4 +103,21 @@ test('khoe-lai: gợi ý lên giai đoạn chỉ khi tập đủ 5 ngày và đa
     false,
     'buổi chưa xong',
   );
+});
+
+test('khoe-lai: báo cáo gửi bác sĩ có mức đau, trước/sau, không có dòng trống thừa', () => {
+  const r = buildReport({
+    conditionName: 'Đau thắt lưng',
+    stageName: '2/4 · Vận động',
+    sessions: [
+      { day: '2026-12-16', conditionId: 'x', stage: 1, done: 5, total: 5, painBefore: 5, painAfter: 3 },
+      { day: '2026-12-17', conditionId: 'x', stage: 1, done: 5, total: 5, painBefore: 4, painAfter: 2 },
+    ],
+    painLogs: [{ day: '2026-12-17', level: 4 }],
+    skipped: [],
+  });
+  assert.match(r, /17\/12: 4/);
+  assert.match(r, /5→3, 4→2/);
+  assert.match(r, /không chẩn đoán/);
+  assert.doesNotMatch(r, /\n\n\n/);
 });

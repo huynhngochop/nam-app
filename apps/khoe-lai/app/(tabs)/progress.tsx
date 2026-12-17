@@ -1,8 +1,10 @@
 import React, { useMemo } from 'react';
-import { View } from 'react-native';
+import { Share, View } from 'react-native';
 import { router } from 'expo-router';
-import { dateKey } from '@nam/core';
-import { AppBar, Card, IconButton, Row, Screen, T, useTheme } from '@nam/ui';
+import { dateKey, track } from '@nam/core';
+import { AppBar, Button, Card, IconButton, Row, Screen, T, useTheme } from '@nam/ui';
+import { buildReport } from '../../src/lib/report';
+import { exerciseById } from '../../src/data/exercises';
 import { streak, useKL } from '../../src/store';
 import { useCurrent } from '../../src/hooks';
 
@@ -13,7 +15,8 @@ export default function Progress() {
   const { c } = useTheme();
   const sessions = useKL((s) => s.sessions);
   const painLogs = useKL((s) => s.painLogs);
-  const { stageIndex, program } = useCurrent();
+  const { stageIndex, program, condition, stage } = useCurrent();
+  const skipped = useKL((s) => s.skipped);
   const days14 = useMemo(() => {
     const out: { day: string; level?: number }[] = [];
     const map = new Map(painLogs.map((p) => [p.day, p.level]));
@@ -151,6 +154,23 @@ export default function Progress() {
           ))}
         </Row>
       </Card>
+      <Button
+        title="Gửi tiến độ cho bác sĩ"
+        icon="send"
+        variant="secondary"
+        onPress={() => {
+          track('share_report');
+          Share.share({
+            message: buildReport({
+              conditionName: condition.name,
+              stageName: `${stageIndex + 1}/${program.length} · ${stage.name}`,
+              sessions,
+              painLogs,
+              skipped: skipped.map((id) => exerciseById(id)?.name ?? id),
+            }),
+          }).catch(() => {});
+        }}
+      />
       <T v="caption" muted>
         Dữ liệu chỉ lưu trên máy của bạn.
       </T>

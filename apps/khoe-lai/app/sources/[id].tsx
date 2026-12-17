@@ -8,8 +8,7 @@ import { ReviewerLine, SourceCard } from '../../src/components';
 import { goBack } from '../../src/nav';
 import { BottomAd } from '../../src/adSlots';
 
-/** Điền địa chỉ thật trước khi phát hành; còn để trống thì ẩn nút báo sai. */
-const REPORT_EMAIL = '';
+import { CONTACT_EMAIL as REPORT_EMAIL } from '../../src/links';
 
 /** Nguồn của một bài (id bài) hoặc mọi nguồn (id = all / không tìm thấy). */
 export default function Sources() {

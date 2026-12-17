@@ -5,8 +5,7 @@ import { goBack } from '../src/nav';
 import { FOLK_BG, FOLK_LINE } from '../src/components';
 import { TERMS_VERSION } from '../src/store';
 
-/** [EMAIL LIÊN HỆ]: điền địa chỉ thật trước khi phát hành. */
-const CONTACT = '[EMAIL LIÊN HỆ]';
+import { CONTACT_EMAIL as CONTACT } from '../src/links';
 
 const SECTIONS: { title: string; body: string; folk?: boolean }[] = [
   {

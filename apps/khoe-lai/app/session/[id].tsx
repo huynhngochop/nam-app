@@ -14,6 +14,7 @@ import { track } from '@nam/core';
 import { PoseFigure } from '../../src/figures';
 import { FolkSeal, Note, SourceLine } from '../../src/components';
 import { speak, stopSpeaking } from '../../src/voice';
+import { openYouTube } from '../../src/links';
 import { BottomAd } from '../../src/adSlots';
 
 /** Một lần động tác (bài đếm số lần) kéo dài khoảng 4 giây. */
@@ -30,6 +31,7 @@ export default function Session() {
   const stageIndex = useKL((s) => (s.conditionId === id ? s.stage : 0));
   const skipped = useKL((s) => s.skipped);
   const voiceOn = useKL((s) => s.voice);
+  const bigText = useKL((s) => s.bigText);
   const skip = useKL((s) => s.skip);
   const logSession = useKL((s) => s.logSession);
   const setPainAfter = useKL((s) => s.setPainAfter);
@@ -203,7 +205,7 @@ export default function Session() {
             paddingVertical: 12,
           }}
         >
-          <PoseFigure pose={ex.pose} size={280} />
+          <PoseFigure pose={ex.pose} size={280} animate playing={playing && !painOpen} />
         </View>
         <Row between style={{ alignItems: 'flex-start' }}>
           <View style={{ flex: 1, gap: 4 }}>
@@ -234,7 +236,7 @@ export default function Session() {
           </View>
         </Row>
         {ex.steps.map((s, i) => (
-          <T key={i} v="body">
+          <T key={i} v={bigText ? 'title' : 'body'}>
             {i + 1}. {s}
           </T>
         ))}
@@ -248,6 +250,15 @@ export default function Session() {
         </T>
         {ex.folk ? <Note text={NOTES.folkExercise} strong /> : null}
         <SourceLine ids={ex.sources} exerciseId={ex.id} />
+        <Button
+          title="Tìm video bài này trên YouTube"
+          icon="youtube"
+          variant="text"
+          onPress={() => openYouTube(ex.name)}
+        />
+        <T v="caption" muted>
+          Video do người khác đăng trên YouTube, Khỏe Lại chưa kiểm duyệt. Làm theo các bước trong app nếu khác nhau.
+        </T>
         <Note text={NOTES.exercise} />
       </ScrollView>
       <View style={{ paddingHorizontal: 20, gap: 12, paddingTop: 8 }}>
