@@ -11,15 +11,9 @@
 
 ## Phần B (bộ máy video)
 
-Kiểu tạm ở `engineTypes.ts`. Khi có `src/engine/types.ts`, phần D chuyển sang dùng kiểu đó. Các trường phần D cần:
-
-- Clip ảnh: `src {uri, width, height, decodeMaxPx}`, `startMs`, `durationMs`, `transform: {t: 0..1, rect: {x,y,w,h} chuẩn hoá theo ảnh gốc, easing}[]` (2 mốc, nội suy giữa), `background: 'none' | 'blur'` (rect vượt 0..1 thì phủ nền mờ của chính ảnh), `transitionIn {type, durationMs}` nằm giữa điểm cắt, không làm dài video.
-- `decodeMaxPx`: giải mã ảnh bằng inSampleSize để cạnh dài không quá giá trị này (đỡ tốn bộ nhớ trên máy yếu), và xoay theo EXIF.
-- Chữ: `text, startMs, durationMs, stylePreset, position 'top'|'center'|'bottom', animIn, animOut`.
-- Nhạc: `src {assetId|uri}, startMs, durationMs, sourceStartMs, volume, fadeInMs, fadeOutMs, loop`.
-- Mã chuyển cảnh phần D đang dùng: fade, dissolve, blur, zoomFade, slideLeft, slideUp, zoomIn, whip, flash, spin. Cần danh sách thật để khớp.
+Đã xong: hợp đồng `src/engine/types.ts` (schema 1) có đủ những gì phần D cần (dissolve, whip, zoom-fade, nền mờ, `decodeMaxPx`, độ dài nhạc, `rectToTransform`). Phần D đã chuyển sang dùng kiểu thật. Còn chờ native giải mã ảnh theo `decodeMaxPx` (inSampleSize) và xoay theo EXIF.
 
 ## Phần C (template)
 
-- Nhạc có sẵn cần `assetId, title, durationMs` và mốc nhịp `beatsMs` (hoặc `bpm`) để cắt ảnh theo nhịp.
+- Nhạc có sẵn cần `uri` (file đã chép ra từ asset), `title`, `durationMs` và mốc nhịp `beatsMs` (hoặc `bpm`) để cắt ảnh theo nhịp.
 - Áp template vào video ảnh: phần D trả ra Project thường; template ghi đè chuyển cảnh, bộ lọc, kiểu chữ sau khi dựng.

@@ -1,14 +1,18 @@
 // Phép tính khung hình thuần (không phụ thuộc React Native), chạy được cả khi dựng video nền theo lịch.
-import type { AspectRatio, NormRect } from './engineTypes';
+import type { NormRect } from '../../engine/timeline';
+import type { AspectRatio } from '../../engine/types';
 
-export const OUTPUT_SIZE: Record<AspectRatio, { width: number; height: number }> = {
+/** Khung hình phần D hỗ trợ (các tỉ lệ hay dùng trên mạng xã hội). */
+export type PhotoAspect = '9:16' | '1:1' | '16:9' | '4:5';
+
+export const OUTPUT_SIZE: Record<PhotoAspect, { width: number; height: number }> = {
   '9:16': { width: 1080, height: 1920 },
   '1:1': { width: 1080, height: 1080 },
   '16:9': { width: 1920, height: 1080 },
   '4:5': { width: 1080, height: 1350 },
 };
 
-export function aspectValue(a: AspectRatio): number {
+export function aspectValue(a: PhotoAspect): number {
   const s = OUTPUT_SIZE[a];
   return s.width / s.height;
 }
@@ -29,6 +33,8 @@ export interface CropResult {
   keptArea: number;
 }
 
+export type { AspectRatio, NormRect };
+
 const clamp = (v: number, lo: number, hi: number) => (v < lo ? lo : v > hi ? hi : v);
 
 /**
@@ -40,7 +46,7 @@ const clamp = (v: number, lo: number, hi: number) => (v < lo ? lo : v > hi ? hi 
 export function smartCrop(
   imgW: number,
   imgH: number,
-  target: AspectRatio,
+  target: PhotoAspect,
   mode: FitMode = 'smart',
   focus?: FocusPoint,
   minKeep = 0.42,

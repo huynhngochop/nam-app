@@ -11,7 +11,7 @@ const project = buildPhotoVideo(photos, {
   aspect: '9:16',
   mood: 'energetic',
   title: 'Hè 2026',
-  music: { assetId: 'music/vui-tuoi', durationMs: 45000, bpm: 124 },
+  music: { uri: 'file:///…/vui-tuoi.m4a', durationMs: 45000, bpm: 124 },
 });
 ```
 
@@ -31,6 +31,6 @@ const project = buildPhotoVideo(photos, {
 
 ## Còn chờ phần khác
 
-- Kiểu dự án: `engineTypes.ts` là bản sao tạm; đổi thành `export * from '../../engine/types'` khi phần B có `src/engine/types.ts`.
+- Kiểu dự án: dùng hợp đồng engine của phần B (`src/engine/types.ts`, `timeline.ts`, `catalog.ts`), hiện nằm trên nhánh `claude/project-thread-xj2ckh` và đã gộp vào nhánh này. PR này cần gộp sau PR engine.
 - Mã chuyển cảnh và kiểu chữ: lấy theo danh sách phần B và C hỗ trợ.
 - Nhạc có sẵn và mốc nhịp: phần C hoặc A truyền vào `music`.

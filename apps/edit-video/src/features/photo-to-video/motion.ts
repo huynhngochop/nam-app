@@ -1,5 +1,6 @@
 // Chuyển động máy cho ảnh tĩnh (zoom chậm, lướt ngang/dọc), tính sẵn thành 2 mốc keyframe cho bộ máy video.
-import type { NormRect, TransformKeyframe } from './engineTypes';
+import { rectToTransform, type NormRect } from '../../engine/timeline';
+import type { Easing, TransformKeyframe } from '../../engine/types';
 import { zoomRect } from './geometry';
 import type { Rng } from './rng';
 
@@ -7,6 +8,29 @@ export type MotionKind = 'none' | 'zoomIn' | 'zoomOut' | 'panLeft' | 'panRight' 
 export type MotionStyle = 'auto' | 'subtle' | 'none' | MotionKind;
 
 export const MOTION_KINDS: readonly MotionKind[] = ['zoomIn', 'zoomOut', 'panLeft', 'panRight', 'panUp', 'panDown'];
+
+/** Một mốc chuyển động dạng "vùng ảnh hiện ra": t từ 0 (đầu clip) đến 1 (cuối clip). */
+export interface RectKeyframe {
+  t: number;
+  rect: NormRect;
+  easing?: Easing;
+}
+
+/** Đổi mốc dạng vùng ảnh thành keyframe của bộ máy video (scale, x, y theo khung). */
+export function toEngineKeyframes(
+  frames: RectKeyframe[],
+  durationMs: number,
+  srcAspect: number,
+  canvasAspect: number,
+): TransformKeyframe[] {
+  const r = (v: number) => Math.round(v * 1e5) / 1e5;
+  return frames.map((f) => {
+    const tr = rectToTransform(f.rect, srcAspect, canvasAspect);
+    const k: TransformKeyframe = { atMs: Math.round(f.t * durationMs), scale: r(tr.scale), x: r(tr.x), y: r(tr.y) };
+    if (f.easing) k.easing = f.easing;
+    return k;
+  });
+}
 
 /** Độ zoom theo độ dài clip: clip dài zoom nhiều hơn một chút để chuyển động vẫn thấy rõ, tối đa 1,18. */
 export function zoomFor(durationMs: number, subtle: boolean): number {
@@ -37,12 +61,7 @@ export function chooseMotion(crop: NormRect, letterboxed: boolean, prev: MotionK
  * Hai mốc đầu và cuối clip. Rect luôn cùng tỉ lệ với khung (chỉ nhân cùng hệ số) và nằm trong vùng cắt,
  * nên không bao giờ lộ mép ảnh; riêng ảnh để nền mờ thì zoom quanh tâm.
  */
-export function buildMotion(
-  crop: NormRect,
-  kind: MotionKind,
-  durationMs: number,
-  subtle: boolean,
-): TransformKeyframe[] {
+export function buildMotion(crop: NormRect, kind: MotionKind, durationMs: number, subtle: boolean): RectKeyframe[] {
   if (kind === 'none') return [{ t: 0, rect: crop }];
   const z = zoomFor(durationMs, subtle);
   const cx = crop.x + crop.w / 2;
@@ -51,7 +70,7 @@ export function buildMotion(
     const inner = zoomRect(crop, z, cx, cy);
     const [a, b] = kind === 'zoomIn' ? [crop, inner] : [inner, crop];
     return [
-      { t: 0, rect: a, easing: 'easeOut' },
+      { t: 0, rect: a, easing: 'ease-out' },
       { t: 1, rect: b },
     ];
   }
@@ -76,7 +95,7 @@ export function buildMotion(
   const at = (p: number): NormRect =>
     horizontal ? { x: p, y: crop.y + (crop.h - h) / 2, w, h } : { x: crop.x + (crop.w - w) / 2, y: p, w, h };
   return [
-    { t: 0, rect: at(p0), easing: 'easeInOut' },
+    { t: 0, rect: at(p0), easing: 'ease-in-out' },
     { t: 1, rect: at(p1) },
   ];
 }

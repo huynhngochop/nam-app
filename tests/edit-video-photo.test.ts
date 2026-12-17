@@ -9,7 +9,7 @@ import {
 import { aspectValue, decodeMaxPx, smartCrop } from '../apps/edit-video/src/features/photo-to-video/geometry';
 import { buildMotion, MOTION_KINDS } from '../apps/edit-video/src/features/photo-to-video/motion';
 import { extendBeats, planTiming } from '../apps/edit-video/src/features/photo-to-video/timing';
-import type { NormRect } from '../apps/edit-video/src/features/photo-to-video/engineTypes';
+import { projectDurationMs, validateProject, type NormRect } from '../apps/edit-video/src/engine/timeline';
 import {
   movePhoto,
   parseExifDate,
@@ -86,32 +86,47 @@ test('edit-video ảnh: dựng dự án đầy đủ, ổn định theo seed', (
     ending: 'Hết',
     showCaptions: true,
     order: 'takenAt' as const,
-    music: { assetId: 'music/vui-tuoi', durationMs: 30000, bpm: 124 },
+    music: { uri: 'file:///music/vui-tuoi.m4a', durationMs: 30000, bpm: 124 },
   };
   const a = buildPhotoVideo(ps, opt);
   const b = buildPhotoVideo(ps, opt);
   assert.deepEqual(a, b);
-  assert.equal(a.width, 1080);
-  assert.equal(a.height, 1920);
-  assert.equal(a.video.length, 12);
+  assert.deepEqual(validateProject(a), []);
+  assert.equal(a.canvas.aspect, '9:16');
+  assert.equal(a.main.length, 12);
   let t = 0;
-  for (const [i, c] of a.video.entries()) {
-    assert.equal(c.startMs, t);
+  for (const [i, c] of a.main.entries()) {
+    assert.equal(c.type, 'image');
+    if (c.type !== 'image') continue;
     t += c.durationMs;
-    if (c.transitionIn) {
-      assert.ok(c.transitionIn.durationMs <= Math.min(c.durationMs, a.video[i - 1].durationMs) * 0.35 + 1);
+    if (c.transitionOut) {
+      const next = a.main[i + 1];
+      assert.ok(next, 'clip cuối không có chuyển cảnh');
+      assert.ok((c.transitionOut.durationMs ?? 0) <= Math.min(c.durationMs, next.durationMs ?? 0) * 0.35 + 1);
     }
-    assert.ok(c.src.decodeMaxPx <= 2560 && c.src.decodeMaxPx <= Math.max(c.src.width, c.src.height));
+    const src = ps.find((p) => p.uri === c.uri)!;
+    assert.ok((c.decodeMaxPx ?? 0) <= 2560 && (c.decodeMaxPx ?? 0) <= Math.max(src.width, src.height));
+    const kf = c.motion?.keyframes ?? [];
+    assert.equal(kf.length, 2);
+    assert.equal(kf[0].atMs, 0);
+    assert.equal(kf[1].atMs, c.durationMs);
   }
-  assert.equal(a.durationMs, t);
-  assert.equal(a.audio[0].durationMs, t);
-  assert.equal(a.audio[0].loop, false);
+  assert.equal(projectDurationMs(a), t);
+  const audio = a.audio ?? [];
+  assert.equal(audio[0].durationMs, t);
+  assert.equal(audio[0].trimOutMs, 30000);
+  assert.equal(audio[0].loop, false);
   const short = buildPhotoVideo(ps, { ...opt, music: { ...opt.music, durationMs: 5000 } });
-  assert.equal(short.audio[0].loop, true);
-  assert.ok(a.text.some((x) => x.id === 'title') && a.text.some((x) => x.id === 'ending'));
-  assert.ok(!a.text.some((x) => x.id === 'c0'), 'ảnh đầu có tiêu đề thì không chú thích');
+  assert.equal(short.audio?.[0].loop, true);
+  const texts = a.overlays ?? [];
+  assert.ok(texts.some((x) => x.id === 'title') && texts.some((x) => x.id === 'ending'));
+  assert.ok(!texts.some((x) => x.id === 'c0'), 'ảnh đầu có tiêu đề thì không chú thích');
   // Có nhạc nhanh: ảnh ngắn, khớp nhịp 124 bpm.
-  assert.ok(a.video[0].durationMs < 2000);
+  assert.ok(a.main[0].durationMs! < 2000);
+  // Ảnh toàn cảnh vào khung dọc: nền mờ phía sau.
+  const pano = buildPhotoVideo([{ uri: 'pano', width: 8000, height: 2000 }]);
+  assert.deepEqual(pano.main[0].type === 'image' && pano.main[0].background, { type: 'blur' });
+  assert.deepEqual(validateProject(pano), []);
   // JSON được để lưu file dự án.
   assert.deepEqual(JSON.parse(JSON.stringify(a)), a);
 });
@@ -123,7 +138,8 @@ test('edit-video ảnh: lỗi rõ ràng và chịu được 200 ảnh nhanh', ()
   const t0 = performance.now();
   const p = buildPhotoVideo(photos(MAX_PHOTOS), { aspect: '16:9', transitions: 'none', motion: 'none' });
   assert.ok(performance.now() - t0 < 200);
-  assert.ok(p.video.every((c) => !c.transitionIn && c.transform.length === 1));
+  assert.deepEqual(validateProject(p), []);
+  assert.ok(p.main.every((c) => c.type === 'image' && !c.transitionOut && !c.motion && c.transform));
 });
 
 test('edit-video ảnh: ảnh lớn được giải mã nhỏ lại', () => {

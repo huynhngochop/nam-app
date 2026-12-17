@@ -25,7 +25,8 @@ import {
   type MusicInput,
   type PhotoVideoOptions,
 } from './buildPhotoVideo';
-import type { AspectRatio, Project } from './engineTypes';
+import type { Project } from '../../engine/types';
+import type { PhotoAspect } from './geometry';
 import { movePhoto, sortByTaken, toPickedPhotos, type PickedPhoto } from './photoList';
 import type { TransitionMood } from './transitions';
 
@@ -42,7 +43,7 @@ export interface PhotoToVideoScreenProps {
   onBack?: () => void;
 }
 
-const ASPECTS: { key: AspectRatio; label: string }[] = [
+const ASPECTS: { key: PhotoAspect; label: string }[] = [
   { key: '9:16', label: '9:16' },
   { key: '1:1', label: '1:1' },
   { key: '4:5', label: '4:5' },
@@ -99,7 +100,7 @@ export function PhotoToVideoScreen({ music = [], onCreate, onBack }: PhotoToVide
   const { c } = useTheme();
   const [photos, setPhotos] = useState<PickedPhoto[]>([]);
   const [selected, setSelected] = useState<number | null>(null);
-  const [aspect, setAspect] = useState<AspectRatio>('9:16');
+  const [aspect, setAspect] = useState<PhotoAspect>('9:16');
   const [mood, setMood] = useState<TransitionMood>('calm');
   const [musicId, setMusicId] = useState<string | null>(music[0]?.id ?? null);
   const [seconds, setSeconds] = useState(2.5);
