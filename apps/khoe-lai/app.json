@@ -1,0 +1,55 @@
+{
+  "expo": {
+    "name": "Khỏe Lại",
+    "slug": "khoe-lai",
+    "scheme": "khoelai",
+    "version": "0.1.0",
+    "orientation": "default",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "vn.namapp.khoelai"
+    },
+    "android": {
+      "versionCode": 1,
+      "package": "vn.namapp.khoelai",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#3b6b33"
+      },
+      "edgeToEdgeEnabled": true,
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "output": "single",
+      "bundler": "metro"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-sqlite",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#3b6b33",
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 160,
+          "dark": {
+            "backgroundColor": "#17130f"
+          }
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#3b6b33"
+        }
+      ],
+      "../../packages/core/plugins/with-android-release"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

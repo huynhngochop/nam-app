@@ -1,6 +1,6 @@
 /** Sinh từ design system "Năm App" (tokens.json). Đổi màu ở đây, không viết cứng trong màn hình. */
 export type SchemeName = 'light' | 'dark';
-export type AppId = 'meo' | 'nhip' | 'sansang' | 'hen' | 'vi' | 'xuan' | 'pip' | 'momo' | 'tt';
+export type AppId = 'meo' | 'nhip' | 'sansang' | 'hen' | 'vi' | 'xuan' | 'pip' | 'momo' | 'tt' | 'kl';
 
 const base = {
   light: {
@@ -31,7 +31,8 @@ const base = {
   },
 } as const;
 
-const accents: Record<AppId, Record<SchemeName, { a: string; a2: string; at: string }>> = {
+type Accent = { a: string; a2: string; at: string } & Partial<Record<keyof (typeof base)['light'], string>>;
+const accents: Record<AppId, Record<SchemeName, Accent>> = {
   meo: { light: { a: '#a64a22', a2: '#3f7d3a', at: '#fbeee6' }, dark: { a: '#e8875c', a2: '#7cc073', at: '#3a2418' } },
   nhip: { light: { a: '#c23b2a', a2: '#1b2230', at: '#fdecea' }, dark: { a: '#f07a68', a2: '#0d1118', at: '#3a1d19' } },
   sansang: {
@@ -49,6 +50,20 @@ const accents: Record<AppId, Record<SchemeName, { a: string; a2: string; at: str
   pip: { light: { a: '#3b5bdb', a2: '#f2614c', at: '#e3e8ff' }, dark: { a: '#3b5bdb', a2: '#f2614c', at: '#e3e8ff' } },
   momo: { light: { a: '#c2386b', a2: '#f2614c', at: '#ffe1ea' }, dark: { a: '#c2386b', a2: '#f2614c', at: '#ffe1ea' } },
   tt: { light: { a: '#6e3b1f', a2: '#b8862b', at: '#f6ece0' }, dark: { a: '#e0b07a', a2: '#d9ab5a', at: '#33241a' } },
+  // Khỏe Lại (bài tập phục hồi, mẹo dân gian): nền giấy dó, xanh lá thuốc, đỏ son con dấu; chữ nâu gỗ.
+  kl: {
+    light: {
+      a: '#3b6b33',
+      a2: '#a4342a',
+      at: '#e7eed9',
+      bg: '#f6efe2',
+      surface2: '#ece1cf',
+      ink: '#2b1d14',
+      inkMuted: '#6a5644',
+      line: '#e5d7c3',
+    },
+    dark: { a: '#9cc78f', a2: '#f08a7c', at: '#22301d', bg: '#17130f', surface: '#211b16', surface2: '#2d251e' },
+  },
 };
 
 /** Chế độ khấn của Thành Tâm luôn tối ấm. */
