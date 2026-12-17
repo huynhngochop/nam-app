@@ -61,5 +61,5 @@ Quy tắc chung ở `/CLAUDE.md`. Thiết kế: canvas "Khỏe Lại – app bà
 | Chỉ số                  | Đo gần nhất                                                             |
 | ----------------------- | ----------------------------------------------------------------------- |
 | Mã JS (Hermes, android) | 3,78 MB (`expo export`, 17/12/2026, vòng 3: 117 bài + mô hình người)    |
-| APK arm64               | 26.480 KB (CI 17/12/2026, vòng 2; trước 26.472 KB); ngân sách 28.200 KB |
+| APK arm64               | 26.516 KB (CI 17/12/2026, vòng 3; trước 26.480 KB); ngân sách 28.200 KB |
 | Mở thử trên máy ảo      | 15 màn không văng, nút Quay lại đạt (CI 17/12/2026)                     |
