@@ -9,4 +9,5 @@
 5. Màn hình chỉnh sửa: gọi `preview.release()` khi rời màn hình, và `preview.pause()` trước khi `exportVideo()`.
 
 Module tự đóng gói, không đụng cấu hình gốc nào khác. Kích thước thêm ước tính: Media3 transformer + exoplayer
-+ effect sau R8 khoảng 1,5–2,5 MB (số đo thật ghi vào PR khi CI build được).
+
+- effect sau R8 khoảng 1,5–2,5 MB (số đo thật ghi vào PR khi CI build được).

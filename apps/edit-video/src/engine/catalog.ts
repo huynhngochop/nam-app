@@ -90,7 +90,11 @@ export const FILTER_PRESETS: readonly FilterPreset[] = [
   { id: 'nature', name: 'Thiên nhiên', adjust: { saturation: 0.3, tint: -0.15, contrast: 0.08 } },
   { id: 'portrait', name: 'Chân dung', adjust: { brightness: 0.05, contrast: -0.05, temperature: 0.12, tint: 0.05 } },
   { id: 'night', name: 'Đêm', adjust: { brightness: -0.12, temperature: -0.4, saturation: -0.15, vignette: 0.4 } },
-  { id: 'retro', name: 'Retro', adjust: { contrast: 0.1, saturation: -0.15, temperature: 0.3, tint: 0.12, vignette: 0.3 } },
+  {
+    id: 'retro',
+    name: 'Retro',
+    adjust: { contrast: 0.1, saturation: -0.15, temperature: 0.3, tint: 0.12, vignette: 0.3 },
+  },
   { id: 'cyber', name: 'Neon', adjust: { contrast: 0.25, saturation: 0.4, tint: 0.35, temperature: -0.25 } },
   { id: 'golden', name: 'Nắng vàng', adjust: { temperature: 0.45, brightness: 0.08, saturation: 0.1 } },
   { id: 'matte', name: 'Lì', adjust: { contrast: -0.35, saturation: -0.05 } },

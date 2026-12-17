@@ -150,7 +150,8 @@ export const preview = {
    * Nạp (hoặc nạp lại sau khi sửa) dự án vào trình phát. Gọi lại mỗi khi dự án đổi; nên chờ khoảng
    * 150 ms sau lần sửa cuối (debounce) để kéo thanh trượt không dựng lại liên tục.
    */
-  load: (project: Project, startMs = 0) => call((n) => n.previewLoad(toJson(project), Math.max(0, Math.round(startMs)))),
+  load: (project: Project, startMs = 0) =>
+    call((n) => n.previewLoad(toJson(project), Math.max(0, Math.round(startMs)))),
   play: () => call((n) => n.previewPlay()),
   pause: () => call((n) => n.previewPause()),
   seek: (ms: number) => call((n) => n.previewSeek(Math.max(0, Math.round(ms)))),
