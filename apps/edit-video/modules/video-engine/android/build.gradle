@@ -1,0 +1,30 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'vn.namapp.editvideo.engine'
+version = '0.1.0'
+
+android {
+  namespace "vn.namapp.editvideo.engine"
+  defaultConfig {
+    versionCode 1
+    versionName "0.1.0"
+    consumerProguardFiles 'proguard-rules.pro'
+  }
+  lintOptions {
+    abortOnError false
+  }
+}
+
+// Chỉ lấy đúng các gói Media3 cần (không media3-ui, không FFmpeg): transformer kéo theo
+// exoplayer, effect, muxer. 1.11.1 là bản ổn định mới nhất (09/2026).
+def media3 = '1.11.1'
+
+dependencies {
+  implementation "androidx.media3:media3-transformer:${media3}"
+  implementation "androidx.media3:media3-effect:${media3}"
+  implementation "androidx.media3:media3-common:${media3}"
+  implementation "androidx.media3:media3-exoplayer:${media3}"
+}
