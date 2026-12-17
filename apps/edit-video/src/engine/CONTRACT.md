@@ -79,6 +79,18 @@ Phép tính dùng chung (`timeline.ts`): `clipDurationMs`, `clipStartsMs`, `proj
 `moveClip`, `removeClip`, `duplicateClip`, `evalKeyframes`, `clipTransformAt`, `kenBurns`, `rectToTransform`,
 `canvasSize`, `defaultBitrate`, `validateProject`, `emptyProject`.
 
+## Cách bản Android chạy (Media3 1.11)
+
+- Một trình phát xem trước cho cả app. `<VideoPreview>` tự gắn vào trình phát khi hiện lên và tự thêm viền đen nếu
+  ô bên JS lệch tỉ lệ khung dự án. Xem trước dựng ở cạnh ngắn 720 (540 trên máy yếu); xuất theo `resolution`.
+- `preview.load` dựng dự án ở luồng nền (ảnh được thu nhỏ và lưu cache trước), nên gọi lại sau mỗi lần sửa xong
+  (debounce) là đủ, không chặn giao diện.
+- Mỗi lần chỉ xuất một video (`BUSY` nếu đang xuất). Xuất tự dừng xem trước. Thiếu chỗ trống báo `NO_SPACE` trước khi
+  bắt đầu. Tiến độ `-1` nghĩa là chưa ước được.
+- Mỗi clip vẽ bằng một shader một lượt (khung, chuyển động, nền, màu, LUT, viền tối, chuyển cảnh) để máy yếu vẫn mượt.
+  Chuyển cảnh nằm ở mép clip (clip trước đi ra, clip sau đi vào), chưa chồng hình hai clip.
+- Chưa có: phát ngược (`reverse` bị bỏ qua), LUT dạng file `.cube` (dùng ảnh PNG dải N²×N như ghi ở `types.ts`).
+
 ## Ghi chú cho phần D (video từ ảnh)
 
 - Khung máy dạng "vùng ảnh hiện ra" (`rect`): đổi bằng `rectToTransform(rect, srcAspect, canvasAspect)` thành
@@ -97,3 +109,4 @@ Xem `REQUESTS.md` trong thư mục module: `apps/edit-video/modules/video-engine
 
 - 2026-12-17: bản đầu (schema 1). Thêm `dissolve`, `whip`, `zoom-fade`, `background` theo clip, `decodeMaxPx`,
   `AudioClip.durationMs`, `rectToTransform`, `TEXT_POSITIONS` theo yêu cầu phần D.
+- 2026-12-17: bản Android đầu tiên (Kotlin, Media3), ghi chú cách chạy ở trên.
