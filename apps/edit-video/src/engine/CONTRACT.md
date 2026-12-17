@@ -8,12 +8,12 @@ Nhánh của phần B: `claude/project-thread-xj2ckh`. Các phần khác đọc 
 
 ## Ai sở hữu gì
 
-| Phần | Thư mục                                                     |
-| ---- | ----------------------------------------------------------- |
-| A    | cấu hình gốc `apps/edit-video/*`, `app/`, giao diện         |
+| Phần | Thư mục                                                              |
+| ---- | -------------------------------------------------------------------- |
+| A    | cấu hình gốc `apps/edit-video/*`, `app/`, giao diện                  |
 | B    | `apps/edit-video/modules/video-engine`, `apps/edit-video/src/engine` |
-| C    | `src/templates`, `assets/templates`, `tools/template-gen`   |
-| D    | `src/features/photo-to-video`                               |
+| C    | `src/templates`, `assets/templates`, `tools/template-gen`            |
+| D    | `src/features/photo-to-video`                                        |
 
 Chỉ nhập từ `src/engine` (file `index.ts`), không gọi native trực tiếp.
 
@@ -55,19 +55,19 @@ Kiểu chữ dựng sẵn (preset) là việc của phần C: preset chỉ là m
 
 ## API (`src/engine/index.ts`)
 
-| Hàm | Ý nghĩa |
-| --- | --- |
-| `engineAvailable` | `false` trên iOS, web, Expo Go |
-| `capabilities()` | Engine làm được gì, máy có yếu không (`lowEndDevice` → đề xuất 720p) |
-| `probe(uri)` | Kích thước (đã xoay), độ dài, có tiếng, fps |
-| `thumbnails({uri, timesMs, height})` | Ảnh nhỏ JPEG cho dải timeline, có cache trên đĩa |
-| `waveform({uri, trimInMs, trimOutMs, buckets})` | Biên độ 0..1 cho timeline nhạc |
-| `preview.load(project, startMs)` | Nạp/nạp lại dự án vào trình phát (debounce ~150 ms khi đang sửa) |
-| `preview.play/pause/seek/setScrubbing/status/release` | Điều khiển trình phát |
-| `preview.onStatus(cb)` / `preview.onError(cb)` | Trạng thái và vị trí (~10 lần/giây khi phát), lỗi |
-| `<VideoPreview style />` | Khung hình của trình phát, một cái mỗi màn hình |
-| `exportVideo(project, options, onProgress)` | Xuất .mp4 (H.264 mặc định, phần cứng). Trả `{jobId, done, cancel}` |
-| `clearCache()` | Xoá cache của engine |
+| Hàm                                                   | Ý nghĩa                                                              |
+| ----------------------------------------------------- | -------------------------------------------------------------------- |
+| `engineAvailable`                                     | `false` trên iOS, web, Expo Go                                       |
+| `capabilities()`                                      | Engine làm được gì, máy có yếu không (`lowEndDevice` → đề xuất 720p) |
+| `probe(uri)`                                          | Kích thước (đã xoay), độ dài, có tiếng, fps                          |
+| `thumbnails({uri, timesMs, height})`                  | Ảnh nhỏ JPEG cho dải timeline, có cache trên đĩa                     |
+| `waveform({uri, trimInMs, trimOutMs, buckets})`       | Biên độ 0..1 cho timeline nhạc                                       |
+| `preview.load(project, startMs)`                      | Nạp/nạp lại dự án vào trình phát (debounce ~150 ms khi đang sửa)     |
+| `preview.play/pause/seek/setScrubbing/status/release` | Điều khiển trình phát                                                |
+| `preview.onStatus(cb)` / `preview.onError(cb)`        | Trạng thái và vị trí (~10 lần/giây khi phát), lỗi                    |
+| `<VideoPreview style />`                              | Khung hình của trình phát, một cái mỗi màn hình                      |
+| `exportVideo(project, options, onProgress)`           | Xuất .mp4 (H.264 mặc định, phần cứng). Trả `{jobId, done, cancel}`   |
+| `clearCache()`                                        | Xoá cache của engine                                                 |
 
 Lỗi luôn là `VideoEngineError` với `code` ổn định (`EngineErrorCode` trong `types.ts`).
 

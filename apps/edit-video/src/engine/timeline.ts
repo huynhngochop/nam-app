@@ -251,14 +251,7 @@ export function clipTransformAt(clip: MainClip, offsetMs: number): Required<Tran
 }
 
 export type KenBurnsPreset =
-  | 'zoom-in'
-  | 'zoom-out'
-  | 'pan-left'
-  | 'pan-right'
-  | 'pan-up'
-  | 'pan-down'
-  | 'zoom-in-left'
-  | 'zoom-in-right';
+  'zoom-in' | 'zoom-out' | 'pan-left' | 'pan-right' | 'pan-up' | 'pan-down' | 'zoom-in-left' | 'zoom-in-right';
 
 export const KEN_BURNS_PRESETS: readonly KenBurnsPreset[] = [
   'zoom-in',
@@ -374,10 +367,22 @@ export function defaultBitrate(width: number, height: number, fps: number, codec
 // Chuẩn hoá trước khi gửi xuống native
 
 /** Gộp preset + adjust thành một bộ thông số màu cụ thể. */
-export function resolveFilter(filter: Filter | undefined): { adjust: Required<ColorAdjust>; lut?: string; intensity: number } {
+export function resolveFilter(filter: Filter | undefined): {
+  adjust: Required<ColorAdjust>;
+  lut?: string;
+  intensity: number;
+} {
   const preset = findFilterPreset(filter?.preset);
   const intensity = clamp(filter?.intensity ?? 1, 0, 1);
-  const keys: (keyof ColorAdjust)[] = ['brightness', 'contrast', 'saturation', 'temperature', 'tint', 'hue', 'vignette'];
+  const keys: (keyof ColorAdjust)[] = [
+    'brightness',
+    'contrast',
+    'saturation',
+    'temperature',
+    'tint',
+    'hue',
+    'vignette',
+  ];
   const adjust = {} as Required<ColorAdjust>;
   for (const k of keys) {
     const fromPreset = (preset?.adjust[k] ?? 0) * intensity;
