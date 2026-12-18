@@ -41,3 +41,9 @@ Banner ngay trên menu dưới ở 5 tab (`TabBarWithAd`); màn không có menu 
 - Tuya và Imou cần thử với tài khoản thật; Imou có thể đã giới hạn số thiết bị của tài khoản nhà phát triển miễn phí.
 - AI gắn nhãn ảnh sự kiện: code phía app có sẵn (`aiLabel` trong `src/watch.ts`, cờ `aiLabels`) nhưng đang ẩn, vì Cổng AI chưa nhận ảnh.
 - Giá gói Pro (`PRICE_MN_PRO_*`) để trống.
+
+## Số đo APK
+
+| Ngày | Bản | Dung lượng | Ghi chú |
+| --- | --- | --- | --- |
+| 18/12/2026 | 0.1.0 | 27.512 KB (arm64, release) | Lần build CI đầu (PR #38); ngân sách 29.700 KB (+8%) |
