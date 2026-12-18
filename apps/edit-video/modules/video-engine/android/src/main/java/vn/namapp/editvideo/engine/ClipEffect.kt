@@ -12,6 +12,8 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.effect.BaseGlShaderProgram
 import androidx.media3.effect.GlEffect
 import androidx.media3.effect.GlShaderProgram
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
@@ -54,6 +56,15 @@ class ClipSpec(
   val timedEffects: List<ETimedEffect> = emptyList(),
   /** Máy yếu đang xem trước: hiệu ứng nặng lấy nửa số mẫu. */
   val lite: Boolean = false,
+  /** Đợt 3: đọc rãnh mặt nạ (.evmask), rãnh mặt (.evface), ảnh nền tách nền. null thì các phần đó tắt. */
+  val assets: EngineAssets? = null,
+  /**
+   * Đợt 3: vẽ lớp video chồng thành ô của ảnh ghép (Layers.kt AtlasPlan): ra rộng gấp đôi canvasW, nửa trái là màu,
+   * nửa phải là độ phủ (xám). Lớp không có chuyển cảnh, hoạt ảnh clip hay nền: chỗ trong suốt có độ phủ 0.
+   */
+  val layerTile: Boolean = false,
+  /** Cộng vào thời gian của hiệu ứng hình (đoạn đứng hình cuối của lớp video chạy tiếp nhịp hiệu ứng). */
+  val effectOffsetMs: Long = 0,
 )
 
 @OptIn(UnstableApi::class)
@@ -79,6 +90,22 @@ private class ClipShaderProgram(private val spec: ClipSpec) :
   private val startUs = (clip?.startMs ?: 0L) * 1000
   private val durUs = (clip?.durationMs ?: spec.totalMs) * 1000
 
+  // Đợt 3: tách nền, làm đẹp, phông xanh, làm nét/giảm nhiễu. Mọi thứ cấp phát một lần ở đây, không cấp phát mỗi khung.
+  private var srcW = 1
+  private var srcH = 1
+  private val mask: MaskTrack? = clip?.cutout?.let { c -> spec.assets?.mask(c.maskUri) }
+  private var maskTex = -1
+  private var maskIndex = -1
+  private val maskBuf: ByteBuffer? = mask?.let {
+    ByteBuffer.allocateDirect(it.width * it.height).order(ByteOrder.nativeOrder())
+  }
+  private val face: FaceTrack? = clip?.beauty?.let { b -> if (b.warps) spec.assets?.face(b.trackUri!!) else null }
+  private val faceBuf = FloatArray(FaceTrack.MAX_FACES * FaceTrack.STRIDE)
+  private var cutImgTex = -1
+  private var cutImgAspect = 1f
+  private val v4 = FloatArray(4)
+  private val texIds = IntArray(1)
+
   init {
     program.setBufferAttribute(
       "aFramePosition",
@@ -97,9 +124,38 @@ private class ClipShaderProgram(private val spec: ClipSpec) :
     } else {
       ColorMath.identity(colorMat, colorOff)
     }
+    val m = mask
+    if (m != null) {
+      // Texture xám W×H, cập nhật bằng glTexSubImage2D khi đổi khung mặt nạ.
+      GLES20.glGenTextures(1, texIds, 0)
+      maskTex = texIds[0]
+      GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, maskTex)
+      GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_MIN_FILTER, GLES20.GL_LINEAR)
+      GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_MAG_FILTER, GLES20.GL_LINEAR)
+      GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_WRAP_S, GLES20.GL_CLAMP_TO_EDGE)
+      GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_WRAP_T, GLES20.GL_CLAMP_TO_EDGE)
+      GLES20.glPixelStorei(GLES20.GL_UNPACK_ALIGNMENT, 1)
+      GLES20.glTexImage2D(
+        GLES20.GL_TEXTURE_2D, 0, GLES20.GL_LUMINANCE, m.width, m.height, 0,
+        GLES20.GL_LUMINANCE, GLES20.GL_UNSIGNED_BYTE, null,
+      )
+      GLES20.glPixelStorei(GLES20.GL_UNPACK_ALIGNMENT, 4)
+      GlUtil.checkGlError()
+    }
+    val cut = clip?.cutout
+    if (cut != null && mask != null && cut.mode == 3 && cut.imageUri != null) {
+      val bmp = spec.assets?.bitmap(cut.imageUri, CUT_IMAGE_PX)
+      if (bmp != null) {
+        cutImgAspect = bmp.width.toFloat() / max(1, bmp.height)
+        cutImgTex = GlUtil.createTexture(bmp)
+        bmp.recycle()
+      }
+    }
   }
 
   override fun configure(inputWidth: Int, inputHeight: Int): Size {
+    srcW = max(1, inputWidth)
+    srcH = max(1, inputHeight)
     if (clip == null || spec.canvasW <= 0) {
       outW = inputWidth
       outH = inputHeight
@@ -116,15 +172,30 @@ private class ClipShaderProgram(private val spec: ClipSpec) :
       disp[0] = min(1f, r); disp[1] = min(1f, 1f / r)
     }
     coverDisp[0] = max(1f, r); coverDisp[1] = max(1f, 1f / r)
-    return Size(outW, outH)
+    // Ô lớp video: nửa trái màu, nửa phải độ phủ.
+    return if (spec.layerTile) Size(outW * 2, outH) else Size(outW, outH)
   }
 
   override fun drawFrame(inputTexId: Int, presentationTimeUs: Long) {
     try {
+      // Thời điểm NGUỒN (ms) của khung này: cho rãnh mặt nạ và rãnh mặt.
+      val c0 = clip
+      val sourceMs = if (c0 == null || spec.canvasW <= 0) {
+        0L
+      } else {
+        val rel = relativeUs(presentationTimeUs) / 1000f
+        if (c0.isImage) c0.trimInMs else c0.trimInMs + (rel * c0.speed).toLong()
+      }
+      if (mask != null) uploadMask(mask.indexAt(sourceMs))
       program.use()
       program.setSamplerTexIdUniform("uTexSampler", inputTexId, 0)
       program.setSamplerTexIdUniform("uLut", if (lutTex >= 0) lutTex else inputTexId, 1)
+      program.setSamplerTexIdUniform("uMask", if (maskTex >= 0) maskTex else inputTexId, 2)
+      program.setSamplerTexIdUniform("uCutImg", if (cutImgTex >= 0) cutImgTex else inputTexId, 3)
       set("uCanvas", outW.toFloat(), outH.toFloat())
+      set("uSrcSize", srcW.toFloat(), srcH.toFloat())
+      set("uLayer", if (spec.layerTile) 1f else 0f)
+      round3Uniforms(c0, sourceMs)
       val f = spec.filter
       set("uColorMat", *colorMat)
       set("uColorOff", *colorOff)
@@ -167,7 +238,7 @@ private class ClipShaderProgram(private val spec: ClipSpec) :
         set("uBlur", 0.01f + 0.06f * bg.amount)
         transitionUniform(c, relMs)
         set("uFade", 1f)
-        effects = clipEffectUniforms(c, relMs)
+        effects = clipEffectUniforms(c, relMs + spec.effectOffsetMs)
         animationUniform(c, relMs)
         flags[2] = if (c.flipH) 1f else 0f
         flags[3] = if (c.flipV) 1f else 0f
@@ -201,6 +272,81 @@ private class ClipShaderProgram(private val spec: ClipSpec) :
     if (spec.fadeInMs > 0) a = min(a, t / spec.fadeInMs)
     if (spec.fadeOutMs > 0 && spec.totalMs > 0) a = min(a, (spec.totalMs - t) / spec.fadeOutMs)
     return a.coerceIn(0f, 1f)
+  }
+
+  // ---------------------------------------------------------------------------------------------
+  // Đợt 3: làm nét/giảm nhiễu (bộ lọc của clip), làm đẹp, phông xanh, tách nền.
+
+  private fun round3Uniforms(c: EClip?, sourceMs: Long) {
+    val adj = spec.filter?.adjust
+    val b = c?.beauty
+    // uDetail: làm nét, giảm nhiễu, mịn da, sáng da. Bản dùng chung (c = null) vẫn làm nét/giảm nhiễu theo bộ lọc chung.
+    set("uDetail", adj?.sharpen ?: 0f, adj?.denoise ?: 0f, b?.smooth ?: 0f, b?.whiten ?: 0f)
+    val k = c?.chroma
+    if (k != null) {
+      set("uKey", k.cb, k.cr, k.similarity, k.smoothness)
+      set("uKey2", k.spill, 1f, 0f, 0f)
+    } else {
+      v4.fill(0f)
+      set("uKey", *v4)
+      set("uKey2", *v4)
+    }
+    val cut = c?.cutout
+    if (cut != null && maskTex >= 0) {
+      // Mã nền +1 (0 = tắt): 1 trong suốt, 2 màu, 3 làm mờ nền gốc, 4 ảnh.
+      val mode = if (cut.mode == 3 && cutImgTex < 0) 0 else cut.mode
+      val srcAspect = srcW.toFloat() / srcH
+      set("uCut", mode + 1f, cut.feather, if (cut.invert) 1f else 0f, cutImgAspect / srcAspect)
+      set(
+        "uCutColor",
+        ((cut.color shr 16) and 0xFF) / 255f,
+        ((cut.color shr 8) and 0xFF) / 255f,
+        (cut.color and 0xFF) / 255f,
+      )
+    } else {
+      v4.fill(0f)
+      set("uCut", *v4)
+      set("uCutColor", 0f, 0f, 0f)
+    }
+    val f = face
+    var n = 0
+    if (f != null && b != null) n = f.sample(sourceMs, faceBuf)
+    for (i in 0 until FaceTrack.MAX_FACES) {
+      val o = i * FaceTrack.STRIDE
+      if (i < n) {
+        set(FACE_A[i], faceBuf[o], faceBuf[o + 1], faceBuf[o + 2], faceBuf[o + 3])
+        set(FACE_B[i], faceBuf[o + 4], faceBuf[o + 5], faceBuf[o + 6], faceBuf[o + 7])
+      } else {
+        v4.fill(0f)
+        set(FACE_A[i], *v4)
+        set(FACE_B[i], *v4)
+      }
+    }
+    set(
+      "uEyeR",
+      if (n > 0) faceBuf[8] else 0f,
+      if (n > 1) faceBuf[FaceTrack.STRIDE + 8] else 0f,
+      if (n > 2) faceBuf[2 * FaceTrack.STRIDE + 8] else 0f,
+    )
+    set("uWarp", b?.slim ?: 0f, b?.eyes ?: 0f, n.toFloat(), 0f)
+  }
+
+  /** Đưa khung mặt nạ idx lên texture (chỉ khi đổi khung). Khung hỏng thì giữ khung cũ. */
+  private fun uploadMask(idx: Int) {
+    val m = mask ?: return
+    val buf = maskBuf ?: return
+    if (idx == maskIndex || idx < 0 || maskTex < 0) return
+    val data = m.frame(idx) ?: return
+    buf.position(0)
+    buf.put(data, 0, m.width * m.height)
+    buf.position(0)
+    GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, maskTex)
+    GLES20.glPixelStorei(GLES20.GL_UNPACK_ALIGNMENT, 1)
+    GLES20.glTexSubImage2D(
+      GLES20.GL_TEXTURE_2D, 0, 0, 0, m.width, m.height, GLES20.GL_LUMINANCE, GLES20.GL_UNSIGNED_BYTE, buf,
+    )
+    GLES20.glPixelStorei(GLES20.GL_UNPACK_ALIGNMENT, 4)
+    maskIndex = idx
   }
 
   private fun transitionUniform(c: EClip, relMs: Float) {
@@ -359,8 +505,12 @@ private class ClipShaderProgram(private val spec: ClipSpec) :
     try {
       program.delete()
       if (lutTex >= 0) GlUtil.deleteTexture(lutTex)
+      if (maskTex >= 0) GlUtil.deleteTexture(maskTex)
+      if (cutImgTex >= 0) GlUtil.deleteTexture(cutImgTex)
     } catch (e: GlUtil.GlException) {
       throw VideoFrameProcessingException(e)
+    } finally {
+      mask?.close()
     }
   }
 
@@ -368,6 +518,11 @@ private class ClipShaderProgram(private val spec: ClipSpec) :
     private const val TOLERANCE_US = 100_000L
     private const val SLOTS = 3
     private val SLOT_NAMES = arrayOf("uFx0", "uFx1", "uFx2")
+    private val FACE_A = arrayOf("uFaceA0", "uFaceA1", "uFaceA2")
+    private val FACE_B = arrayOf("uFaceB0", "uFaceB1", "uFaceB2")
+
+    /** Cạnh dài khi giải mã ảnh nền của tách nền. */
+    private const val CUT_IMAGE_PX = 1280
 
     private const val VERTEX = """
 attribute vec4 aFramePosition;
@@ -405,13 +560,37 @@ uniform vec4 uFx1;
 uniform vec4 uFx2;
 uniform vec4 uAnim;
 uniform vec4 uAnimFx;
+uniform sampler2D uMask;
+uniform sampler2D uCutImg;
+uniform vec2 uSrcSize;
+uniform float uLayer;
+uniform vec4 uDetail;
+uniform vec4 uKey;
+uniform vec4 uKey2;
+uniform vec4 uCut;
+uniform vec3 uCutColor;
+uniform vec4 uFaceA0;
+uniform vec4 uFaceA1;
+uniform vec4 uFaceA2;
+uniform vec4 uFaceB0;
+uniform vec4 uFaceB1;
+uniform vec4 uFaceB2;
+uniform vec3 uEyeR;
+uniform vec4 uWarp;
 varying vec2 vTexSamplingCoord;
 
 // uFlags: x có hiệu ứng hình, y máy yếu đang xem trước (bớt mẫu), z lật ngang, w lật dọc.
 // uFx0..2: mã hiệu ứng, độ mạnh 0..1, tốc độ, thời gian (giây) tính từ đầu clip hoặc đầu hiệu ứng.
 // uAnim: phóng, dịch x, dịch y (tỉ lệ khung), xoay (rad). uAnimFx: độ trong, bán kính nhoè, có hoạt ảnh.
+// Đợt 3. uDetail: làm nét, giảm nhiễu, mịn da, sáng da (0..1). uKey: Cb, Cr của màu khoá, độ gần, làm mềm; uKey2: khử
+// viền, bật. uCut: nền tách nền +1 (0 tắt, 1 trong suốt, 2 màu, 3 mờ nền gốc, 4 ảnh), làm mềm, đảo, tỉ lệ ảnh/nguồn.
+// uFaceA: tâm x, y, bán kính ngang, dọc của mặt; uFaceB: mắt trái x, y, mắt phải x, y (toạ độ nguồn 0..1, y xuống);
+// uEyeR: bán kính mắt theo bề rộng nguồn; uWarp: thon mặt, to mắt, số mặt. uLayer: vẽ ô lớp video (màu | độ phủ).
 
 const float TAU = 6.2831853;
+
+// Độ phủ của điểm ảnh vừa lấy ở shade() (phông xanh, tách nền trong suốt của lớp video). 1 = đặc.
+float gA = 1.0;
 
 float aspect() { return uCanvas.x / max(uCanvas.y, 1.0); }
 
@@ -460,6 +639,152 @@ vec3 grade(vec3 c) {
   return c;
 }
 
+float lumaY(vec3 c) { return dot(c, vec3(0.299, 0.587, 0.114)); }
+
+vec4 faceA(int i) { if (i == 0) return uFaceA0; if (i == 1) return uFaceA1; return uFaceA2; }
+vec4 faceB(int i) { if (i == 0) return uFaceB0; if (i == 1) return uFaceB1; return uFaceB2; }
+float eyeR(int i) { if (i == 0) return uEyeR.x; if (i == 1) return uEyeR.y; return uEyeR.z; }
+
+vec2 bulge(vec2 q, vec2 e, float r, float k) {
+  vec2 d = q - e;
+  float t = length(d) / max(r, 0.0001);
+  if (t >= 1.0) return q;
+  return e + d * (1.0 - k * (1.0 - t * t));
+}
+
+// Thon mặt và to mắt: dời điểm lấy mẫu trong toạ độ nguồn (s, y xuống). Tính trong không gian giữ tỉ lệ điểm ảnh.
+vec2 faceWarp(vec2 s) {
+  float ar = uSrcSize.x / max(uSrcSize.y, 1.0);
+  vec2 q = vec2(s.x * ar, s.y);
+  for (int i = 0; i < 3; i++) {
+    if (float(i) >= uWarp.z) break;
+    vec4 fa = faceA(i);
+    vec4 fb = faceB(i);
+    vec2 c = vec2(fa.x * ar, fa.y);
+    vec2 rad = max(vec2(fa.z * ar, fa.w), vec2(0.0001));
+    if (uWarp.x > 0.0) {
+      // Nửa dưới mặt (má, hàm): lấy mẫu xa tâm hơn theo chiều ngang nên đường hàm co vào.
+      vec2 d = (q - c) / rad;
+      float w = smoothstep(-0.3, 0.5, d.y) * (1.0 - smoothstep(0.55, 1.4, length(d)));
+      q.x += (q.x - c.x) * 0.14 * uWarp.x * w;
+    }
+    float er = eyeR(i) * ar;
+    if (uWarp.y > 0.0 && er > 0.0) {
+      float k = 0.3 * uWarp.y;
+      q = bulge(q, vec2(fb.x * ar, fb.y), er * 2.2, k);
+      q = bulge(q, vec2(fb.z * ar, fb.w), er * 2.2, k);
+    }
+  }
+  return vec2(q.x / ar, q.y);
+}
+
+vec3 srcAt(vec2 s) { return texture2D(uTexSampler, vec2(s.x, 1.0 - s.y)).rgb; }
+
+// Vùng màu da theo Cb/Cr (cả da sáng và da ngăm), 0..1.
+float skin(vec3 c) {
+  float cb = -0.168736 * c.r - 0.331264 * c.g + 0.5 * c.b;
+  float cr = 0.5 * c.r - 0.418688 * c.g - 0.081312 * c.b;
+  float d = length((vec2(cb, cr) - vec2(-0.08, 0.1)) / vec2(0.09, 0.09));
+  return (1.0 - smoothstep(0.7, 1.15, d)) * smoothstep(0.1, 0.22, lumaY(c));
+}
+
+// Giảm nhiễu và mịn da (lọc song phương 8 mẫu), làm nét (unsharp 4 mẫu), sáng da. s: toạ độ nguồn.
+vec3 detail(vec2 s, vec3 c) {
+  vec2 tx = 1.0 / max(uSrcSize, vec2(1.0));
+  float sk = uDetail.z + uDetail.w > 0.0 ? skin(c) : 0.0;
+  float amt = max(uDetail.y, uDetail.z * sk);
+  if (amt > 0.0) {
+    float res = max(0.5, uSrcSize.y / 720.0);
+    float r = (1.0 + 1.5 * uDetail.y + 5.0 * uDetail.z * sk) * res;
+    float sig = 0.05 + 0.1 * amt;
+    vec3 acc = c;
+    float ws = 1.0;
+    for (int i = 0; i < 8; i++) {
+      float fi = float(i);
+      float a = fi * 2.39996;
+      float rr = sqrt((fi + 0.5) / 8.0) * r;
+      vec3 q = srcAt(s + vec2(cos(a), sin(a)) * rr * tx);
+      vec3 dq = q - c;
+      float w = exp(-dot(dq, dq) / (2.0 * sig * sig));
+      acc += q * w;
+      ws += w;
+    }
+    c = mix(c, acc / ws, clamp(amt * 1.2, 0.0, 1.0));
+  }
+  if (uDetail.x > 0.0) {
+    vec3 n = srcAt(s + vec2(tx.x, 0.0)) + srcAt(s - vec2(tx.x, 0.0)) + srcAt(s + vec2(0.0, tx.y)) + srcAt(s - vec2(0.0, tx.y));
+    c = clamp(c + (c - n * 0.25) * 1.6 * uDetail.x, 0.0, 1.0);
+  }
+  if (uDetail.w > 0.0) {
+    vec3 lift = vec3(1.0) - (vec3(1.0) - c) * (vec3(1.0) - c);
+    c = mix(c, mix(lift, vec3(lumaY(lift)), 0.12), uDetail.w * sk * 0.65);
+  }
+  return c;
+}
+
+// Phông xanh kiểu khoá Cb/Cr: trả độ phủ, khử viền màu loang trên c.
+float chromaKey(inout vec3 c) {
+  vec2 cbcr = vec2(
+    -0.100644 * c.r - 0.338572 * c.g + 0.439216 * c.b + 0.501961,
+    0.439216 * c.r - 0.398942 * c.g - 0.040274 * c.b + 0.501961
+  );
+  float base = distance(cbcr, uKey.xy) - uKey.z * 0.5;
+  float a = pow(clamp(base / max(uKey.w * 0.5, 0.002), 0.0, 1.0), 1.5);
+  float sp = pow(clamp(base / max(uKey2.x * 0.5, 0.002), 0.0, 1.0), 1.5);
+  c = mix(vec3(lumaY(c)), c, sp);
+  return a;
+}
+
+// Nền thay cho phần đã tách (tách nền chế độ màu, mờ nền gốc, ảnh). s: toạ độ nguồn.
+vec3 cutBackground(vec2 s) {
+  if (uCut.x < 2.5) return uCutColor;
+  if (uCut.x < 3.5) {
+    vec3 acc = vec3(0.0);
+    float ar = uSrcSize.y / max(uSrcSize.x, 1.0);
+    for (int i = 0; i < 10; i++) {
+      float fi = float(i);
+      float r = sqrt((fi + 0.5) / 10.0) * 0.035;
+      float a = fi * 2.39996;
+      acc += srcAt(clamp(s + vec2(cos(a) * ar, sin(a)) * r, 0.0, 1.0));
+    }
+    return acc / 10.0;
+  }
+  // Ảnh phủ kín khung nguồn (cắt bớt phần thừa). Ảnh tải bằng GlUtil.createTexture: dòng đầu ở t = 0.
+  vec2 u = s;
+  if (uCut.w > 1.0) {
+    u.x = 0.5 + (u.x - 0.5) / uCut.w;
+  } else {
+    u.y = 0.5 + (u.y - 0.5) * uCut.w;
+  }
+  return texture2D(uCutImg, u).rgb;
+}
+
+// Clip đặt vào khung tại uv (toạ độ clip) với mọi xử lý nguồn của đợt 3. Đặt gA. p: toạ độ khung (cho nền).
+vec3 srcFull(vec2 uv, vec2 p) {
+  vec2 s = mix(uv, vec2(1.0) - uv, uFlags.zw);
+  if (uWarp.z > 0.5) s = faceWarp(s);
+  vec3 c = srcAt(s);
+  if (uDetail.x + uDetail.y + uDetail.z + uDetail.w > 0.0) c = detail(s, c);
+  float a = 1.0;
+  if (uKey2.y > 0.5) a = chromaKey(c);
+  if (uCut.x > 0.5) {
+    float m = texture2D(uMask, s).r;
+    if (uCut.z > 0.5) m = 1.0 - m;
+    float f = 0.02 + 0.4 * uCut.y;
+    a *= smoothstep(0.5 - f, 0.5 + f, m);
+  }
+  if (a >= 0.999) return c;
+  // Trong suốt: lớp video giữ độ phủ cho lượt ghép; clip lớp chính lộ nền khung.
+  if (uCut.x < 1.5) {
+    if (uLayer > 0.5) {
+      gA = a;
+      return c;
+    }
+    return mix(background(p), c, a);
+  }
+  return mix(cutBackground(s), c, a);
+}
+
 vec2 clipUv(vec2 p) {
   vec2 c = vec2(0.5) + uXform.yz;
   return vec2(0.5) + rot(p - c, -uXform.w) / (uDisp * uXform.x);
@@ -468,11 +793,19 @@ vec2 clipUv(vec2 p) {
 // Clip đặt vào khung tại p (toạ độ khung), đã chỉnh màu.
 vec3 shade(vec2 p) {
   vec3 c;
+  gA = 1.0;
   if (uPassThrough > 0.5) {
     c = src(clamp(p, 0.0, 1.0));
+    // Bộ lọc chung cũng làm nét/giảm nhiễu được (không có làm đẹp hay tách nền).
+    if (uDetail.x + uDetail.y > 0.0) c = detail(clamp(p, 0.0, 1.0), c);
   } else {
     vec2 uv = clipUv(p);
-    c = inside(uv) ? src(uv) : background(p);
+    if (inside(uv)) {
+      c = srcFull(uv, p);
+    } else {
+      c = background(p);
+      if (uLayer > 0.5) gA = 0.0;
+    }
   }
   return grade(c);
 }
@@ -760,6 +1093,12 @@ float reveal(float u, float e) {
 
 void main() {
   vec2 p = vec2(vTexSamplingCoord.x, 1.0 - vTexSamplingCoord.y);
+  // Ô lớp video: nửa trái màu, nửa phải độ phủ của cùng điểm.
+  float alphaHalf = 0.0;
+  if (uLayer > 0.5) {
+    alphaHalf = step(0.5, p.x);
+    p.x = p.x * 2.0 - alphaHalf;
+  }
   float q = clamp(uTr.y, 0.0, 1.0);
   float e = q * q * (3.0 - 2.0 * q);
   float k = 1.0 - e;
@@ -864,7 +1203,9 @@ void main() {
     float d = length(p - vec2(0.5)) * 1.4142;
     col *= 1.0 - uVignette * smoothstep(0.4, 1.0, d);
   }
-  gl_FragColor = vec4(col * uFade, 1.0);
+  vec3 outc = col * uFade;
+  if (uLayer > 0.5) outc = alphaHalf > 0.5 ? vec3(gA) : outc;
+  gl_FragColor = vec4(outc, 1.0);
 }
 """
   }

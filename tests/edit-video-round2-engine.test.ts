@@ -332,7 +332,8 @@ test('native khớp danh mục: đủ 22 hiệu ứng, 12 hoạt ảnh, shader v
   assert.ok(clip.includes('program.bindAttributesAndUniforms()'), 'phải gắn uniform trước khi vẽ');
 
   const mod = kotlin('VideoEngineModule.kt');
-  assert.match(mod, /ENGINE_VERSION = "0\.2\.0"/);
+  // Đợt 3 nâng lên 0.3.0: chỉ cần từ 0.2 trở lên (có hiệu ứng đợt 2).
+  assert.match(mod, /ENGINE_VERSION = "0\.([2-9]|[1-9]\d)\.\d+"/);
   assert.match(mod, /"effects" to SUPPORTED_EFFECTS/);
   assert.match(mod, /"clipAnimations" to SUPPORTED_CLIP_ANIMATIONS/);
   assert.match(mod, /"overlayMotion" to true/);

@@ -37,3 +37,26 @@ Giao diện gọi luồng V và S qua hàm TS đã hẹn dưới đây; luồng 
 - Mọi xử lý chạy trên máy, ảnh và tiếng không rời khỏi máy.
 - Nhãn "Tạo bằng AI" như đợt 2 cho kết quả AI làm đổi khuôn mặt hoặc tạo hình mới (phong cách tranh). Làm đẹp, tách nền,
   làm nét, phụ đề không cần nhãn.
+
+## Ghi chú luồng E3 (bộ máy 0.3.0)
+
+Không thêm trường nào vào `types.ts`. Đã làm cả xem trước lẫn xuất (cùng một Composition). Chưa chạy trên máy thật
+hay máy ảo: CI `android-native.yml` là lần biên dịch Kotlin đầu tiên. Shader đã qua `glslangValidator` (GLSL ES 1.00).
+
+Chỗ gần đúng, chưa bằng hẳn hợp đồng:
+
+- Lớp video chồng cần Media3 ghép nhiều chuỗi hình (`VideoCompositorSettings`). Nếu máy hay bản Media3 không xem trước
+  được nhiều chuỗi, `CompositionPlayer` sẽ báo lỗi xem trước; xuất bằng Transformer vẫn chạy. Cần thử trên máy thật.
+- Chữ và nhãn dán thường luôn nằm trên lớp video (không xen theo `z`); chỉ nhãn dán có hoà trộn/mặt nạ mới xen đúng `z`
+  với lớp video.
+- Cùng lúc tối đa 4 lớp ghép; lớp thứ 4 chồng giờ (rãnh thứ 4) bị bỏ ở JS (`assignVideoTracks`).
+- Lớp dài hơn đoạn nguồn đứng ở khung chụp cách cuối đoạn 30 ms (ảnh JPEG), mặt nạ/mặt dùng khung cuối.
+- Nếu không đọc được độ dài file của lớp video (probe lỗi) mà `trimOutMs` bỏ trống, rãnh có thể lệch giờ khi file ngắn
+  hơn lớp.
+- Phông xanh và tách nền không áp vào mẫu lân cận của hiệu ứng nặng (nhoè, toả sáng, viền) và chuyển cảnh nhiều mẫu.
+- Lớp video có `kind: 'image'` dùng ảnh tĩnh, mặt nạ/mặt lấy khung 0.
+- Thon mặt là kéo ngang nửa dưới hình bầu dục mặt (không theo từng điểm đường viền); to mắt là phóng tròn quanh tâm mắt.
+- Mịn da dò da theo màu (Cb/Cr) trên cả khung, không chỉ trong mặt; sáng da cũng vậy.
+
+Dung lượng: chỉ thêm mã Kotlin và chuỗi shader, không thêm thư viện hay tài nguyên. Ước tăng APK khoảng 40–60 KB
+(trước R8), dưới 30 KB sau R8.

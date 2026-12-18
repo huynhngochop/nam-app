@@ -3,6 +3,7 @@ package vn.namapp.editvideo.engine
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.Color
 import android.net.Uri
 import androidx.annotation.OptIn
 import androidx.media3.common.C
@@ -20,6 +21,8 @@ import androidx.media3.transformer.Composition
 import androidx.media3.transformer.EditedMediaItem
 import androidx.media3.transformer.EditedMediaItemSequence
 import androidx.media3.transformer.Effects
+import java.io.File
+import java.io.FileOutputStream
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -32,14 +35,22 @@ class BuiltComposition(val composition: Composition, val width: Int, val height:
  * (Transformer), nên hình xem trước và video xuất ra giống nhau, chỉ khác độ phân giải.
  *
  * Chuỗi 0: các clip lớp chính (hình + tiếng của clip, ảnh thì im lặng).
- * Chuỗi 1..n: mỗi đoạn nhạc/thu âm một chuỗi chỉ có tiếng, đệm khoảng lặng ở đầu tới đúng vị trí.
- * Chữ, sticker, bộ lọc chung và mờ đầu/cuối là hiệu ứng của cả composition.
+ * Chuỗi 1..k (đợt 3): mỗi rãnh lớp video chồng một chuỗi, phủ kín từ 0 tới hết video (chỗ trống là ảnh đệm trong suốt).
+ *   Bộ ghép (AtlasCompositorSettings) đặt các chuỗi vào ảnh ghép, lượt ghép (CompositeEffect) vẽ ra khung dự án.
+ * Chuỗi sau đó: mỗi đoạn nhạc/thu âm một chuỗi chỉ có tiếng, đệm khoảng lặng ở đầu tới đúng vị trí.
+ * Lượt ghép, bộ lọc chung, mờ đầu/cuối, chữ và sticker là hiệu ứng của cả composition (theo thứ tự đó).
  */
 @OptIn(UnstableApi::class, ExperimentalApi::class)
 object CompositionFactory {
   /** Cạnh dài tối đa khi giải mã ảnh, để máy yếu không hết bộ nhớ. */
   private const val MAX_IMAGE_PX = 4096
   private const val MAX_LOOPS = 200
+
+  /** Đoạn lớp video ngắn hơn thì bỏ (bộ giải mã không kịp ra khung). */
+  private const val MIN_LAYER_MS = 40L
+
+  /** Lùi một chút khi chụp khung cuối, để chắc có khung (khung đúng điểm cuối có thể không tồn tại). */
+  private const val FREEZE_BACK_MS = 30L
 
   fun build(context: Context, p: EProject, width: Int, height: Int, preview: Boolean): BuiltComposition {
     val longEdge = max(width, height)
@@ -55,14 +66,39 @@ object CompositionFactory {
       }
     }
 
+    val assets = EngineAssets(context)
     val main = EditedMediaItemSequence.Builder(setOf(C.TRACK_TYPE_AUDIO, C.TRACK_TYPE_VIDEO))
-    for (c in p.main) main.addItem(mainItem(context, p, c, width, height, longEdge, preview, lite, lut))
+    for (c in p.main) main.addItem(mainItem(context, p, c, width, height, longEdge, preview, lite, lut, assets))
 
     val sequences = ArrayList<EditedMediaItemSequence>()
     sequences.add(main.build())
+    // Đợt 3: lớp video chồng, mỗi rãnh một chuỗi (thứ tự rãnh = thứ tự trong ảnh ghép).
+    val plan = if (p.videoLayers.isNotEmpty()) AtlasPlan.plan(context, p, width, height) else null
+    if (plan != null) {
+      for (tiles in plan.tracks) sequences.add(layerSequence(context, p, tiles, preview, lite, lut, assets))
+    }
     for (a in p.audio) audioSequence(p, a)?.let(sequences::add)
 
     val effects = ArrayList<Effect>()
+    // Lượt ghép (đợt 3): lớp video và nhãn dán có hoà trộn/mặt nạ, xen theo thứ tự z. Nhãn dán thừa chỗ thì vẽ thường.
+    val composited = HashSet<EOverlay>()
+    val items = ArrayList<CompositeItem>()
+    if (plan != null) {
+      for (t in plan.tiles) {
+        val l = t.layer
+        items.add(
+          CompositeItem(
+            l.order, l, l.width, l.blend, l.mask, l.radius, l.borderWidth, l.borderColor, t, null,
+          ),
+        )
+      }
+    }
+    for (o in p.overlays) {
+      if (!o.needsCompositing || o.uri.isBlank() || composited.size >= CompositeEffect.MAX_STICKERS) continue
+      composited.add(o)
+      items.add(CompositeItem(o.order, o, o.width, o.blend, o.mask, 0f, 0f, 0, null, o.uri))
+    }
+    if (plan != null || items.isNotEmpty()) effects.add(CompositeEffect(width, height, plan, items, assets))
     // Lượt dùng chung: bộ lọc chung, rãnh hiệu ứng (sau bộ lọc), mờ đầu/cuối. Không có gì thì bỏ hẳn lượt vẽ.
     if ((p.filter != null && !p.filter.isNoOp) || p.fadeInMs > 0 || p.fadeOutMs > 0 || p.effects.isNotEmpty()) {
       effects.add(
@@ -71,6 +107,7 @@ object CompositionFactory {
             0, 0, null, p.filter, p.fadeInMs, p.fadeOutMs, p.durationMs, lut,
             timedEffects = p.effects,
             lite = lite,
+            assets = assets,
           ),
         ),
       )
@@ -78,6 +115,7 @@ object CompositionFactory {
     if (p.overlays.isNotEmpty()) {
       val layers = ArrayList<TextureOverlay>()
       for (o in p.overlays) {
+        if (o in composited) continue
         if (o.isText) {
           if (o.text.isNotBlank()) layers.add(TextLayer(o) { uri -> Fonts.load(context, uri) })
         } else if (o.uri.isNotBlank()) {
@@ -95,10 +133,11 @@ object CompositionFactory {
       if (layers.isNotEmpty()) effects.add(OverlayEffect(layers))
     }
 
-    val composition = Composition.Builder(sequences)
+    val builder = Composition.Builder(sequences)
       .setEffects(Effects(emptyList(), effects))
       .setHdrMode(Composition.HDR_MODE_TONE_MAP_HDR_TO_SDR_USING_OPEN_GL)
-      .build()
+    if (plan != null) builder.setVideoCompositorSettings(AtlasCompositorSettings(plan))
+    val composition = builder.build()
     return BuiltComposition(composition, width, height, p.durationMs)
   }
 
@@ -112,8 +151,10 @@ object CompositionFactory {
     preview: Boolean,
     lite: Boolean,
     lut: (String) -> Bitmap?,
+    assets: EngineAssets,
   ): EditedMediaItem {
-    val video: List<Effect> = listOf(ClipEffect(ClipSpec(width, height, c, c.filter, lutLoader = lut, lite = lite)))
+    val video: List<Effect> =
+      listOf(ClipEffect(ClipSpec(width, height, c, c.filter, lutLoader = lut, lite = lite, assets = assets)))
     if (c.isImage) {
       val maxPx = when {
         c.decodeMaxPx > 0 -> min(c.decodeMaxPx, MAX_IMAGE_PX)
@@ -155,6 +196,179 @@ object CompositionFactory {
       .setEffects(Effects(audio, video))
     if (c.speed != 1f) b.setSpeed(SpeedParameters(ConstantSpeed(c.speed), c.keepPitch))
     return b.build()
+  }
+
+  // -------------------------------------------------------------------------------------------
+  // Đợt 3: một rãnh lớp video chồng. Phủ kín 0..durationMs để bộ ghép luôn có khung của rãnh: chỗ không có lớp là ảnh đệm
+  // (bộ ghép đặt độ trong 0). Lớp dài hơn đoạn nguồn thì đứng ở khung cuối (ảnh chụp khung cuối, FreezeFrames).
+
+  private fun layerSequence(
+    context: Context,
+    p: EProject,
+    tiles: List<LayerTile>,
+    preview: Boolean,
+    lite: Boolean,
+    lut: (String) -> Bitmap?,
+    assets: EngineAssets,
+  ): EditedMediaItemSequence {
+    val withAudio = tiles.any { !it.layer.isImage && it.layer.volume > 0f }
+    val types = if (withAudio) setOf(C.TRACK_TYPE_AUDIO, C.TRACK_TYPE_VIDEO) else setOf(C.TRACK_TYPE_VIDEO)
+    val seq = EditedMediaItemSequence.Builder(types)
+    var cursor = 0L
+    for (tile in tiles) {
+      val l = tile.layer
+      val start = max(l.startMs, cursor)
+      val end = min(l.endMs, p.durationMs)
+      if (end - start < MIN_LAYER_MS) continue
+      if (start > cursor) seq.addItem(filler(context, p, start - cursor))
+      for (item in layerItems(context, p, tile, start, end, withAudio, preview, lite, lut, assets)) seq.addItem(item)
+      cursor = end
+    }
+    if (p.durationMs > cursor) seq.addItem(filler(context, p, p.durationMs - cursor))
+    return seq.build()
+  }
+
+  private fun layerItems(
+    context: Context,
+    p: EProject,
+    tile: LayerTile,
+    start: Long,
+    end: Long,
+    withAudio: Boolean,
+    preview: Boolean,
+    lite: Boolean,
+    lut: (String) -> Bitmap?,
+    assets: EngineAssets,
+  ): List<EditedMediaItem> {
+    val l = tile.layer
+    val dur = end - start
+    if (!UriIO.exists(context, l.uri)) throw java.io.FileNotFoundException(l.uri)
+    val maxPx = (max(tile.w, tile.h) * if (preview) 1.25f else 1.5f).roundToInt().coerceIn(256, MAX_IMAGE_PX)
+    if (l.isImage) {
+      val clip = layerClip(l, true, start, dur, 0L, 1f)
+      return listOf(imageItem(context, p, l.uri, maxPx, dur, layerEffect(tile, clip, 0L, lut, lite, assets)))
+    }
+    // Đoạn nguồn: từ trimIn (cộng phần bị cắt đầu nếu rãnh trước chồng lên), dài đủ lớp hoặc tới trimOut/hết file.
+    val speed = l.speed
+    val trimIn = l.trimInMs + ((start - l.startMs) * speed).toLong()
+    var trimOut = if (l.trimOutMs > trimIn) l.trimOutMs else Long.MAX_VALUE
+    if (tile.sourceMs > 0) trimOut = min(trimOut, tile.sourceMs)
+    val playSrc = max(0L, min((dur * speed).toLong(), trimOut - trimIn))
+    var playMs = (playSrc / speed).toLong()
+    if (playMs < MIN_LAYER_MS) playMs = 0L
+    val out = ArrayList<EditedMediaItem>(2)
+    if (playMs > 0) {
+      val clip = layerClip(l, false, start, playMs, trimIn, speed)
+      val clipping = MediaItem.ClippingConfiguration.Builder()
+        .setStartPositionMs(trimIn)
+        .setEndPositionMs(trimIn + playSrc)
+        .build()
+      val item = MediaItem.Builder().setUri(UriIO.parse(l.uri)).setClippingConfiguration(clipping).build()
+      val audio = ArrayList<AudioProcessor>()
+      val keepAudio = withAudio && l.volume > 0f
+      if (keepAudio && GainFadeProcessor.needed(l.volume, 0, 0, p.fadeInMs, p.fadeOutMs)) {
+        audio.add(GainFadeProcessor(l.volume, 0, 0, playMs, start, p.fadeInMs, p.fadeOutMs, p.durationMs))
+      }
+      val b = EditedMediaItem.Builder(item)
+        .setRemoveAudio(!keepAudio)
+        .setEffects(Effects(audio, listOf(layerEffect(tile, clip, 0L, lut, lite, assets))))
+      if (speed != 1f) b.setSpeed(SpeedParameters(ConstantSpeed(speed), true))
+      out.add(b.build())
+    }
+    val rest = dur - playMs
+    if (rest > 0) {
+      // Hết đoạn nguồn: đứng hình ở khung cuối đã phát.
+      val lastMs = max(trimIn, trimIn + playSrc - FREEZE_BACK_MS)
+      val frame = FreezeFrames.at(context, l.uri, lastMs, maxPx)
+      if (frame == null) {
+        out.add(filler(context, p, rest))
+      } else {
+        val clip = layerClip(l, true, start + playMs, rest, lastMs, 1f)
+        out.add(
+          imageItem(context, p, frame.absolutePath, maxPx, rest, layerEffect(tile, clip, playMs, lut, lite, assets)),
+        )
+      }
+    }
+    return out
+  }
+
+  /** Clip ảo của lớp video để dùng lại lượt GPU của clip (ClipEffect ở chế độ ô ảnh ghép). */
+  private fun layerClip(l: EVideoLayer, image: Boolean, start: Long, dur: Long, trimIn: Long, speed: Float) = EClip(
+    id = l.id,
+    isImage = image,
+    uri = l.uri,
+    startMs = start,
+    durationMs = max(1L, dur),
+    cover = true,
+    keyframes = listOf(EKeyframe(0, 1f, 0f, 0f, 0f, "linear")),
+    filter = l.filter,
+    transitionIn = null,
+    transitionOut = null,
+    background = EBackground(false, Color.BLACK, 0f),
+    trimInMs = trimIn,
+    trimOutMs = 0,
+    speed = speed,
+    keepPitch = true,
+    volume = l.volume,
+    audioFadeInMs = 0,
+    audioFadeOutMs = 0,
+    decodeMaxPx = 0,
+    flipH = l.flipH,
+    flipV = l.flipV,
+    effects = l.effects,
+    cutout = l.cutout,
+    beauty = l.beauty,
+    chroma = l.chroma,
+  )
+
+  private fun layerEffect(
+    tile: LayerTile,
+    clip: EClip,
+    effectOffsetMs: Long,
+    lut: (String) -> Bitmap?,
+    lite: Boolean,
+    assets: EngineAssets,
+  ): Effect = ClipEffect(
+    ClipSpec(
+      tile.w, tile.h, clip, clip.filter,
+      lutLoader = lut, lite = lite, assets = assets, layerTile = true, effectOffsetMs = effectOffsetMs,
+    ),
+  )
+
+  private fun imageItem(context: Context, p: EProject, uri: String, maxPx: Int, durMs: Long, effect: Effect): EditedMediaItem {
+    val file = Images.prepare(context, uri, maxPx)
+    val item = MediaItem.Builder()
+      .setUri(Uri.fromFile(file))
+      .setMimeType(MimeTypes.IMAGE_JPEG)
+      .setImageDurationMs(durMs)
+      .build()
+    return EditedMediaItem.Builder(item)
+      .setDurationUs(durMs * 1000)
+      .setFrameRate(p.fps)
+      .setEffects(Effects(emptyList(), listOf(effect)))
+      .build()
+  }
+
+  /** Ảnh đệm 16×16 cho chỗ trống của rãnh lớp video. Bộ ghép đặt độ trong 0 nên không thấy. */
+  private fun filler(context: Context, p: EProject, durMs: Long): EditedMediaItem {
+    val file = File(UriIO.cacheDir(context, "layers"), "blank.jpg")
+    if (!file.exists() || file.length() == 0L) {
+      val bmp = Bitmap.createBitmap(16, 16, Bitmap.Config.ARGB_8888)
+      bmp.eraseColor(Color.BLACK)
+      val tmp = File(file.parentFile, "blank.part")
+      FileOutputStream(tmp).use { bmp.compress(Bitmap.CompressFormat.JPEG, 80, it) }
+      bmp.recycle()
+      tmp.renameTo(file)
+    }
+    val item = MediaItem.Builder()
+      .setUri(Uri.fromFile(file))
+      .setMimeType(MimeTypes.IMAGE_JPEG)
+      .setImageDurationMs(durMs)
+      .build()
+    return EditedMediaItem.Builder(item)
+      .setDurationUs(durMs * 1000)
+      .setFrameRate(p.fps)
+      .build()
   }
 
   private fun audioSequence(p: EProject, a: EAudio): EditedMediaItemSequence? {
