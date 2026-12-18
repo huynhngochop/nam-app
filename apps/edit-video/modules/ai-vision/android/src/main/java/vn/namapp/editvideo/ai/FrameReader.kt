@@ -99,6 +99,7 @@ class FrameReader(
    * [onFrame] trả false để dừng sớm (huỷ).
    */
   fun read(startUs: Long, endUs: Long, stepUs: Long, onFrame: (Long, Bitmap) -> Boolean) {
+    resumeUs = startUs
     val ok = try {
       readCodec(startUs, endUs, stepUs, onFrame)
     } catch (t: Passthrough) {
@@ -111,8 +112,12 @@ class FrameReader(
     } catch (_: Throwable) {
       false
     }
-    if (!ok) readRetriever(startUs, endUs, stepUs, onFrame)
+    // Giải mã hỏng giữa chừng: đọc tiếp bằng cách chậm từ mốc chưa có, không lặp lại khung đã đưa.
+    if (!ok && resumeUs < endUs) readRetriever(resumeUs, endUs, stepUs, onFrame)
   }
+
+  /** Mốc kế tiếp chưa đưa cho onFrame (để cách chậm đọc tiếp khi bộ giải mã hỏng giữa chừng). */
+  private var resumeUs = 0L
 
   // -------------------------------------------------------------------------------------------
   // Cách chính: MediaCodec + OpenGL
@@ -120,7 +125,10 @@ class FrameReader(
   /** Bọc lỗi ném ra từ onFrame để phân biệt với lỗi giải mã. */
   private class Passthrough(cause: Throwable) : RuntimeException(cause)
 
-  /** true nếu đã chạy xong (kể cả bị dừng giữa chừng); false nếu không giải mã được để lùi về cách chậm. */
+  /**
+   * true nếu đã chạy xong (kể cả bị dừng giữa chừng); false nếu không giải mã được (hoặc hỏng giữa chừng) để lùi về
+   * cách chậm, đọc tiếp từ [resumeUs].
+   */
   private fun readCodec(startUs: Long, endUs: Long, stepUs: Long, onFrame: (Long, Bitmap) -> Boolean): Boolean {
     val extractor = MediaExtractor()
     var decoder: MediaCodec? = null
@@ -185,7 +193,7 @@ class FrameReader(
           val want = info.size > 0 && t + slack >= nextUs && t < endUs
           dec.releaseOutputBuffer(outIdx, want)
           if (want) {
-            val bmp = gl.capture() ?: return delivered > 0
+            val bmp = gl.capture() ?: return false
             delivered++
             val go = try {
               onFrame(t, bmp)
@@ -194,15 +202,17 @@ class FrameReader(
             }
             if (!go) return true
             while (nextUs <= t + slack) nextUs += stepUs
+            resumeUs = nextUs
             if (nextUs >= endUs) return true
           } else if (t >= endUs) {
             return true
           }
         } else if (outIdx == MediaCodec.INFO_TRY_AGAIN_LATER) {
           // Bộ giải mã treo quá lâu (khoảng 10 giây không ra khung) thì bỏ, lùi về cách chậm.
-          if (++idle > 1000) return delivered > 0
+          if (++idle > 1000) return false
         }
       }
+      // Hết luồng mà chưa ra khung nào (video hỏng hay mốc nằm sau khung cuối): thử cách chậm.
       return delivered > 0 || endUs <= startUs
     } finally {
       try {
@@ -409,7 +419,7 @@ class FrameReader(
         EGL14.eglDestroySurface(display, eglSurface)
         EGL14.eglDestroyContext(display, eglContext)
         EGL14.eglReleaseThread()
-        EGL14.eglTerminate(display)
+        // Không gọi eglTerminate: màn hình EGL mặc định dùng chung cả app (bộ máy xem trước cũng dùng).
       } catch (_: Throwable) {
         // dọn dẹp là việc phụ
       }

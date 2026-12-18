@@ -24,6 +24,8 @@ class AiVisionModule : Module() {
   private var faces: Faces? = null
   private var segment: Segment? = null
   @Volatile private var analyzer: VideoAnalyzer? = null
+  /** Cờ huỷ đặt lại về false ngay lúc JS gọi (không phải lúc việc bắt đầu chạy), để lệnh huỷ sớm không bị mất. */
+  private val videoCancel = AtomicBoolean(false)
   private val enhanceCancel = AtomicBoolean(false)
 
   private val context: Context
@@ -92,7 +94,7 @@ class AiVisionModule : Module() {
           segment = null
         }
         worker.shutdown()
-        analyzer?.cancelled?.set(true)
+        videoCancel.set(true)
         enhanceCancel.set(true)
         videoWorker.execute {
           analyzer?.close()
@@ -154,9 +156,10 @@ class AiVisionModule : Module() {
     // ----------------------------------------------------------------------------- Đợt 3
 
     AsyncFunction("analyzeVideo") { uri: String, optionsJson: String, promise: Promise ->
+      videoCancel.set(false)
       background(promise, videoWorker) {
         val o = JSONObject(optionsJson)
-        val a = analyzer ?: VideoAnalyzer(context).also { analyzer = it }
+        val a = analyzer ?: VideoAnalyzer(context, videoCancel).also { analyzer = it }
         a.run(
           uri,
           o.optBoolean("mask", false),
@@ -168,7 +171,7 @@ class AiVisionModule : Module() {
     }
 
     Function("cancelAnalyzeVideo") {
-      analyzer?.cancelled?.set(true)
+      videoCancel.set(true)
       Unit
     }
 
@@ -177,6 +180,7 @@ class AiVisionModule : Module() {
     }
 
     AsyncFunction("enhanceImage") { uri: String, promise: Promise ->
+      enhanceCancel.set(false)
       background(promise) { Enhance.run(context, uri, enhanceCancel) { p -> emit("onEnhanceProgress", p) } }
     }
 

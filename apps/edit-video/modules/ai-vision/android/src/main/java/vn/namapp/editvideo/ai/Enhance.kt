@@ -12,6 +12,10 @@ import kotlin.math.min
  * Mô hình nhận ô cố định 192×192 (ra 768×768). Ảnh được cắt thành ô, mỗi ô đệm 12 px soi gương ở mép để không lộ
  * đường nối, chỉ giữ phần giữa. Ảnh ra ghi thẳng vào Bitmap đích (bộ nhớ native), không giữ mảng lớn trong Java.
  * GPU (nếu có) nhanh hơn CPU khoảng 5–10 lần, nên khi chỉ có CPU thì ảnh vào được thu nhỏ hơn.
+ *
+ * Máy không có bộ chạy TFLite của Google Play (máy không có Play services, hay bộ chạy chưa tải được): lùi về cách
+ * thường không dùng AI (làm nét nhẹ ở cỡ gốc rồi phóng hai lần ×2 bằng lọc song tuyến), kết quả ghi "method" = "basic"
+ * để giao diện nói rõ.
  */
 object Enhance {
   private const val TILE = 192
@@ -21,10 +25,17 @@ object Enhance {
   private const val MAX_GPU = 1024
   private const val MAX_CPU = 640
 
+  private const val MAX_BASIC = 768
+
+  /** [cancelled] do module đặt lại về false lúc nhận lệnh (không đặt lại ở đây để lệnh huỷ sớm không bị mất). */
   fun run(context: Context, uri: String, cancelled: AtomicBoolean, onProgress: (Int) -> Unit): Map<String, Any?> {
-    cancelled.set(false)
     Images.prune(context)
-    val runner = Tflite.open(context, "realesr_x4v3.tflite", preferGpu = true)
+    val runner = try {
+      Tflite.open(context, "realesr_x4v3.tflite", preferGpu = true)
+    } catch (t: AiFailure) {
+      if (t.code != "MODEL_NOT_READY") throw t
+      return basic(context, uri, cancelled, onProgress)
+    }
     try {
       val limit = if (runner.onGpu) MAX_GPU else MAX_CPU
       val src = Images.load(context, uri, limit)
@@ -86,12 +97,51 @@ object Enhance {
         }
         val uriOut = Images.saveJpeg(out, Images.newFile(context, "enhance", "jpg"), 94)
         onProgress(100)
-        return mapOf("uri" to uriOut, "width" to ow, "height" to oh, "gpu" to runner.onGpu)
+        return mapOf("uri" to uriOut, "width" to ow, "height" to oh, "gpu" to runner.onGpu, "method" to "ai")
       } finally {
         out.recycle()
       }
     } finally {
       runner.close()
+    }
+  }
+
+  /** Cách thường (không AI): unsharp mask trên độ sáng ở cỡ gốc, rồi phóng ×2 hai lần bằng lọc song tuyến. */
+  private fun basic(context: Context, uri: String, cancelled: AtomicBoolean, onProgress: (Int) -> Unit): Map<String, Any?> {
+    val src = Images.load(context, uri, MAX_BASIC)
+    val w = src.width
+    val h = src.height
+    val px = IntArray(w * h)
+    src.getPixels(px, 0, w, 0, 0, w, h)
+    val lum = FloatArray(w * h) { Images.lum(px[it]).toFloat() }
+    val blur = Images.blurChannel(lum, w, h, 2, 2)
+    for (i in px.indices) {
+      val d = (lum[i] - blur[i]) * 0.7f
+      val c = px[i]
+      px[i] = (0xff shl 24) or
+        (Images.clamp255(((c shr 16) and 0xff) + d) shl 16) or
+        (Images.clamp255(((c shr 8) and 0xff) + d) shl 8) or
+        Images.clamp255((c and 0xff) + d)
+    }
+    val sharp = Bitmap.createBitmap(px, w, h, Bitmap.Config.ARGB_8888)
+    src.recycle()
+    onProgress(30)
+    if (cancelled.get()) {
+      sharp.recycle()
+      throw AiFailure("CANCELLED", "Đã huỷ")
+    }
+    val mid = Bitmap.createScaledBitmap(sharp, w * 2, h * 2, true)
+    if (mid !== sharp) sharp.recycle()
+    onProgress(60)
+    val big = Bitmap.createScaledBitmap(mid, w * SCALE, h * SCALE, true)
+    if (big !== mid) mid.recycle()
+    try {
+      if (cancelled.get()) throw AiFailure("CANCELLED", "Đã huỷ")
+      val uriOut = Images.saveJpeg(big, Images.newFile(context, "enhance", "jpg"), 94)
+      onProgress(100)
+      return mapOf("uri" to uriOut, "width" to big.width, "height" to big.height, "gpu" to false, "method" to "basic")
+    } finally {
+      big.recycle()
     }
   }
 

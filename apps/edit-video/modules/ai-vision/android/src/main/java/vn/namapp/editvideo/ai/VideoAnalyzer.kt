@@ -2,8 +2,10 @@ package vn.namapp.editvideo.ai
 
 import android.content.Context
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.graphics.PointF
 import android.graphics.Rect
+import android.net.Uri
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.face.Face
 import com.google.mlkit.vision.face.FaceContour
@@ -40,8 +42,7 @@ import kotlin.math.sin
  * File nằm ở `files/ai-tracks/` (thư mục document của app, không bị hệ điều hành dọn), tên theo băm của video + đoạn
  * cắt: phân tích lại cùng đoạn thì trả ngay file cũ.
  */
-class VideoAnalyzer(private val context: Context) {
-  val cancelled = AtomicBoolean(false)
+class VideoAnalyzer(private val context: Context, private val cancelled: AtomicBoolean) {
 
   private var maskRunner: Tflite.Runner? = null
   private var maskLandscape = false
@@ -66,45 +67,53 @@ class VideoAnalyzer(private val context: Context) {
     trimOutMs: Long?,
     onProgress: (Int) -> Unit,
   ): Map<String, Any?> {
-    cancelled.set(false)
     if (!wantMask && !wantFace) return emptyMap()
-    val reader = FrameReader(context, uri, ANALYSIS_SIDE)
-    val durMs = reader.durationUs / 1000L
-    val startMs = max(0L, trimInMs ?: 0L)
-    val endMs = trimOutMs?.let { if (durMs > 0) min(it, durMs) else it } ?: durMs
-    if (endMs <= startMs) throw AiFailure("BAD_VIDEO", "Đoạn video trống")
-    // ~10 mẫu/giây; đoạn rất dài thì thưa hơn để file không quá lớn (tối đa ~3000 mẫu).
-    val spanS = (endMs - startMs) / 1000.0
-    val fps = if (spanS > MAX_SAMPLES / FPS) (MAX_SAMPLES / spanS).toFloat() else FPS.toFloat()
-    val stepUs = (1_000_000.0 / fps).toLong()
-
-    val key = key(uri, startMs, endMs)
-    val dir = File(context.filesDir, "ai-tracks").apply { mkdirs() }
-    val maskFile = File(dir, "$key.evmask")
-    val faceFile = File(dir, "$key.evface")
-    val needMask = wantMask && !(maskFile.isFile && maskFile.length() > HEADER)
-    val needFace = wantFace && !(faceFile.isFile && faceFile.length() > 10)
-    val out = HashMap<String, Any?>()
-    if (needMask || needFace) {
-      if (needMask) openMask(reader.displayWidth, reader.displayHeight)
-      if (needFace) openFaces()
-      val mw: Int
-      val mh: Int
-      if (reader.displayWidth >= reader.displayHeight) {
-        mw = MASK_SIDE
-        mh = max(1, (MASK_SIDE.toFloat() * reader.displayHeight / reader.displayWidth).roundToInt())
-      } else {
-        mh = MASK_SIDE
-        mw = max(1, (MASK_SIDE.toFloat() * reader.displayWidth / reader.displayHeight).roundToInt())
+    val still = isImage(uri)
+    // Ảnh tĩnh: một khung ở 0 ms. Video: đọc khung theo thời gian nguồn.
+    val reader = if (still) null else FrameReader(context, uri, ANALYSIS_SIDE)
+    val image = if (still) Images.load(context, uri, ANALYSIS_SIDE) else null
+    try {
+      val srcW = reader?.displayWidth ?: image!!.width
+      val srcH = reader?.displayHeight ?: image!!.height
+      val durMs = (reader?.durationUs ?: 0L) / 1000L
+      val startMs = if (still) 0L else max(0L, trimInMs ?: 0L)
+      val endMs = if (still) 1L else trimOutMs?.let { if (durMs > 0) min(it, durMs) else it } ?: durMs
+      if (endMs <= startMs) throw AiFailure("BAD_VIDEO", "Đoạn video trống")
+      // ~10 mẫu/giây; đoạn rất dài thì thưa hơn để file không quá lớn (tối đa ~3000 mẫu).
+      val spanS = (endMs - startMs) / 1000.0
+      val fps = when {
+        still -> 1f
+        spanS > MAX_SAMPLES / FPS -> (MAX_SAMPLES / spanS).toFloat()
+        else -> FPS.toFloat()
       }
-      val maskTmp = File(dir, "$key.evmask.part")
-      val faceTmp = File(dir, "$key.evface.part")
-      val maskWriter = if (needMask) MaskWriter(maskTmp, mw, mh, fps) else null
-      val faceWriter = if (needFace) FaceWriter(reader.displayWidth, reader.displayHeight) else null
-      var prev: FloatArray? = null
-      var lastPct = -1
-      try {
-        reader.read(startMs * 1000L, endMs * 1000L, stepUs) { tUs, bmp ->
+      val stepUs = (1_000_000.0 / fps).toLong()
+
+      val key = key(uri, startMs, endMs)
+      val dir = tracksDir(context)
+      val maskFile = File(dir, "$key.evmask")
+      val faceFile = File(dir, "$key.evface")
+      val needMask = wantMask && !(maskFile.isFile && maskFile.length() > HEADER)
+      val needFace = wantFace && !(faceFile.isFile && faceFile.length() > 10)
+      val out = HashMap<String, Any?>()
+      if (needMask || needFace) {
+        if (needMask) openMask(srcW, srcH)
+        if (needFace) openFaces()
+        val mw: Int
+        val mh: Int
+        if (srcW >= srcH) {
+          mw = MASK_SIDE
+          mh = max(1, (MASK_SIDE.toFloat() * srcH / srcW).roundToInt())
+        } else {
+          mh = MASK_SIDE
+          mw = max(1, (MASK_SIDE.toFloat() * srcW / srcH).roundToInt())
+        }
+        val maskTmp = File(dir, "$key.evmask.part")
+        val faceTmp = File(dir, "$key.evface.part")
+        val maskWriter = if (needMask) MaskWriter(maskTmp, mw, mh, fps) else null
+        val faceWriter = if (needFace) FaceWriter(srcW, srcH) else null
+        var prev: FloatArray? = null
+        var lastPct = -1
+        val onFrame: (Long, Bitmap) -> Boolean = { tUs, bmp ->
           if (cancelled.get()) throw AiFailure("CANCELLED", "Đã huỷ")
           val tMs = tUs / 1000L
           if (maskWriter != null) {
@@ -120,29 +129,57 @@ class VideoAnalyzer(private val context: Context) {
           }
           true
         }
-        if (cancelled.get()) throw AiFailure("CANCELLED", "Đã huỷ")
-        if (maskWriter != null) {
-          maskWriter.finish()
-          if (maskWriter.count == 0) throw AiFailure("BAD_VIDEO", "Không đọc được khung hình nào")
-          if (!maskTmp.renameTo(maskFile)) throw AiFailure("UNKNOWN", "Không ghi được rãnh mặt nạ")
+        try {
+          if (image != null) onFrame(0L, image) else reader!!.read(startMs * 1000L, endMs * 1000L, stepUs, onFrame)
+          if (cancelled.get()) throw AiFailure("CANCELLED", "Đã huỷ")
+          if (maskWriter != null) {
+            maskWriter.finish()
+            if (maskWriter.count == 0) throw AiFailure("BAD_VIDEO", "Không đọc được khung hình nào")
+            maskWriter.close()
+            if (!maskTmp.renameTo(maskFile)) throw AiFailure("UNKNOWN", "Không ghi được rãnh mặt nạ")
+          }
+          if (faceWriter != null) {
+            if (faceWriter.count == 0) throw AiFailure("BAD_VIDEO", "Không đọc được khung hình nào")
+            faceTmp.writeText(faceWriter.json())
+            if (!faceTmp.renameTo(faceFile)) throw AiFailure("UNKNOWN", "Không ghi được rãnh khuôn mặt")
+            out["faceCount"] = faceWriter.maxFaces
+          }
+        } finally {
+          maskWriter?.close()
+          maskTmp.delete()
+          faceTmp.delete()
         }
-        if (faceWriter != null) {
-          faceTmp.writeText(faceWriter.json())
-          if (!faceTmp.renameTo(faceFile)) throw AiFailure("UNKNOWN", "Không ghi được rãnh khuôn mặt")
-          out["faceCount"] = faceWriter.maxFaces
-        }
-      } finally {
-        maskWriter?.close()
-        maskTmp.delete()
-        faceTmp.delete()
       }
+      onProgress(100)
+      if (wantMask) out["maskUri"] = Uri.fromFile(maskFile).toString()
+      if (wantFace) out["faceUri"] = Uri.fromFile(faceFile).toString()
+      out["width"] = srcW
+      out["height"] = srcH
+      return out
+    } finally {
+      image?.recycle()
     }
-    onProgress(100)
-    if (wantMask) out["maskUri"] = android.net.Uri.fromFile(maskFile).toString()
-    if (wantFace) out["faceUri"] = android.net.Uri.fromFile(faceFile).toString()
-    out["width"] = reader.displayWidth
-    out["height"] = reader.displayHeight
-    return out
+  }
+
+  /** Tệp là ảnh (đọc được kích thước bằng BitmapFactory) chứ không phải video. */
+  private fun isImage(uri: String): Boolean {
+    val type = try {
+      val u = if (uri.startsWith("/")) Uri.fromFile(File(uri)) else Uri.parse(uri)
+      if (u.scheme == "content") context.contentResolver.getType(u) else null
+    } catch (_: Throwable) {
+      null
+    }
+    if (type != null) return type.startsWith("image/")
+    val ext = uri.substringBefore('?').substringAfterLast('.', "").lowercase(Locale.US)
+    if (ext in VIDEO_EXT) return false
+    if (ext in IMAGE_EXT) return true
+    return try {
+      val o = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+      Images.open(context, uri).use { BitmapFactory.decodeStream(it, null, o) }
+      o.outWidth > 0 && o.outHeight > 0
+    } catch (_: Throwable) {
+      false
+    }
   }
 
   // -------------------------------------------------------------------------------------------
@@ -254,7 +291,11 @@ class VideoAnalyzer(private val context: Context) {
       raf.fd.sync()
     }
 
+    private var closed = false
+
     override fun close() {
+      if (closed) return
+      closed = true
       deflater.end()
       try {
         raf.close()
@@ -447,6 +488,8 @@ class VideoAnalyzer(private val context: Context) {
     private var first = true
     var maxFaces = 0
       private set
+    var count = 0
+      private set
 
     init {
       sb.append("{\"v\":1,\"w\":").append(w).append(",\"h\":").append(h).append(",\"samples\":[")
@@ -455,6 +498,7 @@ class VideoAnalyzer(private val context: Context) {
     fun add(tMs: Long, faces: List<FaceSample>) {
       val ordered = order(faces)
       prev = ordered
+      count++
       maxFaces = max(maxFaces, ordered.size)
       if (!first) sb.append(',')
       first = false
@@ -519,6 +563,11 @@ class VideoAnalyzer(private val context: Context) {
     const val MAX_SAMPLES = 3000.0
     const val MAX_FACES = 3
     const val OVAL = 36
+    private val IMAGE_EXT = setOf("jpg", "jpeg", "png", "webp", "heic", "heif", "bmp", "gif")
+    private val VIDEO_EXT = setOf("mp4", "m4v", "mov", "3gp", "3g2", "webm", "mkv", "ts")
+
+    /** Thư mục rãnh phân tích: files/ai-tracks (không bị hệ điều hành dọn như cache, dự án còn dùng lâu dài). */
+    fun tracksDir(context: Context): File = File(context.filesDir, "ai-tracks").apply { mkdirs() }
 
     /** Tên file theo băm của video + đoạn cắt + phiên bản cách phân tích. */
     fun key(uri: String, startMs: Long, endMs: Long): String {
