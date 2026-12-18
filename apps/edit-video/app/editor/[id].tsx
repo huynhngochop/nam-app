@@ -1,38 +1,56 @@
 /**
- * Màn chỉnh sửa: xem trước ở trên, nút phát và hoàn tác ở giữa, timeline và thanh công cụ ở dưới.
+ * Màn chỉnh sửa kiểu ứng dụng dựng phim: luôn nền tối (xem màu video cho đúng), xem trước ở trên, nút phát và hoàn tác ở
+ * giữa, timeline nhiều rãnh và thanh công cụ theo nhóm ở dưới.
+ * - Chưa chọn gì: thanh chính (Sửa, Âm thanh, Chữ, Nhãn dán, Hiệu ứng, Bộ lọc, Điều chỉnh, Tỉ lệ, Nền, Chuyển cảnh).
+ *   Âm thanh và Chữ mở thanh con.
+ * - Chọn đoạn, chữ, nhãn dán, hiệu ứng hay nhạc: thanh công cụ của thứ đó.
  * Không có quảng cáo ở màn này (timeline nằm sát đáy, banner sẽ dễ bị bấm nhầm khi kéo), theo kế hoạch đã duyệt.
  */
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { BackHandler, Pressable, ScrollView, View } from 'react-native';
+import { BackHandler, Pressable, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { StatusBar } from 'expo-status-bar';
 import { router, useLocalSearchParams } from 'expo-router';
-import { EmptyState, Icon, IconButton, T, useTheme, useToast } from '@nam/ui';
+import { EmptyState, Icon, IconButton, T, ThemeProvider, useTheme, useToast } from '@nam/ui';
+import type { IconName } from '@nam/ui';
 import { uid } from '@nam/core';
-import { useEditor } from '../../src/editor/history';
+import { useEditor, type Selection } from '../../src/editor/history';
 import { usePlayhead } from '../../src/editor/playhead';
 import {
   addClips,
+  allMuted,
+  clipAt,
   clipStarts,
   deleteClip,
   duplicateClip,
+  duplicateOverlay,
   formatMs,
+  freezeFrame,
   makeClip,
   moveClip,
+  muteAll,
   projectMs,
   removeOverlay,
+  removeTimedEffect,
+  replaceClipMedia,
+  setItemRange,
   splitAt,
-  textOverlays,
   trimClip,
+  type TrackKind,
 } from '../../src/editor/ops';
+import { overlayKind } from '../../src/editor/stickers';
 import { EditorSheet, type SheetKind } from '../../src/ui/EditorSheets';
 import { Preview, usePlayback } from '../../src/ui/Preview';
 import { PPS_MAX, PPS_MIN, Timeline } from '../../src/ui/Timeline';
-import { ToolButton } from '../../src/ui/components';
+import { EditorToolbar, type Tool } from '../../src/ui/editor/Toolbar';
+import { grabFrame } from '../../src/ui/editor/freeze';
 import { pickMedia } from '../../src/ui/media';
-import type { IconName } from '@nam/ui';
+import { engineAvailable } from '../../src/engine';
 import { t } from '../../src/i18n';
+import { editor2 as e2 } from '../../src/i18n/editor2';
 
-type Tool = { key: string; icon: IconName; label: string; onPress: () => void; disabled?: boolean };
+/** Thanh con khi chưa chọn gì. */
+type Menu = 'audio' | 'text' | null;
 
 function TimeLabel({ total }: { total: number }) {
   const time = usePlayhead((s) => s.timeMs);
@@ -66,7 +84,17 @@ function PlayButton({ onPress }: { onPress: () => void }) {
   );
 }
 
-export default function Editor() {
+/** Màn chỉnh sửa luôn dùng bảng màu tối, không theo cài đặt giao diện của máy. */
+export default function EditorScreen() {
+  return (
+    <ThemeProvider app="ev" pref="dark">
+      <StatusBar style="light" />
+      <Editor />
+    </ThemeProvider>
+  );
+}
+
+function Editor() {
   const { c } = useTheme();
   const toast = useToast();
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -77,6 +105,7 @@ export default function Editor() {
   const { apply, undo, redo, select } = useEditor.getState();
   const [found, setFound] = useState<boolean | null>(null);
   const [sheet, setSheet] = useState<SheetKind | null>(null);
+  const [menu, setMenu] = useState<Menu>(null);
   const [pps, setPps] = useState(60);
   const [area, setArea] = useState({ w: 0, h: 0 });
   const [busy, setBusy] = useState(false);
@@ -97,7 +126,7 @@ export default function Editor() {
     else router.replace('/home');
   }, [playback]);
 
-  // Nút quay lại của Android: đóng bảng đang mở trước, rồi mới rời màn.
+  // Nút quay lại của Android: đóng bảng đang mở, bỏ chọn, thoát thanh con, rồi mới rời màn.
   useEffect(() => {
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
       if (sheet) {
@@ -108,28 +137,43 @@ export default function Editor() {
         select(null);
         return true;
       }
+      if (menu) {
+        setMenu(null);
+        return true;
+      }
       return false;
     });
     return () => sub.remove();
-  }, [sheet, select]);
+  }, [sheet, select, menu]);
 
   const clip = useMemo(
     () => (selected?.kind === 'clip' ? (project?.main.find((x) => x.id === selected.id) ?? null) : null),
     [project, selected],
   );
-  const text = useMemo(
+  const overlay = useMemo(
     () =>
-      selected?.kind === 'text' && project ? (textOverlays(project).find((x) => x.id === selected.id) ?? null) : null,
+      (selected?.kind === 'text' || selected?.kind === 'sticker') && project
+        ? ((project.overlays ?? []).find((x) => x.id === selected.id) ?? null)
+        : null,
+    [project, selected],
+  );
+  const text = overlay && overlay.type === 'text' && overlayKind(overlay) === 'text' ? overlay : null;
+  const effect = useMemo(
+    () => (selected?.kind === 'effect' ? (project?.effects?.find((x) => x.id === selected.id) ?? null) : null),
     [project, selected],
   );
   const audio = useMemo(
     () => (selected?.kind === 'audio' ? (project?.audio?.find((x) => x.id === selected.id) ?? null) : null),
     [project, selected],
   );
-  // Đoạn đã bị xoá (hoàn tác, tách) thì bỏ chọn.
+  // Thứ đang chọn đã bị xoá (hoàn tác, tách) thì bỏ chọn.
   useEffect(() => {
-    if (selected && !clip && !text && !audio) select(null);
-  }, [selected, clip, text, audio, select]);
+    if (selected && !clip && !overlay && !effect && !audio) select(null);
+  }, [selected, clip, overlay, effect, audio, select]);
+  // Chọn một thứ thì rời thanh con.
+  useEffect(() => {
+    if (selected) setMenu(null);
+  }, [selected]);
 
   const total = project ? projectMs(project) : 0;
 
@@ -167,11 +211,59 @@ export default function Editor() {
     },
     [select],
   );
+  const onItemRange = useCallback(
+    (kind: TrackKind, itemId: string, s: number, e: number, mode: 'move' | 'start' | 'end') =>
+      apply((p, now) => setItemRange(p, kind, itemId, s, e, mode, now)),
+    [apply],
+  );
+  const onSelect = useCallback((s: Selection) => select(s), [select]);
+
+  /** Dừng hình tại đầu phát: lấy khung hình (bộ máy), tách đoạn, chèn ảnh 2 giây. */
+  const freeze = useCallback(async () => {
+    const p = useEditor.getState().project;
+    if (!p || busy) return;
+    const time = usePlayhead.getState().timeMs;
+    const hit = clipAt(p, time);
+    if (!hit) return;
+    if (hit.clip.type === 'video' && !engineAvailable) {
+      toast(e2.toast.freezeEngine);
+      return;
+    }
+    setBusy(true);
+    try {
+      const uri = await grabFrame(hit.clip, hit.offsetMs);
+      const freezeId = uid();
+      apply((cur, now) => freezeFrame(cur, time, uri, { split: uid(), freeze: freezeId }, now));
+      select({ kind: 'clip', id: freezeId });
+    } catch {
+      toast(e2.toast.freezeFail, { tone: 'error' });
+    } finally {
+      setBusy(false);
+    }
+  }, [busy, apply, select, toast]);
+
+  const replace = useCallback(
+    async (clipId: string) => {
+      if (busy) return;
+      setBusy(true);
+      try {
+        const [m] = await pickMedia({ max: 1 });
+        if (!m) return;
+        apply((p, now) => replaceClipMedia(p, clipId, m, now));
+      } catch {
+        toast(e2.toast.replaceFail, { tone: 'error' });
+      } finally {
+        setBusy(false);
+      }
+    },
+    [busy, apply, toast],
+  );
 
   const tools: Tool[] = useMemo(() => {
     if (!project) return [];
-    const idx = clip ? project.main.findIndex((x) => x.id === clip.id) : -1;
+    const empty = project.main.length === 0;
     if (clip) {
+      const idx = project.main.findIndex((x) => x.id === clip.id);
       const isVideo = clip.type === 'video';
       return [
         {
@@ -206,7 +298,36 @@ export default function Editor() {
           onPress: () => setSheet('volume'),
           disabled: !isVideo,
         },
-        { key: 'filter', icon: 'aperture', label: t.editor.tools.filter, onPress: () => setSheet('filter') },
+        {
+          key: 'anim',
+          icon: 'log-in',
+          label: e2.clip.animation,
+          onPress: () => setSheet('clip-animation'),
+          active: !!(clip.animationIn || clip.animationOut),
+        },
+        {
+          key: 'fx',
+          icon: 'star',
+          label: e2.clip.effects,
+          onPress: () => setSheet('clip-effects'),
+          active: !!clip.effects?.length,
+        },
+        {
+          key: 'filter',
+          icon: 'aperture',
+          label: t.editor.tools.filter,
+          onPress: () => setSheet('filter'),
+          active: !!clip.filter?.preset,
+        },
+        {
+          key: 'adjust',
+          icon: 'sliders',
+          label: e2.clip.adjust,
+          onPress: () => setSheet('adjust'),
+          active: !!clip.filter?.adjust,
+        },
+        { key: 'transform', icon: 'rotate-cw', label: e2.clip.transform, onPress: () => setSheet('transform') },
+        { key: 'freeze', icon: 'pause-circle', label: e2.clip.freeze, onPress: () => void freeze() },
         {
           key: 'transition',
           icon: 'shuffle',
@@ -220,6 +341,7 @@ export default function Editor() {
           label: t.editor.tools.duplicate,
           onPress: () => apply((p, now) => duplicateClip(p, clip.id, uid(), now)),
         },
+        { key: 'replace', icon: 'refresh-cw', label: e2.clip.replace, onPress: () => void replace(clip.id) },
         {
           key: 'left',
           icon: 'chevrons-left',
@@ -245,17 +367,62 @@ export default function Editor() {
         },
       ];
     }
-    if (text) {
+    if (overlay) {
+      const del: Tool = {
+        key: 'del',
+        icon: 'trash-2',
+        label: t.editor.tools.delete,
+        onPress: () => {
+          apply((p, now) => removeOverlay(p, overlay.id, now));
+          select(null);
+        },
+      };
+      const common: Tool[] = [
+        { key: 'anim', icon: 'log-in', label: e2.item.animation, onPress: () => setSheet('overlay-animation') },
+        { key: 'dur', icon: 'clock', label: t.editor.tools.duration, onPress: () => setSheet('item-duration') },
+        {
+          key: 'dup',
+          icon: 'copy',
+          label: e2.item.duplicate,
+          onPress: () => {
+            const nid = uid();
+            apply((p, now) => duplicateOverlay(p, overlay.id, nid, now));
+            select({ kind: selected?.kind === 'sticker' ? 'sticker' : 'text', id: nid });
+          },
+        },
+      ];
+      if (text) {
+        return [
+          { key: 'edit', icon: 'edit-3', label: t.editor.tools.edit, onPress: () => setSheet('text-edit') },
+          { key: 'style', icon: 'droplet', label: t.editor.tools.style, onPress: () => setSheet('text-style') },
+          { key: 'tpl', icon: 'grid', label: e2.item.template, onPress: () => setSheet('text-template-apply') },
+          ...common,
+          del,
+        ];
+      }
       return [
-        { key: 'edit', icon: 'edit-3', label: t.editor.tools.edit, onPress: () => setSheet('text-edit') },
-        { key: 'style', icon: 'droplet', label: t.editor.tools.style, onPress: () => setSheet('text-style') },
-        { key: 'dur', icon: 'clock', label: t.editor.tools.duration, onPress: () => setSheet('text-duration') },
+        {
+          key: 'change',
+          icon: 'smile',
+          label: e2.item.changeSticker,
+          onPress: () => setSheet('sticker-replace'),
+          disabled: overlay.type !== 'text',
+        },
+        { key: 'size', icon: 'maximize-2', label: e2.item.size, onPress: () => setSheet('overlay-size') },
+        ...common,
+        del,
+      ];
+    }
+    if (effect) {
+      return [
+        { key: 'change', icon: 'star', label: e2.item.change, onPress: () => setSheet('effect-edit') },
+        { key: 'dur', icon: 'clock', label: t.editor.tools.duration, onPress: () => setSheet('item-duration') },
         {
           key: 'del',
           icon: 'trash-2',
           label: t.editor.tools.delete,
           onPress: () => {
-            apply((p, now) => removeOverlay(p, text.id, now));
+            apply((p, now) => removeTimedEffect(p, effect.id, now));
             select(null);
           },
         },
@@ -267,29 +434,81 @@ export default function Editor() {
         { key: 'music', icon: 'repeat', label: 'Đổi nhạc', onPress: () => setSheet('music') },
       ];
     }
-    const empty = project.main.length === 0;
+    if (menu === 'audio') {
+      const music = (project.audio ?? []).find((a) => a.kind === 'music');
+      const muted = allMuted(project);
+      return [
+        { key: 'music', icon: 'music', label: e2.sub.music, onPress: () => setSheet('music'), disabled: empty },
+        {
+          key: 'mvol',
+          icon: 'sliders',
+          label: e2.sub.musicVolume,
+          onPress: () => music && select({ kind: 'audio', id: music.id }),
+          disabled: !music,
+        },
+        {
+          key: 'mute',
+          icon: muted ? 'volume-x' : 'volume-2',
+          label: muted ? e2.sub.unmuteAll : e2.sub.muteAll,
+          onPress: () => apply((p, now) => muteAll(p, !muted, now)),
+          disabled: !project.main.some((x) => x.type === 'video'),
+          active: muted,
+        },
+      ];
+    }
+    if (menu === 'text') {
+      return [
+        { key: 'add', icon: 'type', label: e2.sub.addText, onPress: () => setSheet('text-new'), disabled: empty },
+        {
+          key: 'tpl',
+          icon: 'grid',
+          label: e2.sub.textTemplates,
+          onPress: () => setSheet('text-templates'),
+          disabled: empty,
+        },
+      ];
+    }
+    const needClip = (f: () => void) => () => (empty ? toast(e2.toast.addMediaFirst) : f());
     return [
-      { key: 'add', icon: 'plus-square', label: t.editor.tools.add, onPress: addMedia },
-      { key: 'text', icon: 'type', label: t.editor.tools.text, onPress: () => setSheet('text-new'), disabled: empty },
-      { key: 'music', icon: 'music', label: t.editor.tools.music, onPress: () => setSheet('music'), disabled: empty },
-      { key: 'aspect', icon: 'crop', label: t.editor.tools.aspect, onPress: () => setSheet('aspect') },
-      { key: 'bg', icon: 'layers', label: t.editor.tools.background, onPress: () => setSheet('background') },
+      {
+        key: 'edit',
+        icon: 'scissors',
+        label: e2.menu.edit,
+        onPress: needClip(() => {
+          const hit = clipAt(project, usePlayhead.getState().timeMs);
+          if (hit) select({ kind: 'clip', id: hit.clip.id });
+          else toast(e2.toast.noClipHere);
+        }),
+      },
+      { key: 'audio', icon: 'music', label: e2.menu.audio, onPress: () => setMenu('audio') },
+      { key: 'text', icon: 'type', label: e2.menu.text, onPress: () => setMenu('text') },
+      { key: 'sticker', icon: 'smile', label: e2.menu.sticker, onPress: needClip(() => setSheet('stickers')) },
+      { key: 'effect', icon: 'star', label: e2.menu.effect, onPress: needClip(() => setSheet('effect-new')) },
       {
         key: 'filter',
         icon: 'aperture',
-        label: t.editor.tools.filterAll,
-        onPress: () => setSheet('filter-all'),
-        disabled: empty,
+        label: e2.menu.filter,
+        onPress: needClip(() => setSheet('filter-all')),
+        active: !!project.filter?.preset,
       },
+      {
+        key: 'adjust',
+        icon: 'sliders',
+        label: e2.menu.adjust,
+        onPress: needClip(() => setSheet('adjust-all')),
+        active: !!project.filter?.adjust,
+      },
+      { key: 'aspect', icon: 'crop', label: e2.menu.aspect, onPress: () => setSheet('aspect') },
+      { key: 'bg', icon: 'layers', label: e2.menu.background, onPress: () => setSheet('background') },
       {
         key: 'transition',
         icon: 'shuffle',
-        label: t.editor.tools.transitionAll,
+        label: e2.menu.transition,
         onPress: () => setSheet('transition-all'),
         disabled: project.main.length < 2,
       },
     ];
-  }, [project, clip, text, audio, total, apply, select, addMedia, toast]);
+  }, [project, clip, overlay, text, effect, audio, menu, selected, total, apply, select, toast, freeze, replace]);
 
   if (found === false || (found && !project)) {
     return (
@@ -305,6 +524,12 @@ export default function Editor() {
     );
   }
   if (!project) return <View style={{ flex: 1, backgroundColor: c.bg }} />;
+
+  const back: { icon: IconName; label: string; onPress: () => void } | null = selected
+    ? { icon: 'chevron-down', label: e2.deselect, onPress: () => select(null) }
+    : menu
+      ? { icon: 'chevron-left', label: e2.menu.back, onPress: () => setMenu(null) }
+      : null;
 
   return (
     <SafeAreaView edges={['top', 'bottom']} style={{ flex: 1, backgroundColor: c.bg }}>
@@ -353,7 +578,14 @@ export default function Editor() {
         onLayout={(e) => setArea({ w: e.nativeEvent.layout.width - 24, h: e.nativeEvent.layout.height })}
       >
         {area.h > 0 && project.main.length ? (
-          <Preview project={project} maxWidth={area.w} maxHeight={area.h - 18} />
+          <Preview
+            project={project}
+            maxWidth={area.w}
+            maxHeight={area.h - 18}
+            selected={selected}
+            onSelect={onSelect}
+            apply={apply}
+          />
         ) : project.main.length === 0 ? (
           <EmptyState icon="film" title={t.editor.emptyTimeline} action={t.editor.addMedia} onAction={addMedia} />
         ) : null}
@@ -379,45 +611,27 @@ export default function Editor() {
         />
       </View>
 
-      {/* Timeline */}
+      {/* Timeline nhiều rãnh */}
       {project.main.length ? (
         <Timeline
           project={project}
           pps={pps}
           selected={selected}
-          onSelect={select}
+          onSelect={onSelect}
           onTrim={onTrim}
           onTransition={onTransition}
+          onItemRange={onItemRange}
+          onAdd={addMedia}
         />
       ) : null}
 
-      {/* Thanh công cụ theo thứ đang chọn */}
-      <View style={{ borderTopWidth: 1, borderColor: c.line, flexDirection: 'row', alignItems: 'center' }}>
-        {selected ? (
-          <Pressable
-            onPress={() => select(null)}
-            accessibilityRole="button"
-            accessibilityLabel="Bỏ chọn"
-            style={{ width: 44, height: 64, alignItems: 'center', justifyContent: 'center' }}
-          >
-            <Icon name="chevron-down" size={22} color={c.ink} />
-          </Pressable>
-        ) : null}
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 4 }}>
-          {tools.map((x) => (
-            <ToolButton
-              key={x.key}
-              icon={x.icon}
-              label={x.label}
-              disabled={x.disabled}
-              onPress={() => {
-                playback.pause();
-                x.onPress();
-              }}
-            />
-          ))}
-        </ScrollView>
-      </View>
+      {/* Thanh công cụ theo nhóm hoặc theo thứ đang chọn */}
+      <EditorToolbar
+        tools={tools}
+        back={back}
+        onBeforePress={playback.pause}
+        resetKey={`${selected?.kind ?? ''}:${selected?.id ?? ''}:${menu ?? ''}`}
+      />
 
       <EditorSheet
         kind={sheet}
@@ -425,10 +639,14 @@ export default function Editor() {
         clip={clip}
         text={text}
         audio={audio}
+        overlay={overlay}
+        effect={effect}
         timeMs={usePlayhead.getState().timeMs}
         apply={apply}
         onClose={() => setSheet(null)}
         onTextAdded={(tid) => select({ kind: 'text', id: tid })}
+        onSelect={onSelect}
+        openSheet={setSheet}
         toast={(s) => toast(s)}
       />
     </SafeAreaView>

@@ -2,17 +2,21 @@
  * Khung xem trước của màn chỉnh sửa.
  * - Có bộ máy video (Android bản build thật): khung native `VideoPreview`, nạp lại dự án 150 ms sau lần sửa cuối,
  *   tua theo timeline, vị trí phát đổ ngược vào `usePlayhead`.
- * - Chưa có bộ máy (Expo Go, máy ảo không có module): khung tĩnh hiện ảnh nhỏ của đoạn đang đứng và chữ đang hiện,
- *   nút phát chạy đồng hồ để thử timeline. Không vẽ bộ lọc hay chuyển cảnh.
+ * - Chưa có bộ máy (Expo Go, máy ảo không có module): khung tĩnh hiện ảnh nhỏ của đoạn đang đứng, chữ và nhãn dán đang
+ *   hiện; nút phát chạy đồng hồ để thử timeline. Không vẽ bộ lọc, hiệu ứng hay chuyển cảnh.
+ * - Cả hai chế độ: lớp `OverlayLayer` phía trên để chạm chọn, kéo, phóng, xoay chữ và nhãn dán.
  */
 import React, { useEffect, useRef } from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 import { T, useTheme } from '@nam/ui';
 import { VideoPreview, engineAvailable, preview } from '../engine';
 import type { Project } from '../editor/model';
-import { clipAt, projectMs, textsAt } from '../editor/ops';
+import type { Selection } from '../editor/history';
+import { clipAt, projectMs } from '../editor/ops';
 import { usePlayhead } from '../editor/playhead';
 import { ASPECT_RATIO, MediaThumb } from './components';
+import { OverlayLayer } from './editor/OverlayLayer';
+import type { Apply } from './editor/sheets';
 import { t } from '../i18n';
 
 /** Điều khiển phát cho cả hai chế độ. Gọi một lần trong màn chỉnh sửa. */
@@ -37,12 +41,12 @@ export function usePlayback(project: Project | null) {
       if (s.isPlaying) ph.seek(s.positionMs, 'player');
       if (ph.playing !== s.isPlaying) ph.setPlaying(s.isPlaying);
     });
-    // Người dùng kéo timeline → tua trình phát (tối đa ~20 lần/giây).
+    // Người dùng kéo timeline → tua trình phát (tối đa ~20 lần/giây). Nhảy tới một mốc thì tua ngay.
     let last = 0;
     const unsub = usePlayhead.subscribe((s, prev) => {
-      if (s.source !== 'user' || s.timeMs === prev.timeMs) return;
+      if (s.source === 'player' || s.timeMs === prev.timeMs) return;
       const now = Date.now();
-      if (now - last < 50) return;
+      if (s.source === 'user' && now - last < 50) return;
       last = now;
       preview.seek(s.timeMs).catch(() => {});
     });
@@ -101,58 +105,48 @@ export function usePlayback(project: Project | null) {
   };
 }
 
-/** Khung tĩnh khi chưa có bộ máy: đoạn đang đứng + chữ đang hiện. */
+/** Khung tĩnh khi chưa có bộ máy: ảnh nhỏ của đoạn đang đứng (chỉ vẽ lại khi đổi đoạn). */
 function FallbackFrame({ project, width, height }: { project: Project; width: number; height: number }) {
-  const time = usePlayhead((s) => s.timeMs);
-  const hit = clipAt(project, time);
-  const shown = textsAt(project, time);
+  const clipId = usePlayhead((s) => clipAt(project, s.timeMs)?.clip.id ?? null);
+  const clip = clipId ? project.main.find((c) => c.id === clipId) : undefined;
   return (
     <View style={{ width, height, backgroundColor: '#000', overflow: 'hidden' }}>
-      {hit ? (
-        <MediaThumb uri={hit.clip.uri} kind={hit.clip.type} width={width} height={height} rounded={false} />
+      {clip ? (
+        <View
+          style={{
+            width,
+            height,
+            transform: [
+              { rotate: `${clip.transform?.rotation ?? 0}deg` },
+              { scaleX: clip.flipH ? -1 : 1 },
+              { scaleY: clip.flipV ? -1 : 1 },
+              { scale: clip.transform?.scale ?? 1 },
+            ],
+          }}
+        >
+          <MediaThumb uri={clip.uri} kind={clip.type} width={width} height={height} rounded={false} />
+        </View>
       ) : null}
-      {shown.map((x) => {
-        const s = x.style ?? {};
-        const pos = x.position ?? { x: 0.5, y: 0.5 };
-        const fontSize = Math.max(8, (s.size ?? 0.06) * height);
-        return (
-          <View
-            key={x.id}
-            pointerEvents="none"
-            style={{
-              position: 'absolute',
-              left: 0,
-              right: 0,
-              top: pos.y * height - fontSize * 0.7,
-              alignItems: 'center',
-              transform: [{ translateX: (pos.x - 0.5) * width }],
-            }}
-          >
-            <Text
-              style={{
-                maxWidth: width * (s.maxWidth ?? 0.9),
-                color: s.color ?? '#FFFFFF',
-                fontSize,
-                fontWeight: s.bold ? '700' : '400',
-                fontStyle: s.italic ? 'italic' : 'normal',
-                textAlign: s.align ?? 'center',
-                backgroundColor: s.box?.color,
-                paddingHorizontal: s.box ? fontSize * 0.3 : 0,
-                textShadowColor: 'rgba(0,0,0,0.6)',
-                textShadowRadius: 3,
-              }}
-            >
-              {x.text}
-            </Text>
-          </View>
-        );
-      })}
     </View>
   );
 }
 
 /** Khung xem trước đúng tỉ lệ, vừa với ô `maxWidth` × `maxHeight`. */
-export function Preview({ project, maxWidth, maxHeight }: { project: Project; maxWidth: number; maxHeight: number }) {
+export function Preview({
+  project,
+  maxWidth,
+  maxHeight,
+  selected,
+  onSelect,
+  apply,
+}: {
+  project: Project;
+  maxWidth: number;
+  maxHeight: number;
+  selected: Selection;
+  onSelect: (s: Selection) => void;
+  apply: Apply;
+}) {
   const { c } = useTheme();
   const r = ASPECT_RATIO[project.canvas.aspect];
   let w = maxWidth;
@@ -171,6 +165,15 @@ export function Preview({ project, maxWidth, maxHeight }: { project: Project; ma
         ) : (
           <FallbackFrame project={project} width={w} height={h} />
         )}
+        <OverlayLayer
+          overlays={project.overlays}
+          width={w}
+          height={h}
+          selected={selected}
+          drawContent={!engineAvailable}
+          onSelect={onSelect}
+          apply={apply}
+        />
       </View>
       {!engineAvailable ? (
         <T v="micro" muted center style={{ marginTop: 4, color: c.inkMuted }}>
