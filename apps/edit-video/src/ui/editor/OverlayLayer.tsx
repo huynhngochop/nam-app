@@ -29,6 +29,7 @@ const OverlayBox = memo(function OverlayBox({
   h,
   selected,
   drawContent,
+  aspect,
   onSelect,
   apply,
 }: {
@@ -37,6 +38,8 @@ const OverlayBox = memo(function OverlayBox({
   h: number;
   selected: boolean;
   drawContent: boolean;
+  /** Tỉ lệ rộng/cao của file lớp video (đợt 3); không biết thì 16:9. */
+  aspect?: number;
   onSelect: (s: Selection) => void;
   apply: Apply;
 }) {
@@ -125,9 +128,27 @@ const OverlayBox = memo(function OverlayBox({
       <View style={{ width: sw, height: sw }} />
     );
   } else if (o.type === 'video') {
-    // Lớp video chồng (đợt 3): engine vẽ hình, ở đây chỉ là vùng chạm theo tỉ lệ 16:9 tạm.
+    // Lớp video chồng (đợt 3): bộ máy vẽ hình, ở đây là vùng chạm đúng tỉ lệ file gốc. Chưa có bộ máy thì vẽ ảnh
+    // (lớp ảnh) hoặc một khung mờ (lớp video) để thử bố cục.
     const vw = (o.width ?? 0.5) * w;
-    content = <View style={{ width: vw, height: (vw * 9) / 16 }} />;
+    const vh = vw / (aspect && aspect > 0 ? aspect : 16 / 9);
+    const r = (o.radius ?? 0) * vw;
+    content = !drawContent ? (
+      <View style={{ width: vw, height: vh }} />
+    ) : o.kind === 'image' ? (
+      <Image source={{ uri: o.uri }} style={{ width: vw, height: vh, borderRadius: r }} resizeMode="cover" />
+    ) : (
+      <View
+        style={{
+          width: vw,
+          height: vh,
+          borderRadius: r,
+          backgroundColor: 'rgba(255,255,255,0.18)',
+          borderWidth: 1,
+          borderColor: 'rgba(255,255,255,0.5)',
+        }}
+      />
+    );
   } else {
     const s = o.style ?? {};
     const fontSize = Math.max(6, (s.size ?? 0.06) * h);
@@ -174,7 +195,7 @@ const OverlayBox = memo(function OverlayBox({
       <View
         {...pan.panHandlers}
         accessibilityRole="button"
-        accessibilityLabel={o.type === 'text' ? o.text : 'Nhãn dán'}
+        accessibilityLabel={o.type === 'text' ? o.text : o.type === 'video' ? 'Lớp video' : 'Nhãn dán'}
         accessibilityState={{ selected }}
         style={{
           padding: 4,
@@ -198,6 +219,7 @@ export function OverlayLayer({
   height,
   selected,
   drawContent,
+  aspects,
   onSelect,
   apply,
 }: {
@@ -206,6 +228,8 @@ export function OverlayLayer({
   height: number;
   selected: Selection;
   drawContent: boolean;
+  /** Tỉ lệ file của lớp video theo URI (`meta.aspects`). */
+  aspects?: Record<string, number>;
   onSelect: (s: Selection) => void;
   apply: Apply;
 }) {
@@ -236,6 +260,7 @@ export function OverlayLayer({
           h={height}
           selected={selected?.id === o.id}
           drawContent={drawContent}
+          aspect={o.type === 'video' ? aspects?.[o.uri] : undefined}
           onSelect={onSelect}
           apply={apply}
         />
