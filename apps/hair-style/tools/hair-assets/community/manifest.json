@@ -1,0 +1,3391 @@
+{
+  "source_index": "https://www.makehumancommunity.org/sites/default/files/assets.json",
+  "fetched": "2026-12-18",
+  "rule": "Keep only CC0 or CC BY. When page and file disagree, use the stricter. Drop any asset whose .obj/.mhclo/.mhmat says AGPL, NC or ND.",
+  "counts": {
+    "kept": 47,
+    "male": 9,
+    "female": 34,
+    "unisex": 4,
+    "new_not_in_app": 23,
+    "excluded": 61,
+    "raw_bytes": 515023931
+  },
+  "assets": [
+    {
+      "nid": 1337,
+      "title": "Reverse French Braid Bun 01 variation",
+      "uploader": "Elvaerwyn",
+      "license_on_page": "CC0",
+      "license_in_files": ["CC-BY"],
+      "license": "CC-BY",
+      "credit": "Elvaerwyn",
+      "sex": "female",
+      "stylized": false,
+      "already_in_app": "f43",
+      "bytes": 4558283,
+      "files": [
+        {
+          "kind": "obj",
+          "name": "rev_fr_braidbun1.obj",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/736725760/rev_fr_braidbun1.obj",
+          "bytes": 392939,
+          "sha256": "d5ef1b59f48da38c33d93f40a8f78b830017e40062d3f8ac7b6791aa5240bb02"
+        },
+        {
+          "kind": "thumb",
+          "name": "rev_fr_braidbun1.thumb",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/1285836747/rev_fr_braidbun1.thumb",
+          "bytes": 12373,
+          "sha256": "2902ec35b28e2e51a7bfb92c6c5e91576fa428c120fa93202f93646a8e0feb86"
+        },
+        {
+          "kind": "render",
+          "name": "rev_fr_braidbun_opill.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/945299372/rev_fr_braidbun_opill.png",
+          "bytes": 389208,
+          "sha256": "cb8f9f18f37340fd46765c98608a9b379964a2e7ed5d430c3a740a5acd066991"
+        },
+        {
+          "kind": "mhmat",
+          "name": "rev_fr_braidbun1.mhmat",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/114965929/rev_fr_braidbun1.mhmat",
+          "bytes": 762,
+          "sha256": "3391786ef5f2e33dd2e2a24e7fae26b31dde1343d1c3b7285ca36885446efff5"
+        },
+        {
+          "kind": "mhclo",
+          "name": "rev_fr_braidbun1.mhclo",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/1609025890/rev_fr_braidbun1.mhclo",
+          "bytes": 388054,
+          "sha256": "01046e726dafbae2d9e73a07546e755985afe1c8d771a80da8ba57172f96120c"
+        },
+        {
+          "kind": "diffuse",
+          "name": "braid01_diffuse_grapewash.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/576984008/braid01_diffuse_grapewash.png",
+          "bytes": 3374947,
+          "sha256": "cb2f5476fb6e68dc2dfbf18ef6efb8aabf4fe981d0bde76700e690262e1fe946"
+        }
+      ]
+    },
+    {
+      "nid": 1404,
+      "title": "low poly anime hair (proof of concept)",
+      "uploader": "jujube",
+      "license_on_page": "CC0",
+      "license_in_files": ["CC0-1.0"],
+      "license": "CC0-1.0",
+      "credit": "jujube",
+      "sex": "unisex",
+      "stylized": true,
+      "already_in_app": null,
+      "bytes": 1985542,
+      "files": [
+        {
+          "kind": "mhclo",
+          "name": "anime_hair.mhclo",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/370/1525245246/anime_hair.mhclo",
+          "bytes": 628831,
+          "sha256": "29f1574cd1e58ded560588ab5f8d68eded12d37cf0c5b66db6c456468d492919"
+        },
+        {
+          "kind": "mhmat",
+          "name": "anime_hair.mhmat",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/370/1446980824/anime_hair.mhmat",
+          "bytes": 482,
+          "sha256": "920de6831f4b848e40c02b0518c7d745735f1eea5704baee1d3b11aa8847a56c"
+        },
+        {
+          "kind": "obj",
+          "name": "anime_hair.obj",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/370/2027292610/anime_hair.obj",
+          "bytes": 590559,
+          "sha256": "8e2dfaf3270f3139f7f951b4682c54090cb03a6789197bb282bb3053ffd35750"
+        },
+        {
+          "kind": "diffuse",
+          "name": "hair.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/370/388492776/hair.png",
+          "bytes": 233159,
+          "sha256": "e966d42cf5c2f8297504039667bab856b37e71170e386a0ff4b0f9d5be6b3817"
+        },
+        {
+          "kind": "render",
+          "name": "animehair.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/370/488281446/animehair.png",
+          "bytes": 532511,
+          "sha256": "9d606f10f72f0a64884d5b5704adb566bf611ffceda87293adc9ec54024024c3"
+        }
+      ]
+    },
+    {
+      "nid": 1466,
+      "title": "O4saken curly01",
+      "uploader": "punkduck",
+      "license_on_page": "CC-BY",
+      "license_in_files": ["CC-BY-4.0"],
+      "license": "CC-BY-4.0",
+      "credit": "04saken",
+      "sex": "female",
+      "stylized": false,
+      "already_in_app": null,
+      "bytes": 24051574,
+      "files": [
+        {
+          "kind": "obj",
+          "name": "o4saken_curly01.obj",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/1665/1071711525/o4saken_curly01.obj",
+          "bytes": 8051113,
+          "sha256": "2b9cd5e697f9059572c1e8fd891c28e6e7beadb7a2000cbfa39a6f935c7ecc6a"
+        },
+        {
+          "kind": "thumb",
+          "name": "o4saken_curly01.thumb",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/1665/1429134202/o4saken_curly01.thumb",
+          "bytes": 24380,
+          "sha256": "bf6ee31a3bf9008bf1f29379f5036e5b7b3275c00523a695a35b03c325659c6a"
+        },
+        {
+          "kind": "render",
+          "name": "04saken_curly01_demo.jpg",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/1665/1456416497/04saken_curly01_demo.jpg",
+          "bytes": 91324,
+          "sha256": "dd1a4da9f1e6ee52fd83a1c818761f209797d4f99e12cdfb6bcfb67cedc3bd6a"
+        },
+        {
+          "kind": "mhmat",
+          "name": "o4saken_curly01.mhmat",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/1665/408951522/o4saken_curly01.mhmat",
+          "bytes": 922,
+          "sha256": "ee6a15c299cfbe022aa9f4c770bb1a4dc209b5cf90ad5a624fd084a2c7c56099"
+        },
+        {
+          "kind": "normals",
+          "name": "o4saken_curly01_nrm.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/1665/1932284274/o4saken_curly01_nrm.png",
+          "bytes": 3467551,
+          "sha256": "e529aa236fdb858e78d86476be956565d5c0bad8ac461946bf2a15be70f91d12"
+        },
+        {
+          "kind": "mhclo",
+          "name": "o4saken_curly01.mhclo",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/1665/1673379328/o4saken_curly01.mhclo",
+          "bytes": 8277051,
+          "sha256": "ae2a9495743db0c4321ffc0e58d5dcad704785086ec22e0f3c4913c5fbd9a66d"
+        },
+        {
+          "kind": "diffuse",
+          "name": "o4saken_curly01.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/1665/700010620/o4saken_curly01.png",
+          "bytes": 4139233,
+          "sha256": "436f34ddbd3d27275ecbfb7ea3e3159dc16ff8039313c003fdea30bcbdcefb10"
+        }
+      ],
+      "credit_note": "Original model by o4saken, adapted by punkduck"
+    },
+    {
+      "nid": 1471,
+      "title": "O4saken long01",
+      "uploader": "punkduck",
+      "license_on_page": "CC0",
+      "license_in_files": ["CC-BY-4.0"],
+      "license": "CC-BY-4.0",
+      "credit": "04saken",
+      "sex": "female",
+      "stylized": false,
+      "already_in_app": null,
+      "bytes": 9644892,
+      "files": [
+        {
+          "kind": "obj",
+          "name": "o4saken_long01.obj",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/1665/1003287696/o4saken_long01.obj",
+          "bytes": 907650,
+          "sha256": "3b58e92dae179dd6d0d9b0be07d5996827d8a8dd4158579d6bcc2e48ebd60c17"
+        },
+        {
+          "kind": "thumb",
+          "name": "o4saken_long01.thumb",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/1665/1023849127/o4saken_long01.thumb",
+          "bytes": 26058,
+          "sha256": "5ca3afc0de7da5ff01115728896d871ecc3febf1d2d3c7763ff9436efe401baf"
+        },
+        {
+          "kind": "render",
+          "name": "04saken_long01_demo.jpg",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/1665/1415221694/04saken_long01_demo.jpg",
+          "bytes": 87375,
+          "sha256": "a637839e3bd11abc866895b2819e60abf299b85d6dc28cbbe08655c29acc780c"
+        },
+        {
+          "kind": "mhmat",
+          "name": "o4saken_long01.mhmat",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/1665/81379902/o4saken_long01.mhmat",
+          "bytes": 884,
+          "sha256": "f954943466c9c1ff92348ee9241594ec6e1380abe557bf4316059c83f427e05c"
+        },
+        {
+          "kind": "normals",
+          "name": "o4saken_long01_nrm.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/1665/1034246407/o4saken_long01_nrm.png",
+          "bytes": 3467551,
+          "sha256": "e529aa236fdb858e78d86476be956565d5c0bad8ac461946bf2a15be70f91d12"
+        },
+        {
+          "kind": "mhclo",
+          "name": "o4saken_long01.mhclo",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/1665/315283545/o4saken_long01.mhclo",
+          "bytes": 1016141,
+          "sha256": "581d190f38086aba1c47cd4e589fee469a3cc0157f98fc74ce7bcb76a1caa646"
+        },
+        {
+          "kind": "diffuse",
+          "name": "o4saken_long01.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/1665/230912439/o4saken_long01.png",
+          "bytes": 4139233,
+          "sha256": "436f34ddbd3d27275ecbfb7ea3e3159dc16ff8039313c003fdea30bcbdcefb10"
+        }
+      ],
+      "credit_note": "Original model by o4saken, adapted by punkduck"
+    },
+    {
+      "nid": 1472,
+      "title": "Elvs Toon Stylized Ponytail1",
+      "uploader": "Elvaerwyn",
+      "license_on_page": "CC-BY",
+      "license_in_files": ["CC-BY"],
+      "license": "CC-BY",
+      "credit": "Elvaerwyn",
+      "sex": "female",
+      "stylized": true,
+      "already_in_app": null,
+      "bytes": 28404558,
+      "files": [
+        {
+          "kind": "obj",
+          "name": "elv_toon_ponytail1.obj",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/1123897834/elv_toon_ponytail1.obj",
+          "bytes": 15865971,
+          "sha256": "bdc7d17bd79414688493e2a82d29f9f862126540eb508971de1fa73438044d04"
+        },
+        {
+          "kind": "thumb",
+          "name": "elv_toon_ponytail1.thumb",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/676774866/elv_toon_ponytail1.thumb",
+          "bytes": 17222,
+          "sha256": "631797207192ad27c091ecd93f3e2d7f67ad8d308f50cef9a9574b13c0dd90f3"
+        },
+        {
+          "kind": "render",
+          "name": "toontail_opill.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/1948286551/toontail_opill.png",
+          "bytes": 473214,
+          "sha256": "4a8341b5ba63f4c20a9835420851c98093ab2146cbf1edab66e2d8fada51d8fd"
+        },
+        {
+          "kind": "mhmat",
+          "name": "elv_toon_ponytail1.mhmat",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/407526729/elv_toon_ponytail1.mhmat",
+          "bytes": 952,
+          "sha256": "88e9fa621267279e20f3e2af3dc117d3c4711c3b7e2fa16543ed8881226560b3"
+        },
+        {
+          "kind": "mhclo",
+          "name": "elv_toon_ponytail1.mhclo",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/1769526709/elv_toon_ponytail1.mhclo",
+          "bytes": 11051783,
+          "sha256": "0462500ae4a31230087cda4c4800313341d7dd57baf9dd41c2a97e6fadabe7a0"
+        },
+        {
+          "kind": "diffuse",
+          "name": "hair2.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/777833629/hair2.png",
+          "bytes": 995416,
+          "sha256": "5ef3c11ff6bdb7c54f4a1f8e5e1cf8a71efce3e8257dfec5e6388f6e32901994"
+        }
+      ]
+    },
+    {
+      "nid": 1474,
+      "title": "O4saken chinesebob01",
+      "uploader": "punkduck",
+      "license_on_page": "CC-BY",
+      "license_in_files": ["CC-BY-4.0"],
+      "license": "CC-BY-4.0",
+      "credit": "O4saken",
+      "sex": "female",
+      "stylized": false,
+      "already_in_app": "f58",
+      "bytes": 9293022,
+      "files": [
+        {
+          "kind": "obj",
+          "name": "o4saken_chinesebob01.obj",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/1665/443644762/o4saken_chinesebob01.obj",
+          "bytes": 729773,
+          "sha256": "1f7b2c5e020127b4217021e763080a0aeb4f6110a31e74c6ef6700f4ae1fccb3"
+        },
+        {
+          "kind": "thumb",
+          "name": "o4saken_chinesebob01.thumb",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/1665/2034442547/o4saken_chinesebob01.thumb",
+          "bytes": 20870,
+          "sha256": "b14893465125174daa0cab23c26dcd5bc38d3f0447a0b9edc69e56865143a950"
+        },
+        {
+          "kind": "render",
+          "name": "o4saken_chinesebob01_demo.jpg",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/1665/47661264/o4saken_chinesebob01_demo.jpg",
+          "bytes": 85700,
+          "sha256": "9a3781cff5bbb7c21c7b3d0baa425a9a74321631dc019247e0904269f723c40e"
+        },
+        {
+          "kind": "mhmat",
+          "name": "o4saken_chinesebob01.mhmat",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/1665/1984433043/o4saken_chinesebob01.mhmat",
+          "bytes": 996,
+          "sha256": "7109200144233ccda48af9c5028c65eadfe5c126ae6f58c6feb967075e962b4f"
+        },
+        {
+          "kind": "normals",
+          "name": "o4saken_chinesebob01_nrm.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/1665/2018558414/o4saken_chinesebob01_nrm.png",
+          "bytes": 3467551,
+          "sha256": "e529aa236fdb858e78d86476be956565d5c0bad8ac461946bf2a15be70f91d12"
+        },
+        {
+          "kind": "mhclo",
+          "name": "o4saken_chinesebob01.mhclo",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/1665/1183559560/o4saken_chinesebob01.mhclo",
+          "bytes": 848899,
+          "sha256": "f8870e2f615e13155eebae2d820cf168ed331a2213eaa9b2a0ab35f810fdebe9"
+        },
+        {
+          "kind": "diffuse",
+          "name": "o4saken_chinesebob01.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/1665/453525743/o4saken_chinesebob01.png",
+          "bytes": 4139233,
+          "sha256": "436f34ddbd3d27275ecbfb7ea3e3159dc16ff8039313c003fdea30bcbdcefb10"
+        }
+      ],
+      "credit_note": "Original model by o4saken, adapted by punkduck"
+    },
+    {
+      "nid": 1479,
+      "title": "Elvs F Short Side-do1",
+      "uploader": "Elvaerwyn",
+      "license_on_page": "CC-BY",
+      "license_in_files": ["CC-BY"],
+      "license": "CC-BY",
+      "credit": "Elvaerwyn",
+      "sex": "female",
+      "stylized": false,
+      "already_in_app": null,
+      "bytes": 9256377,
+      "files": [
+        {
+          "kind": "obj",
+          "name": "elvs_thejournalist1.obj",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/655037641/elvs_thejournalist1.obj",
+          "bytes": 4761244,
+          "sha256": "64e8a0ab1002b211ff637b92d1ce2386f31b65b818071e09c6b2a9dc91004de9"
+        },
+        {
+          "kind": "thumb",
+          "name": "elvs_thejournalist1.thumb",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/1376819544/elvs_thejournalist1.thumb",
+          "bytes": 13926,
+          "sha256": "4e1e277252b9fa673455bb9baf3894a1868be41682fecbd28465621fa55d999f"
+        },
+        {
+          "kind": "render",
+          "name": "journalisthair_opill.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/1672993078/journalisthair_opill.png",
+          "bytes": 248380,
+          "sha256": "6e406ab864c0d89d011b563b27393d5251934cbe31c88615dc6fe6732c29147f"
+        },
+        {
+          "kind": "mhmat",
+          "name": "elvs_thejournalist1.mhmat",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/1163640394/elvs_thejournalist1.mhmat",
+          "bytes": 912,
+          "sha256": "9260793cbdc22828d094ff9f803e052e9eeeb8ff1c0d954610698185b9344150"
+        },
+        {
+          "kind": "mhclo",
+          "name": "elvs_thejournalist1.mhclo",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/1354803025/elvs_thejournalist1.mhclo",
+          "bytes": 3442160,
+          "sha256": "ce75c5b326cc945d386901e3a221b69eb83f4597bb731728dd37f10d939e6638"
+        },
+        {
+          "kind": "diffuse",
+          "name": "darkmaggiehair.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/590070990/darkmaggiehair.png",
+          "bytes": 789755,
+          "sha256": "230bebbe9c1ce436ebd210cee4c41c470db9d1c58e4d22aabd7c22dc9dd11d72"
+        }
+      ]
+    },
+    {
+      "nid": 1551,
+      "title": "Elvs Wavy Bob1",
+      "uploader": "Elvaerwyn",
+      "license_on_page": "CC-BY",
+      "license_in_files": ["CC-BY"],
+      "license": "CC-BY",
+      "credit": "Elvaerwyn",
+      "sex": "female",
+      "stylized": false,
+      "already_in_app": "f57",
+      "bytes": 1499666,
+      "files": [
+        {
+          "kind": "obj",
+          "name": "elvscurly_bob1.obj",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/515806439/elvscurly_bob1.obj",
+          "bytes": 299883,
+          "sha256": "da63ddf869486422479d060d8261656b4bba71d9fbe88cc935fb63be94bd54eb"
+        },
+        {
+          "kind": "thumb",
+          "name": "elvscurly_bob1.thumb",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/1337109782/elvscurly_bob1.thumb",
+          "bytes": 11570,
+          "sha256": "077f1f4e5bcc46ab7818ff35d1fa9d2c707bc7fbee92b1f31235c51ea1b83899"
+        },
+        {
+          "kind": "render",
+          "name": "wavebob_opill.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/2049847885/wavebob_opill.png",
+          "bytes": 262755,
+          "sha256": "dd0f4b9e0d01534acb517aa474b62f26c28cd4c9908fc641319fefaf18bf3cdf"
+        },
+        {
+          "kind": "mhmat",
+          "name": "elvscurly_bob1.mhmat",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/724535337/elvscurly_bob1.mhmat",
+          "bytes": 907,
+          "sha256": "bb3721d1a545aa860027ebe2f4e1fd0389f5f3d29681e744145c6e9e2c4b73a1"
+        },
+        {
+          "kind": "mhclo",
+          "name": "elvscurly_bob1.mhclo",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/1963173130/elvscurly_bob1.mhclo",
+          "bytes": 243788,
+          "sha256": "b2cd5779ddbfcb6a88db7cdaecdd8792d1e46c05f5b42fd099759b7384797d57"
+        },
+        {
+          "kind": "diffuse",
+          "name": "black.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/64381364/black.png",
+          "bytes": 680763,
+          "sha256": "118093a25244a25fa656680fd16712fc1939b1b4fd83178f8c0ed3005947128a"
+        }
+      ]
+    },
+    {
+      "nid": 1639,
+      "title": "Elvs Maxwell Hair",
+      "uploader": "Elvaerwyn",
+      "license_on_page": "CC-BY",
+      "license_in_files": ["CC-BY"],
+      "license": "CC-BY",
+      "credit": "Elvaerwyn",
+      "sex": "male",
+      "stylized": false,
+      "already_in_app": "m34",
+      "bytes": 1025841,
+      "files": [
+        {
+          "kind": "obj",
+          "name": "maxwell_hair_mh.obj",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/1800781947/maxwell_hair_mh.obj",
+          "bytes": 75902,
+          "sha256": "c62a26b1cf6001dd0d682acb379f1adcad988f13a938c5ec27da7a42b8a3c188"
+        },
+        {
+          "kind": "thumb",
+          "name": "maxwell_hair_mh.thumb",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/1194764791/maxwell_hair_mh.thumb",
+          "bytes": 11932,
+          "sha256": "74f44c028c1fad62e3101d965467ed7b6f429ca409cdf5b9be48b874589ef751"
+        },
+        {
+          "kind": "render",
+          "name": "maxh_opill.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/1832310824/maxh_opill.png",
+          "bytes": 239623,
+          "sha256": "e48a9e8de27280b59124e7a2b794cae4b49fae7db3ed6183c9fa3388716d18b0"
+        },
+        {
+          "kind": "mhmat",
+          "name": "maxwell_hair_mh.mhmat",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/653622773/maxwell_hair_mh.mhmat",
+          "bytes": 820,
+          "sha256": "dfe817b16524d809002f89b358c1ee0f819870111338bb162c6c5061df147cae"
+        },
+        {
+          "kind": "mhclo",
+          "name": "maxwell_hair_mh.mhclo",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/1954181530/maxwell_hair_mh.mhclo",
+          "bytes": 53045,
+          "sha256": "fff6f231faf78d8b7fe83452063433325bd62dd3b0456d3eb53b1192446cedd9"
+        },
+        {
+          "kind": "diffuse",
+          "name": "maxhairtex6.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/1333551463/maxhairtex6.png",
+          "bytes": 644519,
+          "sha256": "07c371cc0e9717ff1b0c6dec3ed782e1c91d8a100160264a1a805b424673d764"
+        }
+      ]
+    },
+    {
+      "nid": 1659,
+      "title": "Elvs Braided Rows1",
+      "uploader": "Elvaerwyn",
+      "license_on_page": "CC-BY",
+      "license_in_files": ["CC-BY"],
+      "license": "CC-BY",
+      "credit": "Elvaerwyn",
+      "sex": "female",
+      "stylized": false,
+      "already_in_app": null,
+      "bytes": 7119864,
+      "files": [
+        {
+          "kind": "obj",
+          "name": "cornrowsofelv5.obj",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/893251425/cornrowsofelv5.obj",
+          "bytes": 1854974,
+          "sha256": "e2959b6e9b4e263dbf588c4b0308cb5f9843b4fd0be5e67719e338f3133174c0"
+        },
+        {
+          "kind": "thumb",
+          "name": "cornrowsofelv5.thumb",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/150238036/cornrowsofelv5.thumb",
+          "bytes": 496927,
+          "sha256": "d0970c80bcf6923feb546f02bc13ae4bd501770dc9048525ff310ed81e76c127"
+        },
+        {
+          "kind": "render",
+          "name": "cornrows_opill.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/1071681198/cornrows_opill.png",
+          "bytes": 334702,
+          "sha256": "60a2aea4adb4482f7195a0e3b01391def5ebbc819922ad004e6f7319f27e9c71"
+        },
+        {
+          "kind": "mhmat",
+          "name": "cornrowsofelv5.mhmat",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/870012101/cornrowsofelv5.mhmat",
+          "bytes": 913,
+          "sha256": "85a350cb866bd65b7d3f510b9c47f8ebac895f720a8d9bfbca8f8806e7b1cd96"
+        },
+        {
+          "kind": "glossy",
+          "name": "chrome.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/670459952/chrome.png",
+          "bytes": 681875,
+          "sha256": "8ebf296539550e8697b8e28ded284919169248570228af3379f2e51ec7ddc036"
+        },
+        {
+          "kind": "normals",
+          "name": "normals.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/1052697244/normals.png",
+          "bytes": 1391147,
+          "sha256": "c166083c581905a4297bb74ee2e6de621c699b488234b69209acbf962e506ac0"
+        },
+        {
+          "kind": "mhclo",
+          "name": "cornrowsofelv5.mhclo",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/98033347/cornrowsofelv5.mhclo",
+          "bytes": 1473152,
+          "sha256": "67d7125acf45a370709527efce6a61a128e6a0e66416971a33fdbfb8980d41bc"
+        },
+        {
+          "kind": "diffuse",
+          "name": "mh_cornrowstex1.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/622947539/mh_cornrowstex1.png",
+          "bytes": 886174,
+          "sha256": "f23aea7a2b04c1030319fc6fb5e39f0d9c588d23d6f604526551a4975af3fe8f"
+        }
+      ]
+    },
+    {
+      "nid": 1669,
+      "title": "Blunt Bob",
+      "uploader": "MargaretToigo",
+      "license_on_page": "CC0",
+      "license_in_files": ["CC0-1.0"],
+      "license": "CC0-1.0",
+      "credit": "MRT",
+      "sex": "female",
+      "stylized": false,
+      "already_in_app": "f37",
+      "bytes": 26923516,
+      "files": [
+        {
+          "kind": "obj",
+          "name": "bob_blunt.obj",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/1968/1397367373/bob_blunt.obj",
+          "bytes": 118207,
+          "sha256": "e77b50e03ed0957fa596cc6d388cade25629c8650f734b16b581a1b51bbf11ff"
+        },
+        {
+          "kind": "thumb",
+          "name": "bob_blunt.thumb",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/1968/616894079/bob_blunt.thumb",
+          "bytes": 20488,
+          "sha256": "cbcfc10e5f1032cdeac9616021bae1c054ab6b7b4051851a6bd376b77e0ea0c5"
+        },
+        {
+          "kind": "render",
+          "name": "bob_blunt-PIC.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/1968/1740504341/bob_blunt-PIC.png",
+          "bytes": 406389,
+          "sha256": "5b17e1412c8b198a1e683ad7df596d20636f54ff5e9b7077b5626933f532efbf"
+        },
+        {
+          "kind": "mhmat",
+          "name": "bob_blunt.mhmat",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/1968/904786954/bob_blunt.mhmat",
+          "bytes": 576,
+          "sha256": "2cb32864aaa374bb45dfb0224a023b0a5993dfaafbac051aea170c2cbe6dfea1"
+        },
+        {
+          "kind": "glossy",
+          "name": "BakedHair_spec.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/1968/1160010125/BakedHair_spec.png",
+          "bytes": 5464748,
+          "sha256": "57889d479bc327d3854c7f12689c6c53ce3ef8c445bb7da4dda0ffde9cf5f9b8"
+        },
+        {
+          "kind": "normals",
+          "name": "BakedHairNORMAL.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/1968/957383407/BakedHairNORMAL.png",
+          "bytes": 10260549,
+          "sha256": "f0b761f31129ef5f808394a4f71b04e902fbd5eadfcad0f3ae0c8d89f87a73cb"
+        },
+        {
+          "kind": "mhclo",
+          "name": "bob_blunt.mhclo",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/1968/1180144221/bob_blunt.mhclo",
+          "bytes": 102588,
+          "sha256": "252f6b2edbc9f1568b85ff7f367709f5c328110023573df35720a4c84879f4e1"
+        },
+        {
+          "kind": "diffuse",
+          "name": "StrawberryBlondHair.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/1968/729670400/StrawberryBlondHair.png",
+          "bytes": 10549971,
+          "sha256": "2612df792dc3f1aa919e6a07ab7107ba79ce108cefb81d02913ae577d2862f57"
+        }
+      ]
+    },
+    {
+      "nid": 1673,
+      "title": "Inverted Bob",
+      "uploader": "MargaretToigo",
+      "license_on_page": "CC0",
+      "license_in_files": ["CC0-1.0"],
+      "license": "CC0-1.0",
+      "credit": "MRT",
+      "sex": "female",
+      "stylized": false,
+      "already_in_app": "f41",
+      "bytes": 24236152,
+      "files": [
+        {
+          "kind": "obj",
+          "name": "bob_inverted.obj",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/1968/1866277503/bob_inverted.obj",
+          "bytes": 118025,
+          "sha256": "a6b7c685b8558b9983cb8a883ebacf0272a238931ca20482671fe5da64a31c10"
+        },
+        {
+          "kind": "thumb",
+          "name": "bob_inverted.thumb",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/1968/1622451407/bob_inverted.thumb",
+          "bytes": 18603,
+          "sha256": "802372777477ecd83a2c6688785da4f98406e37e0c82af1ec701136ec889c35d"
+        },
+        {
+          "kind": "render",
+          "name": "bob_inverted_PIC.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/1968/536579635/bob_inverted_PIC.png",
+          "bytes": 392949,
+          "sha256": "e7381376e501ef408097f5df5243c8bb902a76072f65e44482b0aa43faf6675f"
+        },
+        {
+          "kind": "mhmat",
+          "name": "bob_inverted.mhmat",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/1968/580791437/bob_inverted.mhmat",
+          "bytes": 566,
+          "sha256": "ad2abc59a0e16f2c2ac08b5210df83b6322f85a10183f95a7b68b96b53218033"
+        },
+        {
+          "kind": "glossy",
+          "name": "BakedHair_spec.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/1968/387778018/BakedHair_spec.png",
+          "bytes": 5464748,
+          "sha256": "57889d479bc327d3854c7f12689c6c53ce3ef8c445bb7da4dda0ffde9cf5f9b8"
+        },
+        {
+          "kind": "normals",
+          "name": "BakedHairNORMAL.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/1968/132041445/BakedHairNORMAL.png",
+          "bytes": 10260549,
+          "sha256": "f0b761f31129ef5f808394a4f71b04e902fbd5eadfcad0f3ae0c8d89f87a73cb"
+        },
+        {
+          "kind": "mhclo",
+          "name": "bob_inverted.mhclo",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/1968/2123140636/bob_inverted.mhclo",
+          "bytes": 102805,
+          "sha256": "af32890eb389dd536afcb8f6cd5cbf1f57fd42be6a7c1ab2bcb56e0b383473c5"
+        },
+        {
+          "kind": "diffuse",
+          "name": "GoldenBlondHair.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/1968/660451278/GoldenBlondHair.png",
+          "bytes": 7877907,
+          "sha256": "0d839379f85e757aa8d5cd92281efe830beba1e34f1ffd93954eac704d729378"
+        }
+      ]
+    },
+    {
+      "nid": 1677,
+      "title": "Curled Under Bob",
+      "uploader": "MargaretToigo",
+      "license_on_page": "CC0",
+      "license_in_files": ["CC0-1.0"],
+      "license": "CC0-1.0",
+      "credit": "MRT",
+      "sex": "female",
+      "stylized": false,
+      "already_in_app": "f39",
+      "bytes": 27022093,
+      "files": [
+        {
+          "kind": "obj",
+          "name": "bob_curled_under.obj",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/1968/901163081/bob_curled_under.obj",
+          "bytes": 111278,
+          "sha256": "0d57c1689f5972a405c3e251151fba9ab0ffbff7e19c2da8056c16d0929b7841"
+        },
+        {
+          "kind": "thumb",
+          "name": "bob_curled_under.thumb",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/1968/527130225/bob_curled_under.thumb",
+          "bytes": 19181,
+          "sha256": "a6b407a28cafdea91b0ebd4ccaef51aa4897bbba2cfb5c92e3a628490b0ebadf"
+        },
+        {
+          "kind": "render",
+          "name": "bob_curled_under_PIC.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/1968/314444487/bob_curled_under_PIC.png",
+          "bytes": 443244,
+          "sha256": "d933e0eb335ab24939c131a01ffdcff1cc8182ecd893257c05dcb66081805ab6"
+        },
+        {
+          "kind": "mhmat",
+          "name": "bob_curled_under.mhmat",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/1968/92246687/bob_curled_under.mhmat",
+          "bytes": 558,
+          "sha256": "4bce159101adc6b182366eae66eeadd2138150a12ddac5ed95feb0def995d490"
+        },
+        {
+          "kind": "glossy",
+          "name": "BakedHair_spec.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/1968/343442250/BakedHair_spec.png",
+          "bytes": 5464748,
+          "sha256": "57889d479bc327d3854c7f12689c6c53ce3ef8c445bb7da4dda0ffde9cf5f9b8"
+        },
+        {
+          "kind": "normals",
+          "name": "BakedHairNORMAL.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/1968/1669269519/BakedHairNORMAL.png",
+          "bytes": 10260549,
+          "sha256": "f0b761f31129ef5f808394a4f71b04e902fbd5eadfcad0f3ae0c8d89f87a73cb"
+        },
+        {
+          "kind": "mhclo",
+          "name": "bob_curled_under.mhclo",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/1968/1283976386/bob_curled_under.mhclo",
+          "bytes": 102450,
+          "sha256": "725bf6f11fbea1ec2f461a52ed73774df195180c3e113716fbbc00639d81e78a"
+        },
+        {
+          "kind": "diffuse",
+          "name": "GingerHair.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/1968/170133213/GingerHair.png",
+          "bytes": 10620085,
+          "sha256": "d87528154919da855eb5cf05d9a9a036fc5f8510c2a0d7baea155d7890ebfdc8"
+        }
+      ]
+    },
+    {
+      "nid": 1681,
+      "title": "Blunt Bob with Bangs",
+      "uploader": "MargaretToigo",
+      "license_on_page": "CC0",
+      "license_in_files": ["CC0-1.0"],
+      "license": "CC0-1.0",
+      "credit": "MRT",
+      "sex": "female",
+      "stylized": false,
+      "already_in_app": "f38",
+      "bytes": 24890759,
+      "files": [
+        {
+          "kind": "obj",
+          "name": "bob_blunt_bangs.obj",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/1968/1175987524/bob_blunt_bangs.obj",
+          "bytes": 211773,
+          "sha256": "88429d8919a9bf30bdf3ace3a0f18751561e02ef67c8fc839c57a610fa49dfe4"
+        },
+        {
+          "kind": "thumb",
+          "name": "bob_blunt_bangs.thumb",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/1968/1287172721/bob_blunt_bangs.thumb",
+          "bytes": 18245,
+          "sha256": "68cf4da39b42246977517809fa1127125c2a9a56773700d4793138b953bc5afc"
+        },
+        {
+          "kind": "render",
+          "name": "bob_blunt_bangs_PIC.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/1968/1531305296/bob_blunt_bangs_PIC.png",
+          "bytes": 410679,
+          "sha256": "b1bbffc533f0a60535ec9ef94f0675e3bc3a4337fe3e5799e491a0e9d4bce294"
+        },
+        {
+          "kind": "mhmat",
+          "name": "bob_blunt_bangs.mhmat",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/1968/553935574/bob_blunt_bangs.mhmat",
+          "bytes": 558,
+          "sha256": "1e284e295c9b87684fdf434696c6a12b29d24d858fcc411947cb6a32baa8b3bf"
+        },
+        {
+          "kind": "glossy",
+          "name": "BakedHair_spec.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/1968/1923096934/BakedHair_spec.png",
+          "bytes": 5464748,
+          "sha256": "57889d479bc327d3854c7f12689c6c53ce3ef8c445bb7da4dda0ffde9cf5f9b8"
+        },
+        {
+          "kind": "normals",
+          "name": "BakedHairNORMAL.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/1968/1174259967/BakedHairNORMAL.png",
+          "bytes": 10260549,
+          "sha256": "f0b761f31129ef5f808394a4f71b04e902fbd5eadfcad0f3ae0c8d89f87a73cb"
+        },
+        {
+          "kind": "mhclo",
+          "name": "bob_blunt_bangs.mhclo",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/1968/1859645921/bob_blunt_bangs.mhclo",
+          "bytes": 179911,
+          "sha256": "a10c85fea05740d19fbdb378169052ed0a857281753b5d286080c7a8720fee50"
+        },
+        {
+          "kind": "diffuse",
+          "name": "AuburnHair.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/1968/1251626250/AuburnHair.png",
+          "bytes": 8344296,
+          "sha256": "87515d144d5e6f7722bac12fcf424bce6f7ffa1045425bf8fe959ad55efe9af6"
+        }
+      ]
+    },
+    {
+      "nid": 1685,
+      "title": "Inverted Bob with Bangs",
+      "uploader": "MargaretToigo",
+      "license_on_page": "CC0",
+      "license_in_files": ["CC0-1.0"],
+      "license": "CC0-1.0",
+      "credit": "MRT",
+      "sex": "female",
+      "stylized": false,
+      "already_in_app": "f42",
+      "bytes": 19211221,
+      "files": [
+        {
+          "kind": "obj",
+          "name": "bob_inverted_bangs.obj",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/1968/811580000/bob_inverted_bangs.obj",
+          "bytes": 209719,
+          "sha256": "ed11cc0e72c5bd99525e8c90c83d09381e19315d1564eb4a1e58ab85fdef6613"
+        },
+        {
+          "kind": "thumb",
+          "name": "bob_inverted_bangs.thumb",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/1968/1777265809/bob_inverted_bangs.thumb",
+          "bytes": 15569,
+          "sha256": "574477785902452b2b36e3566d0c67e0846f46b72a5a8edf6972f37e9149ac51"
+        },
+        {
+          "kind": "render",
+          "name": "bob_inverted_bangs_PIC.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/1968/1931174336/bob_inverted_bangs_PIC.png",
+          "bytes": 344215,
+          "sha256": "60ac502e17e898a5704ab3530cf657abe5440e9f205d3b0d426483717a9c7c26"
+        },
+        {
+          "kind": "mhmat",
+          "name": "bob_inverted_bangs.mhmat",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/1968/1046456936/bob_inverted_bangs.mhmat",
+          "bytes": 556,
+          "sha256": "94a95b07070d29dd66a1d6991e3b60c36923844d92ef45c70afd8ebf9483acc7"
+        },
+        {
+          "kind": "glossy",
+          "name": "BakedHair_spec.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/1968/1397600548/BakedHair_spec.png",
+          "bytes": 5464748,
+          "sha256": "57889d479bc327d3854c7f12689c6c53ce3ef8c445bb7da4dda0ffde9cf5f9b8"
+        },
+        {
+          "kind": "normals",
+          "name": "BakedHairNORMAL.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/1968/1335994640/BakedHairNORMAL.png",
+          "bytes": 10260549,
+          "sha256": "f0b761f31129ef5f808394a4f71b04e902fbd5eadfcad0f3ae0c8d89f87a73cb"
+        },
+        {
+          "kind": "mhclo",
+          "name": "bob_inverted_bangs.mhclo",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/1968/523054182/bob_inverted_bangs.mhclo",
+          "bytes": 180524,
+          "sha256": "0621b98b006dd135801caff2c5abdc2fd1f7603ed4319ba75b4d6ffe164b6e83"
+        },
+        {
+          "kind": "diffuse",
+          "name": "BlackHair.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/1968/347405967/BlackHair.png",
+          "bytes": 2735341,
+          "sha256": "a284c2d6224bb69350c83c384121899bd0bd5b6ce7f87beca8c75c1cc91b2292"
+        }
+      ]
+    },
+    {
+      "nid": 1689,
+      "title": "Curled Under Bob with Bangs",
+      "uploader": "MargaretToigo",
+      "license_on_page": "CC0",
+      "license_in_files": ["CC0-1.0"],
+      "license": "CC0-1.0",
+      "credit": "MRT",
+      "sex": "female",
+      "stylized": false,
+      "already_in_app": "f40",
+      "bytes": 30252373,
+      "files": [
+        {
+          "kind": "obj",
+          "name": "bob_curled_under_bangs.obj",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/1968/142344857/bob_curled_under_bangs.obj",
+          "bytes": 206188,
+          "sha256": "5a94e7d3d979410ccb5df2bda9d9ccdee2dad396033ed478a41091a781994533"
+        },
+        {
+          "kind": "thumb",
+          "name": "bob_curled_under_bangs.thumb",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/1968/1519802607/bob_curled_under_bangs.thumb",
+          "bytes": 19003,
+          "sha256": "4900bb5d562a2fae10b83bdf4c20f51b86c987f686189c2717b1806e7d81db9d"
+        },
+        {
+          "kind": "render",
+          "name": "bob_curled_under_bangs_PIC.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/1968/551956199/bob_curled_under_bangs_PIC.png",
+          "bytes": 461937,
+          "sha256": "9464407fc14088012c457a9d146ec24a684d30e0a0f167460600227101923641"
+        },
+        {
+          "kind": "mhmat",
+          "name": "bob_curled_under_bangs.mhmat",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/1968/115104732/bob_curled_under_bangs.mhmat",
+          "bytes": 556,
+          "sha256": "d3a89ff38712dc767071b2094de5bc7781adbd0e5aa54d0d31e445c889560f86"
+        },
+        {
+          "kind": "glossy",
+          "name": "BakedHair_spec.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/1968/2059319979/BakedHair_spec.png",
+          "bytes": 5464748,
+          "sha256": "57889d479bc327d3854c7f12689c6c53ce3ef8c445bb7da4dda0ffde9cf5f9b8"
+        },
+        {
+          "kind": "normals",
+          "name": "BakedHairNORMAL.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/1968/1856151140/BakedHairNORMAL.png",
+          "bytes": 10260549,
+          "sha256": "f0b761f31129ef5f808394a4f71b04e902fbd5eadfcad0f3ae0c8d89f87a73cb"
+        },
+        {
+          "kind": "mhclo",
+          "name": "bob_curled_under_bangs.mhclo",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/1968/579310875/bob_curled_under_bangs.mhclo",
+          "bytes": 179915,
+          "sha256": "ec629512656e225686074514d806ba307fe331028960b42e093a25d77b83e523"
+        },
+        {
+          "kind": "diffuse",
+          "name": "BlondHair.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/1968/966664646/BlondHair.png",
+          "bytes": 13659477,
+          "sha256": "bf5b6f5a8671c14cc2da31bb2b8b77bc5983b0b53329f99fe859ffd9972a3449"
+        }
+      ]
+    },
+    {
+      "nid": 1811,
+      "title": "Elvs Island Princess Hair1",
+      "uploader": "Elvaerwyn",
+      "license_on_page": "CC-BY",
+      "license_in_files": ["CC-BY"],
+      "license": "CC-BY",
+      "credit": "Elvaerwyn",
+      "sex": "female",
+      "stylized": false,
+      "already_in_app": null,
+      "bytes": 3851513,
+      "files": [
+        {
+          "kind": "obj",
+          "name": "elvs_island_princess1.obj",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/1479065851/elvs_island_princess1.obj",
+          "bytes": 440768,
+          "sha256": "bf6e824c1186905327b115947183f1506a35b2e72d2c10f12125a9deffb142e8"
+        },
+        {
+          "kind": "thumb",
+          "name": "elvs_island_princess1.thumb",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/1886835372/elvs_island_princess1.thumb",
+          "bytes": 12821,
+          "sha256": "6bfcd9c73c270784c2400d27f501ece486e734ceb57d945070f11e8b541f2a5e"
+        },
+        {
+          "kind": "render",
+          "name": "opill.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/743535099/opill.png",
+          "bytes": 591591,
+          "sha256": "b904a1c687d4f837cb4e6d73892603dd17aaab4dcc09dd77a70edb96c20f67e2"
+        },
+        {
+          "kind": "mhmat",
+          "name": "elvs_island_princess1.mhmat",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/177079062/elvs_island_princess1.mhmat",
+          "bytes": 913,
+          "sha256": "d2c3a2a8268e979d181a1e65e10a3f5e64c678a9c8a58b6b757814ae2ec512dc"
+        },
+        {
+          "kind": "normals",
+          "name": "hairnormals.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/1626027965/hairnormals.png",
+          "bytes": 1350917,
+          "sha256": "5d76c5f1e0ce00782adc2719fd8e3b07ccbb9ff8d54dc2886ad00e37a5b00755"
+        },
+        {
+          "kind": "mhclo",
+          "name": "elvs_island_princess1.mhclo",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/740592598/elvs_island_princess1.mhclo",
+          "bytes": 397518,
+          "sha256": "df9cf117981a0ad24114a838e06e86f5f09dc76d96db5654cbee43f7123f4f3c"
+        },
+        {
+          "kind": "diffuse",
+          "name": "hairtex1.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/279458059/hairtex1.png",
+          "bytes": 1056985,
+          "sha256": "2fdf1823c106ece3e7fb5a2c76cdd05c2c4f47fb63b1e8abf8acd214acdc8300"
+        }
+      ]
+    },
+    {
+      "nid": 1812,
+      "title": "Elvs lady Hippy Hair1",
+      "uploader": "Elvaerwyn",
+      "license_on_page": "CC-BY",
+      "license_in_files": ["CC-BY"],
+      "license": "CC-BY",
+      "credit": "Elvaerwyn",
+      "sex": "female",
+      "stylized": false,
+      "already_in_app": "f53",
+      "bytes": 4000223,
+      "files": [
+        {
+          "kind": "obj",
+          "name": "elvs_ladies_hippyhair1.obj",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/628982353/elvs_ladies_hippyhair1.obj",
+          "bytes": 270679,
+          "sha256": "9e1ceaa40b62e40237e758611876b90f6323f2c5893acd508910bff2d31e4b28"
+        },
+        {
+          "kind": "thumb",
+          "name": "elvs_ladies_hippyhair1.thumb",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/251082258/elvs_ladies_hippyhair1.thumb",
+          "bytes": 518364,
+          "sha256": "e14528b6b224594128d805792666c503311db4ac0e01c4d182fabfcba24fbf8c"
+        },
+        {
+          "kind": "render",
+          "name": "opill.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/201621099/opill.png",
+          "bytes": 647883,
+          "sha256": "bd7c1435f5f81aafce44206a19c3fdbf17ac6f87ae9bb146dd5adaf2f7a05bd9"
+        },
+        {
+          "kind": "mhmat",
+          "name": "elvs_ladies_hippyhair1.mhmat",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/1564967817/elvs_ladies_hippyhair1.mhmat",
+          "bytes": 880,
+          "sha256": "f28113b59eecbe328029d3e54362711b81ea0f3aa07d20f83987ba0ea55dd5a2"
+        },
+        {
+          "kind": "normals",
+          "name": "hairnormals.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/1752544954/hairnormals.png",
+          "bytes": 1043648,
+          "sha256": "5e1700f59660b964ffbfdfbe9ef83ab62097f42d59bad9d2bbd9fe4638cca59a"
+        },
+        {
+          "kind": "mhclo",
+          "name": "elvs_ladies_hippyhair1.mhclo",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/254310788/elvs_ladies_hippyhair1.mhclo",
+          "bytes": 271370,
+          "sha256": "7b8ed1ec933582311c780319cd54889efcf7b0ccc605d4ff0e5c7a06c46ebd40"
+        },
+        {
+          "kind": "diffuse",
+          "name": "hairtex1.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/309982720/hairtex1.png",
+          "bytes": 1247399,
+          "sha256": "e6857e7bfbc5eb9f36622b5a734f1c421bf2a26b2105e5db8e2c44b1ad068478"
+        }
+      ]
+    },
+    {
+      "nid": 1859,
+      "title": "Elvs Daisy Hair1",
+      "uploader": "Elvaerwyn",
+      "license_on_page": "CC-BY",
+      "license_in_files": ["CC-BY"],
+      "license": "CC-BY",
+      "credit": "Elvaerwyn",
+      "sex": "female",
+      "stylized": false,
+      "already_in_app": "f48",
+      "bytes": 3223334,
+      "files": [
+        {
+          "kind": "obj",
+          "name": "elvs_daisyhair1.obj",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/1843574260/elvs_daisyhair1.obj",
+          "bytes": 437181,
+          "sha256": "1b58e2c8adc864c543dd91d99037260681a79cb370f927c293c3301821dd6703"
+        },
+        {
+          "kind": "thumb",
+          "name": "elvs_daisyhair1.thumb",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/1232699592/elvs_daisyhair1.thumb",
+          "bytes": 18473,
+          "sha256": "d72bc397ba9a2e7c2ac817d5ccf6acad735fe5b94d7f87653d69a6d1d4f78569"
+        },
+        {
+          "kind": "render",
+          "name": "daisyhair_opill.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/60236650/daisyhair_opill.png",
+          "bytes": 505069,
+          "sha256": "93932bc319d08e54b85187fc123f3c371375e5e54f48f54618863caa7983fef3"
+        },
+        {
+          "kind": "mhmat",
+          "name": "elvs_daisyhair1.mhmat",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/1939406871/elvs_daisyhair1.mhmat",
+          "bytes": 910,
+          "sha256": "8f8ec286d318c6c374b6bfc649aaa0bdd456b958d5d24d89b1e2d7dd495b4f66"
+        },
+        {
+          "kind": "normals",
+          "name": "daisyhair1_normals.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/585625626/daisyhair1_normals.png",
+          "bytes": 1016601,
+          "sha256": "ba35820a2c2c9c2b56e805fd661ea9174419cba8047de1ee014b38d1a69360ca"
+        },
+        {
+          "kind": "mhclo",
+          "name": "elvs_daisyhair1.mhclo",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/282319362/elvs_daisyhair1.mhclo",
+          "bytes": 334748,
+          "sha256": "1d1ab10c3ad4c2985428cb07ed258472a6f69235398e9e0b07fd8ea8add0cc94"
+        },
+        {
+          "kind": "diffuse",
+          "name": "daisyhair1.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/24925935/daisyhair1.png",
+          "bytes": 910352,
+          "sha256": "a434a5b22dfaf8e658742ce1e91a531e4e626a868731c37fb04c2fcb60d3ae9c"
+        }
+      ]
+    },
+    {
+      "nid": 1860,
+      "title": "Elvs Short Daisy Hair1",
+      "uploader": "Elvaerwyn",
+      "license_on_page": "CC-BY",
+      "license_in_files": ["CC-BY"],
+      "license": "CC-BY",
+      "credit": "Elvaerwyn",
+      "sex": "female",
+      "stylized": false,
+      "already_in_app": "f55",
+      "bytes": 2970802,
+      "files": [
+        {
+          "kind": "obj",
+          "name": "elvs_short_daisyh1.obj",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/420382550/elvs_short_daisyh1.obj",
+          "bytes": 233606,
+          "sha256": "1efa3a6654ca2fa3cabad70540b7f438a8e543569b2c05ca0bb328715dbe3bc7"
+        },
+        {
+          "kind": "thumb",
+          "name": "elvs_short_daisyh1.thumb",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/1281882371/elvs_short_daisyh1.thumb",
+          "bytes": 26162,
+          "sha256": "14b213653b56949a7ff1d293506cff84bd1e2d27a45369defb61b842e846d484"
+        },
+        {
+          "kind": "render",
+          "name": "shortdaisy_opill.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/1709012528/shortdaisy_opill.png",
+          "bytes": 600879,
+          "sha256": "dea08d0bf62be306084adf6d74570193eae490f3a2faf6935db596ad4a10df2b"
+        },
+        {
+          "kind": "mhmat",
+          "name": "elvs_short_daisyh1.mhmat",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/221970595/elvs_short_daisyh1.mhmat",
+          "bytes": 909,
+          "sha256": "b833decb13d5e313f428e939b2310a1bb0c9e125e84dfb8631552d826cdf7c02"
+        },
+        {
+          "kind": "normals",
+          "name": "daisyhair1_normals.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/980925099/daisyhair1_normals.png",
+          "bytes": 1016601,
+          "sha256": "ba35820a2c2c9c2b56e805fd661ea9174419cba8047de1ee014b38d1a69360ca"
+        },
+        {
+          "kind": "mhclo",
+          "name": "elvs_short_daisyh1.mhclo",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/654624071/elvs_short_daisyh1.mhclo",
+          "bytes": 182293,
+          "sha256": "dd6bb3ddc018ce9a99618f5ea547e56d4ea3cfbe335c017aaeeeac71977f4754"
+        },
+        {
+          "kind": "diffuse",
+          "name": "daisyhair1.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/268116654/daisyhair1.png",
+          "bytes": 910352,
+          "sha256": "a434a5b22dfaf8e658742ce1e91a531e4e626a868731c37fb04c2fcb60d3ae9c"
+        }
+      ]
+    },
+    {
+      "nid": 1861,
+      "title": "Elvs Ashley May hair1",
+      "uploader": "Elvaerwyn",
+      "license_on_page": "CC-BY",
+      "license_in_files": ["CC-BY"],
+      "license": "CC-BY",
+      "credit": "Elvaerwyn",
+      "sex": "female",
+      "stylized": false,
+      "already_in_app": "f46",
+      "bytes": 4056559,
+      "files": [
+        {
+          "kind": "obj",
+          "name": "elvs_ashley_mayhair1.obj",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/1396276566/elvs_ashley_mayhair1.obj",
+          "bytes": 552890,
+          "sha256": "bbbe87cad272a0a2f547ba01559541c29d3ad18475cd28c7015c10378aa74887"
+        },
+        {
+          "kind": "thumb",
+          "name": "elvs_ashley_mayhair1.thumb",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/1983529227/elvs_ashley_mayhair1.thumb",
+          "bytes": 25181,
+          "sha256": "8d77434187586caaed605850d44cb4b21faa1ded64f8193e4e628f9a4e10f838"
+        },
+        {
+          "kind": "render",
+          "name": "ashleymay_opill.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/2121048814/ashleymay_opill.png",
+          "bytes": 419983,
+          "sha256": "e51849439e9b65f0808ba395f236dc603dc52364ae315b23d53d9634a7800500"
+        },
+        {
+          "kind": "mhmat",
+          "name": "elvs_ashley_mayhair1.mhmat",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/1696487326/elvs_ashley_mayhair1.mhmat",
+          "bytes": 910,
+          "sha256": "c6a62819b411dce053305cb49f844754bb1f6d91d75121268ac5e5693bd69c83"
+        },
+        {
+          "kind": "normals",
+          "name": "80snormals.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/1624958438/80snormals.png",
+          "bytes": 1366853,
+          "sha256": "871a5acddb9c57a6f116d0603d80fa534a649c6b1af659ca39fb972dd5d18d60"
+        },
+        {
+          "kind": "mhclo",
+          "name": "elvs_ashley_mayhair1.mhclo",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/1748819984/elvs_ashley_mayhair1.mhclo",
+          "bytes": 422968,
+          "sha256": "fc93aee0a2ee58500da780d6dde4f433683fc84ed764072056162bb18b1034c9"
+        },
+        {
+          "kind": "diffuse",
+          "name": "80shairtex1.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/906470056/80shairtex1.png",
+          "bytes": 1267774,
+          "sha256": "d0af9e986704dedd3994a42e65d857d33ed3a64bccbe3b230e40db8eae3722c5"
+        }
+      ]
+    },
+    {
+      "nid": 1862,
+      "title": "Elvs Adrienne hair1",
+      "uploader": "Elvaerwyn",
+      "license_on_page": "CC-BY",
+      "license_in_files": ["CC-BY"],
+      "license": "CC-BY",
+      "credit": "Elvaerwyn",
+      "sex": "female",
+      "stylized": false,
+      "already_in_app": "f45",
+      "bytes": 4125269,
+      "files": [
+        {
+          "kind": "obj",
+          "name": "elvs_adrienne_hair1.obj",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/886100773/elvs_adrienne_hair1.obj",
+          "bytes": 599646,
+          "sha256": "0f5ebf0ba163b820190570a23be7d5ba0c79728055b21bccbd3cd2470c705bd0"
+        },
+        {
+          "kind": "thumb",
+          "name": "elvs_adrienne_hair1.thumb",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/520686065/elvs_adrienne_hair1.thumb",
+          "bytes": 23984,
+          "sha256": "3439adbfd8c6439900e1688beb9b08c9470dbce3b3eaaf61a91417b7fec64293"
+        },
+        {
+          "kind": "render",
+          "name": "adrienne_opill.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/994690276/adrienne_opill.png",
+          "bytes": 474658,
+          "sha256": "7551a7d7a09969d3aebeacda91904f807361182ea470e037ca41f85ed43ff172"
+        },
+        {
+          "kind": "mhmat",
+          "name": "elvs_adrienne_hair1.mhmat",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/1022225280/elvs_adrienne_hair1.mhmat",
+          "bytes": 923,
+          "sha256": "8205c71c7f84386972375dc0c90f4f7474852eab581384f61b31ee5a7707f7a6"
+        },
+        {
+          "kind": "normals",
+          "name": "adriennenormals.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/1700362237/adriennenormals.png",
+          "bytes": 1336340,
+          "sha256": "17b9c963a185d900500897d3361849d349998bbdd63f97db44888c6e07211ba6"
+        },
+        {
+          "kind": "mhclo",
+          "name": "elvs_adrienne_hair1.mhclo",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/780566746/elvs_adrienne_hair1.mhclo",
+          "bytes": 423523,
+          "sha256": "52a2fbe2c40bb63cc47b78ceb0eb739efcb58d73c18eba9113f0188744a0505a"
+        },
+        {
+          "kind": "diffuse",
+          "name": "Adriennehairtex1.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/2069992024/Adriennehairtex1.png",
+          "bytes": 1266195,
+          "sha256": "b242e1f3e10e241c5c7ecb481241448047bc3ea0da5bd71c86dec615745c1335"
+        }
+      ]
+    },
+    {
+      "nid": 1863,
+      "title": "Elvs Katherine Hair1",
+      "uploader": "Elvaerwyn",
+      "license_on_page": "CC-BY",
+      "license_in_files": ["CC-BY"],
+      "license": "CC-BY",
+      "credit": "Elvaerwyn",
+      "sex": "female",
+      "stylized": false,
+      "already_in_app": "f51",
+      "bytes": 4195985,
+      "files": [
+        {
+          "kind": "obj",
+          "name": "elvs_katherinehair1.obj",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/491714685/elvs_katherinehair1.obj",
+          "bytes": 319437,
+          "sha256": "66364627c1dae1b69ac2686ded46d91c8a9eb7a5e66fb6188200083f0ecda423"
+        },
+        {
+          "kind": "thumb",
+          "name": "elvs_katherinehair1.thumb",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/1592309493/elvs_katherinehair1.thumb",
+          "bytes": 25819,
+          "sha256": "8a50ce33e1318eca7b1eeec1bf681f9b9e6f78b69130a399ffacc453637186ed"
+        },
+        {
+          "kind": "render",
+          "name": "erb_opill.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/115371684/erb_opill.png",
+          "bytes": 540349,
+          "sha256": "eb1de83bc254f5d64d26a7d77a4eb4aebc0c33290d33bc8394eb341325b60eee"
+        },
+        {
+          "kind": "mhmat",
+          "name": "elvs_katherinehair1.mhmat",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/1725639984/elvs_katherinehair1.mhmat",
+          "bytes": 906,
+          "sha256": "d22ad2b343b9eaa470c9b08c4f9aa4fdf9a05567c802fd7416f9f63af8d747b5"
+        },
+        {
+          "kind": "normals",
+          "name": "normalserb.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/392770290/normalserb.png",
+          "bytes": 1580771,
+          "sha256": "0a35495c75ba710d2fb0f904c11cc48bc211793510903ee2c24c3e019c7a0e5b"
+        },
+        {
+          "kind": "mhclo",
+          "name": "elvs_katherinehair1.mhclo",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/617571441/elvs_katherinehair1.mhclo",
+          "bytes": 227426,
+          "sha256": "7cccc459fc6404cd38ba04bd7431cfdf054427ebcd59810603986999c41d4919"
+        },
+        {
+          "kind": "diffuse",
+          "name": "erbehairtex1.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/396427277/erbehairtex1.png",
+          "bytes": 1501277,
+          "sha256": "011b079bd9c1f8f21499117633103885a6ade89f26d2699654bc30ba1813a71e"
+        }
+      ]
+    },
+    {
+      "nid": 2001,
+      "title": "Elvs 50s updo1",
+      "uploader": "Elvaerwyn",
+      "license_on_page": "CC-BY",
+      "license_in_files": ["CC-BY"],
+      "license": "CC-BY",
+      "credit": "Elvaerwyn",
+      "sex": "female",
+      "stylized": false,
+      "already_in_app": "f44",
+      "bytes": 1999821,
+      "files": [
+        {
+          "kind": "obj",
+          "name": "elv_50supdo1.obj",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/1427982145/elv_50supdo1.obj",
+          "bytes": 155316,
+          "sha256": "ac5044d17a9c31a38c2cb4cfc79eb2053cc102938f1e330d9d1c58f0a187b436"
+        },
+        {
+          "kind": "thumb",
+          "name": "elv_50supdo1.thumb",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/1476773078/elv_50supdo1.thumb",
+          "bytes": 19854,
+          "sha256": "8cf7aa3f132d1f9847b26597555deef5074046569f8f13b8caedf326b50a5dbd"
+        },
+        {
+          "kind": "render",
+          "name": "50sdo_opill.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/235397314/50sdo_opill.png",
+          "bytes": 267355,
+          "sha256": "7f59c66c3be2c06ddc1e3ab678c84a9ee69eb181530373d3f90333c8d25d3a47"
+        },
+        {
+          "kind": "mhmat",
+          "name": "elv_50supdo1.mhmat",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/159050577/elv_50supdo1.mhmat",
+          "bytes": 827,
+          "sha256": "7b1ec6bfbedb41cf501edea29a4f102be1eb1f3eb5906ac0025d28ab76d9004c"
+        },
+        {
+          "kind": "normals",
+          "name": "normals.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/1727248418/normals.png",
+          "bytes": 740083,
+          "sha256": "c57ee14362d564cc3bd9550895a14515914763e969aad2d69201108d18c81e83"
+        },
+        {
+          "kind": "mhclo",
+          "name": "elv_50supdo1.mhclo",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/945977553/elv_50supdo1.mhclo",
+          "bytes": 92761,
+          "sha256": "f7bbce92d0073e93f186d9df8761e8dda6b3f92cc1d8c14aeea9e0b37de3e816"
+        },
+        {
+          "kind": "diffuse",
+          "name": "patsytex1.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/2052246100/patsytex1.png",
+          "bytes": 723625,
+          "sha256": "8fe0ba4d28c88b093d550d664cb297f14d965e786562744649869646f94bf60e"
+        }
+      ]
+    },
+    {
+      "nid": 2173,
+      "title": "Elvs Keylth hair1",
+      "uploader": "Elvaerwyn",
+      "license_on_page": "CC-BY",
+      "license_in_files": ["CC-BY"],
+      "license": "CC-BY",
+      "credit": "Elvaerwyn",
+      "sex": "male",
+      "stylized": false,
+      "already_in_app": "f52",
+      "bytes": 3157133,
+      "files": [
+        {
+          "kind": "obj",
+          "name": "elvs_keylth_hair_m1.obj",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/305322418/elvs_keylth_hair_m1.obj",
+          "bytes": 239829,
+          "sha256": "f95256ecf8cb662eda3f14cdf89172b5f2d3481be88c98ac38f9ca9e61610b72"
+        },
+        {
+          "kind": "thumb",
+          "name": "elvs_keylth_hair_m1.thumb",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/1442012567/elvs_keylth_hair_m1.thumb",
+          "bytes": 19439,
+          "sha256": "4cf102b9605bce3a88980775a03e4c38a4da4c1d1408cd8d3d0a1277f1fd328f"
+        },
+        {
+          "kind": "render",
+          "name": "keylth_opill.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/1837564205/keylth_opill.png",
+          "bytes": 385676,
+          "sha256": "33dc1469e66c8167dea5fa6f1b3c0ea480fb997dfb37f70cf7b3af69378aab31"
+        },
+        {
+          "kind": "mhmat",
+          "name": "elvs_keylth_hair_m1.mhmat",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/1599910760/elvs_keylth_hair_m1.mhmat",
+          "bytes": 902,
+          "sha256": "b16faae739bad7d8a7a87e0edc80f91cf17f50d0d223193c0cea2cb183753e77"
+        },
+        {
+          "kind": "normals",
+          "name": "keylthnormals.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/430998783/keylthnormals.png",
+          "bytes": 1242069,
+          "sha256": "5230481693b4aec1cf073bbe492e3e6954110e4913efa3a1207fc519eead003b"
+        },
+        {
+          "kind": "mhclo",
+          "name": "elvs_keylth_hair_m1.mhclo",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/1958843041/elvs_keylth_hair_m1.mhclo",
+          "bytes": 213809,
+          "sha256": "221d0080be17e3acb7d913a37ff4a1fe93863d7025a426c8cab35f9c5287a4e0"
+        },
+        {
+          "kind": "diffuse",
+          "name": "keylthtex1.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/1731597779/keylthtex1.png",
+          "bytes": 1055409,
+          "sha256": "5a0f6920df94fdb146b43ab379129e1d01a8b1af94245d90e9e5cd4747241d1d"
+        }
+      ]
+    },
+    {
+      "nid": 2174,
+      "title": "Elvs that 80s babe hair 1",
+      "uploader": "Elvaerwyn",
+      "license_on_page": "CC-BY",
+      "license_in_files": ["CC-BY"],
+      "license": "CC-BY",
+      "credit": "Elvaerwyn",
+      "sex": "male",
+      "stylized": false,
+      "already_in_app": "f56",
+      "bytes": 3291403,
+      "files": [
+        {
+          "kind": "obj",
+          "name": "elvs_that80sbabe_m1.obj",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/417996361/elvs_that80sbabe_m1.obj",
+          "bytes": 412006,
+          "sha256": "161955456f44898322b3edce110966bb44f84d5c3ab2c3cd05e782fdf8da3b4d"
+        },
+        {
+          "kind": "thumb",
+          "name": "elvs_that80sbabe_m1.thumb",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/1261540406/elvs_that80sbabe_m1.thumb",
+          "bytes": 20245,
+          "sha256": "3cb2011f81e404d009f9375175944d14dbcef921696206052aa48517641a1e0d"
+        },
+        {
+          "kind": "render",
+          "name": "opill.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/1273552092/opill.png",
+          "bytes": 529526,
+          "sha256": "70a0ad23444edb7112402bb5e463e16e386d79724a8d4b1c3db1dbd9d42a032e"
+        },
+        {
+          "kind": "mhmat",
+          "name": "elvs_that80sbabe_m1.mhmat",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/215840563/elvs_that80sbabe_m1.mhmat",
+          "bytes": 875,
+          "sha256": "47901cf80739831fb809d7562edce2d30994b589169520339dfc37d90a36de94"
+        },
+        {
+          "kind": "normals",
+          "name": "80snormals.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/624819553/80snormals.png",
+          "bytes": 1366853,
+          "sha256": "871a5acddb9c57a6f116d0603d80fa534a649c6b1af659ca39fb972dd5d18d60"
+        },
+        {
+          "kind": "mhclo",
+          "name": "elvs_that80sbabe_m1.mhclo",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/1943637670/elvs_that80sbabe_m1.mhclo",
+          "bytes": 289352,
+          "sha256": "41b36adeaa8b3358d05da454821f8216610949f8e6230bec382bf2c524301dd1"
+        },
+        {
+          "kind": "diffuse",
+          "name": "80shairtex8.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/1186297786/80shairtex8.png",
+          "bytes": 672546,
+          "sha256": "4df773adab9f31ec1267ad8fc58c0f263d038593a2eca5d077f5186cb569b7e1"
+        }
+      ]
+    },
+    {
+      "nid": 2177,
+      "title": "Elvs Braid Bun 1",
+      "uploader": "Elvaerwyn",
+      "license_on_page": "CC-BY",
+      "license_in_files": ["CC-BY"],
+      "license": "CC-BY",
+      "credit": "Elvaerwyn",
+      "sex": "female",
+      "stylized": false,
+      "already_in_app": "f47",
+      "bytes": 15980290,
+      "files": [
+        {
+          "kind": "obj",
+          "name": "elvs_braid_bun_q1.obj",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/1691134399/elvs_braid_bun_q1.obj",
+          "bytes": 913293,
+          "sha256": "434011dfca75eca5927f803e998544b61294c468cd6bfcec527472bb7fb13424"
+        },
+        {
+          "kind": "thumb",
+          "name": "elvs_braid_bun_q1.thumb",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/1469254315/elvs_braid_bun_q1.thumb",
+          "bytes": 20945,
+          "sha256": "37e9d5b25ddd0affac072bc84b5f059fba080aab15b942c67d171a0613918550"
+        },
+        {
+          "kind": "render",
+          "name": "opillbraidbun.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/853055775/opillbraidbun.png",
+          "bytes": 585480,
+          "sha256": "6cf02c53ed628f7d1dd5a7240e240a308587f1aa6a8c13bf13c7d893872e3c28"
+        },
+        {
+          "kind": "mhmat",
+          "name": "elvs_braid_bun_q1.mhmat",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/1507882927/elvs_braid_bun_q1.mhmat",
+          "bytes": 915,
+          "sha256": "4c78b0da91f3e889c9dbe8aaef67fc2ee46a310dd104afb94b7a3d69f05b06f0"
+        },
+        {
+          "kind": "glossy",
+          "name": "specsbun.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/728596137/specsbun.png",
+          "bytes": 2733600,
+          "sha256": "f283733fc9072a729068908206aa438620637385d30c9b3506e1ec4c0ff2c442"
+        },
+        {
+          "kind": "normals",
+          "name": "normalsbuns.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/2086547122/normalsbuns.png",
+          "bytes": 5719834,
+          "sha256": "14a69a0931342f282e64aedd66f21e3421f33bd401fd59592bd37561c7feec91"
+        },
+        {
+          "kind": "mhclo",
+          "name": "elvs_braid_bun_q1.mhclo",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/1783383552/elvs_braid_bun_q1.mhclo",
+          "bytes": 634526,
+          "sha256": "a7b57641585c9d9fd5d736c7c07468920c434a5c449825c278f87a19e071a15a"
+        },
+        {
+          "kind": "diffuse",
+          "name": "bunstex12.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/1420879114/bunstex12.png",
+          "bytes": 5371697,
+          "sha256": "45baac7f508f1d405d51ee22de0d7fa9a37f521331452ee294ddc8fd5695532d"
+        }
+      ]
+    },
+    {
+      "nid": 2634,
+      "title": "Elvs Lara Hair 1",
+      "uploader": "Elvaerwyn",
+      "license_on_page": "CC-BY",
+      "license_in_files": ["CC-BY"],
+      "license": "CC-BY",
+      "credit": "Elvaerwyn",
+      "sex": "female",
+      "stylized": false,
+      "already_in_app": "f54",
+      "bytes": 8900640,
+      "files": [
+        {
+          "kind": "obj",
+          "name": "elvs_laracroft_hair1a.obj",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/1037841014/elvs_laracroft_hair1a.obj",
+          "bytes": 1348492,
+          "sha256": "70682a57d16f33ae5548954d6248cadb12a5c89c61a9d615222b8bafe6428e81"
+        },
+        {
+          "kind": "thumb",
+          "name": "elvs_laracroft_hair1a.thumb",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/1096016125/elvs_laracroft_hair1a.thumb",
+          "bytes": 17806,
+          "sha256": "8ad92506ebaab50d98a3b8041610a3951e032d56a5650c5edaf59033d14053ee"
+        },
+        {
+          "kind": "render",
+          "name": "laracrofttropill.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/2113837098/laracrofttropill.png",
+          "bytes": 318638,
+          "sha256": "b3c731c609d16bc7f6b1d11390feb95dbb92b60a797513237ef8dc739efd28f2"
+        },
+        {
+          "kind": "mhmat",
+          "name": "elvs_laracroft_hair1a.mhmat",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/487061589/elvs_laracroft_hair1a.mhmat",
+          "bytes": 880,
+          "sha256": "3e79dd30b35982bec16d98273224d25802c2816481a6bd7b0f737bfb0e5e8d91"
+        },
+        {
+          "kind": "normals",
+          "name": "normals2.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/860587734/normals2.png",
+          "bytes": 3449341,
+          "sha256": "d63a620eb798a09bea498bdc9ffe29d357d8ab9bb9e0ec76bd2197bdb5b92904"
+        },
+        {
+          "kind": "mhclo",
+          "name": "elvs_laracroft_hair1a.mhclo",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/564011310/elvs_laracroft_hair1a.mhclo",
+          "bytes": 991293,
+          "sha256": "f3e9025341ca89285f5a9e609ad01c494b696bf3bc661fea98902db52c2695f5"
+        },
+        {
+          "kind": "diffuse",
+          "name": "larahairtexture1.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/1029481623/larahairtexture1.png",
+          "bytes": 2774190,
+          "sha256": "d67471a04802ec55755b5147edbfa480146ef7451b210d412b4aae0e356d78c2"
+        }
+      ]
+    },
+    {
+      "nid": 2667,
+      "title": "hair1",
+      "uploader": "Faydaen",
+      "license_on_page": "CC0",
+      "license_in_files": ["CC0-1.0"],
+      "license": "CC0-1.0",
+      "credit": "Faydaen",
+      "sex": "unisex",
+      "stylized": false,
+      "already_in_app": null,
+      "bytes": 969129,
+      "files": [
+        {
+          "kind": "obj",
+          "name": "hair1.obj",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/5858/1002386539/hair1.obj",
+          "bytes": 47591,
+          "sha256": "4c04ebeb99a4414a7e25f6ef1342bab715094b7b691f6b4ddf369f7620ed25f1"
+        },
+        {
+          "kind": "thumb",
+          "name": "hair1.thumb",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/5858/1293840428/hair1.thumb",
+          "bytes": 82835,
+          "sha256": "fdabf5b674589e79badab361586d429bbff1aa6100baa1bdf32a98ec74564426"
+        },
+        {
+          "kind": "render",
+          "name": "hair.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/5858/861653172/hair.png",
+          "bytes": 276085,
+          "sha256": "01c1c47e271ca8847da33755498b9946a333bddf84ef00dd42af453742061562"
+        },
+        {
+          "kind": "mhmat",
+          "name": "hair1.mhmat",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/5858/921457760/hair1.mhmat",
+          "bytes": 407,
+          "sha256": "74eb3f60daeb66deb271a40e7d816f0dd0c0c6d3c59cc9f5a006880fb9c6681f"
+        },
+        {
+          "kind": "mhclo",
+          "name": "hair1.mhclo",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/5858/495652830/hair1.mhclo",
+          "bytes": 33164,
+          "sha256": "4b0739ab8cd217d90a5f6ee45954e15198ef09623278b7651fc5ea55978a61c3"
+        },
+        {
+          "kind": "diffuse",
+          "name": "hair.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/5858/2091392511/hair.png",
+          "bytes": 529047,
+          "sha256": "fab3641439f0eb519a21ee012795be32c28211a92216ef4fac2d7ffa9ab53eea"
+        }
+      ]
+    },
+    {
+      "nid": 2683,
+      "title": "Elvs Inverted Curly Bob1",
+      "uploader": "Elvaerwyn",
+      "license_on_page": "CC-BY",
+      "license_in_files": ["CC-BY"],
+      "license": "CC-BY",
+      "credit": "Elvaerwyn",
+      "sex": "female",
+      "stylized": false,
+      "already_in_app": "f50",
+      "bytes": 2293600,
+      "files": [
+        {
+          "kind": "obj",
+          "name": "elvs_inverted_curlybob1.obj",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/129598771/elvs_inverted_curlybob1.obj",
+          "bytes": 158553,
+          "sha256": "24240e73ae963b2b38de6ce10966767d187668d02ab2f0271cf4b73291600e25"
+        },
+        {
+          "kind": "thumb",
+          "name": "elvs_inverted_curlybob1.thumb",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/1012082310/elvs_inverted_curlybob1.thumb",
+          "bytes": 19264,
+          "sha256": "70c7f7dbc52b24ed401285ceaca391de1a4496c360e06234da00a5ca8f579255"
+        },
+        {
+          "kind": "render",
+          "name": "opillzombiekiller.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/175108909/opillzombiekiller.png",
+          "bytes": 297711,
+          "sha256": "18121717afc5995f1a464b8ffbb73aa180c989351bf1d88c8d6b1b4c124571a6"
+        },
+        {
+          "kind": "mhmat",
+          "name": "elvs_inverted_curlybob1.mhmat",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/1672857937/elvs_inverted_curlybob1.mhmat",
+          "bytes": 827,
+          "sha256": "4a224e0f9c83b29280ccd57fdb5c319e5c320c601c5e128c81b993c41decb48a"
+        },
+        {
+          "kind": "mhclo",
+          "name": "elvs_inverted_curlybob1.mhclo",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/1470988886/elvs_inverted_curlybob1.mhclo",
+          "bytes": 141167,
+          "sha256": "6e86bb4794e04866c0bc569453380cf3ba8002bbce3145c251c39dcd3f018180"
+        },
+        {
+          "kind": "diffuse",
+          "name": "elvs_inverted_curlybob1.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/1500745105/elvs_inverted_curlybob1.png",
+          "bytes": 1676078,
+          "sha256": "1b676d93234ba066d2483d6cf79cdf95e227277b90741954eb98283a5fc26061"
+        }
+      ]
+    },
+    {
+      "nid": 2796,
+      "title": "Elvs Grump Hair",
+      "uploader": "Elvaerwyn",
+      "license_on_page": "CC-BY",
+      "license_in_files": ["CC-BY"],
+      "license": "CC-BY",
+      "credit": "Elvaerwyn",
+      "sex": "male",
+      "stylized": false,
+      "already_in_app": "m36",
+      "bytes": 5189298,
+      "files": [
+        {
+          "kind": "obj",
+          "name": "elvs_grumphair.obj",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/425986079/elvs_grumphair.obj",
+          "bytes": 667024,
+          "sha256": "77e1582912e562c753f218dec4c94b5e92a72a77a15f553b9f409a78826b6564"
+        },
+        {
+          "kind": "thumb",
+          "name": "elvs_grumphair.thumb",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/693659797/elvs_grumphair.thumb",
+          "bytes": 19855,
+          "sha256": "139f074d442b2e74598d943662122e7a36a3020e9902b37cc9135b68ca673297"
+        },
+        {
+          "kind": "render",
+          "name": "hairopill.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/276558657/hairopill.png",
+          "bytes": 349960,
+          "sha256": "4a28a3b46af31e92bdc5a8fe0ebf14e0263ffbe0e534b89a31243df31f02cf73"
+        },
+        {
+          "kind": "mhmat",
+          "name": "elvs_grumphair.mhmat",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/1943138740/elvs_grumphair.mhmat",
+          "bytes": 771,
+          "sha256": "361106dcad51c4ffef80c7fea192d66b4d1226ea72f25a27f08b966062bd1701"
+        },
+        {
+          "kind": "mhclo",
+          "name": "elvs_grumphair.mhclo",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/1756881838/elvs_grumphair.mhclo",
+          "bytes": 601553,
+          "sha256": "269c03cf637e00bf5602964c71661c00ab0cc2cbd036718abb47c68609bda869"
+        },
+        {
+          "kind": "diffuse",
+          "name": "elvs_grumphair.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/634141246/elvs_grumphair.png",
+          "bytes": 3550135,
+          "sha256": "2fb446705b13298d5c55c38a6a4dcb089c440c1b00ccab91ddd05dee26aba83a"
+        }
+      ]
+    },
+    {
+      "nid": 2816,
+      "title": "Elvs Hazel Hair",
+      "uploader": "Elvaerwyn",
+      "license_on_page": "CC-BY",
+      "license_in_files": ["CC-BY"],
+      "license": "CC-BY",
+      "credit": "Elvaerwyn",
+      "sex": "female",
+      "stylized": false,
+      "already_in_app": "f49",
+      "bytes": 4430058,
+      "files": [
+        {
+          "kind": "obj",
+          "name": "elvs_hazel_hair.obj",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/1763696697/elvs_hazel_hair.obj",
+          "bytes": 306039,
+          "sha256": "1b93d28a7e901638bf83eb765ac61993495ab42669cae37c09ae3c8ffe8eff12"
+        },
+        {
+          "kind": "thumb",
+          "name": "elvs_hazel_hair.thumb",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/1844367815/elvs_hazel_hair.thumb",
+          "bytes": 526960,
+          "sha256": "43dc3c760b60458c9ec2fb5a09c6d4d5133758bd655e835a04c4c148d46e9741"
+        },
+        {
+          "kind": "render",
+          "name": "opillhazel.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/1836658370/opillhazel.png",
+          "bytes": 483114,
+          "sha256": "7ad88c4e689ddcf7dd437903b00942808fc21310f1d960c3992fd59d1033b708"
+        },
+        {
+          "kind": "mhmat",
+          "name": "elvs_hazel_hair.mhmat",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/252315620/elvs_hazel_hair.mhmat",
+          "bytes": 799,
+          "sha256": "061b9436db7fd256f676f5de25590876f09719fd53dfa3156ff054a28fd26aca"
+        },
+        {
+          "kind": "normals",
+          "name": "elvs_hazel_hair_normal.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/875703090/elvs_hazel_hair_normal.png",
+          "bytes": 1535676,
+          "sha256": "9f2dea479cfb98e24015ad94e412ddccd197bc9d795a8b642bf501d7fc6ce903"
+        },
+        {
+          "kind": "mhclo",
+          "name": "elvs_hazel_hair.mhclo",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/1546320859/elvs_hazel_hair.mhclo",
+          "bytes": 219303,
+          "sha256": "c15deca1de28d611c4df52f207a760da525377975f360d6d5aa47f003b2462af"
+        },
+        {
+          "kind": "diffuse",
+          "name": "elvs_hazel_hair_diffuse.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/1798154536/elvs_hazel_hair_diffuse.png",
+          "bytes": 1358167,
+          "sha256": "ce59988a3f6590ae04badffd45bc51cb853fadfbfdaeddb6c04bff95242e21cc"
+        }
+      ]
+    },
+    {
+      "nid": 2817,
+      "title": "Elvs Micky Afro",
+      "uploader": "Elvaerwyn",
+      "license_on_page": "CC-BY",
+      "license_in_files": ["CC-BY"],
+      "license": "CC-BY",
+      "credit": "Elvaerwyn",
+      "sex": "female",
+      "stylized": false,
+      "already_in_app": null,
+      "bytes": 6599587,
+      "files": [
+        {
+          "kind": "obj",
+          "name": "elvs_mickey_afro.obj",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/909816994/elvs_mickey_afro.obj",
+          "bytes": 101634,
+          "sha256": "b5c8673f5e00ca77dd8a144d71f2d5dfd75eee1c67d62e8c34e41b4b07147423"
+        },
+        {
+          "kind": "thumb",
+          "name": "elvs_mickey_afro.thumb",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/1172229904/elvs_mickey_afro.thumb",
+          "bytes": 16663,
+          "sha256": "0e4d6a4ac7e14d4f005457f3e92ee5589afa3365d70da65e2ab6661fea27516a"
+        },
+        {
+          "kind": "render",
+          "name": "mickyafroopill.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/377193777/mickyafroopill.png",
+          "bytes": 397522,
+          "sha256": "373f16cf564f1df831606ce15c2ba7f166eefbb1d967e35ca8f7b25e086c39d2"
+        },
+        {
+          "kind": "mhmat",
+          "name": "elvs_mickey_afro.mhmat",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/1097698550/elvs_mickey_afro.mhmat",
+          "bytes": 870,
+          "sha256": "a559580a61bc0fe9a15c0543e8c68f256039b45a0300b5281bdc3963f06dc2e0"
+        },
+        {
+          "kind": "normals",
+          "name": "mickynormals.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/1981844567/mickynormals.png",
+          "bytes": 4011448,
+          "sha256": "26533bab794be5da6b785f9fd0893a62b3ee2e3970f264728b0b0aebef1f7b73"
+        },
+        {
+          "kind": "mhclo",
+          "name": "elvs_mickey_afro.mhclo",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/658110621/elvs_mickey_afro.mhclo",
+          "bytes": 55134,
+          "sha256": "3b7a1373dc283a873460a229bea38874a39093da51c49b7b3e46f22b3df06868"
+        },
+        {
+          "kind": "diffuse",
+          "name": "afrotexture1.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/917486817/afrotexture1.png",
+          "bytes": 2016316,
+          "sha256": "52d9477ee405a97ba71a6c6145583a4cbc653674f480b62d45755c0351e9d486"
+        }
+      ]
+    },
+    {
+      "nid": 2895,
+      "title": "twintails",
+      "uploader": "mobbarley",
+      "license_on_page": "CC0",
+      "license_in_files": ["CC0-1.0"],
+      "license": "CC0-1.0",
+      "credit": "mobbarley",
+      "sex": "female",
+      "stylized": true,
+      "already_in_app": null,
+      "bytes": 1564270,
+      "files": [
+        {
+          "kind": "mhclo",
+          "name": "twintails.mhclo",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/6665/288291991/twintails.mhclo",
+          "bytes": 436466,
+          "sha256": "28b2e4bb9985a4a7c660f7785f861346ebdb8adbe8b25484e3b4e0a65a5f4e18"
+        },
+        {
+          "kind": "mhmat",
+          "name": "twintails.mhmat",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/6665/1528921807/twintails.mhmat",
+          "bytes": 630,
+          "sha256": "7bb211be59cf22a574d98f477e242ef1fa23a2efe48f3250f84bf731b26e7a34"
+        },
+        {
+          "kind": "obj",
+          "name": "twintails.obj",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/6665/1463207545/twintails.obj",
+          "bytes": 825314,
+          "sha256": "fabffbd89af7ed3c295f03c5cb2a3528d611af4e1a8cfe08222ccb78497ead32"
+        },
+        {
+          "kind": "thumb",
+          "name": "twintails.thumb",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/6665/1097867607/twintails.thumb",
+          "bytes": 24830,
+          "sha256": "2b00b936a3407a9c672d4516897af7fbcbc69f74a068b59d33a7b8fa662247fe"
+        },
+        {
+          "kind": "render",
+          "name": "twintails.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/6665/309697864/twintails.png",
+          "bytes": 277030,
+          "sha256": "4e73c756d403bf6b0a3a349faa39c41a49a422419cd33c238e5a5a8729307a48"
+        }
+      ]
+    },
+    {
+      "nid": 2919,
+      "title": "braid-strands",
+      "uploader": "deepgames",
+      "license_on_page": "CC-BY",
+      "license_in_files": ["CC0-1.0"],
+      "license": "CC-BY",
+      "credit": "deepgames",
+      "sex": "unisex",
+      "stylized": true,
+      "already_in_app": null,
+      "bytes": 951149,
+      "files": [
+        {
+          "kind": "mhclo",
+          "name": "braid-strands.mhclo",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/6974/106960007/braid-strands.mhclo",
+          "bytes": 388972,
+          "sha256": "d247eab150acccf188346b9e6c63d1cb13a8c6bc8529926cccbeb24cd33e0ced"
+        },
+        {
+          "kind": "mhmat",
+          "name": "braid-strands.mhmat",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/6974/341674155/braid-strands.mhmat",
+          "bytes": 369,
+          "sha256": "53473d35d1bb46b9c3058afa8b0be3cde109b1ed271e5e4de81ad31c57f6f1be"
+        },
+        {
+          "kind": "obj",
+          "name": "braid-strands.obj",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/6974/1216421939/braid-strands.obj",
+          "bytes": 476634,
+          "sha256": "e3d620b455b0caddd06e62a833d372e928c3d3819a5e1f4e7a397c841c25ff65"
+        },
+        {
+          "kind": "render",
+          "name": "braid-thumb.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/6974/1085475231/braid-thumb.png",
+          "bytes": 85174,
+          "sha256": "a21dd0a6b508bad3fb55dfc0d3844f2f999aec1f91952ff569daa3943fc68c05"
+        }
+      ]
+    },
+    {
+      "nid": 3532,
+      "title": "Elvs Braided curly beads hairdo",
+      "uploader": "Elvaerwyn",
+      "license_on_page": "CC-BY",
+      "license_in_files": ["CC-BY"],
+      "license": "CC-BY",
+      "credit": "Elvaerwyn",
+      "sex": "female",
+      "stylized": false,
+      "already_in_app": null,
+      "bytes": 21170686,
+      "files": [
+        {
+          "kind": "obj",
+          "name": "braided_curly_beads4.obj",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/1965475065/braided_curly_beads4.obj",
+          "bytes": 3269190,
+          "sha256": "71d8a35af6cf600f40f33abfac90caf17ec07ab3705698471a4cc432bd95ac28"
+        },
+        {
+          "kind": "thumb",
+          "name": "braided_curly_beads4.thumb",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/534140418/braided_curly_beads4.thumb",
+          "bytes": 519919,
+          "sha256": "01527f46d7012ec39636d8fe0a9f8abb605d934b7469e57dcedb63b639caaadc"
+        },
+        {
+          "kind": "render",
+          "name": "curleybeadsopill.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/1048020714/curleybeadsopill.png",
+          "bytes": 247311,
+          "sha256": "ed6092fbb4c83f6b31361d09e1dd7e5fa9df522bf5f31decee7febcae603f3d9"
+        },
+        {
+          "kind": "mhmat",
+          "name": "braided_curly_beads4.mhmat",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/1716738435/braided_curly_beads4.mhmat",
+          "bytes": 829,
+          "sha256": "dc03215cd0d4c15cd85715aea510a11d86fb9753ea7edbfd548eb123c8f6736d"
+        },
+        {
+          "kind": "glossy",
+          "name": "aohair.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/2102087436/aohair.png",
+          "bytes": 5627306,
+          "sha256": "0d3d0b78463f1c7a1151ae47b8e47e8d87169c88eb29420ada52e1c1ebd5b329"
+        },
+        {
+          "kind": "normals",
+          "name": "normalhair.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/1410721464/normalhair.png",
+          "bytes": 4995130,
+          "sha256": "272d90302d7f9411a012e0ea293e108edf61f662463732570dd92743927d8ea9"
+        },
+        {
+          "kind": "mhclo",
+          "name": "braided_curly_beads4.mhclo",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/1355621991/braided_curly_beads4.mhclo",
+          "bytes": 1950187,
+          "sha256": "fb0b4a7ca6a21e642d7c9626f7f23fec42bc06a82906ecde524d5f6c734ef905"
+        },
+        {
+          "kind": "diffuse",
+          "name": "hairbraidstex1a.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/1643296671/hairbraidstex1a.png",
+          "bytes": 4560814,
+          "sha256": "89e33e890ca064dcfc0625d35f01f1581332469ddcc6dfca4776f154b9c1409c"
+        }
+      ]
+    },
+    {
+      "nid": 3542,
+      "title": "Messy Bun",
+      "uploader": "Umongus",
+      "license_on_page": "CC0",
+      "license_in_files": ["CC0-1.0"],
+      "license": "CC0-1.0",
+      "credit": "Umongus",
+      "sex": "unisex",
+      "stylized": false,
+      "already_in_app": null,
+      "bytes": 1629796,
+      "files": [
+        {
+          "kind": "mhclo",
+          "name": "Messy_Bun.mhclo",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/6969/1954641260/Messy_Bun.mhclo",
+          "bytes": 290078,
+          "sha256": "44379cf4376b7c35cedefdee761d6b21da3d0239f96083775b52594ff0bae8cd"
+        },
+        {
+          "kind": "mhmat",
+          "name": "Messy_Bun.mhmat",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/6969/471217092/Messy_Bun.mhmat",
+          "bytes": 417,
+          "sha256": "eabd7755a46ce62e5aff464d7ce45a5b2544abc3e7f3137964af6a89bc2a5e3c"
+        },
+        {
+          "kind": "obj",
+          "name": "Messy_Bun.obj",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/6969/1290786254/Messy_Bun.obj",
+          "bytes": 455266,
+          "sha256": "9a8459c14a483eeb02e218be21a9f1120e3f279e48669982f4effccfed0836ba"
+        },
+        {
+          "kind": "diffuse",
+          "name": "messybuntex.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/6969/515268817/messybuntex.png",
+          "bytes": 884035,
+          "sha256": "547960b27c6ec446cbab5613cc7642b75c111fcc006a345e299d8c1a6099b941"
+        }
+      ]
+    },
+    {
+      "nid": 3639,
+      "title": "Afro Hair - Ponytail",
+      "uploader": "WojackOWL",
+      "license_on_page": "CC-BY",
+      "license_in_files": ["CC-BY"],
+      "license": "CC-BY",
+      "credit": "WojackOWL",
+      "sex": "female",
+      "stylized": false,
+      "already_in_app": null,
+      "bytes": 17445123,
+      "files": [
+        {
+          "kind": "obj",
+          "name": "AfroPonytail.obj",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/8124/721073561/AfroPonytail.obj",
+          "bytes": 794399,
+          "sha256": "364ea7916f59db0bd0c5da1d016ce5d0c681b2ca6a24c56dd5ca8ed1a4b46b6a"
+        },
+        {
+          "kind": "thumb",
+          "name": "AfroPonytail.thumb",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/8124/957828964/AfroPonytail.thumb",
+          "bytes": 495710,
+          "sha256": "bdac6e4deaf9a6d6fcd18c4d39ee70799664e750823e6d915a5317a099c04cd1"
+        },
+        {
+          "kind": "render",
+          "name": "Screenshot_20250325_142725.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/8124/688517180/Screenshot_20250325_142725.png",
+          "bytes": 260268,
+          "sha256": "91ea2923279b005f5e20d781c450d0706ef707b94e190b71cbba47d2d44cdc77"
+        },
+        {
+          "kind": "mhmat",
+          "name": "AfroPonytail.mhmat",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/8124/1986959198/AfroPonytail.mhmat",
+          "bytes": 672,
+          "sha256": "dc6d712d09ef18a67d0fd586a1cf76f2d31f47bf9ec12f69448f07680fda565e"
+        },
+        {
+          "kind": "normals",
+          "name": "BlenderHairCards_Afro_Normal.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/8124/164633265/BlenderHairCards_Afro_Normal.png",
+          "bytes": 5263613,
+          "sha256": "a5a770d3ecda45ac58ac89ea790834b8996f9bcea4d44f37d17ebe48399aa027"
+        },
+        {
+          "kind": "mhclo",
+          "name": "AfroPonytail.mhclo",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/8124/1537051405/AfroPonytail.mhclo",
+          "bytes": 704157,
+          "sha256": "ab9fc3fc689a049fd64d5087e939a8d3afcb7a7e91cc32cd9ff8073d4e8ef9b1"
+        },
+        {
+          "kind": "diffuse",
+          "name": "BlenderHairCards_Afro_BaseColor.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/8124/156301799/BlenderHairCards_Afro_BaseColor.png",
+          "bytes": 9926304,
+          "sha256": "c91d9e1eabcfe5cd9fd73663a587587144cac130b39dbf55e647800a8edf978a"
+        }
+      ]
+    },
+    {
+      "nid": 3642,
+      "title": "Afro Ponytail - Slick Down",
+      "uploader": "WojackOWL",
+      "license_on_page": "CC-BY",
+      "license_in_files": ["CC-BY"],
+      "license": "CC-BY",
+      "credit": "WojackOWL",
+      "sex": "female",
+      "stylized": false,
+      "already_in_app": null,
+      "bytes": 12630843,
+      "files": [
+        {
+          "kind": "obj",
+          "name": "Afro_Ponytail_-_Slick_Down.obj",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/8124/1422043542/Afro_Ponytail_-_Slick_Down.obj",
+          "bytes": 461792,
+          "sha256": "92c3cbc894083117e4412b7aad6d9a05e0b2b659c7065841d3da5d224439adc3"
+        },
+        {
+          "kind": "thumb",
+          "name": "Afro_Ponytail_-_Slick_Down.thumb",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/8124/2064770704/Afro_Ponytail_-_Slick_Down.thumb",
+          "bytes": 676716,
+          "sha256": "fbef12976f2eec80c3dbc13f0befb251604c833e1270bdc8e7cdbe880c3fab85"
+        },
+        {
+          "kind": "render",
+          "name": "Screenshot_20250328_150639.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/8124/1688301251/Screenshot_20250328_150639.png",
+          "bytes": 283583,
+          "sha256": "b9264f7fa4c6c46d50d52494d33a814d5095fb08555cea5d395e1b51fa21be5f"
+        },
+        {
+          "kind": "mhmat",
+          "name": "Afro_Ponytail_-_Slick_Down.mhmat",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/8124/305751825/Afro_Ponytail_-_Slick_Down.mhmat",
+          "bytes": 879,
+          "sha256": "06b290c31886c06604a61104e2bb946bd6da3de043168e7193da2a7efb211ac7"
+        },
+        {
+          "kind": "glossy",
+          "name": "AfroHairB_Specular.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/8124/562108136/AfroHairB_Specular.png",
+          "bytes": 2041303,
+          "sha256": "f7f170f03264569c63b0b828ad1c5395355e5054c658540207fb24531eba6431"
+        },
+        {
+          "kind": "normals",
+          "name": "AfroHairB_Normal.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/8124/1842679686/AfroHairB_Normal.png",
+          "bytes": 6446884,
+          "sha256": "94924a73bddf4c276752c291738c78a6eb59da2e0a9323f44ac07d0550183a12"
+        },
+        {
+          "kind": "mhclo",
+          "name": "Afro_Ponytail_-_Slick_Down.mhclo",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/8124/1743833560/Afro_Ponytail_-_Slick_Down.mhclo",
+          "bytes": 381362,
+          "sha256": "8f7e67f9e079699ad1fc1831590b5a597204d21ac525eca1ff083d429845d8db"
+        },
+        {
+          "kind": "diffuse",
+          "name": "AfroHairB.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/8124/1935020105/AfroHairB.png",
+          "bytes": 2338324,
+          "sha256": "87f46d642624cf2959f9ed2e9a9d14ea688ba99bf8255365519521aa9a8a5604"
+        }
+      ]
+    },
+    {
+      "nid": 3660,
+      "title": "Two Briaded Cornrows (Male)",
+      "uploader": "WojackOWL",
+      "license_on_page": "CC-BY",
+      "license_in_files": ["CC-BY"],
+      "license": "CC-BY",
+      "credit": "WojackOWL",
+      "sex": "male",
+      "stylized": false,
+      "already_in_app": null,
+      "bytes": 29531917,
+      "files": [
+        {
+          "kind": "mhclo",
+          "name": "Two_Braided_Cornrows_Male.mhclo",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/8124/1053223933/Two_Braided_Cornrows_Male.mhclo",
+          "bytes": 903996,
+          "sha256": "84cefe69ea54db8cd0728a1087f700fb8210ccf9023bd9cc1d5e4b2c70ed97c8"
+        },
+        {
+          "kind": "mhmat",
+          "name": "Two_Braided_Cornrows_Male.mhmat",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/8124/1181578708/Two_Braided_Cornrows_Male.mhmat",
+          "bytes": 439,
+          "sha256": "2bcf0bca6495c25c4d2f02cdfe3a29919f1a459fe8ec83ff176968c35cc98c97"
+        },
+        {
+          "kind": "obj",
+          "name": "Two_Braided_Cornrows_Male.obj",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/8124/83140978/Two_Braided_Cornrows_Male.obj",
+          "bytes": 1301625,
+          "sha256": "b439548e7bb0f48d445edf20a27d4c0ad77cf423006d11e000734c800bedeeed"
+        },
+        {
+          "kind": "diffuse",
+          "name": "BHL_AfroHairB_Test_BaseColor_Alpha.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/8124/1117404989/BHL_AfroHairB_Test_BaseColor_Alpha.png",
+          "bytes": 27024873,
+          "sha256": "2b7347824f555cc2a04bb8bf01763613f59db2f73140a4f5e1d7a8ddf12d635c"
+        },
+        {
+          "kind": "render",
+          "name": "Screenshot_20250604_175332.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/8124/1153369039/Screenshot_20250604_175332.png",
+          "bytes": 300984,
+          "sha256": "83e3aa1b6a1076752ac7aa9ec9a997a8c2ba354f1a416320be4adeb8ecf1bbd8"
+        }
+      ]
+    },
+    {
+      "nid": 3661,
+      "title": "Two Braided Cornrows (Female)",
+      "uploader": "WojackOWL",
+      "license_on_page": "CC-BY",
+      "license_in_files": ["CC-BY"],
+      "license": "CC-BY",
+      "credit": "WojackOWL",
+      "sex": "female",
+      "stylized": false,
+      "already_in_app": null,
+      "bytes": 10093411,
+      "files": [
+        {
+          "kind": "mhclo",
+          "name": "Two_Braided_Cornrows_Female.mhclo",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/8124/1262973959/Two_Braided_Cornrows_Female.mhclo",
+          "bytes": 901991,
+          "sha256": "1a4d538e18f6239352504456a0210af2d57740a8a73890a058505dcefd53deef"
+        },
+        {
+          "kind": "mhmat",
+          "name": "Two_Braided_Cornrows_Female.mhmat",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/8124/877550753/Two_Braided_Cornrows_Female.mhmat",
+          "bytes": 440,
+          "sha256": "17fa4ff510e31dfd1e9df3993c196d17e2d5c1b115222b93eab62f59bdb699e2"
+        },
+        {
+          "kind": "obj",
+          "name": "Two_Braided_Cornrows_Female.obj",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/8124/1859326135/Two_Braided_Cornrows_Female.obj",
+          "bytes": 1301799,
+          "sha256": "a2b2adaa0a803f2333d28efb21e99ec4e1615dacfb7a73996c5fa3ca427ac5e4"
+        },
+        {
+          "kind": "diffuse",
+          "name": "BHL_AfroHair_Test_BaseColor_Alpha.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/8124/878870580/BHL_AfroHair_Test_BaseColor_Alpha.png",
+          "bytes": 7685740,
+          "sha256": "12fd88b185d8995fcf7f600a99ab387134cb1397fc4c1aec37619c89e41935f7"
+        },
+        {
+          "kind": "render",
+          "name": "Screenshot_20250604_180349.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/8124/1895299569/Screenshot_20250604_180349.png",
+          "bytes": 203441,
+          "sha256": "ee16edeea8089e169dde1dd5eb840f2f5dca68eed42c8a49f4e868a36a528d70"
+        }
+      ]
+    },
+    {
+      "nid": 3662,
+      "title": "Low Taper Fade",
+      "uploader": "WojackOWL",
+      "license_on_page": "CC-BY",
+      "license_in_files": ["CC-BY"],
+      "license": "CC-BY",
+      "credit": "WojackOWL",
+      "sex": "male",
+      "stylized": false,
+      "already_in_app": null,
+      "bytes": 7087340,
+      "files": [
+        {
+          "kind": "mhclo",
+          "name": "Low_Fade.mhclo",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/8124/637327043/Low_Fade.mhclo",
+          "bytes": 24424,
+          "sha256": "c61e29a4aa18ed579b68b2ef097254c4d8364e73beafef083e0ea81b0d04f362"
+        },
+        {
+          "kind": "mhmat",
+          "name": "Low_Fade.mhmat",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/8124/707505309/Low_Fade.mhmat",
+          "bytes": 783,
+          "sha256": "6136cc2d4003bb57ea3dcc2c644aa151179bcca328342334f3764d4b51bee8a3"
+        },
+        {
+          "kind": "obj",
+          "name": "Low_Fade.obj",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/8124/150356027/Low_Fade.obj",
+          "bytes": 28820,
+          "sha256": "9e7f58cfc66460dd555fd23e54d1cafd1a536e3e9f25dae829b33905e069f282"
+        },
+        {
+          "kind": "diffuse",
+          "name": "BHL_AfroHairB_Test_BaseColor_Alpha.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/8124/703291410/BHL_AfroHairB_Test_BaseColor_Alpha.png",
+          "bytes": 6773494,
+          "sha256": "26650bb79607ba05661a0ba5d32d9af57d6688b74b1c3f177d43af7e23be36bd"
+        },
+        {
+          "kind": "render",
+          "name": "Screenshot_20250604_175305.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/8124/1795945724/Screenshot_20250604_175305.png",
+          "bytes": 259819,
+          "sha256": "64376b3621bf014853b80c283efe477d779e8f86a6a3eb6e079c45fcb9e62b64"
+        }
+      ]
+    },
+    {
+      "nid": 3663,
+      "title": "Dreads with Taper Fade",
+      "uploader": "WojackOWL",
+      "license_on_page": "CC-BY",
+      "license_in_files": ["CC-BY"],
+      "license": "CC-BY",
+      "credit": "WojackOWL",
+      "sex": "male",
+      "stylized": false,
+      "already_in_app": null,
+      "bytes": 29862197,
+      "files": [
+        {
+          "kind": "obj",
+          "name": "Dreads_with_Fade.obj",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/8124/930320813/Dreads_with_Fade.obj",
+          "bytes": 1337073,
+          "sha256": "bb8aef299eabc504ccea3ffc85d054e28fb74b86e0e1076eed809ea0429c3e6e"
+        },
+        {
+          "kind": "thumb",
+          "name": "Dreads_with_Fade.thumb",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/8124/550465058/Dreads_with_Fade.thumb",
+          "bytes": 338546,
+          "sha256": "88ce353bd83f0218dccedb7bc92f930ac4ebcd12dd8429c565d6cbfe9696d525"
+        },
+        {
+          "kind": "render",
+          "name": "Screenshot_20250607_200206.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/8124/853386317/Screenshot_20250607_200206.png",
+          "bytes": 246590,
+          "sha256": "a0460c6adc105aa71ee058ee0df61dbbc49271daa9f3a2e57ab9aff48c3e5125"
+        },
+        {
+          "kind": "mhmat",
+          "name": "Dreads_with_Fade.mhmat",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/8124/941856388/Dreads_with_Fade.mhmat",
+          "bytes": 1024,
+          "sha256": "58500fd70a0eafd0fa5e0049f99c5766649c1ea47a2b0e804398291610e5ae88"
+        },
+        {
+          "kind": "mhclo",
+          "name": "Dreads_with_Fade.mhclo",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/8124/1617957450/Dreads_with_Fade.mhclo",
+          "bytes": 914091,
+          "sha256": "4daae48c9e531761436d21142a361bb72fdb68de1d0e10103aeb4f0ebf4c7a92"
+        },
+        {
+          "kind": "diffuse",
+          "name": "BHL_AfroHairB_Test_BaseColor_Alpha.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/8124/1557732067/BHL_AfroHairB_Test_BaseColor_Alpha.png",
+          "bytes": 27024873,
+          "sha256": "2b7347824f555cc2a04bb8bf01763613f59db2f73140a4f5e1d7a8ddf12d635c"
+        }
+      ]
+    },
+    {
+      "nid": 3677,
+      "title": "Short Hair B",
+      "uploader": "WojackOWL",
+      "license_on_page": "CC-BY",
+      "license_in_files": ["CC-BY"],
+      "license": "CC-BY",
+      "credit": "WojackOWL",
+      "sex": "male",
+      "stylized": false,
+      "already_in_app": null,
+      "bytes": 19897461,
+      "files": [
+        {
+          "kind": "obj",
+          "name": "Short_Hair_B.obj",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/8124/721219496/Short_Hair_B.obj",
+          "bytes": 568074,
+          "sha256": "2e13e51be65696fb963c2dd37274776a846c9d0e80f23cff17368ebf99ee85a6"
+        },
+        {
+          "kind": "thumb",
+          "name": "Short_Hair_B.thumb",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/8124/591373492/Short_Hair_B.thumb",
+          "bytes": 253267,
+          "sha256": "933a091ea2499b38808ed83083165beb8b8051e618897d40c2a7f7043c9ad4f4"
+        },
+        {
+          "kind": "render",
+          "name": "ShortHairB.jpg",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/8124/192730930/ShortHairB.jpg",
+          "bytes": 98318,
+          "sha256": "a0ff1c2f039bddb027eacaa31cdea1572d0bb21c7a74da28024bd1ec87bc81fa"
+        },
+        {
+          "kind": "mhmat",
+          "name": "Short_Hair_B.mhmat",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/8124/165340139/Short_Hair_B.mhmat",
+          "bytes": 989,
+          "sha256": "52d17b0800ea6a5845408e65d5415e9a0c6a6bd1c159b1fd7423038810f88643"
+        },
+        {
+          "kind": "mhclo",
+          "name": "Short_Hair_B.mhclo",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/8124/1357272832/Short_Hair_B.mhclo",
+          "bytes": 503315,
+          "sha256": "ea49a9a690dfaccb5707f68c2b5916b9bf0d46af954e1e1158ad64a1e403a47c"
+        },
+        {
+          "kind": "diffuse",
+          "name": "BHL_StraightHairB_Alpha.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/8124/381593384/BHL_StraightHairB_Alpha.png",
+          "bytes": 18473498,
+          "sha256": "3e036fb73c98e59e9ba47dc53660e2632c49804afc6836d1713570c8ee926f14"
+        }
+      ]
+    },
+    {
+      "nid": 3688,
+      "title": "Elvs Chrissy Pigtails Hair",
+      "uploader": "Elvaerwyn",
+      "license_on_page": "CC-BY",
+      "license_in_files": ["CC-BY"],
+      "license": "CC-BY",
+      "credit": "Elvaerwyn",
+      "sex": "female",
+      "stylized": false,
+      "already_in_app": null,
+      "bytes": 5946584,
+      "files": [
+        {
+          "kind": "obj",
+          "name": "chrissy_piggies_2025.obj",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/194842369/chrissy_piggies_2025.obj",
+          "bytes": 928345,
+          "sha256": "c712f1f585b75bb3b0da1a4cf3ba6a777bba07d16846664e5bd874ab7a9db912"
+        },
+        {
+          "kind": "thumb",
+          "name": "chrissy_piggies_2025.thumb",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/1542696331/chrissy_piggies_2025.thumb",
+          "bytes": 427010,
+          "sha256": "3fbcf77b2dcb5c1cdfcfc16c5fad3927d25e4ea09bca9f1b6f28b33992f359d7"
+        },
+        {
+          "kind": "render",
+          "name": "piggiesopill.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/2011862609/piggiesopill.png",
+          "bytes": 329288,
+          "sha256": "135c9fbf6c57aa0ff7a6a8eb5e732c303cb3c5d475ac6533b39a3cc54f7e2ef1"
+        },
+        {
+          "kind": "mhmat",
+          "name": "chrissy_piggies_2025.mhmat",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/1441055494/chrissy_piggies_2025.mhmat",
+          "bytes": 814,
+          "sha256": "18e5ef681cb3c088fcf04b11c2d08b23acdfcd732569c8fc905326de1f78d2ab"
+        },
+        {
+          "kind": "normals",
+          "name": "Chrissy_normals.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/671848427/Chrissy_normals.png",
+          "bytes": 2115385,
+          "sha256": "4a907e416ff13a7bf9cc205d774328475f20540fbd362c7b2c0c7a86ef19d0f2"
+        },
+        {
+          "kind": "mhclo",
+          "name": "chrissy_piggies_2025.mhclo",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/1200623471/chrissy_piggies_2025.mhclo",
+          "bytes": 589103,
+          "sha256": "2f7944f283d33023069d516758abba881a8a3739e081d86c74c9425c134f78cb"
+        },
+        {
+          "kind": "diffuse",
+          "name": "chrissyhairtex1.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/1944135302/chrissyhairtex1.png",
+          "bytes": 1556639,
+          "sha256": "3bddf5fa0f8c22b7352f104fd4a99283380d87d6804db0b5198f230522baf687"
+        }
+      ]
+    },
+    {
+      "nid": 3689,
+      "title": "Elvs Elle-May Hair",
+      "uploader": "Elvaerwyn",
+      "license_on_page": "CC-BY",
+      "license_in_files": ["CC-BY"],
+      "license": "CC-BY",
+      "credit": "Elvaerwyn",
+      "sex": "female",
+      "stylized": false,
+      "already_in_app": null,
+      "bytes": 5027748,
+      "files": [
+        {
+          "kind": "obj",
+          "name": "elvs_ellemay_hair_2025.obj",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/60913888/elvs_ellemay_hair_2025.obj",
+          "bytes": 1968838,
+          "sha256": "ecf1fcf0887648654b2e66192e028652bd8c06a23cbe946528d53eef50dac140"
+        },
+        {
+          "kind": "thumb",
+          "name": "elvs_ellemay_hair_2025.thumb",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/648280120/elvs_ellemay_hair_2025.thumb",
+          "bytes": 531577,
+          "sha256": "490dff55bacb720f69cc3fea91ad2f5136aa595086a78815c19c299e14f254ee"
+        },
+        {
+          "kind": "render",
+          "name": "ellemayopill.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/1682860285/ellemayopill.png",
+          "bytes": 170752,
+          "sha256": "4f0cc8b502a32b552fd0e2b0a69569b92e25598f605e67bd79e3f5c23cd46227"
+        },
+        {
+          "kind": "mhmat",
+          "name": "elvs_ellemay_hair_2025.mhmat",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/574981902/elvs_ellemay_hair_2025.mhmat",
+          "bytes": 809,
+          "sha256": "c1f598e188f3e81f6209eab1e7b2a6fe34aeba73024233b521ebfadf7ad5880e"
+        },
+        {
+          "kind": "mhclo",
+          "name": "elvs_ellemay_hair_2025.mhclo",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/1021383610/elvs_ellemay_hair_2025.mhclo",
+          "bytes": 1274188,
+          "sha256": "694f051095fd652d40efd79e0aa8ebcdd54ec70e0d88d1546ebd15eafb8bb73a"
+        },
+        {
+          "kind": "diffuse",
+          "name": "ellemayhairtex1b.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/2512/385421387/ellemayhairtex1b.png",
+          "bytes": 1081584,
+          "sha256": "a988e263d636af467dc18ce26d5aebe3ccb32fdc92557d8f51142bd3beebe2c8"
+        }
+      ]
+    },
+    {
+      "nid": 3729,
+      "title": "Low Taper Fade V2",
+      "uploader": "WojackOWL",
+      "license_on_page": "CC-BY",
+      "license_in_files": ["CC-BY"],
+      "license": "CC-BY",
+      "credit": "WojackOWL",
+      "sex": "male",
+      "stylized": false,
+      "already_in_app": null,
+      "bytes": 23575029,
+      "files": [
+        {
+          "kind": "obj",
+          "name": "Low_Taper_Fade_V2.obj",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/8124/1521144294/Low_Taper_Fade_V2.obj",
+          "bytes": 134391,
+          "sha256": "da5b385506b51c1efbb7adaab7122076ff2c98a737a8794493bae1646b8e53bf"
+        },
+        {
+          "kind": "thumb",
+          "name": "Low_Taper_Fade_V2.thumb",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/8124/1849401044/Low_Taper_Fade_V2.thumb",
+          "bytes": 334167,
+          "sha256": "1054d321e2db4d7e77686d7843b889eefa6a365267dc965f83939294809660b6"
+        },
+        {
+          "kind": "render",
+          "name": "Screenshot from 2025-09-13 22-36-02.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/8124/698138343/Screenshot%20from%202025-09-13%2022-36-02.png",
+          "bytes": 255402,
+          "sha256": "624fb41e0fcc6522fdcef243e84dfd862ebc065d5b78de4f4c98d579d6c554f1"
+        },
+        {
+          "kind": "mhmat",
+          "name": "Low_Taper_Fade_V2.mhmat",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/8124/355084284/Low_Taper_Fade_V2.mhmat",
+          "bytes": 377,
+          "sha256": "1c941733c0f873697bc58f30fe0a03e714c0a6d63599e2d99c54eefa955e3eb9"
+        },
+        {
+          "kind": "mhclo",
+          "name": "Low_Taper_Fade_V2.mhclo",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/8124/2017155603/Low_Taper_Fade_V2.mhclo",
+          "bytes": 99445,
+          "sha256": "95d554c685b3453737bd19eae3165310e0a6edc82552bfa5e8e1254a53122d5c"
+        },
+        {
+          "kind": "diffuse",
+          "name": "AfroHairFade_test.png",
+          "url": "https://files.makehumancommunity.org/sites/default/files/clothes/8124/1721263163/AfroHairFade_test.png",
+          "bytes": 22751247,
+          "sha256": "7d4252d5306ce30d9a4851d167d6ff6fa851bb1f49ddf79707ee49c6d9bffe9d"
+        }
+      ]
+    }
+  ],
+  "excluded": [
+    {
+      "nid": 15,
+      "title": "Minoan Hairdo One",
+      "uploader": "brkurt",
+      "license_on_page": "CC-BY",
+      "license_in_files": ["AGPL-3.0"],
+      "reason": "AGPL3 in file header"
+    },
+    {
+      "nid": 71,
+      "title": "Braided Pig Tails",
+      "uploader": "brkurt",
+      "license_on_page": "CC-BY",
+      "license_in_files": ["AGPL-3.0"],
+      "reason": "AGPL3 in file header"
+    },
+    {
+      "nid": 72,
+      "title": "Helen Of Troy",
+      "uploader": "brkurt",
+      "license_on_page": "CC-BY",
+      "license_in_files": [],
+      "reason": "model files deleted from source (HTTP 404)"
+    },
+    {
+      "nid": 74,
+      "title": "Brunhilde (Nibelungenlied)",
+      "uploader": "brkurt",
+      "license_on_page": "CC-BY",
+      "license_in_files": ["AGPL-3.0"],
+      "reason": "AGPL3 in file header"
+    },
+    {
+      "nid": 75,
+      "title": "Mermaid (Seaweed Hair and Dolphin Tail)",
+      "uploader": "brkurt",
+      "license_on_page": "CC0",
+      "license_in_files": ["AGPL-3.0"],
+      "reason": "AGPL3 in file header"
+    },
+    {
+      "nid": 77,
+      "title": "Ronda Rousey Blonde Corn Rows",
+      "uploader": "brkurt",
+      "license_on_page": "CC-BY",
+      "license_in_files": ["AGPL-3.0"],
+      "reason": "AGPL3 in file header"
+    },
+    {
+      "nid": 126,
+      "title": "Princess Irulan Blonde Wig",
+      "uploader": "brkurt",
+      "license_on_page": "CC0",
+      "license_in_files": ["AGPL-3.0"],
+      "reason": "AGPL3 in file header"
+    },
+    {
+      "nid": 172,
+      "title": "Wig_bun_blonde_female_braids",
+      "uploader": "grinsegold",
+      "license_on_page": "CC-BY",
+      "license_in_files": ["AGPL-3.0"],
+      "reason": "AGPL3 in file header"
+    },
+    {
+      "nid": 173,
+      "title": "Wig_female_bow_tie",
+      "uploader": "grinsegold",
+      "license_on_page": "CC-BY",
+      "license_in_files": ["AGPL-3.0"],
+      "reason": "AGPL3 in file header"
+    },
+    {
+      "nid": 174,
+      "title": "junglebookhair",
+      "uploader": "sonntag78",
+      "license_on_page": "CC0",
+      "license_in_files": ["AGPL-3.0"],
+      "reason": "AGPL3 in file header"
+    },
+    {
+      "nid": 176,
+      "title": "Southern Belle Ringlets",
+      "uploader": "brkurt",
+      "license_on_page": "CC0",
+      "license_in_files": ["AGPL-3.0"],
+      "reason": "AGPL3 in file header"
+    },
+    {
+      "nid": 182,
+      "title": "French Bob (Blonde)",
+      "uploader": "brkurt",
+      "license_on_page": "CC0",
+      "license_in_files": ["AGPL-3.0"],
+      "reason": "AGPL3 in file header"
+    },
+    {
+      "nid": 200,
+      "title": "Four Strand Braid",
+      "uploader": "brkurt",
+      "license_on_page": "CC0",
+      "license_in_files": ["AGPL-3.0"],
+      "reason": "AGPL3 in file header"
+    },
+    {
+      "nid": 207,
+      "title": "blondwithheadband",
+      "uploader": "sonntag78",
+      "license_on_page": "CC0",
+      "license_in_files": ["AGPL-3.0"],
+      "reason": "AGPL3 in file header"
+    },
+    {
+      "nid": 220,
+      "title": "male short hair",
+      "uploader": "abumeqbel",
+      "license_on_page": "CC0",
+      "license_in_files": ["AGPL-3.0"],
+      "reason": "AGPL3 in file header"
+    },
+    {
+      "nid": 238,
+      "title": "Sun King Courtesan One",
+      "uploader": "brkurt",
+      "license_on_page": "CC-BY",
+      "license_in_files": ["AGPL-3.0"],
+      "reason": "AGPL3 in file header"
+    },
+    {
+      "nid": 239,
+      "title": "Atlantean One",
+      "uploader": "brkurt",
+      "license_on_page": "CC-BY",
+      "license_in_files": ["AGPL-3.0"],
+      "reason": "AGPL3 in file header"
+    },
+    {
+      "nid": 253,
+      "title": "Anime hair test",
+      "uploader": "learning",
+      "license_on_page": "CC0",
+      "license_in_files": ["AGPL-3.0"],
+      "reason": "AGPL3 in file header"
+    },
+    {
+      "nid": 466,
+      "title": "Harvey_Mohawk1",
+      "uploader": "callharvey3d",
+      "license_on_page": "CC-BY",
+      "license_in_files": ["AGPL-3.0"],
+      "reason": "AGPL3 in file header"
+    },
+    {
+      "nid": 477,
+      "title": "Hairstyle Curly 2 (alpha 7 adaptation)",
+      "uploader": "punkduck",
+      "license_on_page": "CC-BY",
+      "license_in_files": ["AGPL-3.0"],
+      "reason": "AGPL3 in file header"
+    },
+    {
+      "nid": 480,
+      "title": "Hairstyle Curly (alpha 7 adaptation)",
+      "uploader": "punkduck",
+      "license_on_page": "CC-BY",
+      "license_in_files": ["AGPL-3.0"],
+      "reason": "AGPL3 in file header"
+    },
+    {
+      "nid": 482,
+      "title": "Hairstyle Long (alpha 7 adaptation)",
+      "uploader": "punkduck",
+      "license_on_page": "CC-BY",
+      "license_in_files": ["AGPL-3.0"],
+      "reason": "AGPL3 in file header"
+    },
+    {
+      "nid": 492,
+      "title": "Hairstyle Long2 (alpha 7 adaptation)",
+      "uploader": "punkduck",
+      "license_on_page": "CC-BY",
+      "license_in_files": ["AGPL-3.0"],
+      "reason": "AGPL3 in file header"
+    },
+    {
+      "nid": 572,
+      "title": "hair_female_medium",
+      "uploader": "grinsegold",
+      "license_on_page": "CC-BY",
+      "license_in_files": ["AGPL-3.0"],
+      "reason": "AGPL3 in file header"
+    },
+    {
+      "nid": 573,
+      "title": "hair_female_pigtails",
+      "uploader": "grinsegold",
+      "license_on_page": "CC-BY",
+      "license_in_files": ["AGPL-3.0"],
+      "reason": "AGPL3 in file header"
+    },
+    {
+      "nid": 574,
+      "title": "Ponytail02",
+      "uploader": "grinsegold",
+      "license_on_page": "CC-BY",
+      "license_in_files": ["AGPL-3.0"],
+      "reason": "AGPL3 in file header"
+    },
+    {
+      "nid": 575,
+      "title": "Hair_male_spiky",
+      "uploader": "grinsegold",
+      "license_on_page": "CC-BY",
+      "license_in_files": ["AGPL-3.0"],
+      "reason": "AGPL3 in file header"
+    },
+    {
+      "nid": 576,
+      "title": "Hair_male_half_bald",
+      "uploader": "grinsegold",
+      "license_on_page": "CC-BY",
+      "license_in_files": ["AGPL-3.0"],
+      "reason": "AGPL3 in file header"
+    },
+    {
+      "nid": 577,
+      "title": "Hair_male_comb_over",
+      "uploader": "grinsegold",
+      "license_on_page": "CC-BY",
+      "license_in_files": ["AGPL-3.0"],
+      "reason": "AGPL3 in file header"
+    },
+    {
+      "nid": 808,
+      "title": "Example/Test of Blender Particles Hair",
+      "uploader": "blindsaypatten",
+      "license_on_page": "CC0",
+      "license_in_files": ["AGPL-3.0"],
+      "reason": "AGPL3 in file header"
+    },
+    {
+      "nid": 936,
+      "title": "LITTLERIGHT_hair_BobCut",
+      "uploader": "littleright",
+      "license_on_page": "CC0",
+      "license_in_files": ["AGPL-3.0"],
+      "reason": "AGPL3 in file header"
+    },
+    {
+      "nid": 1334,
+      "title": "Unkempt French Braid 01 variation",
+      "uploader": "Elvaerwyn",
+      "license_on_page": "CC0",
+      "license_in_files": ["AGPL-3.0"],
+      "reason": "AGPL3 in file header"
+    },
+    {
+      "nid": 1335,
+      "title": "French Braid 01 Variation",
+      "uploader": "Elvaerwyn",
+      "license_on_page": "CC0",
+      "license_in_files": ["AGPL-3.0"],
+      "reason": "AGPL3 in file header"
+    },
+    {
+      "nid": 1336,
+      "title": "Double MH Braid 01",
+      "uploader": "Elvaerwyn",
+      "license_on_page": "CC0",
+      "license_in_files": ["AGPL-3.0"],
+      "reason": "AGPL3 in file header"
+    },
+    {
+      "nid": 1710,
+      "title": "Elvs Witchy lil Bob1",
+      "uploader": "Elvaerwyn",
+      "license_on_page": "CC-BY",
+      "license_in_files": ["AGPL-3.0"],
+      "reason": "AGPL3 in file header"
+    },
+    {
+      "nid": 2027,
+      "title": "Hair 01",
+      "uploader": "culturalibre",
+      "license_on_page": "CC-BY",
+      "license_in_files": ["AGPL-3.0", "CC-BY"],
+      "reason": "AGPL3 in file header"
+    },
+    {
+      "nid": 2043,
+      "title": "Hair 02",
+      "uploader": "culturalibre",
+      "license_on_page": "CC-BY",
+      "license_in_files": ["AGPL-3.0", "CC-BY"],
+      "reason": "AGPL3 in file header"
+    },
+    {
+      "nid": 2421,
+      "title": "Hair 03",
+      "uploader": "culturalibre",
+      "license_on_page": "CC-BY",
+      "license_in_files": ["AGPL-3.0", "CC-BY"],
+      "reason": "AGPL3 in file header"
+    },
+    {
+      "nid": 2428,
+      "title": "Hair 04",
+      "uploader": "culturalibre",
+      "license_on_page": "CC-BY",
+      "license_in_files": ["AGPL-3.0", "CC-BY"],
+      "reason": "AGPL3 in file header"
+    },
+    {
+      "nid": 2445,
+      "title": "Hair 05",
+      "uploader": "culturalibre",
+      "license_on_page": "CC0",
+      "license_in_files": ["AGPL-3.0"],
+      "reason": "AGPL3 in file header"
+    },
+    {
+      "nid": 2477,
+      "title": "Brown hair with bun and red velvet tie",
+      "uploader": "RehmanPolanski",
+      "license_on_page": "CC0",
+      "license_in_files": ["AGPL-3.0"],
+      "reason": "AGPL3 in file header"
+    },
+    {
+      "nid": 2479,
+      "title": "Hair 06",
+      "uploader": "culturalibre",
+      "license_on_page": "CC0",
+      "license_in_files": ["AGPL-3.0"],
+      "reason": "AGPL3 in file header"
+    },
+    {
+      "nid": 2481,
+      "title": "Hair 07",
+      "uploader": "culturalibre",
+      "license_on_page": "CC-BY",
+      "license_in_files": ["AGPL-3.0", "CC-BY"],
+      "reason": "AGPL3 in file header"
+    },
+    {
+      "nid": 2482,
+      "title": "Hair 08",
+      "uploader": "culturalibre",
+      "license_on_page": "CC-BY",
+      "license_in_files": ["AGPL-3.0", "CC-BY"],
+      "reason": "AGPL3 in file header"
+    },
+    {
+      "nid": 2616,
+      "title": "Scalp Viking",
+      "uploader": "RehmanPolanski",
+      "license_on_page": "CC0",
+      "license_in_files": ["AGPL-3.0", "CC0-1.0"],
+      "reason": "AGPL3 in file header"
+    },
+    {
+      "nid": 2808,
+      "title": "Strawberry Cloud Hair",
+      "uploader": "Cortu",
+      "license_on_page": "CC0",
+      "license_in_files": ["AGPL-3.0"],
+      "reason": "AGPL3 in file header"
+    },
+    {
+      "nid": 2809,
+      "title": "Short Messy Hair",
+      "uploader": "Cortu",
+      "license_on_page": "CC0",
+      "license_in_files": ["AGPL-3.0"],
+      "reason": "AGPL3 in file header"
+    },
+    {
+      "nid": 2810,
+      "title": "Straight Bangs",
+      "uploader": "Cortu",
+      "license_on_page": "CC0",
+      "license_in_files": ["AGPL-3.0"],
+      "reason": "AGPL3 in file header"
+    },
+    {
+      "nid": 2811,
+      "title": "Shaggy Green Hair",
+      "uploader": "Cortu",
+      "license_on_page": "CC0",
+      "license_in_files": ["AGPL-3.0"],
+      "reason": "AGPL3 in file header"
+    },
+    {
+      "nid": 2864,
+      "title": "Lemon hair",
+      "uploader": "culturalibre",
+      "license_on_page": "CC-BY",
+      "license_in_files": ["AGPL-3.0", "CC-BY"],
+      "reason": "AGPL3 in file header"
+    },
+    {
+      "nid": 2892,
+      "title": "mhair02",
+      "uploader": "culturalibre",
+      "license_on_page": "CC0",
+      "license_in_files": ["AGPL-3.0"],
+      "reason": "AGPL3 in file header"
+    },
+    {
+      "nid": 2893,
+      "title": "fhair01",
+      "uploader": "culturalibre",
+      "license_on_page": "CC0",
+      "license_in_files": ["AGPL-3.0"],
+      "reason": "AGPL3 in file header"
+    },
+    {
+      "nid": 3010,
+      "title": "Vulpix_hair(culpix_head)",
+      "uploader": "JALdMIC",
+      "license_on_page": "CC-BY",
+      "license_in_files": ["AGPL-3.0"],
+      "reason": "AGPL3 in file header"
+    },
+    {
+      "nid": 3136,
+      "title": "jade_hair",
+      "uploader": "JALdMIC",
+      "license_on_page": "CC-BY",
+      "license_in_files": ["AGPL-3.0"],
+      "reason": "AGPL3 in file header"
+    },
+    {
+      "nid": 3369,
+      "title": "Hair 09",
+      "uploader": "culturalibre",
+      "license_on_page": "CC-BY",
+      "license_in_files": ["AGPL-3.0", "CC-BY"],
+      "reason": "AGPL3 in file header"
+    },
+    {
+      "nid": 3415,
+      "title": "C-hair",
+      "uploader": "culturalibre",
+      "license_on_page": "CC-BY",
+      "license_in_files": ["AGPL-3.0", "CC-BY"],
+      "reason": "AGPL3 in file header"
+    },
+    {
+      "nid": 3609,
+      "title": "Banana hair",
+      "uploader": "culturalibre",
+      "license_on_page": "CC-BY",
+      "license_in_files": ["AGPL-3.0", "CC-BY"],
+      "reason": "AGPL3 in file header"
+    },
+    {
+      "nid": 3619,
+      "title": "Hair 10",
+      "uploader": "culturalibre",
+      "license_on_page": "CC-BY",
+      "license_in_files": ["AGPL-3.0", "CC-BY"],
+      "reason": "AGPL3 in file header"
+    },
+    {
+      "nid": 3681,
+      "title": "Tigra hair",
+      "uploader": "culturalibre",
+      "license_on_page": "CC-BY",
+      "license_in_files": ["AGPL-3.0", "CC-BY"],
+      "reason": "AGPL3 in file header"
+    },
+    {
+      "nid": 3694,
+      "title": "bob02_alternative",
+      "uploader": "culturalibre",
+      "license_on_page": "CC0",
+      "license_in_files": ["AGPL-3.0", "CC0-1.0"],
+      "reason": "AGPL3 in file header"
+    },
+    {
+      "nid": 3738,
+      "title": "SR Scalp 01",
+      "uploader": "spamrakuen",
+      "license_on_page": "CC0",
+      "license_in_files": [],
+      "reason": "model files deleted from source (HTTP 404)"
+    }
+  ]
+}
