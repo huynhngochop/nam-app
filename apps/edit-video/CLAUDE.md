@@ -58,6 +58,29 @@ Muốn phần khác đổi gì: ghi vào `REQUESTS.md` trong thư mục của ph
   ở `legal/data-safety.md`. Cài đặt có nút "Tuỳ chọn quyền riêng tư" (UMP) khi vùng của người dùng cần.
 - Màn Giấy phép liệt kê 12 phông từ `assets/templates/licenses.json` kèm toàn văn OFL 1.1 (`src/legal/ofl.ts`).
 
+## AI trên máy
+
+- Tab "AI" (`app/(tabs)/ai.tsx`) và màn `app/ai/*`: thay mặt, hoá thân, xoá phông, ảnh động 3D, hoạt hình hoá, cam kết
+  dùng khuôn mặt, báo cáo. Màn công cụ không có quảng cáo. Chữ ở `src/i18n/ai.ts`.
+- Module native `modules/ai-vision` (Kotlin, `vn.namapp.editvideo.ai`): ML Kit bản qua Google Play services
+  (`play-services-mlkit-face-detection`, `play-services-mlkit-subject-segmentation`). Mô hình KHÔNG nằm trong APK và
+  KHÔNG khai báo `com.google.mlkit.vision.DEPENDENCIES`: chỉ tải khi người dùng bấm "Tải ngay" trong công cụ
+  (`ModuleInstallClient`, có tiến độ). Thêm vào APK ước ~0,4–0,5 MB (mã ML Kit + Kotlin). Hoạt hình hoá chạy CPU,
+  không cần mô hình.
+- JS chỉ gọi qua `src/ai/index.ts` (`aiAvailable` = false ngoài Android). Phần thuần TS, có test
+  (`tests/edit-video-round2-ai.test.ts`): `mesh.ts` (điểm mốc, Procrustes, Delaunay cho thay mặt; ma trận đặt mặt vào
+  khung), `scenes.ts` (18 khung hoá thân vẽ bằng đường vector M/L/C/Q/Z, native tự vẽ, không có ảnh mẫu trong APK),
+  `projects.ts` (dựng dự án từ kết quả AI), `consent.ts`, `report.ts`.
+- Nhãn "Tạo bằng AI": mọi dự án tạo từ công cụ AI có một TextOverlay nhãn, `meta.aiLabel = true`. Thay mặt thì
+  `meta.aiLocked = true`: trình sửa phải hỏi `canRemoveOverlay()` trước khi cho xoá lớp chữ và gọi `syncAiLabel()` sau
+  khi đổi độ dài video.
+- Thay mặt và hoá thân cần màn cam kết (`/ai/consent`) trước lần dùng đầu: mặt của mình hoặc đã được đồng ý, không giả
+  mạo, lừa đảo, khiêu dâm, bắt nạt. Lưu ở store `ev-ai` (`src/ai/store.ts`).
+- Báo cáo (`/ai/report`): lý do + ghi chú, không kèm ảnh, vào hàng chờ `outbox` kind `ai-report`, gửi khi có máy chủ.
+- Ảnh kết quả nằm ở `cache/ai` (tự xoá sau 2 ngày); khi thành dự án thì chuyển sang `document/ai`, tab AI dọn file
+  không còn dự án nào dùng (`cleanUnusedAiFiles`).
+- Xoá phông mở từ trình sửa với `/ai/remove-bg?projectId=<id>` thì có nút đặt người đã tách vào dự án đó làm nhãn dán.
+
 ## Còn dở
 
 - Bộ máy gốc (phần B): khi chưa có, xem trước hiện khung tĩnh và màn xuất báo chưa sẵn sàng.
