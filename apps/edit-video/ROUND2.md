@@ -28,6 +28,6 @@ Chữ giao diện mới: mỗi luồng một file riêng (`src/i18n/editor2.ts`,
 
 ## Quy tắc chung
 
-- Ngân sách APK 35 MB (arm64). Bản 0.1.0 đo 27,8 MB. Ghi dung lượng thêm của mỗi thư viện.
+- Ngân sách APK 100 MB (arm64, nâng từ 35 MB ngày 18/12/2026). Bản 0.1.0 đo 27,8 MB, đợt 2 đo 28,3 MB. Ghi dung lượng thêm của mỗi thư viện.
 - Không quảng cáo trong màn sửa và các màn AI đang xử lý. Banner theo `TabBarWithAd`/`BottomAd` như cũ.
 - Mô hình AI không nằm trong APK: dùng ML Kit qua Google Play services (tải khi cần bằng ModuleInstallClient).

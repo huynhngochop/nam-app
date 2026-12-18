@@ -1,7 +1,7 @@
 # Dựng Video (tên tạm): app chỉnh sửa video offline, Android trước
 
 Quy tắc chung ở `/CLAUDE.md`. Kế hoạch MVP: tài liệu "Kế hoạch MVP app edit video offline" (Expo cho giao diện, Media3
-gốc cho dựng và xuất video, không FFmpeg, ngân sách APK 35 MB). Tên app chưa chốt; không dùng tên, logo hay màu của
+gốc cho dựng và xuất video, không FFmpeg, ngân sách ban đầu 35 MB). Tên app chưa chốt; không dùng tên, logo hay màu của
 CapCut.
 
 ## Bốn phần, mỗi phần một chủ
@@ -101,8 +101,14 @@ Phân việc và hợp đồng chung: `ROUND2.md`, `src/engine/CONTRACT.md` mụ
   máy.
 - Tên app, biểu tượng thật, giá gói bỏ quảng cáo (`PRICE_*` để trống).
 
+## Dung lượng
+
+Từ 18/12/2026 chủ app ưu tiên chất lượng hơn giới hạn 35 MB: ngân sách nâng lên 100 MB (`.github/apk-budget.json`)
+để gộp sẵn mô hình AI và tài nguyên. Vẫn không gộp thứ không dùng và ghi dung lượng của mỗi thứ thêm vào.
+
 ## Số đo APK
 
-| Ngày       | Bản       | Dung lượng (arm64) | Ghi chú                  |
-| ---------- | --------- | ------------------ | ------------------------ |
-| 18/12/2026 | 0.1.0 thử | 27,9 MB            | Bản ghép 4 phần đầu tiên |
+| Ngày       | Bản       | Dung lượng (arm64) | Ghi chú                              |
+| ---------- | --------- | ------------------ | ------------------------------------ |
+| 18/12/2026 | 0.1.0 thử | 27,9 MB            | Bản ghép 4 phần đầu tiên             |
+| 18/12/2026 | đợt 2 thử | 28,3 MB            | Hiệu ứng, trình sửa mới, AI trên máy |
