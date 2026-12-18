@@ -87,6 +87,15 @@ type SettingsState = {
   exportHeight: ExportHeight;
   setTheme: (t: ThemePref) => void;
   setExportHeight: (h: ExportHeight) => void;
+  /** Hết hạn quyền lợi mở bằng quảng cáo có thưởng (ms, giờ máy). 0 = chưa mở. */
+  perksUntil: number;
+  /** Số video đã xuất xong (để bỏ qua quảng cáo xen kẽ ở những lần đầu). */
+  exportsDone: number;
+  /** Lần cuối hiện quảng cáo xen kẽ (ms). */
+  lastInterstitialAt: number;
+  setPerksUntil: (ms: number) => void;
+  countExport: () => void;
+  markInterstitial: (ms: number) => void;
 };
 
 export const useSettings = create<SettingsState>()(
@@ -98,12 +107,24 @@ export const useSettings = create<SettingsState>()(
       exportHeight: 1080,
       setTheme: (theme) => set({ theme }),
       setExportHeight: (exportHeight) => set({ exportHeight }),
+      perksUntil: 0,
+      exportsDone: 0,
+      lastInterstitialAt: 0,
+      setPerksUntil: (perksUntil) => set({ perksUntil }),
+      countExport: () => set((s) => ({ exportsDone: s.exportsDone + 1 })),
+      markInterstitial: (lastInterstitialAt) => set({ lastInterstitialAt }),
     }),
     {
       name: 'ev-settings',
       version: 1,
       storage: kvStorage,
-      partialize: (s) => ({ theme: s.theme, exportHeight: s.exportHeight }),
+      partialize: (s) => ({
+        theme: s.theme,
+        exportHeight: s.exportHeight,
+        perksUntil: s.perksUntil,
+        exportsDone: s.exportsDone,
+        lastInterstitialAt: s.lastInterstitialAt,
+      }),
       onRehydrateStorage: () => () => useSettings.setState({ hydrated: true }),
     },
   ),

@@ -10,6 +10,8 @@ import { TemplateTile } from '../../src/ui/components';
 import { persistProjectMedia, pickMedia } from '../../src/ui/media';
 import { cardOf, projectFromTemplate, templateById } from '../../src/ui/templateSource';
 import { t } from '../../src/i18n';
+import { isPremiumTemplate } from '../../src/monetize';
+import { UnlockSheet, perksNow } from '../../src/ui/perks';
 
 /** Chi tiết một mẫu: khung, số ô ảnh, độ dài; chọn ảnh/video rồi áp mẫu (phần C) thành dự án mới. */
 export default function TemplateDetail() {
@@ -20,6 +22,7 @@ export default function TemplateDetail() {
   const tpl = useMemo(() => templateById(String(id)), [id]);
   const card = useMemo(() => cardOf(String(id)), [id]);
   const [busy, setBusy] = useState(false);
+  const [askUnlock, setAskUnlock] = useState(false);
   const back = () => (router.canGoBack() ? router.back() : router.replace('/templates'));
 
   if (!tpl || !card) {
@@ -40,8 +43,13 @@ export default function TemplateDetail() {
   }
 
   const slots = tpl.slots.length;
+  const premium = isPremiumTemplate(card);
   const use = async () => {
     if (busy) return;
+    if (premium && !perksNow()) {
+      setAskUnlock(true);
+      return;
+    }
     setBusy(true);
     try {
       const media = await pickMedia({ max: slots });
@@ -79,10 +87,16 @@ export default function TemplateDetail() {
           <ListItem title={t.templates.length} divider={false} right={<T>{formatMs(tpl.durationMs)}</T>} />
         </Card>
         <T v="caption" muted>
-          {t.templates.pickHint(slots)}
+          {premium ? `${t.templates.premiumHint} ${t.templates.pickHint(slots)}` : t.templates.pickHint(slots)}
         </T>
       </Screen>
       <BottomAd />
+      <UnlockSheet
+        visible={askUnlock}
+        what={t.templates.premiumWhat}
+        onClose={() => setAskUnlock(false)}
+        onUnlocked={() => void use()}
+      />
     </View>
   );
 }

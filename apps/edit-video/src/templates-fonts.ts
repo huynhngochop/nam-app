@@ -24,6 +24,22 @@ const FILES: Record<string, number> = {
 /** Mã phông có file trong app. */
 export const TEMPLATE_FONT_IDS = Object.keys(FILES);
 
+/** Tên hiện cho người dùng (chip chọn phông trong bảng Kiểu chữ), cùng thứ tự với FONTS của library.ts. */
+export const FONT_NAMES: Record<string, string> = {
+  'be-vietnam-pro': 'Be Vietnam Pro',
+  montserrat: 'Montserrat',
+  lexend: 'Lexend',
+  nunito: 'Nunito',
+  oswald: 'Oswald',
+  anton: 'Anton',
+  playfair: 'Playfair Display',
+  lobster: 'Lobster',
+  'dancing-script': 'Dancing Script',
+  pacifico: 'Pacifico',
+  'patrick-hand': 'Patrick Hand',
+  bungee: 'Bungee',
+};
+
 const ready = new Map<string, string>();
 
 /** Copy các phông cần dùng ra máy (lần sau lấy lại ngay). Phông lỗi thì bỏ qua: bộ máy dùng phông hệ thống. */
@@ -41,4 +57,11 @@ export async function prepareFonts(ids: Iterable<string>): Promise<(id: string) 
     }),
   );
   return (id: string) => ready.get(id);
+}
+
+/** Mã phông của một fontUri đã chuẩn bị trong phiên này (không biết thì undefined). */
+export function fontIdOf(uri: string | undefined): string | undefined {
+  if (!uri) return undefined;
+  for (const [id, u] of ready) if (u === uri) return id;
+  return undefined;
 }

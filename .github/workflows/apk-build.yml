@@ -8,6 +8,15 @@ name: APK cài thử
 
 on:
   workflow_dispatch:
+    inputs:
+      apps:
+        description: 'Chỉ build các app này (mảng JSON, vd. ["edit-video"]). Để trống: cả 10 app.'
+        required: false
+        default: ''
+      ads_test:
+        description: 'Hiện quảng cáo thử của Google (EXPO_PUBLIC_ADS_TEST=1) để xem chỗ đặt quảng cáo khi chưa có mã thật.'
+        type: boolean
+        default: false
   push:
     branches: [main]
     paths:
@@ -28,10 +37,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        app: [vi-gon, hen-dep, nhip, meo-nha, xuan-english, pip-english, momo-nihongo, khoe-lai, edit-video, hair-style]
+        app: ${{ fromJSON(inputs.apps || '["vi-gon","hen-dep","nhip","meo-nha","xuan-english","pip-english","momo-nihongo","khoe-lai","edit-video","hair-style"]') }}
     env:
       A: node .github/scripts/annotate.mjs
       EXPO_PUBLIC_APP_VARIANT: preview
+      # Chạy tay với ads_test: bản thử hiện quảng cáo thử của Google ở mọi chỗ đặt (bản trên main không đổi).
+      EXPO_PUBLIC_ADS_TEST: ${{ inputs.ads_test && '1' || '' }}
       # Xuan English: máy chủ Supabase. URL và khoá publishable là thông tin công khai (nằm trong app),
       # biến repo XUAN_SUPABASE_* (nếu có) sẽ ghi đè.
       EXPO_PUBLIC_SUPABASE_URL: ${{ vars.XUAN_SUPABASE_URL || 'https://szxyintaunnvxouwxaft.supabase.co' }}

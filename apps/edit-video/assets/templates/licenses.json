@@ -4,6 +4,7 @@
     {
       "id": "be-vietnam-pro",
       "family": "Be Vietnam Pro",
+      "copyright": "Copyright 2021 The Be Vietnam Pro Project Authors (https://github.com/bettergui/BeVietnamPro)",
       "package": "@expo-google-fonts/be-vietnam-pro",
       "file": "800ExtraBold/BeVietnamPro_800ExtraBold.ttf",
       "license": "OFL-1.1",
@@ -13,6 +14,7 @@
     {
       "id": "montserrat",
       "family": "Montserrat",
+      "copyright": "Copyright 2011 The Montserrat Project Authors (https://github.com/JulietaUla/Montserrat)",
       "package": "@expo-google-fonts/montserrat",
       "file": "700Bold/Montserrat_700Bold.ttf",
       "license": "OFL-1.1",
@@ -22,6 +24,7 @@
     {
       "id": "lexend",
       "family": "Lexend",
+      "copyright": "Copyright 2019 The Lexend Project Authors (https://github.com/googlefonts/lexend)",
       "package": "@expo-google-fonts/lexend",
       "file": "500Medium/Lexend_500Medium.ttf",
       "license": "OFL-1.1",
@@ -31,6 +34,7 @@
     {
       "id": "nunito",
       "family": "Nunito",
+      "copyright": "Copyright 2014 The Nunito Project Authors (https://github.com/googlefonts/nunito)",
       "package": "@expo-google-fonts/nunito",
       "file": "800ExtraBold/Nunito_800ExtraBold.ttf",
       "license": "OFL-1.1",
@@ -40,6 +44,7 @@
     {
       "id": "oswald",
       "family": "Oswald",
+      "copyright": "Copyright 2016 The Oswald Project Authors (https://github.com/googlefonts/OswaldFont)",
       "package": "@expo-google-fonts/oswald",
       "file": "600SemiBold/Oswald_600SemiBold.ttf",
       "license": "OFL-1.1",
@@ -49,6 +54,7 @@
     {
       "id": "anton",
       "family": "Anton",
+      "copyright": "Copyright 2020 The Anton Project Authors (https://github.com/googlefonts/AntonFont.git)",
       "package": "@expo-google-fonts/anton",
       "file": "400Regular/Anton_400Regular.ttf",
       "license": "OFL-1.1",
@@ -58,6 +64,7 @@
     {
       "id": "playfair",
       "family": "Playfair Display",
+      "copyright": "Copyright 2017 The Playfair Display Project Authors (https://github.com/clauseggers/Playfair-Display), with Reserved Font Name \"Playfair Display\".",
       "package": "@expo-google-fonts/playfair-display",
       "file": "700Bold/PlayfairDisplay_700Bold.ttf",
       "license": "OFL-1.1",
@@ -67,6 +74,7 @@
     {
       "id": "lobster",
       "family": "Lobster",
+      "copyright": "Copyright 2010 The Lobster Project Authors (https://github.com/impallari/The-Lobster-Font), with Reserved Font Name \"Lobster\".",
       "package": "@expo-google-fonts/lobster",
       "file": "400Regular/Lobster_400Regular.ttf",
       "license": "OFL-1.1",
@@ -76,6 +84,7 @@
     {
       "id": "dancing-script",
       "family": "Dancing Script",
+      "copyright": "Copyright 2016 The Dancing Script Project Authors (https://github.com/googlefonts/DancingScript), with Reserved Font Name \"Dancing Script\".",
       "package": "@expo-google-fonts/dancing-script",
       "file": "700Bold/DancingScript_700Bold.ttf",
       "license": "OFL-1.1",
@@ -85,6 +94,7 @@
     {
       "id": "pacifico",
       "family": "Pacifico",
+      "copyright": "Copyright 2018 The Pacifico Project Authors (https://github.com/googlefonts/Pacifico)",
       "package": "@expo-google-fonts/pacifico",
       "file": "400Regular/Pacifico_400Regular.ttf",
       "license": "OFL-1.1",
@@ -94,6 +104,7 @@
     {
       "id": "patrick-hand",
       "family": "Patrick Hand",
+      "copyright": "Copyright (c) 2012 Patrick Wagesreiter (mail@patrickwagesreiter.at)",
       "package": "@expo-google-fonts/patrick-hand",
       "file": "400Regular/PatrickHand_400Regular.ttf",
       "license": "OFL-1.1",
@@ -103,6 +114,7 @@
     {
       "id": "bungee",
       "family": "Bungee",
+      "copyright": "Copyright 2023 The Bungee Project Authors (https://github.com/djrrb/Bungee)",
       "package": "@expo-google-fonts/bungee",
       "file": "400Regular/Bungee_400Regular.ttf",
       "license": "OFL-1.1",

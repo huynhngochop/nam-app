@@ -394,7 +394,7 @@ export interface ExportProgress {
 
 export interface ExportResult {
   jobId: string;
-  /** URI 'file://…' của video. Phần A lưu vào thư viện ảnh (expo-media-library). */
+  /** URI 'file://…' của video. Màn xuất chép vào thư viện ảnh bằng saveToGallery (MediaStore, không cần quyền đọc thư viện). */
   uri: string;
   durationMs: number;
   sizeBytes: number;
