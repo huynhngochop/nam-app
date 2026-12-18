@@ -60,3 +60,57 @@ Chỗ gần đúng, chưa bằng hẳn hợp đồng:
 
 Dung lượng: chỉ thêm mã Kotlin và chuỗi shader, không thêm thư viện hay tài nguyên. Ước tăng APK khoảng 40–60 KB
 (trước R8), dưới 30 KB sau R8.
+
+## Ghi chú luồng V (thị giác AI)
+
+### Hàm đã có trong `src/ai/index.ts`
+
+- `analyzeVideo(uri, { mask, face, trimInMs?, trimOutMs? }, onProgress?)` → `{ maskUri?, faceUri? }`. `onProgress(percent,
+stage)` với `stage` = `'model'` (tải bộ tìm mặt ML Kit qua Google Play lần đầu, chỉ khi `face`) hoặc `'analyze'`.
+  Huỷ: `cancelAnalyzeVideo()` (ném AiError `CANCELLED`). Các lần gọi chạy lần lượt. Ảnh tĩnh cũng nhận: một khung ở
+  0 ms (`.evmask` N = 1, fps ghi 1).
+- `styleImage(uri, styleId, { strength? })` → `{ uri, width, height }` (JPEG, cạnh dài ≤ 960). `STYLE_PRESETS` 11 mẫu,
+  `DEFAULT_STYLE_ID`, `findStyle`, ảnh nhỏ `STYLE_THUMBS` (`src/ai/styleThumbs.ts`).
+- `enhanceImage(uri, onProgress?)` → `{ uri, width, height, gpu, method }`, `method` = `'ai'` (Real-ESRGAN) hoặc `'basic'`.
+  Huỷ: `cancelEnhance()`.
+- `visionAvailable` (= có module native, chỉ Android). Không có native: mọi hàm ném `UNAVAILABLE`.
+- Hàm thuần đọc/ghi rãnh cho engine và kiểm thử: `src/ai/tracks.ts` (`indexEvmask`, `maskFrameAt`, `parseFaceTrack`,
+  `faceTrackAt`, `stillFaceTrack`…).
+
+### Rãnh phân tích
+
+- File ở `files/ai-tracks/<băm>.evmask|.evface` (thư mục document, KHÔNG phải cache): dự án dùng lâu dài, hệ điều hành
+  không được xoá. Tên theo băm SHA-1 của uri + đoạn cắt + phiên bản cách phân tích, nên gọi lại cùng đoạn trả ngay file
+  cũ. Chưa có việc dọn rãnh không còn dự án nào dùng: luồng giao diện có thể thêm sau (giống `cleanUnusedAiFiles`).
+- Mặt nạ: phân tích khung cạnh dài 640 px, mô hình 256×256 (video dọc/vuông) hay 256×144 (ngang hơn 1,3), làm chắc mép
+  và mượt theo thời gian, ghi cạnh dài 256. Mốc mặt: ML Kit chế độ nhanh có đường viền; mặt phụ chạy lại trên vùng cắt;
+  thứ tự mặt giữ ổn định giữa các mẫu. `le` là mắt trái của người (thường ở bên phải ảnh) như ML Kit; `r` của mắt chuẩn
+  hoá theo bề rộng khung.
+- Đọc khung: MediaCodec + OpenGL (một lần giải mã); hỏng giữa chừng thì đọc tiếp bằng MediaMetadataRetriever từ mốc chưa
+  có.
+
+### Mô hình gộp trong APK (`modules/ai-vision/android/src/main/assets/ai-vision/`)
+
+| File                                | Cỡ          | Nguồn                                                                                                                                                                                                                                                 | Giấy phép                             |
+| ----------------------------------- | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- |
+| `selfie_segmenter.tflite`           | 249 537 B   | MediaPipe, `storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite` (nguyên bản)                                                                                                             | Apache 2.0                            |
+| `selfie_segmenter_landscape.tflite` | 250 177 B   | MediaPipe, `…/selfie_segmenter_landscape/float16/latest/selfie_segmenter_landscape.tflite` (nguyên bản; đầu ra tên `segment_back` nhưng là người)                                                                                                     | Apache 2.0                            |
+| `style_transfer.tflite`             | 400 892 B   | Magenta arbitrary image stylization v1, `storage.googleapis.com/download.tensorflow.org/models/tflite/arbitrary_style_transfer/style_transfer_f16_384.tflite`, dựng lại để nhận cỡ ảnh bất kỳ (`tools/rebuild_style.py`)                              | Apache 2.0                            |
+| `styles.json`                       | 9 292 B     | 11 véc-tơ phong cách tính sẵn bằng `style_predict_f16_256.tflite` (4,7 MB, cùng nguồn, KHÔNG gộp) từ 7 tranh phạm vi công cộng + 4 ảnh tự vẽ (`tools/bottlenecks.py`, `tools/synth_styles.py`)                                                        | Apache 2.0 (mô hình); tranh công cộng |
+| `realesr_x4v3.tflite`               | 2 469 668 B | Real-ESRGAN general x4v3 + wdn-x4v3 trộn 0,5 (như mặc định), `github.com/xinntao/Real-ESRGAN/releases/download/v0.2.5.0/realesr-general-x4v3.pth` và `realesr-general-wdn-x4v3.pth`, chuyển sang TFLite float16 ô 192×192 (`tools/convert_esrgan.py`) | BSD-3-Clause (Xintao Wang)            |
+| `src/ai/style-thumbs/*.webp`        | ~45 KB      | Ảnh nhỏ 128 px của các mẫu tranh                                                                                                                                                                                                                      | Phạm vi công cộng / tự vẽ             |
+
+Tổng mô hình ~3,2 MB. Bộ chạy TFLite lấy từ Google Play services (`play-services-tflite-java/gpu` 16.4.0), không gộp
+`.so` (bản gộp nặng thêm ~5,4 MB và .so chưa căn 16 KB). Ước APK arm64 tăng khoảng 3,5–3,7 MB (mô hình + ~0,2 MB mã).
+Máy không có Play services: tách người/phong cách báo `MODEL_NOT_READY`; làm nét lùi về cách thường (`method: 'basic'`).
+
+### Việc cho luồng khác
+
+- Giao diện (luồng R / A): thêm `style` (icon `feather` hay `image`) và `enhance` (icon `maximize`) vào danh sách
+  `TOOLS` của tab AI `app/(tabs)/ai.tsx` và lưới công cụ trang chủ `app/(tabs)/home.tsx` (route `/ai/style`,
+  `/ai/enhance`; chữ ở `ai.tools.style` / `ai.tools.enhance`). Hai file đó không thuộc luồng V nên chưa sửa.
+- Cấu hình app: nên giữ `.tflite` không nén trong APK (`android.aaptOptions.noCompress` / `androidResources.noCompress`
+  của app) để mmap thẳng; nếu bị nén thì `Tflite.kt` tự đọc ra bộ nhớ (chậm hơn chút, tốn RAM bằng cỡ mô hình).
+- Màn chờ phân tích trong trình sửa: chữ có sẵn ở `ai.analyze` (`src/i18n/ai.ts`). Không quảng cáo trong lúc phân tích.
+- Chưa chạy trên máy thật hay máy ảo (môi trường không có Android SDK): mã Kotlin mới cần CI `android-native.yml`
+  biên dịch và thử.

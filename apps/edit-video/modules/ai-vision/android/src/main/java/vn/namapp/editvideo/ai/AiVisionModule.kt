@@ -4,8 +4,10 @@ import android.content.Context
 import expo.modules.kotlin.Promise
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
+import org.json.JSONObject
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * Cửa ngõ JS ↔ Kotlin của công cụ AI. Mọi việc nặng chạy trên một luồng nền riêng (lần lượt từng việc, để hai ảnh
@@ -15,8 +17,16 @@ class AiVisionModule : Module() {
   private val worker: ExecutorService = Executors.newSingleThreadExecutor { r ->
     Thread(r, "ai-vision").apply { priority = Thread.NORM_PRIORITY - 1 }
   }
+  /** Phân tích video chạy lâu (cả phút): luồng riêng để công cụ ảnh không phải chờ. */
+  private val videoWorker: ExecutorService = Executors.newSingleThreadExecutor { r ->
+    Thread(r, "ai-video").apply { priority = Thread.NORM_PRIORITY - 1 }
+  }
   private var faces: Faces? = null
   private var segment: Segment? = null
+  @Volatile private var analyzer: VideoAnalyzer? = null
+  /** Cờ huỷ đặt lại về false ngay lúc JS gọi (không phải lúc việc bắt đầu chạy), để lệnh huỷ sớm không bị mất. */
+  private val videoCancel = AtomicBoolean(false)
+  private val enhanceCancel = AtomicBoolean(false)
 
   private val context: Context
     get() = requireNotNull(appContext.reactContext) { "React context chưa sẵn sàng" }.applicationContext
@@ -44,10 +54,18 @@ class AiVisionModule : Module() {
     }
   }
 
-  /** Chạy [block] trên luồng nền, trả kết quả hoặc lỗi có mã cho JS. */
-  private fun background(promise: Promise, block: () -> Any?) {
+  private fun emit(event: String, percent: Int) {
     try {
-      worker.execute {
+      sendEvent(event, mapOf("percent" to percent))
+    } catch (_: Throwable) {
+      // JS đã tắt: bỏ qua.
+    }
+  }
+
+  /** Chạy [block] trên luồng nền, trả kết quả hoặc lỗi có mã cho JS. */
+  private fun background(promise: Promise, pool: ExecutorService = worker, block: () -> Any?) {
+    try {
+      pool.execute {
         try {
           promise.resolve(block())
         } catch (t: AiFailure) {
@@ -65,7 +83,7 @@ class AiVisionModule : Module() {
 
   override fun definition() = ModuleDefinition {
     Name("AiVision")
-    Events("onModelProgress")
+    Events("onModelProgress", "onVideoProgress", "onEnhanceProgress")
 
     OnDestroy {
       try {
@@ -76,6 +94,13 @@ class AiVisionModule : Module() {
           segment = null
         }
         worker.shutdown()
+        videoCancel.set(true)
+        enhanceCancel.set(true)
+        videoWorker.execute {
+          analyzer?.close()
+          analyzer = null
+        }
+        videoWorker.shutdown()
       } catch (_: Throwable) {
         // đã tắt
       }
@@ -126,6 +151,42 @@ class AiVisionModule : Module() {
         Images.prune(context)
         Cartoon.run(context, uri, style)
       }
+    }
+
+    // ----------------------------------------------------------------------------- Đợt 3
+
+    AsyncFunction("analyzeVideo") { uri: String, optionsJson: String, promise: Promise ->
+      videoCancel.set(false)
+      background(promise, videoWorker) {
+        val o = JSONObject(optionsJson)
+        val a = analyzer ?: VideoAnalyzer(context, videoCancel).also { analyzer = it }
+        a.run(
+          uri,
+          o.optBoolean("mask", false),
+          o.optBoolean("face", false),
+          if (o.has("trimInMs")) o.optLong("trimInMs") else null,
+          if (o.has("trimOutMs")) o.optLong("trimOutMs") else null,
+        ) { p -> emit("onVideoProgress", p) }
+      }
+    }
+
+    Function("cancelAnalyzeVideo") {
+      videoCancel.set(true)
+      Unit
+    }
+
+    AsyncFunction("styleImage") { uri: String, styleId: String, strength: Double, promise: Promise ->
+      background(promise) { StyleTransfer.run(context, uri, styleId, strength.toFloat()) }
+    }
+
+    AsyncFunction("enhanceImage") { uri: String, promise: Promise ->
+      enhanceCancel.set(false)
+      background(promise) { Enhance.run(context, uri, enhanceCancel) { p -> emit("onEnhanceProgress", p) } }
+    }
+
+    Function("cancelEnhance") {
+      enhanceCancel.set(true)
+      Unit
     }
 
     AsyncFunction("saveImage") { uri: String, name: String, promise: Promise ->
