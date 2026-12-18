@@ -148,3 +148,13 @@ test('khoe-lai: bài có cử động thì có mũi tên chỉ hướng', () => 
     assert.ok(arrows(m).length + (m.extra?.length ?? 0) > 0, id);
   }
 });
+
+test('khoe-lai: mẹo trỏ tới bệnh, nhóm, vùng có thật; nhóm nào cũng có đủ 3 loại mẹo', () => {
+  const ok = new Set<string>(['*', ...CONDITIONS.map((c) => c.id), ...GROUP_NAMES, ...EXERCISES.map((e) => e.region)]);
+  for (const t of TIPS) for (const f of t.for) assert.ok(ok.has(f), `${t.id}: không có "${f}"`);
+  for (const g of GROUP_NAMES) {
+    const c = CONDITIONS.find((x) => x.group === g)!;
+    for (const k of ['self', 'meds', 'folk'] as const) assert.ok(tipsFor(c, k).length > 0, `${g}: thiếu mẹo ${k}`);
+  }
+  assert.ok(TIPS.length >= 50, `chỉ có ${TIPS.length} mẹo`);
+});

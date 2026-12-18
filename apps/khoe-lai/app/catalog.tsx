@@ -9,6 +9,7 @@ import { searchConditions } from '../src/lib/search';
 import type { Condition, Tier } from '../src/data/types';
 import { goBack } from '../src/nav';
 import { BottomAd } from '../src/adSlots';
+import { GROUP_STYLE, GroupBadge } from '../src/look';
 
 type Row = { k: 'g'; name: string; count: number; open: boolean } | { k: 'c'; c: Condition };
 
@@ -69,18 +70,17 @@ export default function Catalog() {
                 marginTop: 8,
                 paddingHorizontal: 14,
                 borderRadius: 14,
-                borderWidth: 1,
-                borderColor: c.line,
-                backgroundColor: c.surface,
+                backgroundColor: GROUP_STYLE[r.name]?.tint ?? c.surface,
                 flexDirection: 'row',
                 alignItems: 'center',
                 gap: 10,
               }}
             >
-              <T v="headline" style={{ flex: 1 }}>
+              <GroupBadge group={r.name} size={34} />
+              <T v="headline" style={{ flex: 1 }} color={GROUP_STYLE[r.name]?.ink}>
                 {r.name}
               </T>
-              <View style={{ backgroundColor: c.at, borderRadius: 999, paddingHorizontal: 9, paddingVertical: 2 }}>
+              <View style={{ backgroundColor: c.surface, borderRadius: 999, paddingHorizontal: 9, paddingVertical: 2 }}>
                 <T v="caption" accent weight="bold">
                   {r.count}
                 </T>

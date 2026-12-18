@@ -1,7 +1,8 @@
 import React, { useMemo, useState } from 'react';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { AppBar, Chip, Chips, EmptyState, Screen, T, radius, useTheme } from '@nam/ui';
+import { AppBar, EmptyState, Icon, Screen, T, radius, useTheme, type IconName } from '@nam/ui';
+import { Title } from '../../src/look';
 import { conditionById } from '../../src/data/conditions';
 import { KIND_LABEL, NOTES, tipsFor } from '../../src/data/tips';
 import type { TipKind } from '../../src/data/types';
@@ -9,13 +10,16 @@ import { EvidenceBadge, FOLK_BG, FOLK_LINE, FolkSeal, Note, SourceLine } from '.
 import { goBack } from '../../src/nav';
 import { BottomAd } from '../../src/adSlots';
 
+const KIND_ICON: Record<TipKind, IconName> = { self: 'sun', meds: 'plus-square', folk: 'feather' };
+
 /** Mẹo tự chăm sóc, thuốc, mẹo dân gian của một bệnh, kèm nhãn bằng chứng, nguồn và câu lưu ý bắt buộc. */
 export default function Tips() {
   const { c, scheme } = useTheme();
   const { id } = useLocalSearchParams<{ id: string }>();
   const cond = conditionById(String(id));
   const [kind, setKind] = useState<TipKind>('self');
-  const tips = useMemo(() => (cond ? tipsFor(cond, kind) : []), [cond, kind]);
+  const all = useMemo(() => (cond ? tipsFor(cond) : []), [cond]);
+  const tips = useMemo(() => all.filter((t) => t.kind === kind), [all, kind]);
   if (!cond)
     return (
       <Screen>
@@ -32,17 +36,47 @@ export default function Tips() {
     <View style={{ flex: 1, backgroundColor: c.bg }}>
       <Screen scroll>
         <AppBar onBack={goBack} />
-        <T v="title" accessibilityRole="header">
-          Mẹo &amp; thuốc: đã kiểm chứng chưa?
-        </T>
+        <Title size={26} accessibilityRole="header">
+          Mẹo, thuốc &amp; dân gian
+        </Title>
         <T v="caption" muted>
-          {cond.name}
+          {cond.name} · có nhãn mức kiểm chứng cho từng mục
         </T>
-        <Chips scroll>
-          {(Object.keys(KIND_LABEL) as TipKind[]).map((k) => (
-            <Chip key={k} label={KIND_LABEL[k]} selected={kind === k} onPress={() => setKind(k)} />
-          ))}
-        </Chips>
+        <View style={{ flexDirection: 'row', gap: 8 }} accessibilityRole="tablist">
+          {(Object.keys(KIND_LABEL) as TipKind[]).map((k) => {
+            const on = kind === k;
+            const n = all.filter((t) => t.kind === k).length;
+            const folk = k === 'folk';
+            const bg = on ? (folk ? '#a4342a' : c.a) : folk ? FOLK_BG[scheme] : c.surface;
+            return (
+              <Pressable
+                key={k}
+                onPress={() => setKind(k)}
+                accessibilityRole="tab"
+                accessibilityState={{ selected: on }}
+                accessibilityLabel={`${KIND_LABEL[k]}, ${n} mục`}
+                style={{
+                  flex: 1,
+                  minHeight: 72,
+                  borderRadius: radius.md,
+                  padding: 10,
+                  gap: 4,
+                  backgroundColor: bg,
+                  borderWidth: 1,
+                  borderColor: on ? bg : folk ? FOLK_LINE[scheme] : c.line,
+                }}
+              >
+                <Icon name={KIND_ICON[k]} size={18} color={on ? '#ffffff' : folk ? '#a4342a' : c.a} />
+                <T v="caption" weight="semibold" color={on ? '#ffffff' : c.ink} numberOfLines={2}>
+                  {KIND_LABEL[k]}
+                </T>
+                <T v="micro" color={on ? 'rgba(255,255,255,0.85)' : c.inkMuted}>
+                  {n} mục
+                </T>
+              </Pressable>
+            );
+          })}
+        </View>
         {kind !== 'self' ? (
           <Note
             strong

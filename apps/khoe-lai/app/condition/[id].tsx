@@ -8,6 +8,7 @@ import { programOf, stageMinutes } from '../../src/lib/program';
 import { Note, ReviewerLine, SourceLine, TierBadge } from '../../src/components';
 import { NOTES } from '../../src/data/tips';
 import { PoseFigure } from '../../src/figures';
+import { GroupBadge, Title, useGroupStyle } from '../../src/look';
 import { startTraining } from '../../src/hooks';
 import { useKL } from '../../src/store';
 import { goBack } from '../../src/nav';
@@ -25,6 +26,7 @@ export default function ConditionScreen() {
   const unskip = useKL((s) => s.unskip);
   const [st, setSt] = useState(current);
   const program = useMemo(() => (cond ? programOf(cond) : []), [cond]);
+  const g = useGroupStyle(cond?.group ?? '');
   if (!cond)
     return (
       <Screen>
@@ -56,14 +58,46 @@ export default function ConditionScreen() {
           />
         }
       >
-        <AppBar onBack={goBack} />
-        <T v="micro" accent>
-          {cond.group}
-        </T>
-        <T v="display" accessibilityRole="header">
-          {cond.name}
-        </T>
-        <TierBadge tier={cond.tier} />
+        <View
+          style={{
+            marginHorizontal: -20,
+            marginTop: -8,
+            paddingHorizontal: 20,
+            paddingBottom: 18,
+            gap: 8,
+            backgroundColor: g.tint,
+            borderBottomLeftRadius: radius.lg,
+            borderBottomRightRadius: radius.lg,
+          }}
+        >
+          <AppBar onBack={goBack} />
+          <Row gap={12} style={{ alignItems: 'flex-start' }}>
+            <GroupBadge group={cond.group} size={48} />
+            <View style={{ flex: 1, gap: 4 }}>
+              <T v="micro" color={g.ink}>
+                {cond.group}
+              </T>
+              <Title size={26} color={g.ink} accessibilityRole="header">
+                {cond.name}
+              </Title>
+            </View>
+          </Row>
+          <Row gap={8} wrap>
+            <TierBadge tier={cond.tier} />
+            <View
+              style={{
+                backgroundColor: 'rgba(255,255,255,0.7)',
+                borderRadius: 999,
+                paddingHorizontal: 10,
+                paddingVertical: 3,
+              }}
+            >
+              <T v="caption" color={g.ink} weight="semibold">
+                4 giai đoạn · {program.reduce((n, x) => n + x.exercises.length, 0)} lượt bài
+              </T>
+            </View>
+          </Row>
+        </View>
         {cond.intro ? (
           <T v="body" muted>
             {cond.intro}
@@ -83,31 +117,56 @@ export default function ConditionScreen() {
           </Card>
         ) : null}
 
-        <View style={{ flexDirection: 'row', gap: 6 }}>
+        <View style={{ flexDirection: 'row' }}>
           {program.map((s, i) => {
             const on = i === st;
+            const passed = i < current;
             return (
               <Pressable
                 key={s.name}
                 onPress={() => setSt(i)}
                 accessibilityRole="tab"
+                accessibilityLabel={`Giai đoạn ${i + 1}: ${s.name}`}
                 accessibilityState={{ selected: on }}
-                style={{
-                  flex: 1,
-                  minHeight: 56,
-                  borderRadius: 12,
-                  borderWidth: 1,
-                  borderColor: on ? c.a : c.line,
-                  backgroundColor: on ? c.a : c.surface,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  padding: 4,
-                }}
+                style={{ flex: 1, alignItems: 'center', gap: 6, minHeight: 64 }}
               >
-                <T v="caption" weight="bold" center color={on ? c.onAccent : c.ink}>
-                  {i + 1}
-                </T>
-                <T v="caption" center color={on ? c.onAccent : c.ink} numberOfLines={2}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', alignSelf: 'stretch' }}>
+                  <View
+                    style={{
+                      flex: 1,
+                      height: 3,
+                      backgroundColor: i === 0 ? 'transparent' : i <= current ? c.a : c.line,
+                    }}
+                  />
+                  <View
+                    style={{
+                      width: on ? 34 : 28,
+                      height: on ? 34 : 28,
+                      borderRadius: 17,
+                      backgroundColor: on ? c.a : passed ? c.at : c.surface,
+                      borderWidth: 2,
+                      borderColor: on || passed ? c.a : c.line,
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}
+                  >
+                    {passed && !on ? (
+                      <Icon name="check" size={14} color={c.a} />
+                    ) : (
+                      <T v="caption" weight="bold" color={on ? c.onAccent : c.ink}>
+                        {i + 1}
+                      </T>
+                    )}
+                  </View>
+                  <View
+                    style={{
+                      flex: 1,
+                      height: 3,
+                      backgroundColor: i === program.length - 1 ? 'transparent' : i < current ? c.a : c.line,
+                    }}
+                  />
+                </View>
+                <T v="micro" center color={on ? c.a : c.inkMuted} numberOfLines={2}>
                   {s.name}
                 </T>
               </Pressable>
@@ -122,33 +181,53 @@ export default function ConditionScreen() {
             {stage.weeks} · {stage.exercises.length} bài
           </T>
         </Row>
-        {stage.exercises.map((eid) => {
+        {stage.exercises.map((eid, n) => {
           const e = exerciseById(eid);
           if (!e) return null;
           return (
             <Card
               key={eid}
               onPress={() => router.push({ pathname: '/exercise/[id]', params: { id: eid } })}
-              accessibilityLabel={`${e.name}, ${e.dose}`}
+              accessibilityLabel={`Bài ${n + 1}: ${e.name}, ${e.dose}`}
             >
               <Row gap={12}>
                 <View
                   style={{
-                    width: 64,
-                    height: 48,
-                    borderRadius: radius.sm,
-                    backgroundColor: c.at,
+                    width: 92,
+                    height: 72,
+                    borderRadius: radius.md,
+                    backgroundColor: g.tint,
                     alignItems: 'center',
                     justifyContent: 'center',
                   }}
                 >
-                  <PoseFigure id={e.id} size={60} />
+                  <PoseFigure id={e.id} size={90} />
+                  <View
+                    style={{
+                      position: 'absolute',
+                      top: 4,
+                      left: 4,
+                      width: 22,
+                      height: 22,
+                      borderRadius: 11,
+                      backgroundColor: c.surface,
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}
+                  >
+                    <T v="micro" weight="bold">
+                      {n + 1}
+                    </T>
+                  </View>
                 </View>
-                <View style={{ flex: 1 }}>
+                <View style={{ flex: 1, gap: 2 }}>
                   <T v="headline">{e.name}</T>
-                  <T v="caption" muted>
-                    {e.dose}
-                  </T>
+                  <Row gap={6}>
+                    <Icon name="clock" size={12} color={c.inkMuted} />
+                    <T v="caption" muted>
+                      {e.dose}
+                    </T>
+                  </Row>
                 </View>
                 <Icon name="chevron-right" color={c.inkMuted} />
               </Row>
