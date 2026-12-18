@@ -219,3 +219,19 @@ export function manualShape(shape: FaceShape, prev?: FaceShapeResult | null): Fa
     },
   };
 }
+
+/** Khung bao viền mặt [x0, y0, x1, y1]. */
+export function faceBox(contour: number[]): number[] | null {
+  if (contour.length < 6) return null;
+  let x0 = Infinity;
+  let y0 = Infinity;
+  let x1 = -Infinity;
+  let y1 = -Infinity;
+  for (let i = 0; i + 1 < contour.length; i += 2) {
+    x0 = Math.min(x0, contour[i]);
+    x1 = Math.max(x1, contour[i]);
+    y0 = Math.min(y0, contour[i + 1]);
+    y1 = Math.max(y1, contour[i + 1]);
+  }
+  return x1 > x0 && y1 > y0 ? [x0, y0, x1, y1] : null;
+}

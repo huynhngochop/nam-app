@@ -101,3 +101,25 @@ if [ -n "$appdir" ]; then
   front && { echo "::error title=back $pkg::bấm Quay lại lần hai ở màn đầu mà app chưa thoát"; exit 1; }
   echo "::notice title=back $pkg::Quay lại: 1 lần ở màn ${inner:-?} thì về trước · 2 lần liền thì thoát · ở màn đầu nhắc rồi thoát"
 fi
+
+# Chọn Kiểu Tóc: mở màn xem 3D của vài kiểu (tải mẫu qua mạng lần đầu), kéo để xoay, chụp màn. f34: gói MakeHuman;
+# m43, m52: kiểu tự dựng; f61, m55: mẫu cộng đồng có mesh nặng nhất; m05: mã kiểu vẽ tạm đã bỏ (ảnh lưu từ bản cũ), app phải không văng.
+if [ "$pkg" = "vn.namapp.hairstyle" ]; then
+  adb logcat -c
+  for sid in f34 m43 m52 f61 m55 m05; do
+    adb shell "am start -W -a android.intent.action.VIEW -d 'tochop://view3d?id=$sid' $pkg" > /dev/null 2>&1
+    sleep 15
+    adb exec-out screencap -p > "smoke-hair3d-$sid-a.png" || true
+    adb shell input swipe 300 900 750 900 600
+    sleep 3
+    adb exec-out screencap -p > "smoke-hair3d-$sid-b.png" || true
+  done
+  adb logcat -d > /tmp/logcat4.txt
+  gl=$(grep -E "HairViewer|Viewer3D|GLES|glError" /tmp/logcat4.txt | grep -iE "error|fail|exception" | head -5 | tr '\n' ' ' | cut -c1-900)
+  fatal4=$(grep -A10 "FATAL EXCEPTION" /tmp/logcat4.txt | head -20 | tr '\n' ' ' | cut -c1-1200)
+  if [ -z "$(adb shell pidof "$pkg" | tr -d '\r')" ] || [ -n "$fatal4" ]; then
+    echo "::error title=view3d $pkg::màn xem 3D làm app văng. ${fatal4} ${gl}"
+    exit 1
+  fi
+  echo "::notice title=view3d $pkg::mở 5 kiểu 3D và 1 mã cũ, kéo xoay, app không văng${gl:+ · log GL: $gl}"
+fi

@@ -17,6 +17,10 @@ export type Portrait = {
   contour: number[];
   /** 6 điểm neo trên mặt (đỉnh trán, 2 thái dương, 2 góc hàm, cằm). */
   anchors: Pt[] | null;
+  /** Tâm hai mắt, để khớp ảnh tóc thật (lưới uốn). Ảnh phân tích bằng bản cũ không có. */
+  eyes?: [Pt, Pt] | null;
+  /** Màu da trung bình, để cân ánh sáng ảnh tóc thật. */
+  skinRgb?: [number, number, number] | null;
   box: [number, number, number, number] | null;
   hairLum: number;
   /** Màu tóc trung bình (để tô hình tóc tạm khi chưa chọn màu). */

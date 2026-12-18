@@ -4,7 +4,7 @@
 import { track } from '@nam/core';
 import { analyzePhoto, type AnalyzeRaw } from './vision';
 import { classifyFace, toPoints, type Pt } from './lib/face';
-import { classifySkin } from './lib/skin';
+import { classifySkin, trimmedMean } from './lib/skin';
 import { faceAnchors } from './lib/transform';
 import { hairLevelFromLum } from './lib/color';
 import { keep, pruneDir, remove } from './files';
@@ -27,7 +27,7 @@ const pt = (p: [number, number] | null): Pt | null => (p ? { x: p[0], y: p[1] } 
 /** Phần thuần TS: từ số liệu thô ra dáng mặt, da, điểm neo. Tách riêng để kiểm thử. */
 export function interpret(raw: AnalyzeRaw) {
   const warnings: string[] = [];
-  if (!raw.face) return { face: null, skin: null, anchors: null, warnings };
+  if (!raw.face) return { face: null, skin: null, anchors: null, eyes: null, skinRgb: null, warnings };
   const contour = toPoints(raw.face.contour);
   const opts = { leftEye: pt(raw.face.leftEye), rightEye: pt(raw.face.rightEye), hairlineY: raw.hairlineY };
   const shape = classifyFace(contour, opts);
@@ -41,7 +41,9 @@ export function interpret(raw: AnalyzeRaw) {
   const skin: SkinInfo | null = tone
     ? { depth: tone.depth, undertone: tone.undertone, confidence: tone.confidence, manual: false }
     : null;
-  return { face, skin, anchors: faceAnchors(contour, opts), warnings };
+  const eyes: [Pt, Pt] | null = opts.leftEye && opts.rightEye ? [opts.leftEye, opts.rightEye] : null;
+  const skinRgb = trimmedMean(raw.skin)?.rgb ?? null;
+  return { face, skin, anchors: faceAnchors(contour, opts), eyes, skinRgb, warnings };
 }
 
 export async function runAnalysis(uri: string): Promise<AnalysisOutcome> {
@@ -55,7 +57,7 @@ export async function runAnalysis(uri: string): Promise<AnalysisOutcome> {
       message: 'Không thấy khuôn mặt. Chụp chính diện, đủ sáng, mặt chiếm khoảng một nửa khung.',
     };
   }
-  const { face, skin, anchors, warnings } = interpret(raw);
+  const { face, skin, anchors, eyes, skinRgb, warnings } = interpret(raw);
   if (raw.faces > 1) warnings.push('Ảnh có nhiều người, app dùng khuôn mặt lớn nhất.');
   const prev = useHair.getState().portrait;
   const photo = keep(raw.photo, 'portrait', 'jpg');
@@ -74,6 +76,8 @@ export async function runAnalysis(uri: string): Promise<AnalysisOutcome> {
     h: raw.height,
     contour: raw.face.contour,
     anchors,
+    eyes,
+    skinRgb,
     box: raw.face.box,
     hairLum: raw.hair.lum ?? 0.12,
     hairRgb: raw.hair.rgb,

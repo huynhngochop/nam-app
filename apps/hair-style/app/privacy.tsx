@@ -20,6 +20,10 @@ const SECTIONS: { title: string; body: string }[] = [
     body: 'Chỉ khi bạn bật và đồng ý, app mới gửi phần ảnh quanh khuôn mặt để tạo ảnh. Bạn rút lại đồng ý trong Cài đặt.',
   },
   {
+    title: 'Tải mẫu tóc 3D',
+    body: 'Lần đầu mở một kiểu có mẫu 3D, app tải mẫu đó từ GitHub (nơi lưu mẫu của app). Chỉ tải xuống, không gửi ảnh hay thông tin của bạn đi. Mẫu đã tải dùng được khi không có mạng.',
+  },
+  {
     title: 'Nhận diện khuôn mặt',
     body: 'App dùng bộ nhận diện khuôn mặt của dịch vụ Google Play có sẵn trên máy. Lần đầu dùng, máy có thể cần mạng để tải bộ này.',
   },

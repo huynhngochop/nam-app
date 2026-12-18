@@ -24,7 +24,8 @@ import { STYLES, styleById, type HairStyle } from '../src/data/styles';
 import { colorById, salonCode } from '../src/data/colors';
 import { recommendColors, scoreStyle } from '../src/lib/recommend';
 import { NO_ADJUST, type Adjust } from '../src/lib/transform';
-import { lookOptions } from '../src/look';
+import { canFitRealHair, lookOptions } from '../src/look';
+import { has3D, hasRealHair } from '../src/data/real';
 import { renderLook, visionMessage, visionReady } from '../src/vision';
 import { keep } from '../src/files';
 import { aiEnabled, aiLeft, makeAiPhoto } from '../src/ai';
@@ -104,9 +105,12 @@ export default function Studio() {
 
   const styles = useMemo(() => {
     const list = STYLES.filter((s) => gender === 'all' || s.gender === gender);
-    return list
-      .map((s) => ({ style: s, score: face ? scoreStyle(s, face.shape, { gender, length, texture }).score : null }))
-      .sort((a, b) => (b.score ?? 0) - (a.score ?? 0));
+    return (
+      list
+        .map((s) => ({ style: s, score: face ? scoreStyle(s, face.shape, { gender, length, texture }).score : null }))
+        // Kiểu hợp mặt nhất đứng trước.
+        .sort((a, b) => (b.score ?? 0) - (a.score ?? 0))
+    );
   }, [gender, face, length, texture]);
 
   const colors = useMemo(
@@ -125,7 +129,7 @@ export default function Studio() {
     const timer = setTimeout(() => {
       setRendering(true);
       lookOptions(portrait, tryState, { maxSide: 900, watermark: false })
-        .then(renderLook)
+        .then((o) => renderLook(o, () => my !== seq.current))
         .then((r) => {
           if (my === seq.current) {
             setPreview(r.uri);
@@ -138,7 +142,14 @@ export default function Studio() {
     return () => clearTimeout(timer);
   }, [portrait, tryState]);
 
-  const pickStyle = useCallback((id: string) => setTry({ styleId: id, adjust: NO_ADJUST }), [setTry]);
+  const pickStyle = useCallback(
+    (id: string) => {
+      // Mã lạ (ảnh lưu từ bản cũ có kiểu vẽ tạm đã bỏ) thì bỏ qua.
+      if (!hasRealHair(id)) return;
+      setTry({ styleId: id, adjust: NO_ADJUST });
+    },
+    [setTry],
+  );
 
   const renderFull = async (t: TryState) => {
     if (!portrait) throw new Error('no portrait');
@@ -223,7 +234,7 @@ export default function Studio() {
     );
   }
 
-  const style = styleById(tryState.styleId);
+  const style = hasRealHair(tryState.styleId) ? styleById(tryState.styleId) : undefined;
   const color = colorById(tryState.colorId);
   const colorAdvice = color ? colors.find((a) => a.color.id === color.id) : undefined;
   const shown = holding || !preview ? portrait.photo : preview;
@@ -235,7 +246,18 @@ export default function Studio() {
           <AppBar
             onBack={goBack}
             title="Thử trên ảnh"
-            right={<IconButton icon="share-2" label="Chia sẻ ảnh" onPress={() => void share()} />}
+            right={
+              <Row gap={4}>
+                {has3D(tryState.styleId) ? (
+                  <IconButton
+                    icon="rotate-cw"
+                    label="Xem kiểu này dạng 3D"
+                    onPress={() => router.push({ pathname: '/view3d', params: { id: tryState.styleId ?? '' } })}
+                  />
+                ) : null}
+                <IconButton icon="share-2" label="Chia sẻ ảnh" onPress={() => void share()} />
+              </Row>
+            }
           />
         </View>
         <Pressable
@@ -263,7 +285,9 @@ export default function Studio() {
         </Pressable>
         <View style={{ paddingHorizontal: 16, gap: 10, paddingTop: 10 }}>
           {!visionReady ? <Banner text="Bản này chưa có bộ xử lý ảnh, chỉ xem được gợi ý." /> : null}
-          {!portrait.anchors ? <Banner text="Không đo được viền mặt nên chỉ đổi được màu tóc trên ảnh này." /> : null}
+          {!canFitRealHair(portrait) ? (
+            <Banner text="Ảnh này cần phân tích lại để thử tóc thật. Chọn lại ảnh ở tab Thử tóc." />
+          ) : null}
           {error ? <Banner tone="negative" text={error} /> : null}
           <Row between>
             <T v="headline" numberOfLines={1} style={{ flex: 1 }}>
