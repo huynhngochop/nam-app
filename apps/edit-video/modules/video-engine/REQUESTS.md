@@ -8,6 +8,5 @@
 4. `app.json`: `minSdkVersion` để mặc định của Expo SDK 54 (24) là đủ; Media3 cần 23.
 5. Màn hình chỉnh sửa: gọi `preview.release()` khi rời màn hình, và `preview.pause()` trước khi `exportVideo()`.
 
-Module tự đóng gói, không đụng cấu hình gốc nào khác. Kích thước thêm ước tính: Media3 transformer + exoplayer
-
-- effect sau R8 khoảng 1,5–2,5 MB (số đo thật ghi vào PR khi CI build được).
+Module tự đóng gói, không đụng cấu hình gốc nào khác. Đo thật trên CI (release, arm64, R8): APK vỏ app 27 564 KB,
+thêm bộ máy 28 544 KB, tức +980 KB. Ngân sách 35 000 KB còn dư nhiều.
