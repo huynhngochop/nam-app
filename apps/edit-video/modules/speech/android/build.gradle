@@ -1,0 +1,43 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'vn.namapp.editvideo.speech'
+version = '0.1.0'
+
+// Chỉ dựng thư viện native cho loại chip app đóng gói (with-android-release: arm64-v8a, armeabi-v7a; CI thêm x86_64
+// để mở thử trên máy ảo).
+def evAbis = (findProperty('reactNativeArchitectures') ?: 'armeabi-v7a,arm64-v8a').toString().split(',').collect { it.trim() }
+
+android {
+  namespace "vn.namapp.editvideo.speech"
+  if (rootProject.ext.has('ndkVersion')) {
+    ndkVersion rootProject.ext.ndkVersion
+  }
+  defaultConfig {
+    versionCode 1
+    versionName "0.1.0"
+    consumerProguardFiles 'proguard-rules.pro'
+    ndk {
+      abiFilters(*evAbis)
+    }
+    externalNativeBuild {
+      cmake {
+        // STL tĩnh: không đụng libc++_shared.so của React Native, không có đối tượng C++ nào đi qua ranh giới thư viện.
+        arguments "-DANDROID_STL=c++_static", "-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON"
+      }
+    }
+  }
+  externalNativeBuild {
+    cmake {
+      path "src/main/cpp/CMakeLists.txt"
+    }
+  }
+  lintOptions {
+    abortOnError false
+  }
+}
+
+// Không thêm thư viện Java nào: MediaExtractor/MediaCodec, TextToSpeech, HttpURLConnection đều có sẵn trong Android.
+// Phần native (whisper.cpp + ggml, chỉ CPU): arm64 hai bản ~1,5 MB mỗi bản, armeabi-v7a ~1,3 MB.
