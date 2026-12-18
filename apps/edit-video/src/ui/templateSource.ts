@@ -1,0 +1,108 @@
+/**
+ * Lớp nối giữa các màn Mẫu và kho template (phần C: `src/templates`). Màn hình chỉ gọi các hàm ở đây.
+ *
+ * Mở app không tốn gì: mẫu tay đọc khi gọi lần đầu, mẫu sinh tính theo mã. Chỉ mục tìm kiếm dựng sau khi màn đầu đã
+ * hiện (`warmTemplatesLater`). Phông chữ của mẫu chỉ copy ra máy khi áp mẫu (`src/templates-fonts.ts`).
+ */
+import { InteractionManager } from 'react-native';
+import {
+  applyTemplate,
+  getTemplate,
+  handTemplates,
+  listTemplates,
+  MOODS,
+  templateCard,
+  templateCount,
+  THEMES,
+  warmTemplateIndex,
+  type MediaRef,
+  type TemplateCard,
+  type TemplateDef,
+  type TemplatePage,
+  type TemplateQuery,
+} from '../templates';
+import { engineAvailable, probe } from '../engine';
+import { metaOf, type Project } from '../editor/model';
+import type { MediaInput } from '../editor/ops';
+import { prepareFonts } from '../templates-fonts';
+
+export type { TemplateCard, TemplateDef, TemplateQuery };
+
+/** Số mã mỗi trang lưới. */
+export const PAGE_SIZE = 40;
+
+export const THEME_CHOICES = THEMES.map(({ id, name }) => ({ id, name }));
+export const MOOD_CHOICES = MOODS.map(({ id, name }) => ({ id, name }));
+
+/** Mẫu nổi bật cho màn chính: mẫu thiết kế tay, không cần dựng chỉ mục. */
+export function featuredCards(n = 10): TemplateCard[] {
+  const out: TemplateCard[] = [];
+  for (const t of handTemplates()) {
+    if (out.length >= n) break;
+    const card = templateCard(t.id);
+    if (card) out.push(card);
+  }
+  return out;
+}
+
+export function cardOf(id: string): TemplateCard | null {
+  return templateCard(id);
+}
+
+export function templateById(id: string): TemplateDef | null {
+  return getTemplate(id);
+}
+
+/** Tổng số mẫu có trong app (mẫu tay + mẫu sinh). */
+export function totalTemplates(): number {
+  return templateCount().total;
+}
+
+export function searchPage(q: TemplateQuery, offset: number): Promise<TemplatePage> {
+  return listTemplates(q, offset, PAGE_SIZE);
+}
+
+let warming = false;
+/** Dựng chỉ mục tìm kiếm sau khi màn đầu xong, chia nhỏ để không giật. Gọi nhiều lần cũng chỉ chạy một lần. */
+export function warmTemplatesLater() {
+  if (warming) return;
+  warming = true;
+  InteractionManager.runAfterInteractions(() => {
+    warmTemplateIndex().catch(() => {
+      warming = false;
+    });
+  });
+}
+
+/** Video thiếu độ dài (một số máy không trả) thì hỏi bộ máy; vẫn không biết thì bỏ video đó. */
+async function withDurations(media: MediaInput[]): Promise<MediaRef[]> {
+  const out: MediaRef[] = [];
+  for (const m of media) {
+    let durationMs = m.durationMs ?? undefined;
+    if (m.kind === 'video' && !(durationMs && durationMs > 0) && engineAvailable) {
+      try {
+        durationMs = (await probe(m.uri)).durationMs;
+      } catch {
+        durationMs = undefined;
+      }
+    }
+    if (m.kind === 'video' && !(durationMs && durationMs > 0)) continue;
+    out.push({ uri: m.uri, kind: m.kind, durationMs });
+  }
+  return out;
+}
+
+/** Áp mẫu lên ảnh/video người dùng chọn. Ném `TemplateApplyError` khi không dùng được file nào. */
+export async function projectFromTemplate(
+  tpl: TemplateDef,
+  media: MediaInput[],
+  opts: { projectId: string; name: string; now: number },
+): Promise<Project> {
+  const refs = await withDurations(media);
+  const resolveFont = await prepareFonts(tpl.texts.map((x) => x.font));
+  const p = applyTemplate(tpl, refs, { ...opts, resolveFont }) as Project;
+  // Giữ độ dài file gốc để giới hạn khi kéo cắt trên timeline.
+  const sources: Record<string, number> = { ...metaOf(p).sources };
+  for (const r of refs) if (r.kind === 'video' && r.durationMs) sources[r.uri] = r.durationMs;
+  return { ...p, meta: { ...p.meta, templateId: tpl.id, sources } };
+}

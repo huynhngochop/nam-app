@@ -1,0 +1,119 @@
+{
+  "_note": "Mọi tài sản đóng trong kho template và giấy phép của nó. Không thêm tài sản nào chưa có giấy phép cho phép đóng gói vào app. tools/template-gen/report.ts kiểm tra font trong library.ts có ở đây.",
+  "fonts": [
+    {
+      "id": "be-vietnam-pro",
+      "family": "Be Vietnam Pro",
+      "package": "@expo-google-fonts/be-vietnam-pro",
+      "file": "800ExtraBold/BeVietnamPro_800ExtraBold.ttf",
+      "license": "OFL-1.1",
+      "source": "https://fonts.google.com/specimen/Be+Vietnam+Pro",
+      "vietnamese": true
+    },
+    {
+      "id": "montserrat",
+      "family": "Montserrat",
+      "package": "@expo-google-fonts/montserrat",
+      "file": "700Bold/Montserrat_700Bold.ttf",
+      "license": "OFL-1.1",
+      "source": "https://fonts.google.com/specimen/Montserrat",
+      "vietnamese": true
+    },
+    {
+      "id": "lexend",
+      "family": "Lexend",
+      "package": "@expo-google-fonts/lexend",
+      "file": "500Medium/Lexend_500Medium.ttf",
+      "license": "OFL-1.1",
+      "source": "https://fonts.google.com/specimen/Lexend",
+      "vietnamese": true
+    },
+    {
+      "id": "nunito",
+      "family": "Nunito",
+      "package": "@expo-google-fonts/nunito",
+      "file": "800ExtraBold/Nunito_800ExtraBold.ttf",
+      "license": "OFL-1.1",
+      "source": "https://fonts.google.com/specimen/Nunito",
+      "vietnamese": true
+    },
+    {
+      "id": "oswald",
+      "family": "Oswald",
+      "package": "@expo-google-fonts/oswald",
+      "file": "600SemiBold/Oswald_600SemiBold.ttf",
+      "license": "OFL-1.1",
+      "source": "https://fonts.google.com/specimen/Oswald",
+      "vietnamese": true
+    },
+    {
+      "id": "anton",
+      "family": "Anton",
+      "package": "@expo-google-fonts/anton",
+      "file": "400Regular/Anton_400Regular.ttf",
+      "license": "OFL-1.1",
+      "source": "https://fonts.google.com/specimen/Anton",
+      "vietnamese": true
+    },
+    {
+      "id": "playfair",
+      "family": "Playfair Display",
+      "package": "@expo-google-fonts/playfair-display",
+      "file": "700Bold/PlayfairDisplay_700Bold.ttf",
+      "license": "OFL-1.1",
+      "source": "https://fonts.google.com/specimen/Playfair+Display",
+      "vietnamese": true
+    },
+    {
+      "id": "lobster",
+      "family": "Lobster",
+      "package": "@expo-google-fonts/lobster",
+      "file": "400Regular/Lobster_400Regular.ttf",
+      "license": "OFL-1.1",
+      "source": "https://fonts.google.com/specimen/Lobster",
+      "vietnamese": true
+    },
+    {
+      "id": "dancing-script",
+      "family": "Dancing Script",
+      "package": "@expo-google-fonts/dancing-script",
+      "file": "700Bold/DancingScript_700Bold.ttf",
+      "license": "OFL-1.1",
+      "source": "https://fonts.google.com/specimen/Dancing+Script",
+      "vietnamese": true
+    },
+    {
+      "id": "pacifico",
+      "family": "Pacifico",
+      "package": "@expo-google-fonts/pacifico",
+      "file": "400Regular/Pacifico_400Regular.ttf",
+      "license": "OFL-1.1",
+      "source": "https://fonts.google.com/specimen/Pacifico",
+      "vietnamese": true
+    },
+    {
+      "id": "patrick-hand",
+      "family": "Patrick Hand",
+      "package": "@expo-google-fonts/patrick-hand",
+      "file": "400Regular/PatrickHand_400Regular.ttf",
+      "license": "OFL-1.1",
+      "source": "https://fonts.google.com/specimen/Patrick+Hand",
+      "vietnamese": true
+    },
+    {
+      "id": "bungee",
+      "family": "Bungee",
+      "package": "@expo-google-fonts/bungee",
+      "file": "400Regular/Bungee_400Regular.ttf",
+      "license": "OFL-1.1",
+      "source": "https://fonts.google.com/specimen/Bungee",
+      "vietnamese": true
+    }
+  ],
+  "effects": {
+    "license": "Mã nguồn riêng của dự án",
+    "note": "Chuyển cảnh, bộ lọc, hiệu ứng chữ, bảng màu, nhịp và mẫu template đều do dự án tự viết; không dùng tên, tài sản hay mẫu của app khác."
+  },
+  "music": [],
+  "stickers": []
+}
