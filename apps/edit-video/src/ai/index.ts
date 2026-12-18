@@ -7,6 +7,8 @@
  */
 import { requireOptionalNativeModule } from 'expo-modules-core';
 import { buildSwapMesh, pickFace } from './mesh';
+import { AiError, toAiError } from './errors';
+import { createVision, type NativeVision } from './vision';
 import type {
   AiModel,
   CartoonStyle,
@@ -23,7 +25,7 @@ export * from './types';
 
 type Subscription = { remove(): void };
 
-interface NativeAiVision {
+interface NativeAiVision extends NativeVision {
   modelStatus(models: string[]): Promise<Record<string, string>>;
   ensureModels(models: string[]): Promise<boolean>;
   detectFaces(uri: string): Promise<FaceDetection>;
@@ -34,55 +36,13 @@ interface NativeAiVision {
   cartoonize(uri: string, style: string): Promise<ImageResult>;
   saveImage(uri: string, name: string): Promise<string>;
   clearCache(): Promise<void>;
-  addListener(event: string, cb: (payload: never) => void): Subscription;
 }
 
 const native = requireOptionalNativeModule<NativeAiVision>('AiVision');
 
 export const aiAvailable = !!native;
 
-export type AiErrorCode =
-  | 'UNAVAILABLE'
-  | 'MODEL_NOT_READY'
-  | 'MODEL_DOWNLOAD_FAILED'
-  | 'NO_FACE'
-  | 'NO_FACE_SOURCE'
-  | 'NO_FACE_TARGET'
-  | 'NO_SUBJECT'
-  | 'BAD_IMAGE'
-  | 'OUT_OF_MEMORY'
-  | 'UNKNOWN';
-
-const CODES: AiErrorCode[] = [
-  'UNAVAILABLE',
-  'MODEL_NOT_READY',
-  'MODEL_DOWNLOAD_FAILED',
-  'NO_FACE',
-  'NO_FACE_SOURCE',
-  'NO_FACE_TARGET',
-  'NO_SUBJECT',
-  'BAD_IMAGE',
-  'OUT_OF_MEMORY',
-  'UNKNOWN',
-];
-
-export class AiError extends Error {
-  code: AiErrorCode;
-  constructor(code: AiErrorCode, message?: string) {
-    super(message ?? code);
-    this.name = 'AiError';
-    this.code = code;
-  }
-}
-
-/** Mã lỗi từ native (Expo có thể gắn tiền tố 'ERR_'). */
-export function toAiError(e: unknown): AiError {
-  if (e instanceof AiError) return e;
-  const err = e as { code?: string; message?: string };
-  const raw = (err?.code ?? '').replace(/^ERR_/, '');
-  const code = (CODES as string[]).includes(raw) ? (raw as AiErrorCode) : 'UNKNOWN';
-  return new AiError(code, err?.message ?? String(e));
-}
+export { AiError, toAiError, AI_ERROR_CODES, type AiErrorCode } from './errors';
 
 async function call<T>(fn: (n: NativeAiVision) => Promise<T>): Promise<T> {
   if (!native) throw new AiError('UNAVAILABLE', 'Công cụ AI chỉ có trên Android');
@@ -175,3 +135,39 @@ export const saveImage = (uri: string, name: string): Promise<string> => call((n
 
 /** Xoá ảnh tạm của công cụ AI trong bộ nhớ đệm. */
 export const clearAiCache = (): Promise<void> => (native ? call((n) => n.clearCache()) : Promise.resolve());
+
+// ---------------------------------------------------------------------------------------------
+// Đợt 3: phân tích video, phong cách tranh, làm nét (mô hình TFLite trong APK, bộ chạy TFLite của Google Play)
+
+export { STYLE_PRESETS, DEFAULT_STYLE_ID, findStyle, type StylePreset } from './styles';
+export type {
+  AnalyzeStage,
+  AnalyzeVideoOptions,
+  AnalyzeVideoResult,
+  EnhanceResult,
+  StyleOptions,
+} from './vision';
+
+const vision = createVision(native, {
+  ensureFaceModel: (onProgress) => ensureModels(['face'], onProgress),
+});
+
+/** Có phân tích video, phong cách tranh, làm nét (chỉ Android). Giao diện ẩn nút khi false. */
+export const visionAvailable = vision.available;
+
+/**
+ * Phân tích video trước khi dựng: `mask` ra file .evmask (tách người từng khung, ~10 khung/giây), `face` ra file .evface
+ * (mốc mặt, tối đa 3 mặt). Thời gian trong file là thời gian NGUỒN. Cùng video và đoạn cắt thì trả ngay file đã có.
+ * Tiến độ 0..100 qua `onProgress` (giai đoạn 'model' khi phải tải bộ tìm mặt lần đầu). Ảnh tĩnh cũng nhận (một khung).
+ * Huỷ bằng `cancelAnalyzeVideo()` (ném AiError 'CANCELLED').
+ */
+export const analyzeVideo = vision.analyzeVideo;
+export const cancelAnalyzeVideo = vision.cancelAnalyzeVideo;
+
+/** Biến ảnh thành tranh theo mẫu `styleId` (STYLE_PRESETS). Trả JPEG, cạnh dài tối đa 960 px. Dự án tạo từ đây có nhãn AI. */
+export const styleImage = vision.styleImage;
+
+/** Làm nét và phóng ảnh 4 lần (Real-ESRGAN). Tiến độ 0..100. Huỷ bằng `cancelEnhance()`. */
+export const enhanceImage = vision.enhanceImage;
+export const cancelEnhance = vision.cancelEnhance;
+
