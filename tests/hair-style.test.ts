@@ -3,10 +3,9 @@ import { spawnSync } from 'node:child_process';
 import assert from 'node:assert/strict';
 import { STYLES, validateStyles } from '../apps/hair-style/src/data/styles';
 import { COLORS, validateColors, salonCode } from '../apps/hair-style/src/data/colors';
-import { SILHOUETTES, SILHOUETTE_IDS } from '../apps/hair-style/src/data/silhouettes';
 import { hairLevelFromLum, hexToRgb, luminance, recolorPixel, rgbToHex } from '../apps/hair-style/src/lib/color';
 import { classifySkin } from '../apps/hair-style/src/lib/skin';
-import { classifyFace, manualShape, type Pt } from '../apps/hair-style/src/lib/face';
+import { classifyFace, faceBox, manualShape, type Pt } from '../apps/hair-style/src/lib/face';
 import {
   applyMatrix,
   faceAnchors,
@@ -111,19 +110,18 @@ const TRIANGLE: [number, number][] = [
   [1, 0.5],
 ];
 
-test('hair-style: dữ liệu kiểu tóc, màu, hình tạm đúng định dạng', () => {
+test('hair-style: dữ liệu kiểu tóc, màu đúng định dạng; kiểu nào cũng có mẫu 3D', () => {
   assert.deepEqual(validateStyles(), []);
   assert.deepEqual(validateColors(), []);
-  assert.equal(STYLES.filter((s) => s.gender === 'm').length, 36);
-  assert.equal(STYLES.filter((s) => s.gender === 'f').length, 58);
+  assert.equal(STYLES.filter((s) => s.gender === 'm').length, 22);
+  assert.equal(STYLES.filter((s) => s.gender === 'f').length, 28);
   assert.equal(COLORS.length, 40);
-  for (const id of SILHOUETTE_IDS) {
-    assert.match(SILHOUETTES[id].front, /^M[\d\s.,MLCQZz-]+$/i, `path ${id}`);
-  }
   assert.equal(salonCode(COLORS[0]), '1.0 · #1D1915');
+  assert.deepEqual(faceBox([10, 20, 30, 5, 25, 60]), [10, 5, 30, 60]);
+  assert.equal(faceBox([1, 2]), null);
 });
 
-test('hair-style: mẫu tóc 2D và 3D đủ tệp, đúng cỡ, khớp danh sách kiểu', () => {
+test('hair-style: mẫu tóc 3D đủ tệp, đúng cỡ, khớp danh sách kiểu', () => {
   const r = spawnSync(process.execPath, ['apps/hair-style/tools/hair-assets/check.mjs'], { encoding: 'utf8' });
   assert.equal(r.status, 0, r.stderr || r.stdout);
   assert.match(r.stdout, / [1-9]\d* mẫu 3D/);

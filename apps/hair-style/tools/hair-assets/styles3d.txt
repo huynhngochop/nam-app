@@ -35,3 +35,20 @@ elvs_short_daisy_hair|Elvaerwyn|CC-BY|f55
 elvs_that_80s_babe_hair|Elvaerwyn|CC-BY|f56
 elvs_wavy_bob|Elvaerwyn|CC-BY|f57
 o4saken_chinesebob01|O4saken|CC-BY|f58
+# Kiểu tự dựng bằng gen_hair.py (không có tệp nguồn ngoài), phát hành CC0 cùng app.
+gen_buzz|Năm App|CC0-1.0|m37
+gen_crew|Năm App|CC0-1.0|m38
+gen_ivy|Năm App|CC0-1.0|m39
+gen_sidepart|Năm App|CC0-1.0|m40
+gen_undercut|Năm App|CC0-1.0|m41
+gen_slick|Năm App|CC0-1.0|m42
+gen_quiff|Năm App|CC0-1.0|m43
+gen_pomp|Năm App|CC0-1.0|m44
+gen_fringe|Năm App|CC0-1.0|m45
+gen_french|Năm App|CC0-1.0|m46
+gen_textured|Năm App|CC0-1.0|m47
+gen_spiky|Năm App|CC0-1.0|m48
+gen_mohawk|Năm App|CC0-1.0|m49
+gen_curly|Năm App|CC0-1.0|m50
+gen_middle|Năm App|CC0-1.0|m51
+gen_shoulder|Năm App|CC0-1.0|m52

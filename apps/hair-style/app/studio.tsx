@@ -25,7 +25,7 @@ import { colorById, salonCode } from '../src/data/colors';
 import { recommendColors, scoreStyle } from '../src/lib/recommend';
 import { NO_ADJUST, type Adjust } from '../src/lib/transform';
 import { canFitRealHair, lookOptions } from '../src/look';
-import { has3D, hasRealHair, realHairCount } from '../src/data/real';
+import { has3D, hasRealHair } from '../src/data/real';
 import { renderLook, visionMessage, visionReady } from '../src/vision';
 import { keep } from '../src/files';
 import { aiEnabled, aiLeft, makeAiPhoto } from '../src/ai';
@@ -49,7 +49,6 @@ const StyleCell = React.memo(function StyleCell({
   onPress: (id: string) => void;
 }) {
   const { c } = useTheme();
-  const real = hasRealHair(style.id);
   return (
     <Pressable
       onPress={() => onPress(style.id)}
@@ -72,11 +71,7 @@ const StyleCell = React.memo(function StyleCell({
       <T v="micro" numberOfLines={2}>
         {style.name}
       </T>
-      {!real ? (
-        <T v="micro" muted>
-          Chưa có mẫu thật
-        </T>
-      ) : score != null ? (
+      {score != null ? (
         <T v="micro" muted>
           Hợp {Math.round(score * 100)}%
         </T>
@@ -113,11 +108,8 @@ export default function Studio() {
     return (
       list
         .map((s) => ({ style: s, score: face ? scoreStyle(s, face.shape, { gender, length, texture }).score : null }))
-        // Kiểu có mẫu tóc thật (thử được lên ảnh) đứng trước, rồi theo điểm hợp mặt.
-        .sort(
-          (a, b) =>
-            Number(hasRealHair(b.style.id)) - Number(hasRealHair(a.style.id)) || (b.score ?? 0) - (a.score ?? 0),
-        )
+        // Kiểu hợp mặt nhất đứng trước.
+        .sort((a, b) => (b.score ?? 0) - (a.score ?? 0))
     );
   }, [gender, face, length, texture]);
 
@@ -137,7 +129,7 @@ export default function Studio() {
     const timer = setTimeout(() => {
       setRendering(true);
       lookOptions(portrait, tryState, { maxSide: 900, watermark: false })
-        .then(renderLook)
+        .then((o) => renderLook(o, () => my !== seq.current))
         .then((r) => {
           if (my === seq.current) {
             setPreview(r.uri);
@@ -152,13 +144,11 @@ export default function Studio() {
 
   const pickStyle = useCallback(
     (id: string) => {
-      if (!hasRealHair(id)) {
-        toast('Kiểu này chưa có mẫu tóc thật nên chưa thử lên ảnh được. Ảnh nhỏ chỉ là hình minh hoạ.');
-        return;
-      }
+      // Mã lạ (ảnh lưu từ bản cũ có kiểu vẽ tạm đã bỏ) thì bỏ qua.
+      if (!hasRealHair(id)) return;
       setTry({ styleId: id, adjust: NO_ADJUST });
     },
-    [setTry, toast],
+    [setTry],
   );
 
   const renderFull = async (t: TryState) => {
@@ -295,9 +285,7 @@ export default function Studio() {
         </Pressable>
         <View style={{ paddingHorizontal: 16, gap: 10, paddingTop: 10 }}>
           {!visionReady ? <Banner text="Bản này chưa có bộ xử lý ảnh, chỉ xem được gợi ý." /> : null}
-          {realHairCount() === 0 ? (
-            <Banner text="Bản này chưa có mẫu tóc thật, nên trên ảnh mới đổi được màu tóc. Kiểu tóc xem ở danh sách gợi ý." />
-          ) : !canFitRealHair(portrait) ? (
+          {!canFitRealHair(portrait) ? (
             <Banner text="Ảnh này cần phân tích lại để thử tóc thật. Chọn lại ảnh ở tab Thử tóc." />
           ) : null}
           {error ? <Banner tone="negative" text={error} /> : null}

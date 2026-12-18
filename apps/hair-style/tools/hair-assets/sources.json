@@ -70,5 +70,12 @@
       "elvs_island_princess_hair",
       "o4saken_long01"
     ]
+  },
+  "generated": {
+    "id": "tochop",
+    "tool": "gen_hair.py",
+    "license": "CC0-1.0",
+    "author": "Năm App",
+    "note": "16 kiểu nam ngắn (khoá gen_*) dựng bằng mã nguồn trong repo trên đầu mẫu CC0 của MakeHuman; không dùng tệp tóc nào bên ngoài."
   }
 }

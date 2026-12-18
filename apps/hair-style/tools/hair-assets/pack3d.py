@@ -21,6 +21,7 @@ from PIL import Image
 
 import build_front
 import build_hair
+import gen_hair
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 APP = os.path.normpath(os.path.join(HERE, "..", ".."))
@@ -31,6 +32,8 @@ PAGES = {
     "hair01": "https://static.makehumancommunity.org/assets/assetpacks/hair01.html",
     "hair02": "https://static.makehumancommunity.org/assets/assetpacks/hair02.html",
     "hair03": "https://static.makehumancommunity.org/assets/assetpacks/hair03.html",
+    # Kiểu tóc tự dựng bằng gen_hair.py (khoá bắt đầu bằng gen_), phát hành CC0 cùng app.
+    "tochop": "https://github.com/huynhngochop/nam-app/blob/main/apps/hair-style/tools/hair-assets/gen_hair.py",
 }
 LIMIT_KB = {"mesh": 250, "tex": 100, "front": 90, "thumb": 16}
 
@@ -53,7 +56,7 @@ def ts(entries, meta, ref):
 
     out = [
         "/**",
-        " * Mẫu tóc 3D thật (gói MakeHuman, giấy phép CC0 hoặc CC BY). Tệp do tools/hair-assets/pack3d.py sinh: đừng sửa tay.",
+        " * Mẫu tóc 3D thật (gói MakeHuman, CC0 hoặc CC BY; kiểu gen_ do app tự dựng, CC0). Tệp do tools/hair-assets/pack3d.py sinh: đừng sửa tay.",
         " * Tệp mesh, texture và ảnh mặt trước tải theo từng kiểu từ HAIR3D_BASE (src/hair3d.ts); ảnh nhỏ nằm sẵn trong app.",
         " */",
         "import type { HairMeta } from '../lib/warp';",
@@ -114,10 +117,14 @@ def main():
     os.makedirs(thumbs, exist_ok=True)
     entries, problems = [], []
     for r in read_list():
-        c = catalog[r["key"]]
+        gen = r["key"].startswith("gen_")
+        c = {"pack": "tochop"} if gen else catalog[r["key"]]
         w = os.path.join(work, r["key"])
         if not (reuse and os.path.exists(os.path.join(w, "hair.h3d"))):
-            build_hair.build(os.path.join(src, c["pack"], r["key"]), w)
+            if gen:
+                gen_hair.build(r["key"], w)
+            else:
+                build_hair.build(os.path.join(src, c["pack"], r["key"]), w)
         fj = os.path.join(w, "front.json")
         fresh = reuse and os.path.exists(fj) and os.path.getmtime(fj) > max(
             os.path.getmtime(os.path.join(w, "hair.h3d")), os.path.getmtime(build_front.__file__))

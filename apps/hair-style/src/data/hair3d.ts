@@ -1,5 +1,5 @@
 /**
- * Mẫu tóc 3D thật (gói MakeHuman, giấy phép CC0 hoặc CC BY). Tệp do tools/hair-assets/pack3d.py sinh: đừng sửa tay.
+ * Mẫu tóc 3D thật (gói MakeHuman, CC0 hoặc CC BY; kiểu gen_ do app tự dựng, CC0). Tệp do tools/hair-assets/pack3d.py sinh: đừng sửa tay.
  * Tệp mesh, texture và ảnh mặt trước tải theo từng kiểu từ HAIR3D_BASE (src/hair3d.ts); ảnh nhỏ nằm sẵn trong app.
  */
 import type { HairMeta } from '../lib/warp';
@@ -19,7 +19,7 @@ export type Hair3D = {
 };
 
 export const HAIR3D_VERSION = 'v1';
-export const HAIR3D_BASE = 'https://raw.githubusercontent.com/huynhngochop/nam-app/2aa92f16dade620943e636de1acac0e9b7f92702/apps/hair-style/hair3d/v1/';
+export const HAIR3D_BASE = 'https://raw.githubusercontent.com/huynhngochop/nam-app/c86e1946950a43e6dce0c6cbd792267655123325/apps/hair-style/hair3d/v1/';
 
 /** Viền mặt, mắt và màu da của đầu mẫu trên ảnh mặt trước (giống nhau cho mọi kiểu). */
 export const FRONT_META: Omit<HairMeta, 'hairLum'> = {"w":480,"h":600,"oval":[[240.0,160.2],[250.8,160.9],[261.4,163.2],[271.4,166.9],[280.7,171.9],[289.0,178.2],[296.0,185.5],[301.7,193.8],[305.9,202.7],[308.4,212.1],[309.3,221.7],[311.7,239.1],[312.7,256.4],[310.9,273.7],[305.9,291.1],[302.4,308.4],[296.1,325.7],[282.9,343.1],[240.0,360.4],[197.1,343.1],[183.9,325.7],[177.6,308.4],[174.1,291.1],[169.1,273.7],[167.3,256.4],[168.3,239.1],[170.7,221.7],[171.6,212.1],[174.1,202.7],[178.3,193.8],[184.0,185.5],[191.0,178.2],[199.3,171.9],[208.6,166.9],[218.6,163.2],[229.2,160.9]],"eyes":[[207.9,242.6],[272.1,242.6]],"skin":[192,152,129]};
@@ -59,4 +59,20 @@ export const HAIR3D: Record<string, Hair3D> = {
   f56: { id: 'f56', src: 'elvs_that_80s_babe_hair', author: 'Elvaerwyn', license: 'CC-BY', page: 'https://static.makehumancommunity.org/assets/assetpacks/hair02.html', hairLum: 0.103, bytes: { mesh: 82075, tex: 50724, front: 13768 }, thumb: require('../../assets/hair3d/f56.webp') },
   f57: { id: 'f57', src: 'elvs_wavy_bob', author: 'Elvaerwyn', license: 'CC-BY', page: 'https://static.makehumancommunity.org/assets/assetpacks/hair02.html', hairLum: 0.091, bytes: { mesh: 49045, tex: 14838, front: 7482 }, thumb: require('../../assets/hair3d/f57.webp') },
   f58: { id: 'f58', src: 'o4saken_chinesebob01', author: 'O4saken', license: 'CC-BY', page: 'https://static.makehumancommunity.org/assets/assetpacks/hair03.html', hairLum: 0.093, bytes: { mesh: 153681, tex: 58466, front: 13972 }, thumb: require('../../assets/hair3d/f58.webp') },
+  m37: { id: 'm37', src: 'gen_buzz', author: 'Năm App', license: 'CC0-1.0', page: 'https://github.com/huynhngochop/nam-app/blob/main/apps/hair-style/tools/hair-assets/gen_hair.py', hairLum: 0.212, bytes: { mesh: 92381, tex: 50290, front: 5856 }, thumb: require('../../assets/hair3d/m37.webp') },
+  m38: { id: 'm38', src: 'gen_crew', author: 'Năm App', license: 'CC0-1.0', page: 'https://github.com/huynhngochop/nam-app/blob/main/apps/hair-style/tools/hair-assets/gen_hair.py', hairLum: 0.192, bytes: { mesh: 152566, tex: 50290, front: 7008 }, thumb: require('../../assets/hair3d/m38.webp') },
+  m39: { id: 'm39', src: 'gen_ivy', author: 'Năm App', license: 'CC0-1.0', page: 'https://github.com/huynhngochop/nam-app/blob/main/apps/hair-style/tools/hair-assets/gen_hair.py', hairLum: 0.254, bytes: { mesh: 172683, tex: 50290, front: 8428 }, thumb: require('../../assets/hair3d/m39.webp') },
+  m40: { id: 'm40', src: 'gen_sidepart', author: 'Năm App', license: 'CC0-1.0', page: 'https://github.com/huynhngochop/nam-app/blob/main/apps/hair-style/tools/hair-assets/gen_hair.py', hairLum: 0.245, bytes: { mesh: 199128, tex: 50290, front: 9018 }, thumb: require('../../assets/hair3d/m40.webp') },
+  m41: { id: 'm41', src: 'gen_undercut', author: 'Năm App', license: 'CC0-1.0', page: 'https://github.com/huynhngochop/nam-app/blob/main/apps/hair-style/tools/hair-assets/gen_hair.py', hairLum: 0.243, bytes: { mesh: 217304, tex: 50290, front: 9126 }, thumb: require('../../assets/hair3d/m41.webp') },
+  m42: { id: 'm42', src: 'gen_slick', author: 'Năm App', license: 'CC0-1.0', page: 'https://github.com/huynhngochop/nam-app/blob/main/apps/hair-style/tools/hair-assets/gen_hair.py', hairLum: 0.236, bytes: { mesh: 226599, tex: 50290, front: 8404 }, thumb: require('../../assets/hair3d/m42.webp') },
+  m43: { id: 'm43', src: 'gen_quiff', author: 'Năm App', license: 'CC0-1.0', page: 'https://github.com/huynhngochop/nam-app/blob/main/apps/hair-style/tools/hair-assets/gen_hair.py', hairLum: 0.227, bytes: { mesh: 227357, tex: 50290, front: 10590 }, thumb: require('../../assets/hair3d/m43.webp') },
+  m44: { id: 'm44', src: 'gen_pomp', author: 'Năm App', license: 'CC0-1.0', page: 'https://github.com/huynhngochop/nam-app/blob/main/apps/hair-style/tools/hair-assets/gen_hair.py', hairLum: 0.22, bytes: { mesh: 228418, tex: 50290, front: 14306 }, thumb: require('../../assets/hair3d/m44.webp') },
+  m45: { id: 'm45', src: 'gen_fringe', author: 'Năm App', license: 'CC0-1.0', page: 'https://github.com/huynhngochop/nam-app/blob/main/apps/hair-style/tools/hair-assets/gen_hair.py', hairLum: 0.206, bytes: { mesh: 215829, tex: 50290, front: 11224 }, thumb: require('../../assets/hair3d/m45.webp') },
+  m46: { id: 'm46', src: 'gen_french', author: 'Năm App', license: 'CC0-1.0', page: 'https://github.com/huynhngochop/nam-app/blob/main/apps/hair-style/tools/hair-assets/gen_hair.py', hairLum: 0.197, bytes: { mesh: 153172, tex: 50290, front: 8192 }, thumb: require('../../assets/hair3d/m46.webp') },
+  m47: { id: 'm47', src: 'gen_textured', author: 'Năm App', license: 'CC0-1.0', page: 'https://github.com/huynhngochop/nam-app/blob/main/apps/hair-style/tools/hair-assets/gen_hair.py', hairLum: 0.16, bytes: { mesh: 153816, tex: 50290, front: 9902 }, thumb: require('../../assets/hair3d/m47.webp') },
+  m48: { id: 'm48', src: 'gen_spiky', author: 'Năm App', license: 'CC0-1.0', page: 'https://github.com/huynhngochop/nam-app/blob/main/apps/hair-style/tools/hair-assets/gen_hair.py', hairLum: 0.152, bytes: { mesh: 163855, tex: 50290, front: 11532 }, thumb: require('../../assets/hair3d/m48.webp') },
+  m49: { id: 'm49', src: 'gen_mohawk', author: 'Năm App', license: 'CC0-1.0', page: 'https://github.com/huynhngochop/nam-app/blob/main/apps/hair-style/tools/hair-assets/gen_hair.py', hairLum: 0.256, bytes: { mesh: 203721, tex: 50290, front: 12996 }, thumb: require('../../assets/hair3d/m49.webp') },
+  m50: { id: 'm50', src: 'gen_curly', author: 'Năm App', license: 'CC0-1.0', page: 'https://github.com/huynhngochop/nam-app/blob/main/apps/hair-style/tools/hair-assets/gen_hair.py', hairLum: 0.193, bytes: { mesh: 228875, tex: 50290, front: 10206 }, thumb: require('../../assets/hair3d/m50.webp') },
+  m51: { id: 'm51', src: 'gen_middle', author: 'Năm App', license: 'CC0-1.0', page: 'https://github.com/huynhngochop/nam-app/blob/main/apps/hair-style/tools/hair-assets/gen_hair.py', hairLum: 0.231, bytes: { mesh: 240775, tex: 50290, front: 9642 }, thumb: require('../../assets/hair3d/m51.webp') },
+  m52: { id: 'm52', src: 'gen_shoulder', author: 'Năm App', license: 'CC0-1.0', page: 'https://github.com/huynhngochop/nam-app/blob/main/apps/hair-style/tools/hair-assets/gen_hair.py', hairLum: 0.184, bytes: { mesh: 237513, tex: 50290, front: 33072 }, thumb: require('../../assets/hair3d/m52.webp') },
 };

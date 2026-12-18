@@ -3,7 +3,6 @@
  * và màn hình báo cần bản cài đặt; mọi phần còn lại của app (gợi ý theo dáng mặt tự chọn) vẫn chạy.
  */
 import { requireOptionalNativeModule } from 'expo-modules-core';
-import type { Matrix6 } from './lib/transform';
 
 export type FaceRaw = {
   box: [number, number, number, number];
@@ -31,21 +30,19 @@ export type AnalyzeRaw = {
   imageMean: [number, number, number];
 };
 
-export type LookLayer =
-  | { kind: 'image' | 'path'; src: string; matrix: Matrix6; order: 'back' | 'front' }
-  /** Ảnh tóc thật uốn theo lưới (cols+1)×(rows+1) đỉnh, tọa độ theo `space`. */
-  | {
-      kind: 'mesh';
-      src: string;
-      cols: number;
-      rows: number;
-      verts: number[];
-      /** Nhân R, G, B để hợp ánh sáng ảnh. */
-      gains: [number, number, number];
-      /** Độ sáng tóc mẫu 0..1 (đổi màu). */
-      hairLum: number;
-      order: 'front';
-    };
+/** Ảnh tóc (mặt trước dựng từ mẫu 3D) uốn theo lưới (cols+1)×(rows+1) đỉnh, tọa độ theo `space`. */
+export type LookLayer = {
+  kind: 'mesh';
+  src: string;
+  cols: number;
+  rows: number;
+  verts: number[];
+  /** Nhân R, G, B để hợp ánh sáng ảnh. */
+  gains: [number, number, number];
+  /** Độ sáng tóc mẫu 0..1 (đổi màu). */
+  hairLum: number;
+  order: 'front';
+};
 
 export type RenderOptions = {
   photo: string;
@@ -54,9 +51,11 @@ export type RenderOptions = {
   /** Cỡ ảnh lúc phân tích: ma trận và viền mặt tính theo cỡ này. */
   space: { w: number; h: number };
   color: { hex: string; strength: number; hairLum: number } | null;
+  /** Màu tóc thật của người trong ảnh: tóc mới mang màu này khi chưa chọn màu. */
   fallbackHex?: string;
   layers: LookLayer[];
-  faceClip: number[] | null;
+  /** Khung mặt [x0, y0, x1, y1] theo `space`, để đo hướng sáng trên hai má. */
+  faceBox: number[] | null;
   /** Xoá tóc gốc (lấp bằng màu da, nền xung quanh) trước khi đặt tóc mới. */
   hideHair?: boolean;
   watermark: boolean;
@@ -85,7 +84,17 @@ function need(): Native {
 }
 
 export const analyzePhoto = (uri: string, maxSide = 1280) => need().analyzePhoto(uri, maxSide);
-export const renderLook = (opts: RenderOptions) => need().renderLook(opts);
+// Dựng ảnh lần lượt từng cái: đổi kiểu liên tục không làm nhiều ảnh lớn nằm trong bộ nhớ cùng lúc (máy yếu dễ văng).
+let renderQueue: Promise<unknown> = Promise.resolve();
+// `stale`: ảnh xem trước đã bị lựa chọn mới hơn thay thì bỏ, khỏi dựng.
+export function renderLook(opts: RenderOptions, stale?: () => boolean) {
+  const run = renderQueue.then(() => {
+    if (stale?.()) throw new Error('RENDER_STALE');
+    return need().renderLook(opts);
+  });
+  renderQueue = run.catch(() => undefined);
+  return run;
+}
 export const cropForAi = (uri: string, box: number[] | null) => need().cropForAi(uri, box);
 
 /** Mã lỗi native → câu cho người dùng. */

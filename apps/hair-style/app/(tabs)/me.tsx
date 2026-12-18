@@ -8,7 +8,6 @@ import { wipeAll } from '../../src/files';
 import { aiEnabled } from '../../src/ai';
 import { STYLES } from '../../src/data/styles';
 import { COLORS } from '../../src/data/colors';
-import { realHairCount } from '../../src/data/real';
 import { clearHair3D, downloadedBytes } from '../../src/hair3d';
 
 /** Cài đặt: giao diện, gói Pro, gói kiểu tải thêm, Ảnh AI, quyền riêng tư, xoá ảnh. */
@@ -49,7 +48,7 @@ export default function Me() {
       </Card>
       <ListItem
         title="Thư viện kiểu tóc"
-        subtitle={`${STYLES.length} kiểu, ${COLORS.length} màu. ${realHairCount()} kiểu có mẫu thật, tải theo kiểu khi mở lần đầu.`}
+        subtitle={`${STYLES.length} kiểu tóc 3D, ${COLORS.length} màu. Mẫu tải theo kiểu khi mở lần đầu, sau đó dùng không cần mạng.`}
       />
       <ListItem
         title="Mẫu tóc 3D đã tải"
