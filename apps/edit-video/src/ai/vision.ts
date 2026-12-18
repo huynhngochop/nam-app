@@ -35,16 +35,20 @@ export interface StyleOptions {
   strength?: number;
 }
 
+/** 'ai': Real-ESRGAN. 'basic': máy không có bộ chạy AI, đã làm nét thường (phóng song tuyến + unsharp). */
+export type EnhanceMethod = 'ai' | 'basic';
+
 export interface EnhanceResult extends ImageResult {
   /** Chạy bằng GPU (ảnh vào tối đa 1024 px) hay CPU (tối đa 640 px). */
   gpu?: boolean;
+  method: EnhanceMethod;
 }
 
 export interface NativeVision {
   analyzeVideo(uri: string, optionsJson: string): Promise<Record<string, unknown>>;
   cancelAnalyzeVideo(): void;
   styleImage(uri: string, styleId: string, strength: number): Promise<ImageResult>;
-  enhanceImage(uri: string): Promise<EnhanceResult>;
+  enhanceImage(uri: string): Promise<Record<string, unknown>>;
   cancelEnhance(): void;
   addListener(event: string, cb: (payload: never) => void): Subscription;
 }
@@ -93,6 +97,19 @@ export function clampStrength(v: number | undefined): number {
 }
 
 const str = (v: unknown): string | undefined => (typeof v === 'string' && v ? v : undefined);
+
+/** Kết quả làm nét từ native → EnhanceResult. Ném UNKNOWN khi thiếu file. */
+export function toEnhanceResult(r: Record<string, unknown> | null | undefined): EnhanceResult {
+  const uri = str(r?.uri);
+  if (!uri) throw new AiError('UNKNOWN', 'Làm nét không trả ảnh');
+  return {
+    uri,
+    width: isNum(r?.width) ? (r.width as number) : 0,
+    height: isNum(r?.height) ? (r.height as number) : 0,
+    gpu: r?.gpu === true,
+    method: r?.method === 'basic' ? 'basic' : 'ai',
+  };
+}
 
 export function createVision(native: NativeVision | null, deps: VisionDeps = {}): Vision {
   const unavailable = () => new AiError('UNAVAILABLE', 'Công cụ AI chỉ có trên Android');
@@ -161,7 +178,7 @@ export function createVision(native: NativeVision | null, deps: VisionDeps = {})
       if (!native) throw unavailable();
       const sub = listen('onEnhanceProgress', onProgress);
       try {
-        return await native.enhanceImage(uri);
+        return toEnhanceResult(await native.enhanceImage(uri));
       } catch (e) {
         throw toAiError(e);
       } finally {

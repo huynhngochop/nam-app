@@ -144,9 +144,11 @@ export type {
   AnalyzeStage,
   AnalyzeVideoOptions,
   AnalyzeVideoResult,
+  EnhanceMethod,
   EnhanceResult,
   StyleOptions,
 } from './vision';
+export { analyzeOptionsJson, clampStrength, toEnhanceResult } from './vision';
 
 const vision = createVision(native, {
   ensureFaceModel: (onProgress) => ensureModels(['face'], onProgress),
@@ -167,7 +169,10 @@ export const cancelAnalyzeVideo = vision.cancelAnalyzeVideo;
 /** Biến ảnh thành tranh theo mẫu `styleId` (STYLE_PRESETS). Trả JPEG, cạnh dài tối đa 960 px. Dự án tạo từ đây có nhãn AI. */
 export const styleImage = vision.styleImage;
 
-/** Làm nét và phóng ảnh 4 lần (Real-ESRGAN). Tiến độ 0..100. Huỷ bằng `cancelEnhance()`. */
+/**
+ * Làm nét và phóng ảnh 4 lần (Real-ESRGAN). Tiến độ 0..100. Huỷ bằng `cancelEnhance()`. Máy không có bộ chạy AI của
+ * Google Play thì làm nét thường và trả `method: 'basic'` (giao diện báo cho người dùng).
+ */
 export const enhanceImage = vision.enhanceImage;
 export const cancelEnhance = vision.cancelEnhance;
 

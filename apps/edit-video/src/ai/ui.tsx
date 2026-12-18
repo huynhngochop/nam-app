@@ -3,11 +3,11 @@
  * xem kết quả và các nút hành động. Màn công cụ không có quảng cáo (quy tắc của luồng AI).
  */
 import React, { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { Image, Pressable, View } from 'react-native';
+import { Image, Pressable, View, type GestureResponderEvent } from 'react-native';
 import { router } from 'expo-router';
 import { AppBar, Banner, Button, Card, Icon, ProgressBar, Screen, T, radius, useTheme, useToast } from '@nam/ui';
 import { aiAvailable, ensureModels, modelStatus, toAiError, type AiModel, type ImageResult } from './index';
-import type { AiKind } from './types';
+import { AI_KINDS_WITHOUT_LABEL, type AiKind } from './types';
 import { needsConsent } from './consent';
 import { useAiStore } from './store';
 import { saveAiImage } from './files';
@@ -234,6 +234,113 @@ export function ResultImage({ image, maxHeight = 460 }: { image: ImageResult; ma
   );
 }
 
+/**
+ * So trước/sau trong một khung: ảnh sau phủ cả khung, ảnh trước hiện bên trái vạch dọc. Kéo hay chạm để dời vạch;
+ * trình đọc màn hình tăng/giảm 10%.
+ */
+export function BeforeAfter({ before, after, maxHeight = 460 }: { before: string; after: ImageResult; maxHeight?: number }) {
+  const { c } = useTheme();
+  const [w, setW] = useState(0);
+  const [split, setSplit] = useState(0.5);
+  const ratio = after.width > 0 && after.height > 0 ? after.width / after.height : 1;
+  const move = (e: GestureResponderEvent) => {
+    if (w > 0) setSplit(Math.max(0, Math.min(1, e.nativeEvent.locationX / w)));
+  };
+  const tag = (text: string, side: 'left' | 'right') => (
+    <View
+      pointerEvents="none"
+      style={{
+        position: 'absolute',
+        top: 8,
+        ...(side === 'left' ? { left: 8 } : { right: 8 }),
+        paddingHorizontal: 8,
+        paddingVertical: 3,
+        borderRadius: radius.sm,
+        backgroundColor: '#00000099',
+      }}
+    >
+      <T v="caption" color="#FFFFFF" weight="semibold">
+        {text}
+      </T>
+    </View>
+  );
+  return (
+    <View style={{ gap: 6 }}>
+      <View
+        accessible
+        accessibilityRole="adjustable"
+        accessibilityLabel={ai.style.compareHint}
+        accessibilityValue={{ min: 0, max: 100, now: Math.round(split * 100) }}
+        accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
+        onAccessibilityAction={(e) =>
+          setSplit((v) => Math.max(0, Math.min(1, v + (e.nativeEvent.actionName === 'increment' ? 0.1 : -0.1))))
+        }
+        onLayout={(e) => setW(e.nativeEvent.layout.width)}
+        onStartShouldSetResponder={() => true}
+        onMoveShouldSetResponder={() => true}
+        onResponderTerminationRequest={() => false}
+        onResponderGrant={move}
+        onResponderMove={move}
+        style={{
+          alignSelf: 'center',
+          width: '100%',
+          maxHeight,
+          aspectRatio: ratio,
+          maxWidth: maxHeight * ratio,
+          borderRadius: radius.md,
+          overflow: 'hidden',
+          backgroundColor: c.surface2,
+        }}
+      >
+        <Image
+          source={{ uri: after.uri }}
+          style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }}
+          resizeMode="cover"
+        />
+        <View
+          pointerEvents="none"
+          style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: split * w, overflow: 'hidden' }}
+        >
+          <Image source={{ uri: before }} style={{ width: w, height: '100%' }} resizeMode="cover" />
+        </View>
+        <View
+          pointerEvents="none"
+          style={{
+            position: 'absolute',
+            top: 0,
+            bottom: 0,
+            left: Math.max(0, split * w - 1),
+            width: 2,
+            backgroundColor: '#FFFFFF',
+          }}
+        />
+        <View
+          pointerEvents="none"
+          style={{
+            position: 'absolute',
+            top: '50%',
+            left: split * w - 14,
+            width: 28,
+            height: 28,
+            marginTop: -14,
+            borderRadius: 14,
+            backgroundColor: '#FFFFFF',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          <Icon name="code" size={14} color="#000000" />
+        </View>
+        {tag(ai.style.before, 'left')}
+        {tag(ai.style.after, 'right')}
+      </View>
+      <T v="caption" muted center>
+        {ai.style.compareHint}
+      </T>
+    </View>
+  );
+}
+
 /** Lưu một hay nhiều ảnh vào thư viện, báo kết quả một lần. */
 export function useSaveImage() {
   const toast = useToast();
@@ -291,7 +398,11 @@ export function ResultActions({
         />
       </View>
       <T v="caption" muted center>
-        {kind === 'face-swap' ? ai.common.aiLabelLocked : ai.common.aiLabelNote}
+        {kind === 'face-swap'
+          ? ai.common.aiLabelLocked
+          : AI_KINDS_WITHOUT_LABEL.includes(kind)
+            ? ai.enhance.noLabel
+            : ai.common.aiLabelNote}
       </T>
     </View>
   );

@@ -138,7 +138,10 @@ export const SCENE_HEIGHT = 1920;
 // ---------------------------------------------------------------------------------------------
 // Siêu dữ liệu AI trong project.meta (engine không đọc)
 
-export type AiKind = 'face-swap' | 'costume' | 'remove-bg' | 'cartoon' | 'photo-3d';
+export type AiKind = 'face-swap' | 'costume' | 'remove-bg' | 'cartoon' | 'photo-3d' | 'style' | 'enhance';
+
+/** Công cụ không cần nhãn "Tạo bằng AI" (không đổi mặt, không tạo hình mới; xem ROUND3.md). */
+export const AI_KINDS_WITHOUT_LABEL: readonly AiKind[] = ['enhance'];
 
 export interface AiMeta {
   /** Dự án có nội dung do AI tạo, có nhãn "Tạo bằng AI". */

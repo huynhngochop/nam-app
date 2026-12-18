@@ -18,7 +18,7 @@ import type {
   TransitionType,
 } from '../engine/types';
 import { ENGINE_SCHEMA_VERSION } from '../engine/types';
-import type { AiKind, AiMeta } from './types';
+import { AI_KINDS_WITHOUT_LABEL, type AiKind, type AiMeta } from './types';
 
 export const AI_LABEL_TEXT = 'Tạo bằng AI';
 
@@ -147,7 +147,10 @@ export interface ImageInput {
   height: number;
 }
 
-/** Ảnh AI (thay mặt, hoạt hình, xoá phông) thành video ngắn: một ảnh, phóng chậm, có nhãn AI. */
+/**
+ * Ảnh AI (thay mặt, hoạt hình, xoá phông, phong cách tranh, làm nét) thành video ngắn: một ảnh, phóng chậm, có nhãn
+ * AI. Làm nét (AI_KINDS_WITHOUT_LABEL) không đổi nội dung ảnh nên không gắn nhãn.
+ */
 export function buildImageProject(opts: {
   id: string;
   name: string;
@@ -177,7 +180,7 @@ export function buildImageProject(opts: {
     fadeInMs: 300,
     fadeOutMs: 400,
   };
-  return withAiLabel(p, opts.kind);
+  return AI_KINDS_WITHOUT_LABEL.includes(opts.kind) ? p : withAiLabel(p, opts.kind);
 }
 
 /**
