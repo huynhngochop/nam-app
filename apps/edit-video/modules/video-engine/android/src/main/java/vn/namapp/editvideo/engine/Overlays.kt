@@ -15,14 +15,14 @@ import androidx.media3.common.OverlaySettings
 import androidx.media3.common.util.Size
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.effect.BitmapOverlay
-import kotlin.math.PI
+import android.text.SpannableString
+import android.text.Spanned
+import android.text.style.ForegroundColorSpan
 import kotlin.math.abs
 import kotlin.math.ceil
-import kotlin.math.cos
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
-import kotlin.math.sin
 
 /**
  * Chữ và sticker vẽ bằng Canvas thành Bitmap một lần, rồi GPU đặt lên khung (vị trí, phóng, xoay,
@@ -32,8 +32,9 @@ import kotlin.math.sin
 abstract class LayerOverlay(protected val o: EOverlay) : BitmapOverlay() {
   protected var frameW = 0
   protected var frameH = 0
-  private var settings = Settings()
-  private val motion = FloatArray(4)
+  private val settings = Settings()
+  private val placed = FloatArray(5)
+  private val tmp = FloatArray(5)
 
   override fun configure(videoSize: Size) {
     super.configure(videoSize)
@@ -48,79 +49,21 @@ abstract class LayerOverlay(protected val o: EOverlay) : BitmapOverlay() {
 
   override fun getOverlaySettings(presentationTimeUs: Long): OverlaySettings {
     val t = presentationTimeUs / 1000f
-    val s = Settings()
+    // Dùng lại một đối tượng: Media3 đọc ngay trong lượt vẽ của khung này.
+    val s = settings
     if (t < o.startMs || t >= o.endMs || frameW == 0) {
       s.alpha = 0f
-      settings = s
       return s
     }
-    var alpha = o.opacity
-    var scale = o.scale
-    var dx = 0f
-    var dy = 0f
-    var rot = o.rotation
-    val inP = progress(t - o.startMs, o.animIn.durationMs)
-    val outP = progress(o.endMs - t, o.animOut.durationMs)
-    val a = apply(o.animIn.type, inP, entering = true)
-    val b = apply(o.animOut.type, outP, entering = false)
-    alpha *= a[0] * b[0]
-    scale *= a[1] * b[1]
-    dx += a[2] + b[2]
-    dy += a[3] + b[3]
-    rot += a[4] + b[4]
-    // Chuyển động theo keyframe (đợt 2), atMs tính từ startMs của lớp. Giống evalOverlayMotion() ở timeline.ts.
-    if (o.keyframes.isNotEmpty()) {
-      evalKeyframes(o.keyframes, t - o.startMs, motion)
-      scale *= motion[0]
-      dx += motion[1]
-      dy += motion[2]
-      rot += motion[3]
-    }
-    s.alpha = alpha.coerceIn(0f, 1f)
-    s.scale = max(0.001f, scale)
-    s.anchorX = (o.x + dx) * 2f - 1f
-    s.anchorY = 1f - (o.y + dy) * 2f
+    // Hoạt ảnh vào/ra, keyframe (đợt 2) và chuyển động lặp (đợt 3): cùng công thức với lượt ghép (Layers.kt).
+    OverlayPlacement.eval(o, t, placed, tmp)
+    s.alpha = placed[OverlayPlacement.ALPHA]
+    s.scale = placed[OverlayPlacement.SCALE]
+    s.anchorX = placed[OverlayPlacement.X] * 2f - 1f
+    s.anchorY = 1f - placed[OverlayPlacement.Y] * 2f
     // OverlaySettings xoay ngược chiều kim đồng hồ; dự án tính theo chiều kim đồng hồ.
-    s.rotation = -rot
-    settings = s
+    s.rotation = -placed[OverlayPlacement.ROT]
     return s
-  }
-
-  /** Phần đã chạy của hoạt ảnh vào/ra, 0..1 (1 = xong hoặc không có hoạt ảnh). */
-  private fun progress(elapsedMs: Float, durationMs: Long): Float =
-    if (durationMs <= 0) 1f else (elapsedMs / durationMs).coerceIn(0f, 1f)
-
-  /** [alpha, scale, dx, dy, rotation] cho một hoạt ảnh. */
-  private fun apply(type: String, p: Float, entering: Boolean): FloatArray {
-    val r = floatArrayOf(1f, 1f, 0f, 0f, 0f)
-    if (p >= 1f) return r
-    val e = ease(p, "ease-out")
-    val k = 1f - e
-    // Vào: đi từ phía ngược hướng tới chỗ; ra: đi tiếp theo hướng đó.
-    val sign = if (entering) -1f else 1f
-    val d = 0.08f
-    when (type) {
-      "fade" -> r[0] = e
-      "slide-up" -> { r[0] = e; r[3] = sign * -d * k }
-      "slide-down" -> { r[0] = e; r[3] = sign * d * k }
-      "slide-left" -> { r[0] = e; r[2] = sign * -d * k }
-      "slide-right" -> { r[0] = e; r[2] = sign * d * k }
-      "zoom" -> { r[0] = e; r[1] = 0.4f + 0.6f * e }
-      "pop" -> { r[0] = min(1f, p * 3f); r[1] = backOut(p) }
-      "bounce" -> { r[0] = min(1f, p * 3f); r[3] = -abs(sin(p * PI.toFloat() * 2.5f)) * k * 0.06f }
-      "blink" -> r[0] = 0.5f + 0.5f * cos(p * PI.toFloat() * 6f)
-      "spin" -> { r[0] = e; r[4] = (if (entering) -1f else 1f) * 360f * k; r[1] = 0.5f + 0.5f * e }
-      "typewriter" -> r[0] = 1f // xử lý ở chỗ vẽ chữ
-      else -> {}
-    }
-    return r
-  }
-
-  private fun backOut(x: Float): Float {
-    val c1 = 1.70158f
-    val c3 = c1 + 1f
-    val t = x - 1f
-    return 1f + c3 * t * t * t + c1 * t * t
   }
 
   /** Số ký tự hiện của hiệu ứng gõ chữ tại thời điểm t (ms), hoặc -1 nếu hiện đủ. */
@@ -156,7 +99,9 @@ class TextLayer(o: EOverlay, private val fonts: (String) -> Typeface?) : LayerOv
   private var bitmap: Bitmap? = null
   private var canvas: Canvas? = null
   private var shown = -2
+  private var shownWord = -2
   private var pad = 0f
+  private val words = o.words
   private var layoutW = 0
   private val paint = TextPaint(Paint.ANTI_ALIAS_FLAG)
   private val boxPaint = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -180,6 +125,8 @@ class TextLayer(o: EOverlay, private val fonts: (String) -> Typeface?) : LayerOv
     val shadow = if (style.hasShadow) (style.shadowBlur + max(abs(style.shadowDx), abs(style.shadowDy))) * px else 0f
     val box = if (style.hasBox) style.boxPadding * px else 0f
     pad = ceil(max(stroke, max(shadow, box)) + 2f)
+    // Chữ đang đọc phóng to (đợt 3): chừa chỗ để chữ ở mép không bị cắt.
+    if (words.isNotEmpty()) pad += ceil(px * (style.activeScale - 1f) + stroke)
     val bw = min(frameW * 2, layoutW + (pad * 2).toInt())
     val bh = min(frameH * 2, full.height + (pad * 2).toInt())
     bitmap = Bitmap.createBitmap(max(1, bw), max(1, bh), Bitmap.Config.ARGB_8888)
@@ -203,15 +150,28 @@ class TextLayer(o: EOverlay, private val fonts: (String) -> Typeface?) : LayerOv
   override fun getBitmap(presentationTimeUs: Long): Bitmap {
     val bmp = bitmap ?: Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888).also { bitmap = it }
     val c = canvas ?: return bmp
-    val n = typedChars(presentationTimeUs / 1000f, o.text.length)
-    if (n != shown) {
+    val t = presentationTimeUs / 1000f
+    val n = typedChars(t, o.text.length)
+    val w = activeWord(t)
+    if (n != shown || w != shownWord) {
       shown = n
-      draw(c, bmp, if (n < 0) o.text else o.text.substring(0, n.coerceIn(0, o.text.length)))
+      shownWord = w
+      draw(c, bmp, if (n < 0) o.text else o.text.substring(0, n.coerceIn(0, o.text.length)), w)
     }
     return bmp
   }
 
-  private fun draw(c: Canvas, bmp: Bitmap, text: String) {
+  /** Chữ đang đọc của phụ đề (đợt 3): chữ đầu tiên có startMs ≤ t < endMs, -1 nếu không có. Không cấp phát. */
+  private fun activeWord(t: Float): Int {
+    for (i in words.indices) {
+      val w = words[i]
+      if (t < w.startMs) return -1
+      if (t < w.endMs) return i
+    }
+    return -1
+  }
+
+  private fun draw(c: Canvas, bmp: Bitmap, text: String, wordIndex: Int) {
     bmp.eraseColor(Color.TRANSPARENT)
     val px = paint.textSize
     if (style.hasBox && text.isNotEmpty()) {
@@ -219,8 +179,17 @@ class TextLayer(o: EOverlay, private val fonts: (String) -> Typeface?) : LayerOv
       val r = style.boxRadius * px
       c.drawRoundRect(RectF(0f, 0f, bmp.width.toFloat(), bmp.height.toFloat()), r, r, boxPaint)
     }
+    // Chữ đang đọc: ẩn trong lượt vẽ cả câu (bố cục không đổi), rồi vẽ riêng bằng màu nổi và phóng to tại chỗ.
+    val word = words.getOrNull(wordIndex)?.takeIf { it.to <= text.length }
+    val body: CharSequence = if (word == null) {
+      text
+    } else {
+      SpannableString(text).apply {
+        setSpan(ForegroundColorSpan(Color.TRANSPARENT), word.from, word.to, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+      }
+    }
     // Bố cục theo cả câu để chữ đang gõ không bị nhảy chỗ.
-    val l = layout(text, layoutW)
+    val l = layout(body, layoutW)
     c.save()
     c.translate(pad, pad)
     if (style.strokeWidth > 0f) {
@@ -240,6 +209,27 @@ class TextLayer(o: EOverlay, private val fonts: (String) -> Typeface?) : LayerOv
     paint.color = style.color
     l.draw(c)
     paint.clearShadowLayer()
+    if (word != null) drawActiveWord(c, l, text, word.from, word.to, px)
+    c.restore()
+  }
+
+  private fun drawActiveWord(c: Canvas, l: StaticLayout, text: String, from: Int, to: Int, px: Float) {
+    val line = l.getLineForOffset(from)
+    val x = l.getPrimaryHorizontal(from)
+    val baseline = l.getLineBaseline(line).toFloat()
+    val w = paint.measureText(text, from, to)
+    c.save()
+    c.scale(style.activeScale, style.activeScale, x + w / 2f, baseline - px * 0.35f)
+    if (style.strokeWidth > 0f) {
+      paint.style = Paint.Style.STROKE
+      paint.strokeWidth = style.strokeWidth * px * 2f
+      paint.strokeJoin = Paint.Join.ROUND
+      paint.color = style.strokeColor
+      c.drawText(text, from, to, x, baseline, paint)
+    }
+    paint.style = Paint.Style.FILL
+    paint.color = style.activeColor
+    c.drawText(text, from, to, x, baseline, paint)
     c.restore()
   }
 

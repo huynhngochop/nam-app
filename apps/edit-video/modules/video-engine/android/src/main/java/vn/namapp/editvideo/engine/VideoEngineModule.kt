@@ -65,6 +65,16 @@ class VideoEngineModule : Module() {
         "effects" to SUPPORTED_EFFECTS,
         "clipAnimations" to SUPPORTED_CLIP_ANIMATIONS,
         "overlayMotion" to true,
+        // Đợt 3: lớp video chồng, hoà trộn, mặt nạ, phông xanh, tách nền (.evmask), làm đẹp (.evface), phụ đề từng chữ,
+        // chuyển động lặp. Làm nét/giảm nhiễu nằm trong bộ lọc, không cần cờ.
+        "videoOverlays" to true,
+        "blendModes" to SUPPORTED_BLENDS,
+        "maskShapes" to SUPPORTED_MASKS,
+        "chromaKey" to true,
+        "cutout" to true,
+        "beauty" to true,
+        "captionWords" to true,
+        "overlayLoops" to SUPPORTED_LOOPS,
       )
     }
 
@@ -157,7 +167,7 @@ class VideoEngineModule : Module() {
   }
 
   companion object {
-    const val ENGINE_VERSION = "0.2.0"
+    const val ENGINE_VERSION = "0.3.0"
 
     /** Một trình phát cho cả app; khung xem trước tự gắn vào khi hiện lên màn hình. */
     @Volatile

@@ -60,7 +60,8 @@
         }
       ],
       "../../packages/core/plugins/with-android-release",
-      "./plugins/with-gallery-save"
+      "./plugins/with-gallery-save",
+      "./plugins/with-nocompress-models"
     ],
     "experiments": {
       "typedRoutes": true

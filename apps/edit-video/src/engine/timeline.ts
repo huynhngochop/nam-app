@@ -13,8 +13,32 @@ import {
   MAX_SPEED,
   MIN_CLIP_MS,
   MIN_SPEED,
+  DEFAULT_ACTIVE_COLOR,
+  DEFAULT_ACTIVE_SCALE,
   VIDEO_EFFECTS,
 } from './catalog';
+import {
+  assignVideoTracks,
+  captionWordRanges,
+  checkAdjust3,
+  checkBeauty,
+  checkBlend,
+  checkChromaKey,
+  checkCutout,
+  checkLayerMask,
+  checkLoop,
+  checkVideoOverlay,
+  checkWords,
+  normalizeBeauty,
+  normalizeCaptionWords,
+  normalizeChromaKey,
+  normalizeCutout,
+  normalizeLayerMask,
+  normalizeOverlayLoop,
+  normalizeTextStyle3,
+  normalizeVideoOverlayFields,
+  isBlendMode,
+} from './layers';
 import {
   ENGINE_SCHEMA_VERSION,
   type AspectRatio,
@@ -23,6 +47,9 @@ import {
   type ColorAdjust,
   type Easing,
   type ExportResolution,
+  type BlendMode,
+  type LayerMask,
+  type TextStyle,
   type Filter,
   type MainClip,
   type Motion,
@@ -33,6 +60,7 @@ import {
   type TransformState,
   type VideoEffect,
   type VideoEffectType,
+  type VideoOverlay,
 } from './types';
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
@@ -448,12 +476,52 @@ function normalizeMotion(m: Motion | undefined): Motion | undefined {
   return { keyframes: m.keyframes.slice().sort((a, b) => a.atMs - b.atMs) };
 }
 
+function normalizeEffects(effects: VideoEffect[] | undefined) {
+  return (effects ?? [])
+    .filter((e) => isVideoEffectType(e.type))
+    .slice(0, MAX_EFFECTS_PER_CLIP)
+    .map((e) => normalizeEffect(e));
+}
+
+/** Đợt 3 cho một lớp: chuyển động lặp, phụ đề từng chữ, hoà trộn và mặt nạ của nhãn dán, mọi trường của lớp video. */
+function normalizeOverlay3(o: Overlay): Overlay {
+  let out: Overlay = o;
+  if (o.loop !== undefined) {
+    out = { ...out, loop: o.loop ? normalizeOverlayLoop(o.loop) : undefined };
+    if (!out.loop) delete out.loop;
+  }
+  if (out.type === 'text') {
+    if (out.words !== undefined) {
+      const words = normalizeCaptionWords(out.words);
+      out = { ...out, words };
+      if (words.length === 0) delete out.words;
+    }
+    if (out.style) out = { ...out, style: normalizeTextStyle3(out.style) };
+  } else if (out.type === 'sticker') {
+    if (out.blend !== undefined) {
+      out = { ...out, blend: isBlendMode(out.blend) ? out.blend : 'normal' };
+    }
+    if (out.mask !== undefined) {
+      out = { ...out, mask: out.mask ? normalizeLayerMask(out.mask) : undefined };
+      if (!out.mask) delete out.mask;
+    }
+  } else if (out.type === 'video') {
+    out = normalizeVideoOverlayFields(out);
+    out.effects = normalizeEffects(out.effects);
+  }
+  return out;
+}
+
 /**
  * Điền mặc định cho các trường đợt 2 (không sửa dự án gốc, gọi lại nhiều lần cho cùng kết quả):
  * - clip: `flipH`/`flipV` thành boolean, `effects` chỉ giữ mã có trong VIDEO_EFFECTS, tối đa 3, đã điền độ mạnh/tốc độ;
  *   `animationIn/Out` bỏ nếu 'none' hoặc mã lạ, durationMs đã giới hạn ở nửa clip.
  * - lớp chữ/sticker: keyframes của `motion` xếp theo atMs, motion rỗng thì bỏ.
  * - `Project.effects`: bỏ mã lạ và khoảng rỗng (endMs ≤ startMs), làm tròn ms, xếp theo startMs, đã điền mặc định.
+ * Đợt 3 (layers.ts): `cutout`/`beauty`/`chromaKey` của clip và lớp video đã điền mặc định (cutout thiếu file mặt nạ,
+ * beauty toàn 0 thì bỏ); lớp: `loop` (mã lạ thì bỏ), `words` hợp lệ xếp theo thời gian, `style.activeScale` 1..1.5;
+ * nhãn dán: `blend` lạ thành 'normal', `mask` hình lạ thì bỏ; lớp video: kind/trim/speed/volume/width/flip/blend/radius
+ * điền mặc định, effects như clip.
  * Dự án đã qua validateProject thì normalizeProject không bỏ gì, chỉ điền mặc định.
  */
 export function normalizeProject(project: Project): Project {
@@ -463,22 +531,26 @@ export function normalizeProject(project: Project): Project {
       ...c,
       flipH: !!c.flipH,
       flipV: !!c.flipV,
-      effects: (c.effects ?? [])
-        .filter((e) => isVideoEffectType(e.type))
-        .slice(0, MAX_EFFECTS_PER_CLIP)
-        .map((e) => normalizeEffect(e)),
+      effects: normalizeEffects(c.effects),
       animationIn: normalizeAnimation(c.animationIn, dur / 2),
       animationOut: normalizeAnimation(c.animationOut, dur / 2),
     };
     if (!out.animationIn) delete out.animationIn;
     if (!out.animationOut) delete out.animationOut;
+    // Đợt 3: tách nền, làm đẹp, phông xanh. Khối sai (thiếu file mặt nạ, mọi thanh làm đẹp bằng 0) thì bỏ.
+    if (c.cutout !== undefined) out.cutout = c.cutout ? normalizeCutout(c.cutout) : undefined;
+    if (c.beauty !== undefined) out.beauty = c.beauty ? normalizeBeauty(c.beauty) : undefined;
+    if (c.chromaKey !== undefined) out.chromaKey = c.chromaKey ? normalizeChromaKey(c.chromaKey) : undefined;
+    if (!out.cutout) delete out.cutout;
+    if (!out.beauty) delete out.beauty;
+    if (!out.chromaKey) delete out.chromaKey;
     return out;
   });
   const overlays = project.overlays?.map((o) => {
     const motion = normalizeMotion(o.motion);
-    if (motion) return { ...o, motion };
+    if (motion) return normalizeOverlay3({ ...o, motion });
     const { motion: _drop, ...rest } = o;
-    return rest as Overlay;
+    return normalizeOverlay3(rest as Overlay);
   });
   const effects = sortedTimedEffects(project.effects)
     .filter((e) => isVideoEffectType(e.type))
@@ -544,13 +616,16 @@ export function resolveFilter(filter: Filter | undefined): {
     'tint',
     'hue',
     'vignette',
+    'sharpen',
+    'denoise',
   ];
   const adjust = {} as Required<ColorAdjust>;
   for (const k of keys) {
     const fromPreset = (preset?.adjust[k] ?? 0) * intensity;
     const extra = filter?.adjust?.[k] ?? 0;
     const lim = k === 'hue' ? 180 : 1;
-    const lo = k === 'vignette' ? 0 : -lim;
+    // Tối góc, làm nét, giảm nhiễu chỉ 0..1 (preset không có làm nét/giảm nhiễu).
+    const lo = k === 'vignette' || k === 'sharpen' || k === 'denoise' ? 0 : -lim;
     adjust[k] = clamp(fromPreset + extra, lo, lim);
   }
   return { adjust, lut: filter?.lut, intensity };
@@ -600,13 +675,31 @@ export function validateProject(project: Project): ValidationIssue[] {
       if (!CLIP_ANIMATION_IDS.has(a.type)) add(`${p}.${key}.type`, 'Hoạt ảnh không có trong CLIP_ANIMATIONS');
       if (a.durationMs !== undefined && !(a.durationMs >= 0)) add(`${p}.${key}.durationMs`, 'Không được âm');
     }
+    checkAdjust3(c.filter?.adjust, `${p}.filter.adjust`, add);
+    checkCutout(c.cutout, `${p}.cutout`, add);
+    checkBeauty(c.beauty, `${p}.beauty`, add);
+    checkChromaKey(c.chromaKey, `${p}.chromaKey`, add);
   });
+  checkAdjust3(project.filter?.adjust, 'filter.adjust', add);
   (project.overlays ?? []).forEach((o, i) => {
     if (!(o.endMs > o.startMs)) add(`overlays[${i}]`, 'endMs phải sau startMs');
     if (o.type === 'sticker' && !o.uri) add(`overlays[${i}].uri`, 'Thiếu uri');
     (o.motion?.keyframes ?? []).forEach((k, j) => {
       if (!(k.atMs >= 0)) add(`overlays[${i}].motion.keyframes[${j}].atMs`, 'Không được âm');
     });
+    checkLoop(o.loop, `overlays[${i}].loop`, add);
+    if (o.type === 'text') checkWords(o.words, o.style, `overlays[${i}]`, add);
+    if (o.type === 'sticker') {
+      checkBlend(o.blend, `overlays[${i}].blend`, add);
+      checkLayerMask(o.mask, `overlays[${i}].mask`, add);
+    }
+    if (o.type === 'video') {
+      checkVideoOverlay(o, `overlays[${i}]`, add);
+      const fx = o.effects ?? [];
+      if (fx.length > MAX_EFFECTS_PER_CLIP)
+        add(`overlays[${i}].effects`, `Tối đa ${MAX_EFFECTS_PER_CLIP} hiệu ứng mỗi lớp`);
+      fx.forEach((e, j) => checkEffect(e, `overlays[${i}].effects[${j}]`, add));
+    }
   });
   const timedIds = new Set<string>();
   (project.effects ?? []).forEach((e, i) => {
@@ -624,6 +717,70 @@ export function validateProject(project: Project): ValidationIssue[] {
     if (a.startMs < 0) add(`audio[${i}].startMs`, 'Không được âm');
   });
   return issues;
+}
+
+/** Phần đợt 3 của một lớp khi gửi xuống native (lớp đã qua normalizeProject). */
+export interface ResolvedLayerFields {
+  words?: { text: string; startMs: number; endMs: number }[];
+  style?: TextStyle;
+  /** Vị trí ký tự [từ, tới) của từng chữ trong text, [-1, -1] nếu không tìm thấy. */
+  wordRanges?: [number, number][];
+  blend?: BlendMode;
+  mask?: Required<LayerMask> | null;
+  track?: number;
+  kind?: 'video' | 'image';
+  trimInMs?: number;
+  /** -1: dùng tới khi đủ độ dài lớp (native giới hạn ở độ dài file). */
+  trimOutMs?: number;
+  speed?: number;
+  volume?: number;
+  width?: number;
+  flipH?: boolean;
+  flipV?: boolean;
+  filter?: ReturnType<typeof resolveFilter> | null;
+  effects?: { type: VideoEffectType; intensity: number; speed: number }[];
+  chromaKey?: VideoOverlay['chromaKey'] | null;
+  cutout?: VideoOverlay['cutout'] | null;
+  beauty?: VideoOverlay['beauty'] | null;
+  border?: VideoOverlay['border'] | null;
+  radius?: number;
+}
+
+function resolveLayerFields(o: Overlay, track: number): ResolvedLayerFields {
+  if (o.type === 'text') {
+    const words = o.words ?? [];
+    if (words.length === 0) return { words: [], wordRanges: [] };
+    return {
+      words,
+      wordRanges: captionWordRanges(o.text, words),
+      style: {
+        ...o.style,
+        activeColor: o.style?.activeColor ?? DEFAULT_ACTIVE_COLOR,
+        activeScale: o.style?.activeScale ?? DEFAULT_ACTIVE_SCALE,
+      },
+    };
+  }
+  if (o.type === 'sticker') return { blend: o.blend ?? 'normal', mask: (o.mask as Required<LayerMask>) ?? null };
+  return {
+    track,
+    kind: o.kind ?? 'video',
+    trimInMs: o.trimInMs ?? 0,
+    trimOutMs: o.trimOutMs ?? -1,
+    speed: o.speed ?? 1,
+    volume: o.volume ?? 1,
+    width: o.width ?? 0.5,
+    flipH: !!o.flipH,
+    flipV: !!o.flipV,
+    filter: o.filter ? resolveFilter(o.filter) : null,
+    effects: (o.effects ?? []).map((e) => ({ type: e.type, intensity: e.intensity!, speed: e.speed! })),
+    blend: o.blend ?? 'normal',
+    mask: (o.mask as Required<LayerMask>) ?? null,
+    chromaKey: o.chromaKey ?? null,
+    cutout: o.cutout ?? null,
+    beauty: o.beauty ?? null,
+    border: o.border ?? null,
+    radius: o.radius ?? 0,
+  };
 }
 
 /**
@@ -662,6 +819,10 @@ export function resolveForEngine(input: Project) {
       effects: (c.effects ?? []).map((e) => ({ type: e.type, intensity: e.intensity!, speed: e.speed! })),
       animationIn: c.animationIn ? { type: c.animationIn.type, durationMs: c.animationIn.durationMs! } : null,
       animationOut: c.animationOut ? { type: c.animationOut.type, durationMs: c.animationOut.durationMs! } : null,
+      // Đợt 3 (đã điền mặc định ở normalizeProject).
+      cutout: c.cutout ?? null,
+      beauty: c.beauty ?? null,
+      chromaKey: c.chromaKey ?? null,
     };
     if (c.type === 'image') {
       return {
@@ -686,11 +847,19 @@ export function resolveForEngine(input: Project) {
       reverse: !!c.reverse,
     };
   });
-  const overlays = (project.overlays ?? [])
+  const shown = (project.overlays ?? [])
     .map((o, i) => ({ o, i }))
-    .filter(({ o }) => o.startMs < durationMs && o.endMs > o.startMs)
+    .filter(({ o }) => o.startMs < durationMs && o.endMs > o.startMs);
+  // Lớp video chia vào rãnh (bộ giải mã); lớp không còn rãnh thì bỏ (assignVideoTracks).
+  const videos = shown.filter(({ o }) => o.type === 'video');
+  const tracks = assignVideoTracks(
+    videos.map(({ o }) => ({ startMs: o.startMs, endMs: Math.min(o.endMs, durationMs) })),
+  );
+  const trackOf = new Map<number, number>(videos.map(({ i }, k) => [i, tracks[k]]));
+  const overlays = shown
+    .filter(({ o, i }) => o.type !== 'video' || (trackOf.get(i) ?? -1) >= 0)
     .sort((a, b) => (a.o.z ?? a.i) - (b.o.z ?? b.i))
-    .map(({ o: { motion, ...o } }) => ({
+    .map(({ o: { motion, ...o }, i }) => ({
       ...o,
       // Chuyển động theo keyframe (atMs tính từ startMs của lớp), dạng đầy đủ như keyframes của clip. Rỗng = đứng yên.
       keyframes: (motion?.keyframes ?? []).map((k) => ({
@@ -705,6 +874,9 @@ export function resolveForEngine(input: Project) {
       opacity: clamp(o.opacity ?? 1, 0, 1),
       animationIn: o.animationIn ?? { type: 'none' },
       animationOut: o.animationOut ?? { type: 'none' },
+      // Đợt 3: chuyển động lặp cho mọi lớp, và phần riêng theo loại lớp.
+      loop: o.loop ?? null,
+      ...resolveLayerFields(o as Overlay, trackOf.get(i) ?? -1),
     }));
   const audio = (project.audio ?? [])
     .filter((a) => a.startMs < durationMs && a.trimOutMs > (a.trimInMs ?? 0))

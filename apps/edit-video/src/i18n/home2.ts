@@ -23,6 +23,8 @@ export const home2 = {
     removeBg: 'Xoá phông',
     photo3d: 'Ảnh động 3D',
     cartoon: 'Hoạt hình',
+    style: 'Phong cách tranh',
+    enhance: 'Làm nét ảnh',
     beat: 'Ghép theo nhịp',
   },
   templates: {

@@ -407,7 +407,7 @@ export function setClipAnimation(
 
 export type AdjustKey = keyof ColorAdjust;
 
-/** Bảy thanh chỉnh theo thứ tự hiện trên màn hình. */
+/** Chín thanh chỉnh theo thứ tự hiện trên màn hình. */
 export const ADJUST_KEYS: readonly AdjustKey[] = [
   'brightness',
   'contrast',
@@ -416,12 +416,14 @@ export const ADJUST_KEYS: readonly AdjustKey[] = [
   'tint',
   'hue',
   'vignette',
+  'sharpen',
+  'denoise',
 ];
 
 /** Khoảng giá trị của từng thanh (theo types.ts: hue tính bằng độ, vignette 0..1, còn lại −1..1). */
 export function adjustRange(key: AdjustKey): { min: number; max: number } {
   if (key === 'hue') return { min: -180, max: 180 };
-  if (key === 'vignette') return { min: 0, max: 1 };
+  if (key === 'vignette' || key === 'sharpen' || key === 'denoise') return { min: 0, max: 1 };
   return { min: -1, max: 1 };
 }
 
@@ -563,7 +565,10 @@ function clipLook(c: MainClip) {
     effects,
     animationIn,
     animationOut,
+    chromaKey,
+    beauty,
   } = c;
+  // Đợt 3: giữ phông xanh và làm đẹp (bỏ rãnh mốc mặt vì đã phân tích cho file cũ); tách nền thì bỏ hẳn.
   const out = {
     fit,
     transform,
@@ -576,9 +581,19 @@ function clipLook(c: MainClip) {
     effects,
     animationIn,
     animationOut,
+    chromaKey,
+    beauty: beauty ? stripTrack(beauty) : undefined,
   };
   for (const k of Object.keys(out) as (keyof typeof out)[]) if (out[k] === undefined) delete out[k];
   return out;
+}
+
+function stripTrack<T extends { track?: unknown; slim?: number; eyes?: number }>(b: T): T | undefined {
+  const { track: _t, slim: _s, eyes: _e, ...rest } = b;
+  void _t;
+  void _s;
+  void _e;
+  return Object.keys(rest).length ? (rest as T) : undefined;
 }
 
 /**
@@ -863,7 +878,7 @@ export function trackItems(p: Project): Record<TrackKind, TrackItem[]> {
       id: o.id,
       startMs: o.startMs,
       endMs: o.endMs,
-      label: o.type === 'text' ? o.text.replace(/\n/g, ' ') : 'Nhãn dán',
+      label: o.type === 'text' ? o.text.replace(/\n/g, ' ') : o.type === 'video' ? 'Lớp video' : 'Nhãn dán',
     });
   }
   for (const e of p.effects ?? []) {

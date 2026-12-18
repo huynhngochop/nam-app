@@ -9,6 +9,7 @@ import { Directory, File, Paths } from 'expo-file-system';
 import { uid } from '@nam/core';
 import type { Project } from '../editor/model';
 import type { MediaInput } from '../editor/ops';
+import { useProjects } from '../store/projects';
 
 function mediaDir(): Directory {
   const d = new Directory(Paths.document, 'media');
@@ -27,6 +28,53 @@ function keep(uri: string, name?: string | null): string {
   } catch {
     return uri;
   }
+}
+
+/** Đợt 3: chuyển một file do app tạo trong cache (giọng đọc) vào thư mục của app. */
+export function keepFile(uri: string, name?: string | null): string {
+  return uri.startsWith(Paths.cache.uri) ? keep(uri, name) : uri;
+}
+
+/**
+ * Đợt 3: chép (không chuyển) một file trong cache vào thư mục của app, dùng cho rãnh mặt nạ `.evmask` và mốc mặt
+ * `.evface` mà module AI còn giữ để dùng lại. Lỗi thì giữ đường dẫn cũ.
+ */
+export function copyToMedia(uri: string): string {
+  if (!uri.startsWith(Paths.cache.uri)) return uri;
+  try {
+    const src = new File(uri);
+    const ext = uri.match(/\.[a-z0-9]{2,6}$/i)?.[0] ?? '';
+    const dst = new File(mediaDir(), `${uid()}${ext.toLowerCase()}`);
+    src.copy(dst);
+    return dst.uri;
+  } catch {
+    return uri;
+  }
+}
+
+/** Mọi file mà một dự án dùng: đoạn chính, âm thanh, nhãn dán, lớp video, nền và mặt nạ tách nền, mốc mặt. */
+export function projectMediaUris(p: Project): string[] {
+  const out: string[] = [];
+  const look = (x: { cutout?: { mask: { uri: string }; imageUri?: string }; beauty?: { track?: { uri: string } } }) => {
+    if (x.cutout) {
+      out.push(x.cutout.mask.uri);
+      if (x.cutout.imageUri) out.push(x.cutout.imageUri);
+    }
+    if (x.beauty?.track) out.push(x.beauty.track.uri);
+  };
+  for (const c of p.main) {
+    out.push(c.uri);
+    look(c);
+  }
+  for (const a of p.audio ?? []) out.push(a.uri);
+  for (const o of p.overlays ?? []) {
+    if (o.type === 'sticker') out.push(o.uri);
+    if (o.type === 'video') {
+      out.push(o.uri);
+      look(o);
+    }
+  }
+  return out;
 }
 
 /** Chọn ảnh và/hoặc video. Trả về [] khi người dùng huỷ. */
@@ -63,9 +111,15 @@ export async function pickAudio(): Promise<{ uri: string; title: string } | null
   return { uri: keep(a.uri, a.name), title: a.name.replace(/\.[^.]+$/, '') };
 }
 
-/** Xoá file media không còn dự án nào dùng (gọi sau khi xoá dự án). */
+/**
+ * Xoá file media không còn dự án nào dùng (gọi sau khi xoá dự án). Luôn cộng thêm mọi file của các dự án đang có
+ * (`projectMediaUris`), để không xoá nhầm file của lớp video, giọng đọc hay mặt nạ mà nơi gọi chưa biết tới.
+ */
 export function deleteUnused(usedUris: Set<string>) {
   try {
+    const used = new Set(usedUris);
+    for (const p of Object.values(useProjects.getState().byId)) for (const u of projectMediaUris(p)) used.add(u);
+    usedUris = used;
     for (const it of mediaDir().list()) {
       if (it instanceof File && !usedUris.has(it.uri)) it.delete();
     }

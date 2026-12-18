@@ -16,14 +16,26 @@ android {
   lintOptions {
     abortOnError false
   }
+  // Mô hình .tflite đọc thẳng từ APK bằng mmap: không nén (app cũng phải giữ đuôi này trong noCompress; nếu bị nén
+  // thì Tflite.kt tự đọc ra bộ nhớ).
+  androidResources {
+    noCompress 'tflite'
+  }
 }
 
 // docs/lean-app.md: chỉ dùng ML Kit bản "unbundled" (play-services-mlkit-*): mô hình nằm trong Google Play services,
 // tải về khi người dùng mở công cụ AI (ModuleInstallClient), không nằm trong APK.
 // Ước lượng thêm vào APK arm64 sau R8: tìm mặt ~0,3 MB, tách người ~0,1 MB, play-services-base 0 (đã có qua quảng cáo),
 // mã Kotlin của module ~0,05 MB.
+//
+// Đợt 3 (phân tích video, phong cách tranh, làm nét 4 lần): bộ chạy TensorFlow Lite cũng lấy từ Google Play services
+// (play-services-tflite-*), KHÔNG gộp thư viện .so vào APK. Bản gộp org.tensorflow:tensorflow-lite 2.16.1 nặng thêm
+// ~5,4 MB (arm64, có GPU) và .so căn trang 4 KB (Google Play đòi 16 KB từ 11/2025). Mã Java thêm ~0,1 MB.
+// Mô hình nằm trong assets/ai-vision (~3,4 MB, xem ROUND3.md): tách người MediaPipe, phong cách Magenta, Real-ESRGAN.
 dependencies {
   implementation 'com.google.android.gms:play-services-mlkit-face-detection:17.1.0'
   implementation 'com.google.android.gms:play-services-mlkit-subject-segmentation:16.0.0-beta1'
   implementation 'com.google.android.gms:play-services-base:18.5.0'
+  implementation 'com.google.android.gms:play-services-tflite-java:16.4.0'
+  implementation 'com.google.android.gms:play-services-tflite-gpu:16.4.0'
 }

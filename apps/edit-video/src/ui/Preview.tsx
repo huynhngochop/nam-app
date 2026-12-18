@@ -10,7 +10,7 @@ import React, { useEffect, useRef } from 'react';
 import { View } from 'react-native';
 import { T, useTheme } from '@nam/ui';
 import { VideoPreview, engineAvailable, preview } from '../engine';
-import type { Project } from '../editor/model';
+import { metaOf, type Project } from '../editor/model';
 import type { Selection } from '../editor/history';
 import { clipAt, projectMs } from '../editor/ops';
 import { usePlayhead } from '../editor/playhead';
@@ -171,6 +171,7 @@ export function Preview({
           height={h}
           selected={selected}
           drawContent={!engineAvailable}
+          aspects={metaOf(project).aspects}
           onSelect={onSelect}
           apply={apply}
         />

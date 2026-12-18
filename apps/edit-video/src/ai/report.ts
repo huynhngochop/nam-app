@@ -33,7 +33,7 @@ export function makeReport(
   now: number,
 ): AiReport | null {
   if (!reason || !(REPORT_REASONS as readonly string[]).includes(reason)) return null;
-  const known = ['face-swap', 'costume', 'remove-bg', 'cartoon', 'photo-3d'];
+  const known = ['face-swap', 'costume', 'remove-bg', 'cartoon', 'photo-3d', 'style', 'enhance'];
   return {
     tool: tool && known.includes(tool) ? (tool as AiKind) : 'unknown',
     reason: reason as ReportReason,

@@ -12,6 +12,8 @@ const TOOLS: { kind: AiKind; icon: IconName }[] = [
   { kind: 'remove-bg', icon: 'scissors' },
   { kind: 'photo-3d', icon: 'layers' },
   { kind: 'cartoon', icon: 'feather' },
+  { kind: 'style', icon: 'aperture' },
+  { kind: 'enhance', icon: 'maximize' },
 ];
 
 function ToolCard({ kind, icon }: { kind: AiKind; icon: IconName }) {

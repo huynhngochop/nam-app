@@ -15,6 +15,7 @@ import { EmptyState, Icon, IconButton, T, ThemeProvider, useTheme, useToast } fr
 import type { IconName } from '@nam/ui';
 import { uid } from '@nam/core';
 import { useEditor, type Selection } from '../../src/editor/history';
+import type { MainClip, StickerOverlay, VideoOverlay } from '../../src/engine/types';
 import { usePlayhead } from '../../src/editor/playhead';
 import {
   addClips,
@@ -45,11 +46,16 @@ import { PPS_MAX, PPS_MIN, Timeline } from '../../src/ui/Timeline';
 import { EditorToolbar, type Tool } from '../../src/ui/editor/Toolbar';
 import { grabFrame } from '../../src/ui/editor/freeze';
 import { pickMedia } from '../../src/ui/media';
-import { engineAvailable } from '../../src/engine';
+import { engineAvailable, probe } from '../../src/engine';
 import { t } from '../../src/i18n';
 import { editor2 as e2 } from '../../src/i18n/editor2';
 import { ai } from '../../src/i18n/ai';
 import { isLockedOverlay } from '../../src/ai/projects';
+import { editor3 as e3 } from '../../src/i18n/editor3';
+import { pickVideoLayer, useRound3Caps } from '../../src/ui/editor/round3';
+import { speechReady, ttsReady, visionReady } from '../../src/editor/round3-bridge';
+import { updateVideoLayer } from '../../src/editor/ops-round3';
+import { ensureProjectLooks } from '../../src/resources/lookAssets';
 
 /** Thanh con khi chưa chọn gì. */
 type Menu = 'audio' | 'text' | null;
@@ -112,10 +118,15 @@ function Editor() {
   const [area, setArea] = useState({ w: 0, h: 0 });
   const [busy, setBusy] = useState(false);
   const playback = usePlayback(project);
+  const caps = useRound3Caps();
 
   useEffect(() => {
-    setFound(useEditor.getState().open(String(id)));
+    const ok = useEditor.getState().open(String(id));
+    setFound(ok);
     usePlayhead.getState().reset();
+    // Bộ lọc phim: copy lại file LUT dự án đang dùng (máy có thể đã dọn bộ nhớ đệm), chạy nền sau khi màn hiện.
+    const p = useEditor.getState().project;
+    if (ok && p) void ensureProjectLooks(p).catch(() => undefined);
     return () => {
       useEditor.getState().close();
       usePlayhead.getState().reset();
@@ -261,6 +272,121 @@ function Editor() {
     [busy, apply, toast],
   );
 
+  /** Nút đợt 3 cho đoạn chính: phông xanh, tách nền (cần AI), làm đẹp. */
+  const round3Clip = useCallback(
+    (x: MainClip): Tool[] => {
+      const out: Tool[] = [];
+      if (caps.chroma)
+        out.push({
+          key: 'chroma',
+          icon: 'droplet',
+          label: e3.tools.chroma,
+          onPress: () => setSheet('chroma'),
+          active: !!x.chromaKey,
+        });
+      if (caps.cutout && visionReady())
+        out.push({
+          key: 'cutout',
+          icon: 'user-x',
+          label: e3.tools.cutout,
+          onPress: () => setSheet('cutout'),
+          active: !!x.cutout,
+        });
+      if (caps.beauty)
+        out.push({
+          key: 'beauty',
+          icon: 'smile',
+          label: e3.tools.beauty,
+          onPress: () => setSheet('beauty'),
+          active: !!x.beauty,
+        });
+      return out;
+    },
+    [caps],
+  );
+  /** Cùng các nút đó cho lớp video. */
+  const round3Layer = useCallback(
+    (v: VideoOverlay): Tool[] => {
+      const out: Tool[] = [];
+      if (caps.chroma)
+        out.push({
+          key: 'chroma',
+          icon: 'droplet',
+          label: e3.tools.chroma,
+          onPress: () => setSheet('chroma'),
+          active: !!v.chromaKey,
+        });
+      if (caps.cutout && visionReady() && v.kind !== 'image')
+        out.push({
+          key: 'cutout',
+          icon: 'user-x',
+          label: e3.tools.cutout,
+          onPress: () => setSheet('cutout'),
+          active: !!v.cutout,
+        });
+      if (caps.beauty)
+        out.push({
+          key: 'beauty',
+          icon: 'smile',
+          label: e3.tools.beauty,
+          onPress: () => setSheet('beauty'),
+          active: !!v.beauty,
+        });
+      return out;
+    },
+    [caps],
+  );
+  /** Hoà trộn và mặt nạ cho lớp video và nhãn dán ảnh. */
+  const layerLook = useCallback(
+    (o: VideoOverlay | StickerOverlay): Tool[] => {
+      const out: Tool[] = [];
+      if (caps.blend)
+        out.push({
+          key: 'blend',
+          icon: 'layers',
+          label: e3.tools.blend,
+          onPress: () => setSheet('layer-blend'),
+          active: !!o.blend || (o.opacity ?? 1) < 1,
+        });
+      if (caps.masks)
+        out.push({
+          key: 'mask',
+          icon: 'circle',
+          label: e3.tools.mask,
+          onPress: () => setSheet('layer-mask'),
+          active: !!o.mask,
+        });
+      return out;
+    },
+    [caps],
+  );
+
+  /** Thêm lớp video (hình trong hình) tại đầu phát rồi chọn lớp đó. */
+  const addLayer = useCallback(async () => {
+    if (busy) return;
+    setBusy(true);
+    try {
+      const lid = await pickVideoLayer(
+        apply,
+        usePlayhead.getState().timeMs,
+        engineAvailable
+          ? async (uri) => {
+              const r = await probe(uri);
+              return r.width && r.height ? { width: r.width, height: r.height } : null;
+            }
+          : undefined,
+      );
+      if (lid) {
+        select({ kind: 'sticker', id: lid });
+        toast(e3.layer.added);
+      }
+    } catch {
+      toast(e3.layer.addFail, { tone: 'error' });
+    } finally {
+      setBusy(false);
+    }
+  }, [busy, apply, select, toast]);
+
   const tools: Tool[] = useMemo(() => {
     if (!project) return [];
     const empty = project.main.length === 0;
@@ -319,7 +445,7 @@ function Editor() {
           icon: 'aperture',
           label: t.editor.tools.filter,
           onPress: () => setSheet('filter'),
-          active: !!clip.filter?.preset,
+          active: !!(clip.filter?.preset || clip.filter?.lut),
         },
         {
           key: 'adjust',
@@ -328,6 +454,7 @@ function Editor() {
           onPress: () => setSheet('adjust'),
           active: !!clip.filter?.adjust,
         },
+        ...round3Clip(clip),
         { key: 'transform', icon: 'rotate-cw', label: e2.clip.transform, onPress: () => setSheet('transform') },
         { key: 'freeze', icon: 'pause-circle', label: e2.clip.freeze, onPress: () => void freeze() },
         {
@@ -385,6 +512,17 @@ function Editor() {
       };
       const common: Tool[] = [
         { key: 'anim', icon: 'log-in', label: e2.item.animation, onPress: () => setSheet('overlay-animation') },
+        ...(caps.loops
+          ? [
+              {
+                key: 'loop',
+                icon: 'repeat' as const,
+                label: e3.tools.loop,
+                onPress: () => setSheet('loop'),
+                active: !!overlay.loop,
+              },
+            ]
+          : []),
         { key: 'dur', icon: 'clock', label: t.editor.tools.duration, onPress: () => setSheet('item-duration') },
         {
           key: 'dup',
@@ -406,7 +544,58 @@ function Editor() {
           del,
         ];
       }
+      if (overlay.type === 'video') {
+        const v = overlay;
+        const isImg = v.kind === 'image';
+        return [
+          ...layerLook(v),
+          ...round3Layer(v),
+          { key: 'size', icon: 'maximize-2', label: e2.item.size, onPress: () => setSheet('overlay-size') },
+          {
+            key: 'border',
+            icon: 'square',
+            label: e3.tools.border,
+            onPress: () => setSheet('layer-border'),
+            active: !!(v.border || v.radius),
+          },
+          ...(isImg
+            ? []
+            : [
+                {
+                  key: 'laudio',
+                  icon: 'volume-2' as const,
+                  label: e3.tools.audio,
+                  onPress: () => setSheet('layer-audio'),
+                  active: v.volume === 0 || (v.speed ?? 1) !== 1,
+                },
+                {
+                  key: 'ltrim',
+                  icon: 'scissors' as const,
+                  label: e3.tools.trim,
+                  onPress: () => setSheet('layer-trim'),
+                  active: v.trimInMs !== undefined || v.trimOutMs !== undefined,
+                },
+              ]),
+          {
+            key: 'flipH',
+            icon: 'columns',
+            label: e3.layer.flipH,
+            onPress: () => apply((p, now) => updateVideoLayer(p, v.id, { flipH: !v.flipH }, now)),
+            active: !!v.flipH,
+          },
+          {
+            key: 'flipV',
+            icon: 'minimize-2',
+            label: e3.layer.flipV,
+            onPress: () => apply((p, now) => updateVideoLayer(p, v.id, { flipV: !v.flipV }, now)),
+            active: !!v.flipV,
+          },
+          ...common,
+          del,
+        ];
+      }
       return [
+        ...(overlay.type === 'sticker' ? layerLook(overlay) : []),
         {
           key: 'change',
           icon: 'smile',
@@ -460,6 +649,9 @@ function Editor() {
           disabled: !project.main.some((x) => x.type === 'video'),
           active: muted,
         },
+        ...(ttsReady()
+          ? [{ key: 'tts', icon: 'mic' as const, label: e3.menu.tts, onPress: () => setSheet('tts'), disabled: empty }]
+          : []),
       ];
     }
     if (menu === 'text') {
@@ -472,6 +664,17 @@ function Editor() {
           onPress: () => setSheet('text-templates'),
           disabled: empty,
         },
+        ...(speechReady()
+          ? [
+              {
+                key: 'captions',
+                icon: 'message-square' as const,
+                label: e3.menu.captions,
+                onPress: () => setSheet('captions'),
+                disabled: empty,
+              },
+            ]
+          : []),
       ];
     }
     const needClip = (f: () => void) => () => (empty ? toast(e2.toast.addMediaFirst) : f());
@@ -488,6 +691,9 @@ function Editor() {
       },
       { key: 'audio', icon: 'music', label: e2.menu.audio, onPress: () => setMenu('audio') },
       { key: 'text', icon: 'type', label: e2.menu.text, onPress: () => setMenu('text') },
+      ...(caps.videoOverlays
+        ? [{ key: 'layer', icon: 'copy' as const, label: e3.menu.layer, onPress: needClip(() => void addLayer()) }]
+        : []),
       { key: 'sticker', icon: 'smile', label: e2.menu.sticker, onPress: needClip(() => setSheet('stickers')) },
       { key: 'effect', icon: 'star', label: e2.menu.effect, onPress: needClip(() => setSheet('effect-new')) },
       {
@@ -495,7 +701,7 @@ function Editor() {
         icon: 'aperture',
         label: e2.menu.filter,
         onPress: needClip(() => setSheet('filter-all')),
-        active: !!project.filter?.preset,
+        active: !!(project.filter?.preset || project.filter?.lut),
       },
       {
         key: 'adjust',
@@ -514,7 +720,27 @@ function Editor() {
         disabled: project.main.length < 2,
       },
     ];
-  }, [project, clip, overlay, text, effect, audio, menu, selected, total, apply, select, toast, freeze, replace]);
+  }, [
+    project,
+    clip,
+    overlay,
+    text,
+    effect,
+    audio,
+    menu,
+    selected,
+    total,
+    apply,
+    select,
+    toast,
+    freeze,
+    replace,
+    caps,
+    addLayer,
+    round3Clip,
+    round3Layer,
+    layerLook,
+  ]);
 
   if (found === false || (found && !project)) {
     return (

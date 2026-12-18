@@ -26,6 +26,7 @@ import type {
 export * from './types';
 export * from './catalog';
 export * from './timeline';
+export * from './layers';
 
 type Subscription = { remove(): void };
 
@@ -112,8 +113,9 @@ function toJson(project: Project): string {
 // Thông tin file
 
 /**
- * Engine làm được gì. Bản engine cũ (trước 0.2) không báo effects/clipAnimations/overlayMotion: điền [] / false để
- * giao diện ẩn nút hiệu ứng, hoạt ảnh và chuyển động thay vì đoán.
+ * Engine làm được gì. Bản engine cũ (trước 0.2) không báo effects/clipAnimations/overlayMotion, trước 0.3 không báo các
+ * trường đợt 3 (lớp video, hoà trộn, mặt nạ, phông xanh, tách nền, làm đẹp, phụ đề từng chữ, chuyển động lặp): điền
+ * [] / false để giao diện ẩn nút thay vì đoán.
  */
 export const capabilities = (): Promise<EngineCapabilities> =>
   native
@@ -122,6 +124,7 @@ export const capabilities = (): Promise<EngineCapabilities> =>
         effects: c.effects ?? [],
         clipAnimations: c.clipAnimations ?? [],
         overlayMotion: c.overlayMotion ?? false,
+        ...round3Caps(c),
       }))
     : Promise.resolve({
         platform: 'none',
@@ -137,7 +140,21 @@ export const capabilities = (): Promise<EngineCapabilities> =>
         effects: [],
         clipAnimations: [],
         overlayMotion: false,
+        ...round3Caps({}),
       });
+
+function round3Caps(c: Partial<EngineCapabilities>): Partial<EngineCapabilities> {
+  return {
+    videoOverlays: c.videoOverlays ?? false,
+    blendModes: c.blendModes ?? [],
+    maskShapes: c.maskShapes ?? [],
+    chromaKey: c.chromaKey ?? false,
+    cutout: c.cutout ?? false,
+    beauty: c.beauty ?? false,
+    captionWords: c.captionWords ?? false,
+    overlayLoops: c.overlayLoops ?? [],
+  };
+}
 
 /** Đọc kích thước, độ dài, có tiếng hay không của file video/ảnh/nhạc. */
 export const probe = (uri: string): Promise<ProbeResult> => call((n) => n.probe(uri));

@@ -149,6 +149,43 @@ activeEffectsAt(project, timeMs): TimedEffect[] // tối đa MAX_ACTIVE_TIMED_EF
   luôn được thêm.
 - Chữ và sticker: chuyển động tính trong `getOverlaySettings` mỗi khung (Overlays.kt), không vẽ lại Bitmap.
 
+## Đợt 3 (engine 0.3.0, schema vẫn 1)
+
+Trường đã chốt trong `types.ts` (tìm "Đợt 3"). Mặc định và giới hạn ở `layers.ts` (`normalize*`, `check*`), gọi từ
+`normalizeProject` và `validateProject`. Hàm thuần dùng được ở giao diện (giống hệt công thức native):
+
+```ts
+evalOverlayLoop(loop, elapsedMs /* tính từ startMs của lớp */): { dx; dy; scale; rotation; alpha }
+activeWordIndex(words, timeMs /* thời gian DỰ ÁN */): number // -1 nếu không có chữ đang đọc
+captionWordRanges(text, words): [from, to][] // [-1, -1] nếu chữ không có trong text
+videoOverlaySourceMs(overlay, timeMs): number // thời điểm trong file gốc, hết đoạn thì đứng ở cuối
+assignVideoTracks(overlays): number[] // rãnh 0..2 của từng lớp video, -1 = bị bỏ
+parseEvmaskHeader(bytes) / readEvmaskIndex(bytes) / evmaskFrameAt(times, sourceMs)
+```
+
+- Lớp video (`VideoOverlay`): tối đa 3 rãnh (`MAX_VIDEO_TRACKS`); lớp không chồng giờ dùng chung rãnh, lớp thứ 4 chồng
+  giờ bị bỏ khi xem trước/xuất. Cùng lúc vẽ tối đa 4 lớp ghép (`MAX_LAYER_SLOTS`: lớp video + nhãn dán có hoà trộn hay
+  mặt nạ), thừa thì giữ 4 lớp trên cùng. Nhãn dán có hoà trộn/mặt nạ: tối đa 8 cái mỗi dự án, cái thứ 9 trở đi vẽ thường.
+- Lớp video dài hơn đoạn nguồn thì đứng ở khung cuối. `trimOutMs` bỏ trống = tới hết file hoặc đủ độ dài lớp.
+- Làm đẹp không có `track` thì chỉ mịn da và sáng da; có `track` (.evface) mới thon mặt, to mắt.
+- `capabilities()` của engine 0.3.0 báo `videoOverlays`, `chromaKey`, `cutout`, `beauty`, `captionWords` = true,
+  `blendModes`, `maskShapes`, `overlayLoops` đủ danh mục. Engine cũ: `false` / `[]`.
+
+### Cách native vẽ (đợt 3)
+
+- Clip lớp chính: vẫn MỘT lượt GPU (ClipEffect.kt). Lấy mẫu nguồn chính: thon mặt/to mắt (dời toạ độ) → giảm nhiễu và
+  mịn da (lọc song phương 8 mẫu) → làm nét (unsharp 4 mẫu) → sáng da → phông xanh (khoá Cb/Cr, khử viền) → mặt nạ
+  .evmask (texture xám, chỉ tải lại khi đổi khung) → nền thay thế (trong suốt = nền khung, màu, mờ nền gốc 10 mẫu, ảnh
+  phủ kín). Mẫu lân cận của hiệu ứng nặng (nhoè, viền) và chuyển cảnh không chạy các bước này.
+- Lớp video: mỗi rãnh một chuỗi Media3 phủ kín cả video (chỗ trống là ảnh đệm 16×16). Mỗi lớp chạy cùng ClipEffect ở
+  chế độ ô (`layerTile`): ra ảnh rộng gấp đôi, nửa trái màu, nửa phải độ phủ. Bộ ghép (`AtlasCompositorSettings`)
+  đặt lớp chính và các ô vào một ảnh ghép không chồng nhau; lượt ghép (`CompositeEffect`, Layers.kt) đọc ảnh ghép và vẽ
+  ra khung dự án trong MỘT lượt: vị trí theo thời gian (hoạt ảnh vào/ra, keyframe, chuyển động lặp), hoà trộn, mặt nạ
+  hình học, bo góc, viền. Sau đó mới tới bộ lọc chung, rãnh hiệu ứng, mờ đầu/cuối, rồi chữ và nhãn dán thường.
+- Chữ và nhãn dán thường (OverlayEffect) vẽ trên mọi lớp ghép, không xen theo z với lớp video.
+- Phụ đề từng chữ: Bitmap chữ chỉ vẽ lại khi đổi chữ đang đọc; chữ đang đọc vẽ đè bằng `activeColor`, phóng
+  `activeScale` tại chỗ (bố cục câu không nhảy).
+
 ## Cần phần A làm (cấu hình gốc)
 
 Xem `REQUESTS.md` trong thư mục module: `apps/edit-video/modules/video-engine/REQUESTS.md`.
@@ -160,3 +197,5 @@ Xem `REQUESTS.md` trong thư mục module: `apps/edit-video/modules/video-engine
 - 2026-12-17: bản Android đầu tiên (Kotlin, Media3), ghi chú cách chạy ở trên.
 - 2026-12-18: đợt 2, engine 0.2.0: 22 hiệu ứng hình, lật, hoạt ảnh vào/ra của clip, rãnh hiệu ứng, chuyển động lớp
   chữ/sticker. Sửa lỗi shader không gắn uniform trước khi vẽ (`bindAttributesAndUniforms`).
+- 2026-12-18: đợt 3, engine 0.3.0: lớp video chồng (ảnh ghép + lượt ghép), 10 chế độ hoà trộn, 6 mặt nạ hình học,
+  phông xanh, tách nền theo .evmask, làm đẹp (.evface), làm nét/giảm nhiễu, phụ đề từng chữ, 8 chuyển động lặp.
