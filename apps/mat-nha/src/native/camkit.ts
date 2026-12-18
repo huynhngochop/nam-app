@@ -1,0 +1,86 @@
+/**
+ * API JS của module native cam-kit. Màn hình chỉ gọi qua file này.
+ * Không có module (web, Expo Go, iOS chưa build) thì camkitAvailable = false và các hàm trả giá trị rỗng
+ * hoặc ném lỗi rõ ràng, để app vẫn mở được.
+ */
+import { requireOptionalNativeModule } from 'expo-modules-core';
+
+type Sub = { remove(): void };
+
+export type ProbeReply = { ip: string; xml: string };
+export type RecordResult = {
+  id: string;
+  uri: string | null;
+  durationMs: number;
+  bytes: number;
+  hasAudio: boolean;
+  reason?: 'user' | 'limit' | 'ended' | 'error';
+  code?: string | null;
+};
+
+export type DeviceInfo = {
+  totalMemMb: number;
+  lowRam: boolean;
+  cores: number;
+  /** Số luồng H.264 giải mã phần cứng cùng lúc tối đa (0 = không rõ). */
+  maxAvc: number;
+  maxHevc: number;
+  sdk: number;
+};
+
+interface NativeCamKit {
+  deviceInfo(): Promise<DeviceInfo>;
+  discover(timeoutMs: number): Promise<ProbeReply[]>;
+  localNetwork(): Promise<{ ip: string | null; prefix: number }>;
+  scanPorts(hosts: string[], ports: number[], timeoutMs: number): Promise<{ host: string; port: number }[]>;
+  recordStart(id: string, url: string, tcp: boolean, maxSeconds: number): Promise<{ id: string; path: string }>;
+  recordStop(id: string): Promise<RecordResult>;
+  recordingIds(): Promise<string[]>;
+  enterPip(w: number, h: number): Promise<boolean>;
+  setOrientation(mode: 'landscape' | 'portrait' | 'auto'): Promise<void>;
+  hubStart(text: string): Promise<boolean>;
+  hubStop(): Promise<boolean>;
+  hubRunning(): Promise<boolean>;
+  updateWidget(json: string): Promise<number>;
+  addListener(event: string, cb: (payload: never) => void): Sub;
+}
+
+const native = requireOptionalNativeModule<NativeCamKit>('CamKit');
+
+export const camkitAvailable = !!native;
+
+export class CamKitUnavailable extends Error {
+  constructor() {
+    super('Tính năng này cần bản cài Android của Mắt Nhà');
+  }
+}
+
+function need(): NativeCamKit {
+  if (!native) throw new CamKitUnavailable();
+  return native;
+}
+
+let infoCache: Promise<DeviceInfo | null> | null = null;
+
+export const camkit = {
+  deviceInfo: (): Promise<DeviceInfo | null> =>
+    (infoCache ??= native ? native.deviceInfo().catch(() => null) : Promise.resolve(null)),
+  discover: (timeoutMs = 3000) => (native ? native.discover(timeoutMs) : Promise.resolve([] as ProbeReply[])),
+  localNetwork: () => (native ? native.localNetwork() : Promise.resolve({ ip: null, prefix: 0 })),
+  scanPorts: (hosts: string[], ports: number[], timeoutMs = 400) =>
+    native ? native.scanPorts(hosts, ports, timeoutMs) : Promise.resolve([] as { host: string; port: number }[]),
+  recordStart: (id: string, url: string, tcp: boolean, maxSeconds: number) =>
+    need().recordStart(id, url, tcp, maxSeconds),
+  recordStop: (id: string) => need().recordStop(id),
+  recordingIds: () => (native ? native.recordingIds() : Promise.resolve([] as string[])),
+  enterPip: (w: number, h: number) => (native ? native.enterPip(w, h) : Promise.resolve(false)),
+  setOrientation: (mode: 'landscape' | 'portrait' | 'auto') =>
+    native ? native.setOrientation(mode) : Promise.resolve(),
+  hubStart: (text: string) => need().hubStart(text),
+  hubStop: () => (native ? native.hubStop() : Promise.resolve(false)),
+  hubRunning: () => (native ? native.hubRunning() : Promise.resolve(false)),
+  updateWidget: (items: { id: string; name: string; path: string }[]) =>
+    native ? native.updateWidget(JSON.stringify(items.slice(0, 4))) : Promise.resolve(0),
+  onRecordEnd: (cb: (r: RecordResult) => void): Sub =>
+    native ? native.addListener('onRecordEnd', cb as (p: never) => void) : { remove() {} },
+};

@@ -1,0 +1,160 @@
+package vn.namapp.matnha.camkit
+
+import android.app.ActivityManager
+import android.app.PictureInPictureParams
+import android.media.MediaCodecList
+import android.content.Context
+import android.content.pm.ActivityInfo
+import android.os.Build
+import android.util.Rational
+import androidx.annotation.OptIn
+import androidx.media3.common.util.UnstableApi
+import expo.modules.kotlin.Promise
+import expo.modules.kotlin.exception.CodedException
+import expo.modules.kotlin.functions.Queues
+import expo.modules.kotlin.modules.Module
+import expo.modules.kotlin.modules.ModuleDefinition
+
+/**
+ * Cửa ngõ JS ↔ Kotlin của Mắt Nhà. Việc mạng chặn (quét, thử cổng) chạy trên luồng nền của module;
+ * mọi thứ chạm vào trình phát, Activity hay view chạy trên luồng chính.
+ */
+@OptIn(UnstableApi::class)
+class CamKitModule : Module() {
+  private val recorders = HashMap<String, Recorder>()
+
+  private val context: Context
+    get() = requireNotNull(appContext.reactContext) { "React context chưa sẵn sàng" }.applicationContext
+
+  private fun send(name: String, body: Map<String, Any?>) {
+    try {
+      sendEvent(name, body)
+    } catch (_: Throwable) {
+      // JS đã tắt: bỏ qua.
+    }
+  }
+
+  override fun definition() = ModuleDefinition {
+    Name("CamKit")
+    Events("onRecordEnd")
+
+    OnDestroy {
+      android.os.Handler(android.os.Looper.getMainLooper()).post {
+        recorders.values.toList().forEach { it.stop("user") }
+        recorders.clear()
+      }
+    }
+
+    /** Máy mạnh hay yếu, giải mã phần cứng được bao nhiêu luồng cùng lúc: JS dùng để giới hạn số ô phát. */
+    AsyncFunction("deviceInfo") {
+      val am = context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
+      val mem = ActivityManager.MemoryInfo().also { am.getMemoryInfo(it) }
+      fun maxInstances(mime: String): Int {
+        var best = 0
+        try {
+          for (info in MediaCodecList(MediaCodecList.REGULAR_CODECS).codecInfos) {
+            if (info.isEncoder) continue
+            if (info.supportedTypes.none { it.equals(mime, ignoreCase = true) }) continue
+            val hw = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) info.isHardwareAccelerated else !info.name.startsWith("OMX.google") && !info.name.startsWith("c2.android")
+            if (!hw) continue
+            best = maxOf(best, info.getCapabilitiesForType(mime).maxSupportedInstances)
+          }
+        } catch (_: Throwable) {
+        }
+        return best
+      }
+      mapOf(
+        "totalMemMb" to (mem.totalMem / (1024 * 1024)),
+        "lowRam" to am.isLowRamDevice,
+        "cores" to Runtime.getRuntime().availableProcessors(),
+        "maxAvc" to maxInstances("video/avc"),
+        "maxHevc" to maxInstances("video/hevc"),
+        "sdk" to Build.VERSION.SDK_INT,
+      )
+    }
+
+    AsyncFunction("discover") { timeoutMs: Int -> Discovery.probe(context, timeoutMs) }
+
+    AsyncFunction("localNetwork") { Discovery.localNetwork(context) }
+
+    AsyncFunction("scanPorts") { hosts: List<String>, ports: List<Int>, timeoutMs: Int ->
+      Discovery.scanPorts(hosts, ports, timeoutMs)
+    }
+
+    AsyncFunction("recordStart") { id: String, url: String, tcp: Boolean, maxSeconds: Int ->
+      if (recorders.containsKey(id)) throw CodedException("ERR_BUSY", "Camera này đang ghi", null)
+      val r = Recorder(context, id, url, tcp, maxSeconds.coerceIn(5, 3600)) { rec, reason, code ->
+        recorders.remove(rec.id)
+        send("onRecordEnd", rec.result() + mapOf("reason" to reason, "code" to code))
+      }
+      recorders[id] = r
+      r.start()
+      mapOf("id" to id, "path" to r.file.absolutePath)
+    }.runOnQueue(Queues.MAIN)
+
+    AsyncFunction("recordStop") { id: String ->
+      recorders[id]?.stop("user") ?: emptyMap<String, Any?>()
+    }.runOnQueue(Queues.MAIN)
+
+    AsyncFunction("recordingIds") { recorders.keys.toList() }.runOnQueue(Queues.MAIN)
+
+    AsyncFunction("enterPip") { w: Int, h: Int ->
+      val act = appContext.currentActivity ?: return@AsyncFunction false
+      if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return@AsyncFunction false
+      val ratio = Rational(w.coerceIn(1, 10_000), h.coerceIn(1, 10_000))
+      // Android chỉ nhận tỉ lệ trong khoảng 1:2,39 – 2,39:1.
+      val safe = if (ratio.toFloat() > 2.39f) Rational(239, 100) else if (ratio.toFloat() < 0.42f) Rational(100, 239) else ratio
+      try {
+        act.enterPictureInPictureMode(PictureInPictureParams.Builder().setAspectRatio(safe).build())
+      } catch (_: Throwable) {
+        false
+      }
+    }.runOnQueue(Queues.MAIN)
+
+    AsyncFunction("setOrientation") { mode: String ->
+      val act = appContext.currentActivity ?: return@AsyncFunction Unit
+      act.requestedOrientation = when (mode) {
+        "landscape" -> ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+        "portrait" -> ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+        else -> ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+      }
+      Unit
+    }.runOnQueue(Queues.MAIN)
+
+    AsyncFunction("hubStart") { text: String ->
+      HubService.start(context, text)
+      true
+    }.runOnQueue(Queues.MAIN)
+
+    AsyncFunction("hubStop") {
+      HubService.stop(context)
+      true
+    }.runOnQueue(Queues.MAIN)
+
+    AsyncFunction("hubRunning") { HubService.running }
+
+    AsyncFunction("updateWidget") { json: String ->
+      CamWidget.save(context, json)
+      CamWidget.installed(context)
+    }
+
+    View(CamView::class) {
+      Events("onCamState", "onCamSize")
+      Prop("url") { view: CamView, v: String? -> view.url = v }
+      Prop("active") { view: CamView, v: Boolean -> view.active = v }
+      Prop("muted") { view: CamView, v: Boolean -> view.muted = v }
+      Prop("tcp") { view: CamView, v: Boolean -> view.tcp = v }
+      Prop("texture") { view: CamView, v: Boolean -> view.texture = v }
+      Prop("fit") { view: CamView, v: String? -> view.fit = v ?: "contain" }
+      Prop("zoom") { view: CamView, v: Double -> view.zoom = v }
+      Prop("panX") { view: CamView, v: Double -> view.panX = v }
+      Prop("panY") { view: CamView, v: Double -> view.panY = v }
+      Prop("retryKey") { view: CamView, v: Int -> view.retryKey = v }
+      OnViewDidUpdateProps { view: CamView -> view.applyProps() }
+      OnViewDestroys { view: CamView -> view.release() }
+      AsyncFunction("snapshot") { view: CamView, maxWidth: Int, quality: Int, promise: Promise ->
+        view.snapshot(maxWidth, quality, promise)
+      }.runOnQueue(Queues.MAIN)
+    }
+  }
+}

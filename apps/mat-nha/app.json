@@ -1,0 +1,78 @@
+{
+  "expo": {
+    "name": "Mắt Nhà",
+    "slug": "mat-nha",
+    "scheme": "matnha",
+    "version": "0.1.0",
+    "orientation": "default",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "vn.namapp.matnha",
+      "infoPlist": {
+        "NSLocalNetworkUsageDescription": "Mắt Nhà tìm và xem camera trong mạng Wi‑Fi nhà bạn.",
+        "NSBonjourServices": [
+          "_onvif._tcp"
+        ],
+        "NSFaceIDUsageDescription": "Khoá app bằng Face ID để người khác không xem được camera."
+      }
+    },
+    "android": {
+      "versionCode": 1,
+      "package": "vn.namapp.matnha",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#0e1116"
+      },
+      "edgeToEdgeEnabled": true,
+      "predictiveBackGestureEnabled": false,
+      "permissions": [
+        "android.permission.INTERNET",
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.ACCESS_WIFI_STATE",
+        "android.permission.CHANGE_WIFI_MULTICAST_STATE",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.USE_BIOMETRIC"
+      ],
+      "blockedPermissions": [
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.RECORD_AUDIO"
+      ]
+    },
+    "web": {
+      "output": "single",
+      "bundler": "metro"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-sqlite",
+      "expo-secure-store",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#0e1116",
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 160,
+          "dark": {
+            "backgroundColor": "#0e1116"
+          }
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#3b82f6"
+        }
+      ],
+      "./modules/cam-kit/app.plugin.js",
+      "../../packages/core/plugins/with-android-release"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

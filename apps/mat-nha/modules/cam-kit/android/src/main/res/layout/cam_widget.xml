@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+  android:layout_width="match_parent"
+  android:layout_height="match_parent"
+  android:background="#0E1116"
+  android:padding="4dp">
+
+  <LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <LinearLayout
+      android:layout_width="match_parent"
+      android:layout_height="0dp"
+      android:layout_weight="1"
+      android:orientation="horizontal">
+
+      <FrameLayout android:id="@+id/cw_cell0" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="2dp" android:background="#1F2630">
+        <ImageView android:id="@+id/cw_img0" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" android:contentDescription="Camera 1" />
+        <TextView android:id="@+id/cw_txt0" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="bottom|start" android:background="#99000000" android:paddingStart="6dp" android:paddingEnd="6dp" android:paddingTop="2dp" android:paddingBottom="2dp" android:textColor="#FFFFFF" android:textSize="12sp" android:maxLines="1" />
+      </FrameLayout>
+
+      <FrameLayout android:id="@+id/cw_cell1" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="2dp" android:background="#1F2630">
+        <ImageView android:id="@+id/cw_img1" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" android:contentDescription="Camera 2" />
+        <TextView android:id="@+id/cw_txt1" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="bottom|start" android:background="#99000000" android:paddingStart="6dp" android:paddingEnd="6dp" android:paddingTop="2dp" android:paddingBottom="2dp" android:textColor="#FFFFFF" android:textSize="12sp" android:maxLines="1" />
+      </FrameLayout>
+    </LinearLayout>
+
+    <LinearLayout
+      android:layout_width="match_parent"
+      android:layout_height="0dp"
+      android:layout_weight="1"
+      android:orientation="horizontal">
+
+      <FrameLayout android:id="@+id/cw_cell2" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="2dp" android:background="#1F2630">
+        <ImageView android:id="@+id/cw_img2" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" android:contentDescription="Camera 3" />
+        <TextView android:id="@+id/cw_txt2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="bottom|start" android:background="#99000000" android:paddingStart="6dp" android:paddingEnd="6dp" android:paddingTop="2dp" android:paddingBottom="2dp" android:textColor="#FFFFFF" android:textSize="12sp" android:maxLines="1" />
+      </FrameLayout>
+
+      <FrameLayout android:id="@+id/cw_cell3" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="2dp" android:background="#1F2630">
+        <ImageView android:id="@+id/cw_img3" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" android:contentDescription="Camera 4" />
+        <TextView android:id="@+id/cw_txt3" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="bottom|start" android:background="#99000000" android:paddingStart="6dp" android:paddingEnd="6dp" android:paddingTop="2dp" android:paddingBottom="2dp" android:textColor="#FFFFFF" android:textSize="12sp" android:maxLines="1" />
+      </FrameLayout>
+    </LinearLayout>
+  </LinearLayout>
+
+  <TextView
+    android:id="@+id/cw_empty"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:gravity="center"
+    android:padding="12dp"
+    android:text="Mở Mắt Nhà và ghim camera để hiện ở đây"
+    android:textColor="#9AA3AE"
+    android:textSize="13sp" />
+</FrameLayout>

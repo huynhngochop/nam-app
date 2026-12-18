@@ -1,0 +1,30 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'vn.namapp.matnha.camkit'
+version = '0.1.0'
+
+android {
+  namespace "vn.namapp.matnha.camkit"
+  defaultConfig {
+    versionCode 1
+    versionName "0.1.0"
+    consumerProguardFiles 'proguard-rules.pro'
+  }
+  lintOptions {
+    abortOnError false
+  }
+}
+
+// Chỉ lấy đúng phần Media3 cần: exoplayer (giải mã phần cứng), rtsp (camera trong LAN), hls (luồng từ cloud của hãng).
+// Không media3-ui, không FFmpeg, không libVLC: giữ APK nhỏ (docs/lean-app.md). Cùng bản với app Dựng Video.
+def media3 = '1.11.1'
+
+dependencies {
+  implementation "androidx.media3:media3-exoplayer:${media3}"
+  implementation "androidx.media3:media3-exoplayer-rtsp:${media3}"
+  implementation "androidx.media3:media3-exoplayer-hls:${media3}"
+  implementation "androidx.media3:media3-common:${media3}"
+}
