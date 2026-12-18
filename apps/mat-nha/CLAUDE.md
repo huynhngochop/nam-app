@@ -49,3 +49,4 @@ Banner ngay trên menu dưới ở 5 tab (`TabBarWithAd`); màn không có menu 
 | Ngày | Bản | Dung lượng | Ghi chú |
 | --- | --- | --- | --- |
 | 18/12/2026 | 0.1.0 | 27.512 KB (arm64, release) | Lần build CI đầu (PR #38); ngân sách 29.700 KB (+8%) |
+| 19/12/2026 | 0.1.0 | 27.536 KB (arm64, release) | +24 KB: AI lọc báo động giả, đàm thoại 2 chiều, xem từ xa qua Hub (PR #41) |
