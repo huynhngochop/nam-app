@@ -25,6 +25,7 @@ import {
   isLockedOverlay,
   projectUris,
   syncAiLabel,
+  guardAiLabel,
 } from '../apps/edit-video/src/ai/projects';
 import { canAccept, isFaceTool, needsConsent, safeNext, CONSENT_VERSION } from '../apps/edit-video/src/ai/consent';
 import { makeReport, NOTE_MAX, REPORT_REASONS } from '../apps/edit-video/src/ai/report';
@@ -457,4 +458,25 @@ test('báo cáo: kiểm lý do, cắt ghi chú, không có ảnh', () => {
   assert.deepEqual(Object.keys(r).sort(), ['at', 'note', 'reason', 'tool']);
   assert.equal(makeReport('lạ', 'other', 'x', 1)?.tool, 'unknown');
   assert.ok(REPORT_REASONS.includes('not-consented'));
+});
+
+test('guardAiLabel: nhãn khoá của ảnh thay mặt không xoá, không đổi chữ được và luôn phủ hết video', () => {
+  const p = buildImageProject({
+    id: 'p9',
+    name: 'Thay mặt',
+    now: 1000,
+    image: { uri: 'file:///cache/ai/a.jpg', width: 1080, height: 1350 },
+    kind: 'face-swap',
+  });
+  const id = aiMetaOf(p).aiLabelId!;
+  const removed: Project = { ...p, overlays: (p.overlays ?? []).filter((o) => o.id !== id) };
+  const back = guardAiLabel(p, removed);
+  assert.ok((back.overlays ?? []).some((o) => o.id === id));
+  const edited: Project = {
+    ...p,
+    overlays: (p.overlays ?? []).map((o) => (o.id === id && o.type === 'text' ? { ...o, text: 'xoá nhãn' } : o)),
+  };
+  const kept = guardAiLabel(p, edited).overlays!.find((o) => o.id === id);
+  assert.ok(kept && kept.type === 'text' && kept.text === AI_LABEL_TEXT);
+  assert.equal(guardAiLabel(p, p), p);
 });

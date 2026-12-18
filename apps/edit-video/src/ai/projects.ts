@@ -109,6 +109,25 @@ export function syncAiLabel(p: Project): Project {
   return { ...p, overlays: overlays.map((o) => (o.id === label.id ? { ...o, startMs: 0, endMs: dur } : o)) };
 }
 
+/**
+ * Chốt chặn dùng trong mọi lần sửa của trình sửa: nhãn AI bị khoá (ảnh thay mặt) giữ nguyên chữ và kiểu như
+ * trước khi sửa, không xoá được; mọi nhãn AI luôn phủ hết video. Không đổi gì thì trả về chính `next`.
+ */
+export function guardAiLabel(prev: Project, next: Project): Project {
+  const meta = aiMetaOf(next);
+  if (!meta.aiLabel || !meta.aiLabelId) return next;
+  let out = next;
+  if (meta.aiLocked) {
+    const before = (prev.overlays ?? []).find((o) => o.id === meta.aiLabelId);
+    const after = (next.overlays ?? []).find((o) => o.id === meta.aiLabelId);
+    if (before && after !== before) {
+      const rest = (next.overlays ?? []).filter((o) => o.id !== meta.aiLabelId);
+      out = { ...next, overlays: [...rest, before] };
+    }
+  }
+  return syncAiLabel(out);
+}
+
 /** Trình sửa hỏi trước khi xoá một lớp: nhãn AI của ảnh thay mặt không gỡ được. */
 export function canRemoveOverlay(p: Project, overlayId: string): boolean {
   const meta = aiMetaOf(p);

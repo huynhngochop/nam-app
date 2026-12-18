@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import type { Project } from './model';
 import { useProjects } from '../store/projects';
+import { guardAiLabel } from '../ai/projects';
 
 const LIMIT = 50;
 /** Các lần sửa liên tiếp cùng `mergeKey` (kéo thanh trượt) trong khoảng này gộp thành một bước hoàn tác. */
@@ -50,7 +51,8 @@ export const useEditor = create<EditorState>((set, get) => ({
     const { project: cur, lastMerge } = get();
     if (!cur) return;
     const at = Date.now();
-    const next = f(cur, at);
+    // Nhãn “Tạo bằng AI”: không gỡ hay sửa được ở ảnh thay mặt, luôn phủ hết video.
+    const next = guardAiLabel(cur, f(cur, at));
     if (next === cur) return;
     const merge = !!mergeKey && lastMerge?.key === mergeKey && at - lastMerge.at < MERGE_MS && get().past.length > 0;
     set((s) => ({

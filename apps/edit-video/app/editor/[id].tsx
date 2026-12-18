@@ -48,6 +48,8 @@ import { pickMedia } from '../../src/ui/media';
 import { engineAvailable } from '../../src/engine';
 import { t } from '../../src/i18n';
 import { editor2 as e2 } from '../../src/i18n/editor2';
+import { ai } from '../../src/i18n/ai';
+import { isLockedOverlay } from '../../src/ai/projects';
 
 /** Thanh con khi chưa chọn gì. */
 type Menu = 'audio' | 'text' | null;
@@ -373,6 +375,10 @@ function Editor() {
         icon: 'trash-2',
         label: t.editor.tools.delete,
         onPress: () => {
+          if (project && isLockedOverlay(project, overlay.id)) {
+            toast(ai.common.aiLabelLocked);
+            return;
+          }
           apply((p, now) => removeOverlay(p, overlay.id, now));
           select(null);
         },

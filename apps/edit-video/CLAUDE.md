@@ -81,6 +81,19 @@ Muốn phần khác đổi gì: ghi vào `REQUESTS.md` trong thư mục của ph
   không còn dự án nào dùng (`cleanUnusedAiFiles`).
 - Xoá phông mở từ trình sửa với `/ai/remove-bg?projectId=<id>` thì có nút đặt người đã tách vào dự án đó làm nhãn dán.
 
+## Đợt 2 (cạnh tranh CapCut)
+
+Phân việc và hợp đồng chung: `ROUND2.md`, `src/engine/CONTRACT.md` mục "Đợt 2". Tóm tắt:
+
+- Bộ máy 0.2.0: 22 hiệu ứng hình trong một lượt GPU (tối đa 3 mỗi đoạn), lật, hoạt ảnh vào/ra, rãnh hiệu ứng
+  (`Project.effects`), chuyển động lớp (`OverlayBase.motion`). `validateProject` từ chối dữ liệu sai giới hạn.
+- Trình sửa luôn nền tối, thanh công cụ theo nhóm, timeline nhiều rãnh, nhãn dán emoji (lớp chữ, 0 KB), 30 mẫu chữ,
+  kéo/véo lớp trên khung xem trước, dừng hình. Mọi thay đổi đi qua `apply` trong `src/editor/history.ts`.
+- Nhãn "Tạo bằng AI": `apply` luôn chạy `guardAiLabel`, nên nhãn của ảnh thay mặt không gỡ hay sửa được và mọi nhãn
+  AI luôn phủ hết video. Đừng ghi `project` bỏ qua `apply`.
+- Trang chủ có lưới công cụ AI, xem trước mẫu động (tối đa 4 cái chạy cùng lúc), dùng mẫu theo ô, dự án dạng lưới,
+  khớp nhịp nhạc (`src/beat`).
+
 ## Còn dở
 
 - Bộ máy gốc (phần B): khi chưa có, xem trước hiện khung tĩnh và màn xuất báo chưa sẵn sàng.
