@@ -1,14 +1,17 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { router } from 'expo-router';
 import { dateKey } from '@nam/core';
-import { Button, Card, Icon, ProgressBar, Row, Screen, SearchField, SectionHeader, T, radius, useTheme } from '@nam/ui';
+import { Button, Card, Icon, Row, Screen, SearchField, SectionHeader, T, radius, useTheme } from '@nam/ui';
 import { canStepUp, streak, useKL } from '../../src/store';
 import { startTraining, useCurrent, useDoneToday, useHighPainToday } from '../../src/hooks';
 import { exerciseById } from '../../src/data/exercises';
 import { conditionById } from '../../src/data/conditions';
+import { tipsFor } from '../../src/data/tips';
 import { stageMinutes } from '../../src/lib/program';
-import { TierBadge } from '../../src/components';
+import { EvidenceBadge, TierBadge } from '../../src/components';
+import { PoseFigure } from '../../src/figures';
+import { GroupBadge, Ring, Title, painColor, useGroupStyle } from '../../src/look';
 
 const POPULAR = [
   'dau-moi-co-vai-gay',
@@ -16,13 +19,44 @@ const POPULAR = [
   'thoai-hoa-khop-goi',
   'viem-quanh-khop-vai',
   'viem-can-gan-chan',
+  'phong-nga',
 ];
+
+function greeting(h: number) {
+  if (h < 11) return 'Chào buổi sáng';
+  if (h < 14) return 'Chào buổi trưa';
+  if (h < 18) return 'Chào buổi chiều';
+  return 'Chào buổi tối';
+}
 
 function painNote(n: number) {
   if (n >= 7) return 'Đau nhiều: hôm nay chỉ tập bài nhẹ giai đoạn 1. Nếu đau tăng nhanh, hãy đi khám.';
   if (n >= 4) return 'Đau vừa: giữ nhịp chậm, dừng bài nào làm tê lan xa hơn.';
   return 'Đau nhẹ: tiếp tục lộ trình như bình thường.';
 }
+
+function PopularCard({ id }: { id: string }) {
+  const cd = conditionById(id);
+  const g = useGroupStyle(cd?.group ?? '');
+  if (!cd) return null;
+  return (
+    <Pressable
+      onPress={() => router.push({ pathname: '/condition/[id]', params: { id } })}
+      accessibilityRole="button"
+      accessibilityLabel={cd.name}
+      style={{ width: 156, minHeight: 150, padding: 14, gap: 8, borderRadius: radius.lg, backgroundColor: g.tint }}
+    >
+      <GroupBadge group={cd.group} size={36} />
+      <T v="headline" numberOfLines={3} color={g.ink}>
+        {cd.name}
+      </T>
+      <View style={{ flex: 1 }} />
+      <TierBadge tier={cd.tier} />
+    </Pressable>
+  );
+}
+
+const WEEKDAY = ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'];
 
 export default function Today() {
   const { c } = useTheme();
@@ -37,18 +71,24 @@ export default function Today() {
   const dismissStageHint = useKL((s) => s.dismissStageHint);
   const total = stage.exercises.length;
   const days = streak(sessions);
-  const next = stage.exercises[Math.min(done, total - 1)];
+  const nextId = stage.exercises[Math.min(done, total - 1)];
+  const nextEx = exerciseById(nextId);
   const now = new Date();
+  // Mẹo hôm nay: đổi mỗi ngày, lấy trong mẹo của bệnh đang theo.
+  const tip = useMemo(() => {
+    const all = tipsFor(condition);
+    const n = Number(dateKey(new Date()).replace(/-/g, ''));
+    return all.length ? all[n % all.length] : undefined;
+  }, [condition]);
+  const allDone = done >= total;
   return (
     <Screen scroll>
       <Row between style={{ paddingTop: 12 }}>
         <View style={{ flex: 1 }}>
           <T v="caption" muted>
-            {`${now.getDay() === 0 ? 'Chủ nhật' : `Thứ ${now.getDay() + 1}`}, ${now.getDate()}/${now.getMonth() + 1}`}
+            {`${WEEKDAY[now.getDay()]}, ${now.getDate()}/${now.getMonth() + 1}`}
           </T>
-          <T v="display" accessibilityRole="header">
-            Hôm nay
-          </T>
+          <Title size={28}>{greeting(now.getHours())}</Title>
         </View>
         {days > 0 ? (
           <Pressable
@@ -57,7 +97,7 @@ export default function Today() {
             accessibilityLabel={`${days} ngày tập liên tiếp`}
             style={{
               backgroundColor: c.at,
-              borderRadius: radius.pill,
+              borderRadius: 999,
               paddingHorizontal: 12,
               minHeight: 36,
               justifyContent: 'center',
@@ -97,41 +137,71 @@ export default function Today() {
           </T>
         </Card>
       ) : null}
-      <Card variant="accent">
-        <T v="micro">Lộ trình hôm nay</T>
-        <T v="title">{condition.name}</T>
-        <T v="caption">
-          Giai đoạn {stageIndex + 1}/{program.length} · {stage.name} · {total} bài · {stageMinutes(stage)} phút
-        </T>
-        <ProgressBar value={total ? done / total : 0} color={c.onAccent} track="rgba(255,255,255,0.25)" />
-        <T v="caption">
-          {done >= total ? 'Đã xong buổi hôm nay. Mai tập tiếp nhé!' : `Tiếp theo: ${exerciseById(next)?.name ?? ''}`}
-        </T>
-        <Button
-          title={done >= total ? 'Tập lại' : done > 0 ? 'Tập tiếp' : 'Bắt đầu'}
-          icon="play"
-          variant="secondary"
-          onPress={() => startTraining(condition.id)}
-        />
-        <Pressable
-          onPress={() => router.push({ pathname: '/condition/[id]', params: { id: condition.id } })}
-          style={{ minHeight: 36, justifyContent: 'center' }}
-        >
-          <T v="caption" weight="semibold">
-            Xem cả lộ trình →
-          </T>
-        </Pressable>
-      </Card>
+
+      {/* Khối chính: lộ trình hôm nay, hình bài kế tiếp, vòng tiến độ. */}
+      <View style={{ borderRadius: radius.lg, backgroundColor: c.a, overflow: 'hidden' }}>
+        <Row between style={{ padding: 18, alignItems: 'flex-start' }}>
+          <View style={{ flex: 1, gap: 4, paddingRight: 8 }}>
+            <T v="micro" color="rgba(255,255,255,0.8)">
+              Lộ trình hôm nay · giai đoạn {stageIndex + 1}/{program.length}
+            </T>
+            <Title size={21} color="#ffffff">
+              {condition.name}
+            </Title>
+            <T v="caption" color="rgba(255,255,255,0.85)">
+              {stage.name} · {total} bài · {stageMinutes(stage)} phút
+            </T>
+          </View>
+          <Ring
+            value={total ? done / total : 0}
+            size={64}
+            label={`${Math.min(done, total)}`}
+            sub={`/${total} bài`}
+            color={c.a2}
+            track="#e7eed9"
+          />
+        </Row>
+        <View style={{ backgroundColor: '#f6efe2', marginHorizontal: 12, borderRadius: radius.md }}>
+          <Row gap={4} style={{ padding: 8 }}>
+            <PoseFigure id={nextId} size={120} />
+            <View style={{ flex: 1, gap: 2 }}>
+              <T v="micro" color="#6a5644">
+                {allDone ? 'Đã xong hôm nay' : done > 0 ? 'Tập tiếp' : 'Bài đầu tiên'}
+              </T>
+              <T v="headline" color="#2b1d14">
+                {nextEx?.name ?? ''}
+              </T>
+              <T v="caption" color="#6a5644">
+                {nextEx?.dose ?? ''}
+              </T>
+            </View>
+          </Row>
+        </View>
+        <View style={{ padding: 12, gap: 4 }}>
+          <Button
+            title={allDone ? 'Tập lại' : done > 0 ? 'Tập tiếp' : 'Bắt đầu buổi tập'}
+            icon="play"
+            variant="secondary"
+            onPress={() => startTraining(condition.id)}
+          />
+          <Pressable
+            onPress={() => router.push({ pathname: '/condition/[id]', params: { id: condition.id } })}
+            style={{ minHeight: 44, alignItems: 'center', justifyContent: 'center' }}
+            accessibilityRole="link"
+          >
+            <T v="caption" weight="semibold" color="#ffffff">
+              Xem cả lộ trình 4 giai đoạn →
+            </T>
+          </Pressable>
+        </View>
+      </View>
 
       <Card>
         <T v="headline">Hôm nay bạn đau mức nào?</T>
-        <T v="caption" muted>
-          0 = không đau · 10 = đau nhất
-        </T>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
           {Array.from({ length: 11 }, (_, n) => {
             const on = pain === n;
-            const col = n <= 3 ? c.a : n <= 6 ? c.warning : c.negative;
+            const col = painColor(n);
             return (
               <Pressable
                 key={n}
@@ -142,9 +212,11 @@ export default function Today() {
                 style={{
                   width: 48,
                   height: 44,
-                  borderRadius: 10,
+                  borderRadius: 12,
                   borderWidth: 1,
                   borderColor: on ? col : c.line,
+                  borderBottomWidth: 4,
+                  borderBottomColor: col,
                   backgroundColor: on ? col : c.surface,
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -157,19 +229,52 @@ export default function Today() {
             );
           })}
         </View>
-        {pain !== undefined ? (
-          <T v="caption" muted>
-            {painNote(pain)}
-          </T>
-        ) : null}
+        <T v="caption" muted>
+          {pain !== undefined ? painNote(pain) : '0 = không đau · 10 = đau nhất. Ghi mỗi ngày để thấy mình tiến bộ.'}
+        </T>
       </Card>
+
+      {tip ? (
+        <Card
+          onPress={() => router.push({ pathname: '/tips/[id]', params: { id: condition.id } })}
+          accessibilityLabel={`Mẹo hôm nay: ${tip.title}`}
+        >
+          <Row between>
+            <Row gap={8}>
+              <Icon name="sun" size={18} color={c.a} />
+              <T v="micro" accent>
+                Mẹo hôm nay
+              </T>
+            </Row>
+            <EvidenceBadge level={tip.level} />
+          </Row>
+          <T v="headline">{tip.title}</T>
+          <T v="body" muted numberOfLines={2}>
+            {tip.body}
+          </T>
+          <T v="caption" accent weight="semibold">
+            Xem mẹo, thuốc, dân gian →
+          </T>
+        </Card>
+      ) : null}
 
       <Card
         onPress={() => router.push('/(tabs)/body')}
         accessibilityLabel="Đau chỗ khác? Chạm vào vùng đau trên cơ thể"
       >
         <Row gap={12}>
-          <Icon name="crosshair" size={28} color={c.a} />
+          <View
+            style={{
+              width: 44,
+              height: 44,
+              borderRadius: 22,
+              backgroundColor: c.at,
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <Icon name="crosshair" size={22} color={c.a} />
+          </View>
           <View style={{ flex: 1 }}>
             <T v="headline">Đau chỗ khác?</T>
             <T v="caption" muted>
@@ -182,26 +287,9 @@ export default function Today() {
 
       <SectionHeader title="Nhiều người đang tập" action="Danh mục bệnh" onAction={() => router.push('/catalog')} />
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10 }}>
-        {POPULAR.map((id) => {
-          const cd = conditionById(id);
-          if (!cd) return null;
-          return (
-            <Card
-              key={id}
-              style={{ width: 150 }}
-              onPress={() => router.push({ pathname: '/condition/[id]', params: { id } })}
-              accessibilityLabel={cd.name}
-            >
-              <T v="micro" accent>
-                {cd.group}
-              </T>
-              <T v="headline" numberOfLines={3}>
-                {cd.name}
-              </T>
-              <TierBadge tier={cd.tier} />
-            </Card>
-          );
-        })}
+        {POPULAR.map((id) => (
+          <PopularCard key={id} id={id} />
+        ))}
       </ScrollView>
     </Screen>
   );

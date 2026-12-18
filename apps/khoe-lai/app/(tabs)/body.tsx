@@ -5,6 +5,7 @@ import Svg, { Circle, Path } from 'react-native-svg';
 import { Button, ListItem, Screen, Segmented, SectionHeader, T, radius, useTheme } from '@nam/ui';
 import { BODY_ZONES, CONDITIONS } from '../../src/data/conditions';
 import { TierBadge } from '../../src/components';
+import { Title } from '../../src/look';
 
 type Side = 'front' | 'back';
 
@@ -20,9 +21,9 @@ export default function Body() {
   return (
     <Screen scroll>
       <View style={{ paddingTop: 12, gap: 4 }}>
-        <T v="display" accessibilityRole="header">
+        <Title size={28} accessibilityRole="header">
           Bạn đau ở đâu?
-        </T>
+        </Title>
         <T v="body" muted>
           Chạm vào vùng đau trên hình người.
         </T>

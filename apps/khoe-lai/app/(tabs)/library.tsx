@@ -7,6 +7,7 @@ import { Badge, Chip, Chips, Row, SearchField, T, Toggle, useLayout, useTheme } 
 import { REGION_LABEL } from '../../src/data/exercises';
 import { searchExercises } from '../../src/lib/search';
 import type { Exercise, Region } from '../../src/data/types';
+import { Title } from '../../src/look';
 import { PoseFigure } from '../../src/figures';
 import { FolkSeal } from '../../src/components';
 
@@ -43,15 +44,15 @@ export default function Library() {
     >
       <View
         style={{
-          width: 60,
-          height: 48,
-          borderRadius: 10,
+          width: 100,
+          height: 78,
+          borderRadius: 14,
           backgroundColor: c.at,
           alignItems: 'center',
           justifyContent: 'center',
         }}
       >
-        <PoseFigure id={e.id} size={58} />
+        <PoseFigure id={e.id} size={98} />
       </View>
       <View style={{ flex: 1, gap: 4 }}>
         <T v="headline">{e.name}</T>
@@ -72,9 +73,9 @@ export default function Library() {
   return (
     <View style={{ flex: 1, backgroundColor: c.bg, paddingTop: insets.top }}>
       <View style={{ paddingHorizontal: layout.gutter, gap: 10, paddingTop: 12, paddingBottom: 8 }}>
-        <T v="display" accessibilityRole="header">
+        <Title size={28} accessibilityRole="header">
           Thư viện bài tập
-        </T>
+        </Title>
         <SearchField value={q} onChangeText={setQ} placeholder="Tên bài tập, vùng đau…" />
         <Chips scroll>
           <Chip label="Tất cả" selected={region === 'all'} onPress={() => setRegion('all')} />

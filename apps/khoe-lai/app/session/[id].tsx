@@ -1,9 +1,23 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, ScrollView, Share, View } from 'react-native';
+import { Pressable, ScrollView, Share, View, useWindowDimensions } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useKeepAwake } from 'expo-keep-awake';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Button, Card, EmptyState, Icon, IconButton, Row, Screen, Sheet, T, radius, useTheme, useToast } from '@nam/ui';
+import {
+  Badge,
+  Button,
+  Card,
+  EmptyState,
+  Icon,
+  IconButton,
+  Row,
+  Screen,
+  Sheet,
+  T,
+  radius,
+  useTheme,
+  useToast,
+} from '@nam/ui';
 import { conditionById } from '../../src/data/conditions';
 import { exerciseById } from '../../src/data/exercises';
 import { NOTES } from '../../src/data/tips';
@@ -11,7 +25,8 @@ import { programOf } from '../../src/lib/program';
 import { useKL } from '../../src/store';
 import { useDoneToday, useHighPainToday } from '../../src/hooks';
 import { track } from '@nam/core';
-import { PoseFigure } from '../../src/figures';
+import { PHASE_LABEL, PoseFigure, usePhase, useReduceMotion } from '../../src/figures';
+import { Ring, Title } from '../../src/look';
 import { FolkSeal, Note, SourceLine } from '../../src/components';
 import { speak, stopSpeaking } from '../../src/voice';
 import { openYouTube } from '../../src/links';
@@ -23,7 +38,8 @@ const REP_MS = 4000;
 /** Màn đang tập: từng bài của giai đoạn hiện tại, đếm lần hoặc đếm giờ, giọng đọc, báo đau. */
 export default function Session() {
   useKeepAwake();
-  const { c } = useTheme();
+  const { c, scheme } = useTheme();
+  const { width } = useWindowDimensions();
   const toast = useToast();
   const insets = useSafeAreaInsets();
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -62,12 +78,23 @@ export default function Session() {
     return stopSpeaking;
   }, [ex, voiceOn, finished]);
 
-  // Đếm: bài theo số lần tăng mỗi REP_MS; bài theo thời gian tăng mỗi giây.
+  // Nhịp hình động; bài đếm số lần: mỗi lần quay về tư thế đầu (hết pha "Về chậm") là xong một lần.
+  const reduce = useReduceMotion();
+  const running = playing && !finished && !painOpen;
+  const ph = usePhase(running && !reduce);
+  const prevStep = useRef(ph.step);
   useEffect(() => {
-    if (!ex || !playing || finished || painOpen) return;
+    if (ex?.reps && running && prevStep.current === 've' && ph.step === 'nghi')
+      setCount((n) => Math.min(n + 1, target));
+    prevStep.current = ph.step;
+  }, [ph.step, ex, running, target]);
+  // Bài theo thời gian (và khi bật Giảm chuyển động): đếm theo giây / theo nhịp 4 giây.
+  useEffect(() => {
+    if (!ex || !running) return;
+    if (ex.reps > 0 && !reduce) return;
     const t = setInterval(() => setCount((n) => Math.min(n + 1, target)), ex.reps > 0 ? REP_MS : 1000);
     return () => clearInterval(t);
-  }, [ex, playing, finished, painOpen, target]);
+  }, [ex, running, reduce, target]);
 
   const finish = (done: number) => {
     if (!cond || logged.current) return;
@@ -162,132 +189,252 @@ export default function Session() {
     );
 
   const reps = ex.reps > 0;
-  const label = reps ? `${count}/${target}` : `${Math.max(target - count, 0)} giây`;
+  const nextEx = list[idx + 1];
+  const stepOn = ph.step === 'nghi' ? 0 : ph.step === 've' ? ex.steps.length - 1 : Math.min(1, ex.steps.length - 1);
+  const phaseCol = ph.step === 'giu' ? '#b54708' : ph.step === 've' ? '#2f5b6b' : c.a;
   return (
-    <View style={{ flex: 1, backgroundColor: c.bg, paddingTop: insets.top }}>
-      <Row gap={10} style={{ paddingHorizontal: 12, paddingVertical: 6 }}>
-        <IconButton
-          icon="x"
-          label="Thoát buổi tập"
-          onPress={() => {
-            finish(idx);
-            router.back();
-          }}
-        />
-        <View
-          style={{ flex: 1, flexDirection: 'row', gap: 4 }}
-          accessibilityLabel={`Bài ${idx + 1} trên ${list.length}`}
-        >
-          {list.map((e, i) => (
-            <View
-              key={e.id}
-              style={{
-                flex: 1,
-                height: 6,
-                borderRadius: 3,
-                backgroundColor: i < idx ? c.a : i === idx ? c.a2 : c.line,
-              }}
-            />
-          ))}
-        </View>
-        <T v="caption" muted>
-          {idx + 1}/{list.length}
-        </T>
-      </Row>
-      <ScrollView contentContainerStyle={{ paddingHorizontal: 20, gap: 12, paddingBottom: 12 }}>
-        <View
-          style={{
-            borderRadius: radius.lg,
-            backgroundColor: c.surface,
-            borderWidth: 1,
-            borderColor: c.line,
-            alignItems: 'center',
-            paddingVertical: 12,
-          }}
-        >
-          <PoseFigure id={ex.id} size={280} animate playing={playing && !painOpen} />
-        </View>
-        <Row between style={{ alignItems: 'flex-start' }}>
-          <View style={{ flex: 1, gap: 4 }}>
-            {ex.folk ? <FolkSeal /> : null}
-            <T v="title" accessibilityRole="header">
-              {ex.name}
-            </T>
-            <T v="caption" muted>
-              {ex.dose}
-              {ex.equipment ? ` · cần ${ex.equipment.toLowerCase()}` : ''}
-            </T>
-          </View>
+    <View style={{ flex: 1, backgroundColor: c.bg }}>
+      <ScrollView contentContainerStyle={{ paddingBottom: 16 }}>
+        {/* Sân khấu: hình động to, tràn ngang, nền dải màu. */}
+        <View style={{ paddingTop: insets.top }}>
           <View
             style={{
-              backgroundColor: c.at,
-              borderRadius: radius.md,
-              paddingHorizontal: 12,
-              paddingVertical: 8,
-              alignItems: 'center',
+              position: 'absolute',
+              left: 0,
+              right: 0,
+              top: 0,
+              height: insets.top + 8,
+              backgroundColor: '#eef3e4',
             }}
+          />
+          <PoseFigure id={ex.id} size={width} animate stage phase={running ? ph : undefined} playing={running} />
+          <Row gap={10} style={{ position: 'absolute', top: insets.top + 6, left: 12, right: 12 }}>
+            <Pressable
+              onPress={() => {
+                finish(idx);
+                router.back();
+              }}
+              accessibilityRole="button"
+              accessibilityLabel="Thoát buổi tập"
+              style={{
+                width: 44,
+                height: 44,
+                borderRadius: 22,
+                backgroundColor: c.surface,
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              <Icon name="x" color={c.ink} />
+            </Pressable>
+            <View
+              style={{ flex: 1, flexDirection: 'row', gap: 4 }}
+              accessibilityLabel={`Bài ${idx + 1} trên ${list.length}`}
+            >
+              {list.map((e, i) => (
+                <View
+                  key={e.id}
+                  style={{
+                    flex: 1,
+                    height: 6,
+                    borderRadius: 3,
+                    backgroundColor: i < idx ? c.a : i === idx ? c.a2 : 'rgba(43,29,20,0.15)',
+                  }}
+                />
+              ))}
+            </View>
+            <View style={{ backgroundColor: c.surface, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 }}>
+              <T v="caption" weight="bold">
+                {idx + 1}/{list.length}
+              </T>
+            </View>
+          </Row>
+          <View
+            style={{
+              position: 'absolute',
+              left: 16,
+              bottom: 14,
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: 8,
+              backgroundColor: c.surface,
+              borderRadius: 999,
+              paddingLeft: 8,
+              paddingRight: 14,
+              paddingVertical: 6,
+            }}
+            accessibilityLiveRegion="polite"
           >
-            <T v="title" accent accessibilityLiveRegion="polite">
-              {label}
-            </T>
-            <T v="micro" muted>
-              {reps ? 'Lần' : 'Còn lại'}
+            <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: phaseCol }} />
+            <T v="headline" color={phaseCol}>
+              {running ? PHASE_LABEL[ph.step] : 'Tạm dừng'}
             </T>
           </View>
-        </Row>
-        {ex.steps.map((s, i) => (
-          <T key={i} v={bigText ? 'title' : 'body'}>
-            {i + 1}. {s}
-          </T>
-        ))}
-        {ex.tips.map((t) => (
-          <T key={t} v="caption" muted>
-            • {t}
-          </T>
-        ))}
-        <T v="caption" color="#b54708" weight="semibold">
-          {ex.stopIf}
-        </T>
-        {ex.folk ? <Note text={NOTES.folkExercise} strong /> : null}
-        <SourceLine ids={ex.sources} exerciseId={ex.id} />
-        <Button
-          title="Tìm video bài này trên YouTube"
-          icon="youtube"
-          variant="text"
-          onPress={() => openYouTube(ex.name)}
-        />
-        <T v="caption" muted>
-          Video do người khác đăng trên YouTube, Khỏe Lại chưa kiểm duyệt. Làm theo các bước trong app nếu khác nhau.
-        </T>
-        <Note text={NOTES.exercise} />
-      </ScrollView>
-      <View style={{ paddingHorizontal: 20, gap: 12, paddingTop: 8 }}>
-        <Row gap={28} style={{ justifyContent: 'center' }}>
-          <IconButton icon="skip-back" label="Bài trước" onPress={prev} />
-          <Pressable
-            onPress={() => setPlaying(!playing)}
-            accessibilityRole="button"
-            accessibilityLabel={playing ? 'Tạm dừng' : 'Tiếp tục'}
+          <View style={{ position: 'absolute', right: 14, bottom: -30 }}>
+            <Ring
+              value={target ? count / target : 0}
+              label={reps ? `${count}` : `${Math.max(target - count, 0)}`}
+              sub={reps ? `/${target} lần` : 'giây'}
+              color={c.a}
+              track={c.at}
+            />
+          </View>
+        </View>
+
+        <View style={{ paddingHorizontal: 20, paddingTop: 14, gap: 12 }}>
+          <View style={{ gap: 4, paddingRight: 86 }}>
+            {ex.folk ? <FolkSeal /> : null}
+            <Title size={bigText ? 30 : 25}>{ex.name}</Title>
+            <Row gap={6} wrap>
+              <Badge label={ex.dose} tone="accent" />
+              {ex.equipment ? <Badge label={ex.equipment} /> : null}
+            </Row>
+          </View>
+          <View style={{ gap: 8 }}>
+            {ex.steps.map((s, i) => {
+              const on = running && i === stepOn;
+              return (
+                <View
+                  key={i}
+                  style={{
+                    flexDirection: 'row',
+                    gap: 12,
+                    padding: 12,
+                    borderRadius: radius.md,
+                    backgroundColor: on ? c.at : c.surface,
+                    borderWidth: 1,
+                    borderColor: on ? c.a : c.line,
+                  }}
+                >
+                  <View
+                    style={{
+                      width: 26,
+                      height: 26,
+                      borderRadius: 13,
+                      backgroundColor: on ? c.a : c.surface2,
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}
+                  >
+                    <T v="caption" weight="bold" color={on ? c.onAccent : c.inkMuted}>
+                      {i + 1}
+                    </T>
+                  </View>
+                  <T v={bigText ? 'title' : 'body'} style={{ flex: 1 }} weight={on ? 'semibold' : 'regular'}>
+                    {s}
+                  </T>
+                </View>
+              );
+            })}
+          </View>
+          {ex.tips.map((t) => (
+            <Row key={t} gap={8} style={{ alignItems: 'flex-start' }}>
+              <Icon name="check" size={16} color={c.a} style={{ marginTop: 2 }} />
+              <T v="body" muted style={{ flex: 1 }}>
+                {t}
+              </T>
+            </Row>
+          ))}
+          <View
             style={{
-              width: 72,
-              height: 72,
-              borderRadius: 36,
-              backgroundColor: c.a,
-              alignItems: 'center',
-              justifyContent: 'center',
+              flexDirection: 'row',
+              gap: 10,
+              padding: 12,
+              borderRadius: radius.md,
+              backgroundColor: scheme === 'dark' ? '#3a2a14' : '#fef0c7',
             }}
           >
-            <Icon name={playing ? 'pause' : 'play'} size={30} color={c.onAccent} />
-          </Pressable>
-          <IconButton icon="skip-forward" label={idx + 1 >= list.length ? 'Kết thúc' : 'Bài sau'} onPress={next} />
-        </Row>
+            <Icon name="alert-triangle" size={18} color={scheme === 'dark' ? '#f5c26b' : '#93370d'} />
+            <T v="body" weight="semibold" color={scheme === 'dark' ? '#f5c26b' : '#93370d'} style={{ flex: 1 }}>
+              {ex.stopIf}
+            </T>
+          </View>
+          {ex.folk ? <Note text={NOTES.folkExercise} strong /> : null}
+          {nextEx ? (
+            <Card onPress={next} accessibilityLabel={`Bài tiếp theo: ${nextEx.name}`}>
+              <Row gap={12}>
+                <View
+                  style={{
+                    width: 72,
+                    height: 57,
+                    borderRadius: radius.sm,
+                    backgroundColor: c.at,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    overflow: 'hidden',
+                  }}
+                >
+                  <PoseFigure id={nextEx.id} size={72} />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <T v="micro" muted>
+                    Bài tiếp theo
+                  </T>
+                  <T v="headline">{nextEx.name}</T>
+                  <T v="caption" muted>
+                    {nextEx.dose}
+                  </T>
+                </View>
+                <Icon name="chevron-right" color={c.inkMuted} />
+              </Row>
+            </Card>
+          ) : null}
+          <SourceLine ids={ex.sources} exerciseId={ex.id} />
+          <Button
+            title="Tìm video bài này trên YouTube"
+            icon="youtube"
+            variant="text"
+            onPress={() => openYouTube(ex.name)}
+          />
+          <T v="caption" muted>
+            Video do người khác đăng trên YouTube, Khỏe Lại chưa kiểm duyệt. Làm theo các bước trong app nếu khác nhau.
+          </T>
+          <Note text={NOTES.exercise} />
+        </View>
+      </ScrollView>
+      <View
+        style={{
+          paddingHorizontal: 20,
+          gap: 10,
+          paddingTop: 10,
+          borderTopWidth: 1,
+          borderColor: c.line,
+          backgroundColor: c.bg,
+        }}
+      >
         {count >= target ? (
-          <Button title={idx + 1 >= list.length ? 'Xong buổi tập' : 'Xong, sang bài sau'} onPress={next} />
-        ) : null}
-        <Button title="Dừng & báo đau / tê" variant="secondary" onPress={() => setPainOpen(true)} />
+          <Button title={idx + 1 >= list.length ? 'Xong buổi tập' : 'Xong, sang bài sau'} icon="check" onPress={next} />
+        ) : (
+          <Row gap={24} style={{ justifyContent: 'center' }}>
+            <IconButton icon="skip-back" label="Bài trước" onPress={prev} />
+            <Pressable
+              onPress={() => setPlaying(!playing)}
+              accessibilityRole="button"
+              accessibilityLabel={playing ? 'Tạm dừng' : 'Tiếp tục'}
+              style={{
+                width: 68,
+                height: 68,
+                borderRadius: 34,
+                backgroundColor: c.a,
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              <Icon name={playing ? 'pause' : 'play'} size={28} color={c.onAccent} />
+            </Pressable>
+            <IconButton icon="skip-forward" label={idx + 1 >= list.length ? 'Kết thúc' : 'Bài sau'} onPress={next} />
+          </Row>
+        )}
+        <Button
+          title="Dừng & báo đau / tê"
+          icon="alert-octagon"
+          variant="secondary"
+          size="md"
+          onPress={() => setPainOpen(true)}
+        />
       </View>
       {/* Cách nút điều khiển một khoảng rõ để tránh bấm nhầm quảng cáo. */}
-      <View style={{ height: 28 }} />
+      <View style={{ height: 28, backgroundColor: c.bg }} />
       <BottomAd />
       <Sheet visible={painOpen} onClose={() => setPainOpen(false)} title="Bạn đang thấy thế nào?">
         <Card

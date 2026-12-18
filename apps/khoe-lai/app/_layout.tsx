@@ -4,11 +4,13 @@ import { AppShell } from '@nam/ui';
 import { hasConsent, useKL } from '../src/store';
 import { useAppAds } from '../src/ads';
 import { useReminder } from '../src/notify';
+import { useSerif } from '../src/look';
 
 function Routes() {
   const agreed = useKL(hasConsent);
   useAppAds(agreed);
   useReminder();
+  useSerif();
   const modal = { presentation: 'modal' as const, animation: 'slide_from_bottom' as const };
   return (
     <Stack screenOptions={{ headerShown: false, animation: 'slide_from_right' }}>

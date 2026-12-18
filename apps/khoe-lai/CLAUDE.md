@@ -56,10 +56,18 @@ Quy tắc chung ở `/CLAUDE.md`. Thiết kế: canvas "Khỏe Lại – app bà
 - Kho bài: 56 → 117 bài (`exercises2.ts`, dạng bảng một dòng một bài), kiểm thử yêu cầu ≥ 100.
 - Hình minh họa: mô hình người có khớp thay hình que; mũi tên theo hướng cử động, đổi chiều khi quay về.
 
+## Vòng 4 (18/12): thiết kế lại
+
+- Chữ tiêu đề Lora 700 (`@expo-google-fonts/lora`, chỉ một tệp ttf ~134 KB), nạp ở `_layout`; `src/look.tsx`: `Title`, màu và icon riêng cho 17 nhóm bệnh (`GROUP_STYLE`), `Ring`, `painColor`.
+- Hình người mặc áo/quần, tay chân thuôn, bóng đổ, hình mờ tư thế đầu, vệt chấm đường đi của bàn tay/bàn chân, viền sáng đoạn đang vận động.
+- Nhịp động tác "Từ từ đưa → Giữ → Về chậm → Thả lỏng" (`usePhase`), màn Đang tập hiện nhãn nhịp, tô bước đang làm, đếm lần theo nhịp, xem trước bài kế.
+- Hôm nay: lời chào theo giờ, khối lộ trình có vòng tiến độ + hình bài kế, thang đau có màu, "Mẹo hôm nay" đổi mỗi ngày. Bệnh: dải màu nhóm, giai đoạn dạng tiến trình, bài đánh số.
+- Mẹo: 15 → 58 mục (`tips2.ts`: tự chăm sóc, thuốc không ghi liều, dân gian có mức bằng chứng), 11 nguồn NHS mới + NICE NG226; kiểm thử: khóa `for` hợp lệ, nhóm nào cũng đủ 3 loại.
+
 ## Số đo
 
 | Chỉ số                  | Đo gần nhất                                                             |
 | ----------------------- | ----------------------------------------------------------------------- |
-| Mã JS (Hermes, android) | 3,78 MB (`expo export`, 17/12/2026, vòng 3: 117 bài + mô hình người)    |
+| Mã JS (Hermes, android) | 3,82 MB (`expo export`, 18/12/2026, vòng 4; trước 3,78 MB)              |
 | APK arm64               | 26.516 KB (CI 17/12/2026, vòng 3; trước 26.480 KB); ngân sách 28.200 KB |
 | Mở thử trên máy ảo      | 15 màn không văng, nút Quay lại đạt (CI 17/12/2026)                     |

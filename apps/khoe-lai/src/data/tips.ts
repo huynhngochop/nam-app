@@ -1,4 +1,5 @@
 import type { Condition, Evidence, Tip, TipKind } from './types';
+import { TIPS_2 } from './tips2';
 
 /**
  * Mẹo tự chăm sóc, thông tin thuốc và mẹo dân gian. Quy tắc:
@@ -6,7 +7,7 @@ import type { Condition, Evidence, Tip, TipKind } from './types';
  * - mục nào cũng có nhãn mức bằng chứng và câu lưu ý (`NOTES`), hiện ở mọi nơi mục đó xuất hiện;
  * - mức bằng chứng cần chuyên gia xác nhận trước khi phát hành.
  */
-export const TIPS: Tip[] = [
+const TIPS_1: Tip[] = [
   // ---- Chung cho mọi bệnh cơ xương khớp
   {
     id: 'van-dong-nhe',
@@ -147,6 +148,8 @@ export const TIPS: Tip[] = [
   },
 ];
 
+export const TIPS: Tip[] = [...TIPS_1, ...TIPS_2];
+
 /** Câu lưu ý cố định cho từng loại (theo thiết kế). Đổi câu ở đây, không viết lại trong màn hình. */
 export const NOTES: Record<TipKind | 'exercise' | 'folkExercise', string> = {
   self: 'Thông tin tham khảo, không thay lời khuyên của bác sĩ.',
@@ -170,10 +173,13 @@ export const KIND_LABEL: Record<TipKind, string> = {
   folk: 'Dân gian, bài thuốc',
 };
 
-/** Mẹo áp dụng cho một bệnh: theo vùng của bệnh, id bệnh, hoặc '*'. */
+/** Mẹo áp dụng cho một bệnh: theo id bệnh, nhóm bệnh, vùng của bệnh, hoặc '*'. Mẹo riêng của bệnh lên trước. */
 export function tipsFor(c: Condition, kind?: TipKind) {
-  const keys = new Set<string>(['*', c.id, ...c.regions]);
-  return TIPS.filter((t) => (!kind || t.kind === kind) && t.for.some((f) => keys.has(f)));
+  const keys = new Set<string>(['*', c.id, c.group, ...c.regions]);
+  const score = (t: Tip) => (t.for.includes(c.id) ? 0 : t.for.includes(c.group) ? 1 : t.for.includes('*') ? 3 : 2);
+  return TIPS.filter((t) => (!kind || t.kind === kind) && t.for.some((f) => keys.has(f))).sort(
+    (a, b) => score(a) - score(b),
+  );
 }
 
 /** Dấu hiệu cần đi khám ngay (hiện trước khi mở lộ trình). */
