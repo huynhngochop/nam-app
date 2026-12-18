@@ -2,7 +2,7 @@
  * Phông chữ của template (phần A giữ file này vì nó kéo phông vào APK).
  *
  * Mỗi gói chỉ `require` đúng một file `.ttf` (docs/lean-app.md mục 5). 12 phông đợt 1 (khoảng 2,2 MB) cùng 28 phông
- * đợt 3 (khoảng 3,6 MB, `assets/fonts`), tổng 40 phông tiếng Việt. Phông chỉ được copy ra máy khi áp template hoặc khi
+ * đợt 3 (khoảng 2,1 MB đã cắt còn Latin + tiếng Việt, `assets/fonts`), tổng 40 phông tiếng Việt. Phông chỉ được copy ra máy khi áp template hoặc khi
  * người dùng chọn, không nạp lúc mở app. Mã phông khớp cột `id` của `FONTS` trong `src/templates/library.ts` (12 phông
  * đầu) và `FONT_CATALOG` (cả 40).
  */

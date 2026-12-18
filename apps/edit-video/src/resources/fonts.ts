@@ -3,7 +3,10 @@
  *
  * - 12 phông đầu có từ đợt 1 (gói `@expo-google-fonts/*`, giấy phép ở `assets/templates/licenses.json`).
  * - 28 phông mới nằm ở `assets/fonts/<mã>.ttf`, tải từ kho Google Fonts (github.com/google/fonts, thư mục `ofl/`), mỗi họ
- *   đúng một kiểu chữ tĩnh, đã kiểm tra bảng mã có đủ chữ tiếng Việt (ă â đ ê ô ơ ư và dấu chồng). Tổng khoảng 3,6 MB.
+ *   đúng một kiểu chữ tĩnh, đã kiểm tra bảng mã có đủ chữ tiếng Việt (ă â đ ê ô ơ ư và dấu chồng). File đã cắt
+ *   còn Latin + tiếng Việt và bỏ hinting bằng `assets/fonts/subset_fonts.py` (fonttools), tổng khoảng
+ *   2,1 MB (gốc 3,8 MB). Ba phông có Reserved Font Name (Coiny, Lora, Yeseva One) giữ nguyên file
+ *   gốc vì OFL không cho sửa mà giữ tên.
  * - Mọi phông theo SIL Open Font License 1.1 (toàn văn ở `src/legal/ofl.ts`), được phép đóng gói trong app.
  *
  * Phông chỉ được copy ra máy hoặc nạp để xem trước khi người dùng chọn (`prepareFonts`, `useFontFamily`), không nạp lúc mở
