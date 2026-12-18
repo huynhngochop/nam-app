@@ -407,7 +407,7 @@ export function setClipAnimation(
 
 export type AdjustKey = keyof ColorAdjust;
 
-/** Bảy thanh chỉnh theo thứ tự hiện trên màn hình. */
+/** Chín thanh chỉnh theo thứ tự hiện trên màn hình. */
 export const ADJUST_KEYS: readonly AdjustKey[] = [
   'brightness',
   'contrast',
@@ -416,12 +416,14 @@ export const ADJUST_KEYS: readonly AdjustKey[] = [
   'tint',
   'hue',
   'vignette',
+  'sharpen',
+  'denoise',
 ];
 
 /** Khoảng giá trị của từng thanh (theo types.ts: hue tính bằng độ, vignette 0..1, còn lại −1..1). */
 export function adjustRange(key: AdjustKey): { min: number; max: number } {
   if (key === 'hue') return { min: -180, max: 180 };
-  if (key === 'vignette') return { min: 0, max: 1 };
+  if (key === 'vignette' || key === 'sharpen' || key === 'denoise') return { min: 0, max: 1 };
   return { min: -1, max: 1 };
 }
 

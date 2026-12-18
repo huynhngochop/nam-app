@@ -80,6 +80,8 @@ export const editor2 = {
     tint: 'Sắc thái',
     hue: 'Đổi màu',
     vignette: 'Tối góc',
+    sharpen: 'Làm nét',
+    denoise: 'Giảm nhiễu',
   },
   toast: {
     noClipHere: 'Đưa vạch đỏ vào một đoạn trước',

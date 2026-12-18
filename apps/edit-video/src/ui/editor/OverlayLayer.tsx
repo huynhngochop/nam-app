@@ -124,6 +124,10 @@ const OverlayBox = memo(function OverlayBox({
     ) : (
       <View style={{ width: sw, height: sw }} />
     );
+  } else if (o.type === 'video') {
+    // Lớp video chồng (đợt 3): engine vẽ hình, ở đây chỉ là vùng chạm theo tỉ lệ 16:9 tạm.
+    const vw = (o.width ?? 0.5) * w;
+    content = <View style={{ width: vw, height: (vw * 9) / 16 }} />;
   } else {
     const s = o.style ?? {};
     const fontSize = Math.max(6, (s.size ?? 0.06) * h);
