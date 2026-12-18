@@ -1,0 +1,6 @@
+{
+  "name": "hair-vision",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Thị giác máy offline của app chọn kiểu tóc (Android: MediaPipe tách tóc, ML Kit tìm mặt, CameraX) — module Expo cục bộ."
+}

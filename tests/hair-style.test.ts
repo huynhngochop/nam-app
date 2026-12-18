@@ -1,0 +1,202 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { STYLES, validateStyles } from '../apps/hair-style/src/data/styles';
+import { COLORS, validateColors, salonCode } from '../apps/hair-style/src/data/colors';
+import { SILHOUETTES, SILHOUETTE_IDS } from '../apps/hair-style/src/data/silhouettes';
+import { hairLevelFromLum, hexToRgb, luminance, recolorPixel, rgbToHex } from '../apps/hair-style/src/lib/color';
+import { classifySkin } from '../apps/hair-style/src/lib/skin';
+import { classifyFace, manualShape, type Pt } from '../apps/hair-style/src/lib/face';
+import {
+  applyMatrix,
+  faceAnchors,
+  fitSimilarity,
+  placeStyle,
+  TEMPLATE_ANCHORS,
+  type Matrix6,
+} from '../apps/hair-style/src/lib/transform';
+import { recommendColors, recommendStyles, stylesToAvoid } from '../apps/hair-style/src/lib/recommend';
+
+/** Viền mặt giả: nửa bề rộng (so với gò má = 1) tại các mốc chiều cao 0..1, nối thẳng, đối xứng. */
+function face(profile: [number, number][], length: number, cx = 300, cy = 400, angle = 0): Pt[] {
+  const half = (t: number) => {
+    for (let i = 1; i < profile.length; i++) {
+      const [t0, w0] = profile[i - 1];
+      const [t1, w1] = profile[i];
+      if (t <= t1) return w0 + ((w1 - w0) * (t - t0)) / (t1 - t0);
+    }
+    return profile[profile.length - 1][1];
+  };
+  const W = 100;
+  const H = W * 2 * length;
+  const right: Pt[] = [];
+  const left: Pt[] = [];
+  for (let i = 0; i <= 20; i++) {
+    const t = i / 20;
+    const y = cy - H / 2 + t * H;
+    const w = half(t) * W;
+    right.push({ x: cx + w, y });
+    left.push({ x: cx - w, y });
+  }
+  const pts = [...right, ...left.reverse()];
+  if (!angle) return pts;
+  const s = Math.sin(angle);
+  const c = Math.cos(angle);
+  return pts.map((p) => ({ x: cx + (p.x - cx) * c - (p.y - cy) * s, y: cy + (p.x - cx) * s + (p.y - cy) * c }));
+}
+
+const OVAL: [number, number][] = [
+  [0, 0.45],
+  [0.12, 0.85],
+  [0.35, 1],
+  [0.55, 1],
+  [0.8, 0.78],
+  [0.92, 0.45],
+  [1, 0.1],
+];
+const ROUND: [number, number][] = [
+  [0, 0.55],
+  [0.12, 0.9],
+  [0.4, 1],
+  [0.6, 1],
+  [0.8, 0.88],
+  [0.9, 0.62],
+  [1, 0.2],
+];
+const SQUARE: [number, number][] = [
+  [0, 0.85],
+  [0.12, 0.97],
+  [0.4, 1],
+  [0.6, 1],
+  [0.8, 0.97],
+  [0.9, 0.9],
+  [1, 0.55],
+];
+const HEART: [number, number][] = [
+  [0, 0.8],
+  [0.12, 1],
+  [0.4, 1],
+  [0.6, 0.92],
+  [0.8, 0.68],
+  [0.92, 0.35],
+  [1, 0.05],
+];
+const DIAMOND: [number, number][] = [
+  [0, 0.35],
+  [0.12, 0.7],
+  [0.45, 1],
+  [0.6, 0.95],
+  [0.8, 0.7],
+  [0.92, 0.4],
+  [1, 0.1],
+];
+const TRIANGLE: [number, number][] = [
+  [0, 0.55],
+  [0.12, 0.8],
+  [0.4, 0.92],
+  [0.6, 1],
+  [0.8, 1],
+  [0.9, 0.92],
+  [1, 0.5],
+];
+
+test('hair-style: dữ liệu kiểu tóc, màu, hình tạm đúng định dạng', () => {
+  assert.deepEqual(validateStyles(), []);
+  assert.deepEqual(validateColors(), []);
+  assert.equal(STYLES.filter((s) => s.gender === 'm').length, 30);
+  assert.equal(STYLES.filter((s) => s.gender === 'f').length, 30);
+  assert.equal(COLORS.length, 40);
+  for (const id of SILHOUETTE_IDS) {
+    assert.match(SILHOUETTES[id].front, /^M[\d\s.,MLCQZz-]+$/i, `path ${id}`);
+  }
+  assert.equal(salonCode(COLORS[0]), '1.0 · #1D1915');
+});
+
+test('hair-style: đổi màu tóc giữ sáng tối, mặt nạ 0 không đổi điểm ảnh', () => {
+  const target = hexToRgb('#8a5a33');
+  assert.equal(rgbToHex(target), '#8a5a33');
+  const px: [number, number, number] = [40, 30, 25];
+  assert.deepEqual(recolorPixel(px, target, 0, 1, 0.12), px);
+  const lit = recolorPixel([90, 70, 60], target, 1, 1, 0.12);
+  const dark = recolorPixel([20, 15, 12], target, 1, 1, 0.12);
+  assert.ok(luminance(...lit) > luminance(...dark), 'chỗ sáng vẫn sáng hơn chỗ tối');
+  const half = recolorPixel(px, target, 0.5, 1, 0.12);
+  const full = recolorPixel(px, target, 1, 1, 0.12);
+  for (let i = 0; i < 3; i++) assert.ok(Math.abs(half[i] - (px[i] + full[i]) / 2) <= 1);
+  assert.ok(hairLevelFromLum(0.05) < 2);
+  assert.ok(hairLevelFromLum(0.7) > 9);
+});
+
+test('hair-style: phân loại da theo ITA và ánh da', () => {
+  const patch = (r: number, g: number, b: number) => {
+    const out: number[] = [];
+    for (let i = 0; i < 200; i++) out.push(r + (i % 5) - 2, g + (i % 3) - 1, b + (i % 4) - 2);
+    return out;
+  };
+  const light = classifySkin(patch(236, 200, 178));
+  const deep = classifySkin(patch(120, 80, 60));
+  assert.ok(light && deep);
+  assert.equal(light.depth, 'sang');
+  assert.ok(['ngam', 'toi'].includes(deep.depth), deep.depth);
+  assert.equal(classifySkin([1, 2, 3]), null);
+});
+
+test('hair-style: nhận dáng mặt từ viền mặt giả', () => {
+  const cases: [string, [number, number][], number][] = [
+    ['oval', OVAL, 1.42],
+    ['tron', ROUND, 1.1],
+    ['vuong', SQUARE, 1.12],
+    ['dai', OVAL, 1.72],
+    ['tim', HEART, 1.35],
+    ['kim-cuong', DIAMOND, 1.4],
+    ['tam-giac', TRIANGLE, 1.25],
+  ];
+  for (const [want, profile, len] of cases) {
+    const r = classifyFace(face(profile, len));
+    assert.ok(r, want);
+    assert.equal(r.shape, want, `${want}: ra ${r.shape}/${r.second}`);
+  }
+  // Mặt nghiêng 15° vẫn ra cùng kết quả khi biết hai mắt.
+  const tilted = face(OVAL, 1.42, 300, 400, (15 * Math.PI) / 180);
+  const s = Math.sin((15 * Math.PI) / 180);
+  const c = Math.cos((15 * Math.PI) / 180);
+  const eye = (x: number) => ({ x: 300 + x * c - -40 * s, y: 400 + x * s + -40 * c });
+  const r = classifyFace(tilted, { leftEye: eye(-45), rightEye: eye(45) });
+  assert.equal(r?.shape, classifyFace(face(OVAL, 1.42))?.shape);
+  assert.equal(manualShape('vuong').shape, 'vuong');
+});
+
+test('hair-style: ướm tóc khớp 6 điểm neo', () => {
+  const m: Matrix6 = [1.5 * Math.cos(0.2), 1.5 * Math.sin(0.2), -1.5 * Math.sin(0.2), 1.5 * Math.cos(0.2), 40, -30];
+  const moved = TEMPLATE_ANCHORS.map((p) => applyMatrix(m, p));
+  const fit = fitSimilarity(TEMPLATE_ANCHORS, moved);
+  for (let i = 0; i < 6; i++) assert.ok(Math.abs(fit[i] - m[i]) < 1e-6, `hệ số ${i}`);
+  const anchors = faceAnchors(face(OVAL, 1.42));
+  assert.ok(anchors && anchors.length === 6);
+  assert.ok(anchors[0].y < anchors[1].y && anchors[1].y < anchors[3].y && anchors[3].y < anchors[5].y);
+  const placed = placeStyle(TEMPLATE_ANCHORS, anchors);
+  const chin = applyMatrix(placed, TEMPLATE_ANCHORS[5]);
+  assert.ok(Math.hypot(chin.x - anchors[5].x, chin.y - anchors[5].y) < 40);
+});
+
+test('hair-style: gợi ý kiểu và màu', () => {
+  const top = recommendStyles('tron', { gender: 'f', length: 'v', care: 1 }, 5);
+  assert.equal(top.length, 5);
+  assert.ok(top.every((x) => x.style.gender === 'f'));
+  for (let i = 1; i < top.length; i++) assert.ok(top[i - 1].score >= top[i].score);
+  assert.ok(top[0].style.fit.tron >= 6 / 9, top[0].style.name);
+  assert.ok(stylesToAvoid('tron', 'f').every((s) => s.fit.tron <= 3 / 9 + 1e-9));
+  assert.deepEqual(stylesToAvoid(null, 'm'), []);
+
+  const colors = recommendColors({ depth: 'ngam', undertone: 'am', hairLevel: 2 }, 8);
+  assert.ok(colors[0].color.depths.includes('ngam'));
+  assert.ok(colors.every((c) => !c.needsBleach || c.color.level >= 4));
+  const plat = recommendColors({ depth: 'sang', undertone: 'lanh', hairLevel: 2 }, 40).find(
+    (c) => c.color.id === 'c31',
+  );
+  assert.ok(plat?.needsBleach && !plat.safe);
+  assert.ok(
+    recommendColors({ depth: null, undertone: null, hairLevel: null, officeOnly: true }, 40).every(
+      (c) => c.color.office,
+    ),
+  );
+});
