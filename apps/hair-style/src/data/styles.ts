@@ -5,7 +5,8 @@
  * Cột: id | giới (m/f) | tên | độ dài (n ngắn, v vừa, d dài) | chất tóc hợp (t thẳng, g gợn, x xoăn) |
  *      độ khó chăm (1 dễ – 3 khó) | dịp (l đi làm, c cưới/sự kiện, h hằng ngày) |
  *      điểm hợp 7 dáng mặt 0–9 theo thứ tự: trái xoan, tròn, vuông, dài, trái tim, kim cương, tam giác |
- *      hình tạm (SILHOUETTES) | tác dụng (câu lý do) | ảnh thật (thư mục assets/hair/<id>, để trống khi chưa có)
+ *      hình minh hoạ (SILHOUETTES, chỉ làm ảnh nhỏ khi chưa có mẫu tóc thật) | tác dụng (câu lý do)
+ * Mẫu tóc thật để thử lên ảnh nằm ở assets/hair/<id> (danh sách: data/assets.ts), không khai ở đây.
  * Điểm hợp là điểm ban đầu theo nguyên tắc chung của nghề tóc; cần thợ người Việt duyệt trước khi phát hành.
  */
 import type { FaceShape } from '../lib/face';
@@ -28,8 +29,6 @@ export type HairStyle = {
   fit: Record<FaceShape, number>;
   silhouette: SilhouetteId;
   why: string;
-  /** Có ảnh thật trong gói (assets/hair/<id>/front.webp, back.webp, anchors.json). */
-  asset: boolean;
 };
 
 export const LENGTH_NAMES: Record<Length, string> = { n: 'Ngắn', v: 'Vừa', d: 'Dài' };
@@ -119,7 +118,6 @@ function parse(raw: string): HairStyle[] {
         fit,
         silhouette: c[8] as SilhouetteId,
         why: c[9],
-        asset: c[10] === '1',
       };
     });
 }

@@ -1,12 +1,14 @@
 import React, { memo } from 'react';
+import { Image } from 'react-native';
 import Svg, { Ellipse, Path, Rect } from 'react-native-svg';
 import { useTheme } from '@nam/ui';
 import { SILHOUETTES } from '../data/silhouettes';
 import type { HairStyle } from '../data/styles';
+import { HAIR_ASSETS } from '../data/assets';
 
 const SKIN = '#e7c3a5';
 
-/** Hình minh hoạ kiểu tóc (vector, vài trăm byte mỗi kiểu) cho tới khi có ảnh thật. */
+/** Ảnh nhỏ của mẫu tóc thật nếu có, không thì hình minh hoạ vector (vài trăm byte mỗi kiểu). */
 export const StyleThumb = memo(function StyleThumb({
   style,
   size = 96,
@@ -17,6 +19,16 @@ export const StyleThumb = memo(function StyleThumb({
   hair?: string;
 }) {
   const { c } = useTheme();
+  const real = HAIR_ASSETS[style.id];
+  if (real)
+    return (
+      <Image
+        source={real.thumb}
+        style={{ width: size, height: size }}
+        accessibilityLabel={style.name}
+        fadeDuration={0}
+      />
+    );
   const sil = SILHOUETTES[style.silhouette];
   const fill = hair ?? '#3a2a20';
   return (

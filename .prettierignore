@@ -6,3 +6,4 @@ qa-out
 package-lock.json
 qa/seeds
 apps/*/server
+apps/hair-style/src/data/assets.ts

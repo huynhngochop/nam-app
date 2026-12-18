@@ -31,7 +31,21 @@ export type AnalyzeRaw = {
   imageMean: [number, number, number];
 };
 
-export type LookLayer = { kind: 'image' | 'path'; src: string; matrix: Matrix6; order: 'back' | 'front' };
+export type LookLayer =
+  | { kind: 'image' | 'path'; src: string; matrix: Matrix6; order: 'back' | 'front' }
+  /** Ảnh tóc thật uốn theo lưới (cols+1)×(rows+1) đỉnh, tọa độ theo `space`. */
+  | {
+      kind: 'mesh';
+      src: string;
+      cols: number;
+      rows: number;
+      verts: number[];
+      /** Nhân R, G, B để hợp ánh sáng ảnh. */
+      gains: [number, number, number];
+      /** Độ sáng tóc mẫu 0..1 (đổi màu). */
+      hairLum: number;
+      order: 'front';
+    };
 
 export type RenderOptions = {
   photo: string;
@@ -43,6 +57,8 @@ export type RenderOptions = {
   fallbackHex?: string;
   layers: LookLayer[];
   faceClip: number[] | null;
+  /** Xoá tóc gốc (lấp bằng màu da, nền xung quanh) trước khi đặt tóc mới. */
+  hideHair?: boolean;
   watermark: boolean;
   out?: string;
 };

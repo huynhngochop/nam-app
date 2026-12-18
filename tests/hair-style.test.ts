@@ -15,6 +15,17 @@ import {
   type Matrix6,
 } from '../apps/hair-style/src/lib/transform';
 import { recommendColors, recommendStyles, stylesToAvoid } from '../apps/hair-style/src/lib/recommend';
+import {
+  controlPoints,
+  hairMesh,
+  lightGains,
+  MESH,
+  N_OVAL,
+  tpsEval,
+  tpsFit,
+  type HairMeta,
+} from '../apps/hair-style/src/lib/warp';
+import { NO_ADJUST } from '../apps/hair-style/src/lib/transform';
 
 /** Viền mặt giả: nửa bề rộng (so với gò má = 1) tại các mốc chiều cao 0..1, nối thẳng, đối xứng. */
 function face(profile: [number, number][], length: number, cx = 300, cy = 400, angle = 0): Pt[] {
@@ -199,4 +210,117 @@ test('hair-style: gợi ý kiểu và màu', () => {
       (c) => c.color.office,
     ),
   );
+});
+
+/** Viền mặt elip 36 điểm (đi vòng từ đỉnh trán) và hai mắt, xoay quanh tâm. */
+function ellipseFace(cx: number, cy: number, rx: number, ry: number, deg: number) {
+  const a = (deg * Math.PI) / 180;
+  const r = (x: number, y: number): Pt => ({
+    x: cx + x * Math.cos(a) - y * Math.sin(a),
+    y: cy + x * Math.sin(a) + y * Math.cos(a),
+  });
+  const oval: Pt[] = [];
+  for (let i = 0; i < 36; i++) {
+    const t = -Math.PI / 2 + (2 * Math.PI * i) / 36;
+    oval.push(r(rx * Math.cos(t), ry * Math.sin(t)));
+  }
+  const eyes: [Pt, Pt] = [r(-0.4 * rx, -0.14 * ry), r(0.4 * rx, -0.14 * ry)];
+  return { oval, eyes };
+}
+
+test('hair-style: điểm khớp tóc thật trùng bản Python (tools/hair-assets/hairlib.py)', () => {
+  const { oval, eyes } = ellipseFace(300, 400, 100, 140, 10);
+  // Mắt đúng như bản Python: (±40, -20) trên khung trước khi xoay.
+  const a = (10 * Math.PI) / 180;
+  const r = (x: number, y: number): Pt => ({
+    x: 300 + x * Math.cos(a) - y * Math.sin(a),
+    y: 400 + x * Math.sin(a) + y * Math.cos(a),
+  });
+  const cp = controlPoints(oval, [r(-40, -20), r(40, -20)]);
+  assert.ok(cp);
+  assert.equal(cp.length, N_OVAL * 3 + 2);
+  const want: [number, [number, number]][] = [
+    [0, [324.311, 262.127]],
+    [4, [398.481, 417.365]],
+    [8, [275.689, 537.873]],
+    [12, [201.519, 382.635]],
+    [20, [467.417, 429.52]],
+    [40, [236.792, 758.47]],
+  ];
+  for (const [i, [x, y]] of want) {
+    assert.ok(Math.abs(cp[i].x - x) < 0.01 && Math.abs(cp[i].y - y) < 0.01, `điểm ${i}: ${cp[i].x},${cp[i].y}`);
+  }
+  // Thứ tự hai mắt không ảnh hưởng.
+  assert.deepEqual(controlPoints(oval, [eyes[1], eyes[0]])?.slice(0, 48), controlPoints(oval, eyes)?.slice(0, 48));
+});
+
+test('hair-style: lưới uốn đưa mặt mẫu về đúng mặt người dùng, kể cả mặt hẹp và nghiêng', () => {
+  const same = tpsFit(
+    [
+      { x: 0, y: 0 },
+      { x: 10, y: 0 },
+      { x: 0, y: 10 },
+      { x: 7, y: 9 },
+    ],
+    [
+      { x: 0, y: 0 },
+      { x: 10, y: 0 },
+      { x: 0, y: 10 },
+      { x: 7, y: 9 },
+    ],
+  );
+  assert.ok(same);
+  const q = tpsEval(same, { x: 3, y: 4 });
+  assert.ok(Math.abs(q.x - 3) < 1e-3 && Math.abs(q.y - 4) < 1e-3, 'trùng nhau thì không uốn');
+
+  // Ảnh mẫu: mặt bầu, thẳng. Người dùng: mặt dài hẹp hơn, nghiêng 12°, ở chỗ khác trên ảnh.
+  const model = ellipseFace(320, 300, 110, 140, 0);
+  const meta: HairMeta = {
+    w: 640,
+    h: 640,
+    oval: model.oval.map((p) => [p.x, p.y]),
+    eyes: model.eyes.map((p) => [p.x, p.y]),
+    skin: [200, 160, 140],
+    hairLum: 0.2,
+  };
+  for (const [rx, ry, deg] of [
+    [80, 150, 12],
+    [130, 130, -8],
+  ]) {
+    const user = ellipseFace(500, 700, rx, ry, deg);
+    const mesh = hairMesh(meta, user.oval, user.eyes, NO_ADJUST);
+    assert.ok(mesh);
+    assert.equal(mesh.verts.length, (MESH + 1) * (MESH + 1) * 2);
+    // Dùng chính phép uốn đó: 16 điểm viền mặt mẫu phải rơi đúng viền mặt người dùng (sai < 2% bề ngang mặt).
+    const src = controlPoints(model.oval, model.eyes)!;
+    const dst = controlPoints(user.oval, user.eyes)!;
+    const t = tpsFit(src, dst)!;
+    for (let i = 0; i < N_OVAL; i++) {
+      const p = tpsEval(t, src[i]);
+      assert.ok(Math.hypot(p.x - dst[i].x, p.y - dst[i].y) < 2 * rx * 0.02, `điểm viền ${i}`);
+    }
+    // Đỉnh trán mẫu (điểm 0) phải nằm trên đỉnh trán người dùng theo hướng nghiêng.
+    const top = tpsEval(t, src[0]);
+    const a = (deg * Math.PI) / 180;
+    assert.ok(Math.abs(top.x - (500 + ry * Math.sin(a))) < 4 && Math.abs(top.y - (700 - ry * Math.cos(a))) < 4);
+  }
+
+  // Chỉnh tay: dời sang phải 0.1 bề ngang mặt.
+  const user = ellipseFace(500, 700, 100, 140, 0);
+  const a0 = hairMesh(meta, user.oval, user.eyes, NO_ADJUST)!;
+  const a1 = hairMesh(meta, user.oval, user.eyes, { dx: 0.1, dy: 0, scale: 1, rotate: 0 })!;
+  assert.ok(Math.abs(a1.verts[0] - a0.verts[0] - 20) < 0.5 && Math.abs(a1.verts[1] - a0.verts[1]) < 1e-6);
+});
+
+test('hair-style: cân ánh sáng tóc thật theo màu da', () => {
+  assert.deepEqual(lightGains(null, [200, 160, 140]), [1, 1, 1]);
+  const same = lightGains([200, 160, 140], [200, 160, 140]);
+  assert.ok(same.every((g) => Math.abs(g - 1) < 1e-9));
+  const dark = lightGains([100, 80, 70], [200, 160, 140]);
+  assert.ok(
+    dark.every((g) => g > 0.45 && g < 0.6),
+    'ảnh tối hơn thì tóc tối theo, có chặn',
+  );
+  const bright = lightGains([255, 255, 255], [40, 40, 40]);
+  assert.ok(bright.every((g) => g <= 1.6 + 1e-9));
 });
