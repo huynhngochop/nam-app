@@ -3,7 +3,7 @@
  * video hiểu. Mã trong template giữ nguyên mãi; bộ máy có thêm hiệu ứng riêng thì chỉ sửa ở đây và cột `engine`
  * trong library.ts, dự án mới vẽ đẹp hơn mà không phải đổi dữ liệu template.
  */
-import type { Filter, Motion, TextAnimationType, TextStyle, TransformKeyframe, TransitionType } from './engine-types';
+import type { Filter, Motion, TextAnimationType, TextStyle, TransformKeyframe, TransitionType } from '../engine/types';
 import { FILTER_BY_ID, TEXT_ANIM_BY_ID, TRANSITION_BY_ID, type Palette } from './library';
 import type { TextRole } from './types';
 
