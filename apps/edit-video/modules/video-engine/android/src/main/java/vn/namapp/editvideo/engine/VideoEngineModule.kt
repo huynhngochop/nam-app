@@ -130,6 +130,9 @@ class VideoEngineModule : Module() {
       }
     }
 
+    // Chép video đã xuất vào thư viện ảnh qua MediaStore (không cần quyền đọc thư viện). Chạy ở luồng nền.
+    AsyncFunction("saveToGallery") { uri: String, name: String -> guard { GallerySaver.save(context, uri, name) } }
+
     AsyncFunction("exportCancel") { jobId: String -> exporter?.cancel(jobId); Unit }.runOnQueue(Queues.MAIN)
 
     AsyncFunction("clearCache") {

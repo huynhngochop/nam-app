@@ -1,0 +1,21 @@
+{
+  "$comment": "Quyền Android cấm trong APK. Google Play chỉ cho READ_MEDIA_IMAGES/VIDEO khi ảnh, video là chức năng cốt lõi cần đọc cả thư viện; app chọn ảnh qua trình chọn ảnh hệ thống thì không cần. Kiểm bởi .github/scripts/check-permissions.mjs trên manifest đã gộp của bản release.",
+  "deny": [
+    "android.permission.READ_MEDIA_IMAGES",
+    "android.permission.READ_MEDIA_VIDEO",
+    "android.permission.READ_MEDIA_VISUAL_USER_SELECTED"
+  ],
+  "apps": {
+    "edit-video": {
+      "deny": [
+        "android.permission.READ_MEDIA_AUDIO",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.ACCESS_MEDIA_LOCATION",
+        "android.permission.MANAGE_EXTERNAL_STORAGE",
+        "android.permission.CAMERA",
+        "android.permission.RECORD_AUDIO"
+      ],
+      "maxSdk": { "android.permission.WRITE_EXTERNAL_STORAGE": 28 }
+    }
+  }
+}

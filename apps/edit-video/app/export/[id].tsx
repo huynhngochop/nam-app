@@ -6,7 +6,6 @@ import React, { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
-import * as MediaLibrary from 'expo-media-library';
 import * as Sharing from 'expo-sharing';
 import { AppBar, Button, Card, EmptyState, ListItem, ProgressBar, Screen, Segmented, T, useTheme } from '@nam/ui';
 import {
@@ -21,6 +20,7 @@ import type { ExportHeight } from '../../src/editor/model';
 import { estimateExportMb, formatMs, projectMs } from '../../src/editor/ops';
 import { useProjects, useSettings } from '../../src/store/projects';
 import { t } from '../../src/i18n';
+import { saveVideoToGallery } from '../../src/ui/gallery';
 
 type Phase =
   | { k: 'idle' }
@@ -105,16 +105,7 @@ export default function ExportScreen() {
   const total = projectMs(project);
   const running = phase.k === 'running';
 
-  const save = async (result: ExportResult): Promise<boolean> => {
-    try {
-      const perm = await MediaLibrary.requestPermissionsAsync(true, ['video']);
-      if (!perm.granted) return false;
-      await MediaLibrary.saveToLibraryAsync(result.uri);
-      return true;
-    } catch {
-      return false;
-    }
-  };
+  const save = (result: ExportResult): Promise<boolean> => saveVideoToGallery(result.uri, project.name ?? '');
 
   const start = async () => {
     if (!engineAvailable) {

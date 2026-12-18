@@ -44,6 +44,7 @@ interface NativeVideoEngine {
   exportStart(jobId: string, projectJson: string, optionsJson: string): Promise<ExportResult>;
   exportCancel(jobId: string): Promise<void>;
   clearCache(): Promise<void>;
+  saveToGallery(uri: string, name: string): Promise<string>;
   addListener(event: string, cb: (payload: never) => void): Subscription;
 }
 
@@ -141,6 +142,12 @@ export const waveform = (req: WaveformRequest): Promise<Waveform> =>
 
 /** Xoá ảnh nhỏ, ảnh đã thu nhỏ và video xuất tạm trong bộ nhớ đệm của engine. */
 export const clearCache = (): Promise<void> => call((n) => n.clearCache());
+
+/**
+ * Chép video đã xuất vào thư viện ảnh (Movies/<tên app>) qua MediaStore. Android 10+ không cần quyền;
+ * Android 9 trở xuống cần WRITE_EXTERNAL_STORAGE (màn xuất xin trước). Trả về URI trong thư viện.
+ */
+export const saveToGallery = (uri: string, name: string): Promise<string> => call((n) => n.saveToGallery(uri, name));
 
 // ---------------------------------------------------------------------------------------------
 // Xem trước (một trình phát dùng chung, gắn vào <VideoPreview />)
