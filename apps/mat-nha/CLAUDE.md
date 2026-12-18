@@ -18,6 +18,10 @@ Màn hình chỉ gọi `src/connectors/index.ts` (streamUrl, PTZ, preset, playba
 - iOS (Swift, MobileVLCKit): chỉ ô video + chụp ảnh. Chưa build trong CI.
 - JS: `src/native/camkit.ts`, `src/native/CamView.tsx`; không có module thì trả rỗng, app vẫn mở được.
 
+## Xem từ xa qua Hub
+
+Không dùng WebRTC (APK không nặng thêm). `Tunnel.kt`: Hub giữ WebSocket tới relay cho mỗi địa điểm đang chia sẻ; máy xem ở ngoài mạng camera mở cổng 127.0.0.1, ExoPlayer phát RTSP (TCP) qua cổng đó → relay → Hub → camera. `src/remote.ts` quyết định khi nào đi đường này (`viaHub` trong `streamUrl`); `src/lib/relay.ts` phần thuần có test. Phòng relay = sha256(mã chia sẻ + ":relay"); Hub chỉ mở tới đúng ip:cổng camera của địa điểm. OkHttp dùng bản có sẵn của React Native (`compileOnly`). Không cấu hình relay thì tắt hẳn.
+
 ## Hiệu năng
 
 - Lưới: `src/grid.ts` giới hạn số ô phát cùng lúc theo RAM và `maxSupportedInstances` của bộ giải mã; ô còn lại hiện ảnh chụp gần nhất. Lưới luôn dùng luồng phụ; 4G thì tối đa 4 ô.
@@ -36,7 +40,7 @@ Banner ngay trên menu dưới ở 5 tab (`TabBarWithAd`); màn không có menu 
 
 ## Còn dở
 
-- Xem video trực tiếp từ xa qua Hub (WebRTC) chưa có; Hub hiện gửi sự kiện và ảnh.
+- Xem từ xa cần dựng relay (`relay/` trong nam-cloud) và build với `EXPO_PUBLIC_MN_RELAY=wss://…`; chưa thử với mạng 4G thật.
 - Tuya và Imou cần thử với tài khoản thật; Imou có thể đã giới hạn số thiết bị của tài khoản nhà phát triển miễn phí.
 - Giá gói Pro (`PRICE_MN_PRO_*`) để trống.
 

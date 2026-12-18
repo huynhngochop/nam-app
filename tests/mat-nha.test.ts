@@ -40,6 +40,7 @@ import { applyAsk, parseAsk } from '../apps/mat-nha/src/lib/ask';
 import { buildDigest, lastNight } from '../apps/mat-nha/src/lib/digest';
 import { securityReport, weakPassword } from '../apps/mat-nha/src/lib/security';
 import { normalizeCode, open, seal, shareIdOf } from '../apps/mat-nha/src/lib/seal';
+import { allowedTargets, relayRoom, rtspHostPort, sameSubnet, toLocalTunnel } from '../apps/mat-nha/src/lib/relay';
 import { imouSign, tuyaSign, tuyaStringToSign } from '../apps/mat-nha/src/lib/sign';
 import { mergeEvent, MERGE_MS } from '../apps/mat-nha/src/events';
 import type { Camera, CamEvent } from '../apps/mat-nha/src/types';
@@ -419,4 +420,29 @@ test('mat-nha: AI lọc báo động giả và gắn nhãn', async () => {
   const person = applyAiLabel({ ...ev, kind: 'person' }, { kind: 'none', label: '' });
   assert.equal(person.falseAlarm, false, 'camera đã báo người thì không bỏ báo');
   assert.equal(applyAiLabel(ev, null).event, ev);
+});
+
+test('mat-nha: xem từ xa qua Hub — phòng relay, đổi địa chỉ, cùng mạng', () => {
+  const sha = (x: string) => createHash('sha256').update(x).digest('hex');
+  assert.equal(relayRoom('ab-cd 12'), sha('ABCD12:relay'));
+  assert.notEqual(relayRoom('ABCD12'), shareIdOf('ABCD12'));
+  assert.deepEqual(rtspHostPort('rtsp://admin:p%40ss@192.168.1.64/Streaming/Channels/101'), {
+    host: '192.168.1.64',
+    port: 554,
+  });
+  assert.deepEqual(rtspHostPort('rtsp://10.0.0.5:8554/live'), { host: '10.0.0.5', port: 8554 });
+  assert.equal(rtspHostPort('https://x/y'), null);
+  assert.equal(
+    toLocalTunnel('rtsp://admin:pw@192.168.1.64:554/ch1?x=1', 40123),
+    'rtsp://admin:pw@127.0.0.1:40123/ch1?x=1',
+  );
+  assert.equal(toLocalTunnel('rtsp://192.168.1.64/a', 5000), 'rtsp://127.0.0.1:5000/a');
+  assert.equal(sameSubnet('192.168.1.20', '192.168.1.64', 24), true);
+  assert.equal(sameSubnet('192.168.0.20', '192.168.1.64', 24), false);
+  assert.equal(sameSubnet('10.1.2.3', '10.1.200.4', 16), true);
+  assert.equal(sameSubnet(null, '192.168.1.64', 24), false);
+  assert.deepEqual(
+    allowedTargets(['rtsp://a@192.168.1.64/x', 'rtsp://192.168.1.64:554/y', null, 'rtsp://192.168.1.65:8554/z']),
+    ['192.168.1.64:554', '192.168.1.65:8554'],
+  );
 });

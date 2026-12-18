@@ -47,6 +47,7 @@ class CamKitModule : Module() {
         recorders.clear()
       }
       talk?.stop()
+      ViewTunnel.closeAll()
       talk = null
     }
 
@@ -125,6 +126,19 @@ class CamKitModule : Module() {
       true
     }
 
+    // Xem từ xa qua Hub: đường hầm TCP qua relay WebSocket (Tunnel.kt).
+    AsyncFunction("hubTunnelSet") { relay: String, rooms: Map<String, List<String>> ->
+      if (rooms.isEmpty()) HubTunnel.stopAll() else HubTunnel.set(relay, rooms.mapValues { it.value.toSet() })
+      true
+    }
+    AsyncFunction("hubTunnelStatus") { HubTunnel.connectedRooms() }
+    AsyncFunction("viewTunnel") { relay: String, room: String, host: String, port: Int ->
+      ViewTunnel.open(relay, room, host, port)
+    }
+    AsyncFunction("viewTunnelCloseAll") {
+      ViewTunnel.closeAll()
+      true
+    }
     AsyncFunction("talkStop") {
       val t = talk
       talk = null

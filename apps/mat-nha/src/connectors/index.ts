@@ -6,6 +6,7 @@ import { Directory, File, Paths } from 'expo-file-system';
 import { brandOf } from '../brands';
 import { httpFetch, withCredentials } from '../lib/net';
 import { getPresets, gotoPreset, ptzMove, ptzStop, setPreset, type Preset } from '../onvif/client';
+import { viaHub } from '../remote';
 import { getCloudSecret, getCredential } from '../secure';
 import { useMN } from '../store';
 import type { Camera, CloudAccount, CloudBrand, StreamQuality } from '../types';
@@ -38,7 +39,7 @@ export async function streamUrl(cam: Camera, q: StreamQuality): Promise<string |
   if (cam.connector === 'onvif' || cam.connector === 'rtsp') {
     const path = (q === 'sub' ? cam.streams.sub : undefined) ?? cam.streams.main;
     if (!path) return null;
-    return withCredentials(path, await getCredential(cam.id));
+    return viaHub(cam, withCredentials(path, await getCredential(cam.id)));
   }
   const key = `${cam.id}:${q}`;
   const hit = cloudUrlCache.get(key);

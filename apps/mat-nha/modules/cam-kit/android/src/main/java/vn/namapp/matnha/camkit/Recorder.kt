@@ -58,7 +58,7 @@ class Recorder(
     })
     val item = MediaItem.fromUri(url)
     if (url.startsWith("rtsp", ignoreCase = true)) {
-      p.setMediaSource(RtspMediaSource.Factory().setForceUseRtpTcp(tcp).setTimeoutMs(CamView.RTSP_TIMEOUT_MS).createMediaSource(item))
+      p.setMediaSource(RtspMediaSource.Factory().setForceUseRtpTcp(tcp || viaTunnel(url)).setTimeoutMs(CamView.RTSP_TIMEOUT_MS).createMediaSource(item))
     } else {
       p.setMediaItem(item)
     }

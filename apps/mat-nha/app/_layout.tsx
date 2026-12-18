@@ -9,6 +9,7 @@ import { LockGate } from '../src/ui/LockGate';
 import { startWatching } from '../src/watch';
 import { useWidgetSync } from '../src/widget';
 import { useHubKeeper } from '../src/hub';
+import { useRelayKeeper } from '../src/remote';
 
 function Routes() {
   const onboarded = useMN((s) => s.onboarded);
@@ -18,6 +19,7 @@ function Routes() {
   useNotificationRouting();
   useWidgetSync();
   useHubKeeper();
+  useRelayKeeper();
   useEffect(() => {
     if (onboarded) startWatching();
   }, [onboarded]);
