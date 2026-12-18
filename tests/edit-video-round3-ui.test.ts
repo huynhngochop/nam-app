@@ -80,7 +80,11 @@ test('40 bộ lọc phim, mã không trùng, đủ 6 nhóm, nhận lại mã t�
   assert.equal(LOOKS.length, 40);
   assert.ok(unique(LOOKS.map((l) => l.id)));
   assert.ok(unique(LOOKS.map((l) => l.name)));
-  for (const g of LOOK_GROUPS) assert.ok(LOOKS.some((l) => l.group === g.id), g.id);
+  for (const g of LOOK_GROUPS)
+    assert.ok(
+      LOOKS.some((l) => l.group === g.id),
+      g.id,
+    );
   for (const l of LOOKS) for (const c of l.swatch) assert.match(c, /^#[0-9A-F]{6}$/);
   assert.equal(lookIdFromUri('file:///data/luts/film-portra.png'), 'film-portra');
   assert.equal(lookIdFromUri('file:///x/ExponentAsset-abc123.png', { 'warm-honey': 'abc123' }), 'warm-honey');
@@ -320,7 +324,13 @@ test('chèn phụ đề: thay phụ đề cũ, kẹp thời gian trong video, s�
 
 test('giọng đọc vào rãnh âm thanh tại đầu phát, có tên trên timeline', () => {
   const p = sample();
-  const q = addVoiceAudio(p, 'A', { uri: 'file:///voice.m4a', durationMs: 2500, title: 'Giọng đọc: xin chào' }, 3000, LATER);
+  const q = addVoiceAudio(
+    p,
+    'A',
+    { uri: 'file:///voice.m4a', durationMs: 2500, title: 'Giọng đọc: xin chào' },
+    3000,
+    LATER,
+  );
   const a = q.audio?.find((x) => x.id === 'A');
   assert.equal(a?.kind, 'voice');
   assert.equal(a?.startMs, 3000);
