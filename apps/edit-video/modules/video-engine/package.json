@@ -1,0 +1,6 @@
+{
+  "name": "video-engine",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Bộ máy video offline của app edit video (Android: Media3) — module Expo cục bộ."
+}

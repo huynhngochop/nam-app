@@ -1,0 +1,176 @@
+package vn.namapp.editvideo.engine
+
+import android.content.Context
+import android.os.Handler
+import android.os.Looper
+import androidx.annotation.OptIn
+import androidx.media3.common.util.UnstableApi
+import expo.modules.kotlin.Promise
+import expo.modules.kotlin.exception.CodedException
+import expo.modules.kotlin.functions.Queues
+import expo.modules.kotlin.modules.Module
+import expo.modules.kotlin.modules.ModuleDefinition
+import java.io.FileNotFoundException
+
+/**
+ * Cửa ngõ JS ↔ Kotlin. Hàm nặng (đọc file, dựng composition) chạy trên luồng nền của module;
+ * mọi thứ chạm vào trình phát hay Transformer chạy trên luồng chính.
+ */
+@OptIn(UnstableApi::class)
+class VideoEngineModule : Module() {
+  private val main = Handler(Looper.getMainLooper())
+  private var exporter: Exporter? = null
+
+  private val context: Context
+    get() = requireNotNull(appContext.reactContext) { "React context chưa sẵn sàng" }.applicationContext
+
+  private fun send(name: String, body: Map<String, Any?>) {
+    try {
+      sendEvent(name, body)
+    } catch (_: Throwable) {
+      // JS đã tắt: bỏ qua.
+    }
+  }
+
+  override fun definition() = ModuleDefinition {
+    Name("VideoEngine")
+    Events("onPlaybackStatus", "onPreviewError", "onExportProgress")
+
+    OnCreate {
+      preview = PreviewController(context, ::send)
+      exporter = Exporter(context, ::send)
+    }
+
+    OnDestroy {
+      main.post {
+        preview?.release()
+        preview = null
+      }
+    }
+
+    AsyncFunction("capabilities") {
+      val lowEnd = DeviceInfo.isLowEnd(context)
+      mapOf(
+        "platform" to "android",
+        "engineVersion" to ENGINE_VERSION,
+        "schemaVersion" to ProjectParser.SCHEMA_VERSION,
+        "maxExportResolution" to if (lowEnd) "1080p" else Exporter.maxResolution(),
+        "hevc" to Exporter.hasHevcEncoder(),
+        "reverse" to false,
+        "overlappingTransitions" to false,
+        "transitions" to SUPPORTED_TRANSITIONS,
+        "textAnimations" to TEXT_ANIMATIONS,
+        "lowEndDevice" to lowEnd,
+      )
+    }
+
+    AsyncFunction("probe") { uri: String -> guard { Probe.run(context, uri) } }
+
+    AsyncFunction("thumbnails") { uri: String, timesMs: List<Double>, height: Int ->
+      guard { Thumbnails.run(context, uri, timesMs.map { it.toLong() }, height.coerceIn(32, 720)) }
+    }
+
+    AsyncFunction("waveform") { uri: String, trimInMs: Double, trimOutMs: Double, buckets: Int ->
+      guard { Waveforms.run(context, uri, trimInMs.toLong(), trimOutMs.toLong(), buckets.coerceIn(1, 4000)) }
+    }
+
+    // Dựng composition ở luồng nền (giải mã, thu nhỏ ảnh), giao cho trình phát ở luồng chính.
+    AsyncFunction("previewLoad") { json: String, startMs: Double, promise: Promise ->
+      val built = try {
+        val p = ProjectParser.parse(json)
+        val (w, h) = canvasSize(p.aspect, CompositionFactory.previewShortSide(DeviceInfo.isLowEnd(context)))
+        CompositionFactory.build(context, p, w, h, preview = true)
+      } catch (t: Throwable) {
+        promise.reject(toCoded(t))
+        return@AsyncFunction
+      }
+      main.post {
+        try {
+          requireNotNull(preview).load(built, startMs.toLong())
+          promise.resolve(null)
+        } catch (t: Throwable) {
+          promise.reject(toCoded(t))
+        }
+      }
+    }
+
+    AsyncFunction("previewPlay") { preview?.play(); Unit }.runOnQueue(Queues.MAIN)
+    AsyncFunction("previewPause") { preview?.pause(); Unit }.runOnQueue(Queues.MAIN)
+    AsyncFunction("previewSeek") { ms: Double -> preview?.seek(ms.toLong()); Unit }.runOnQueue(Queues.MAIN)
+    AsyncFunction("previewSetScrubbing") { on: Boolean -> preview?.setScrubbing(on); Unit }.runOnQueue(Queues.MAIN)
+    AsyncFunction("previewStatus") { preview?.status() ?: emptyMap<String, Any?>() }.runOnQueue(Queues.MAIN)
+    AsyncFunction("previewRelease") { preview?.release(); Unit }.runOnQueue(Queues.MAIN)
+
+    AsyncFunction("exportStart") { jobId: String, json: String, optionsJson: String, promise: Promise ->
+      val ex = exporter
+      if (ex == null || ex.busy) {
+        promise.reject("ERR_BUSY", "Đang xuất một video khác", null)
+        return@AsyncFunction
+      }
+      val prepared = try {
+        val p = ProjectParser.parse(json)
+        val opts = Exporter.parseOptions(optionsJson, p.fps)
+        val fps = opts.fps ?: p.fps
+        val (w, h) = canvasSize(p.aspect, opts.shortSide)
+        Triple(CompositionFactory.build(context, p.withFps(fps), w, h, preview = false), opts, fps)
+      } catch (t: Throwable) {
+        promise.reject(toCoded(t))
+        return@AsyncFunction
+      }
+      main.post {
+        try {
+          // Máy yếu không chạy nổi vừa xem trước vừa xuất: dừng xem trước.
+          preview?.pause()
+          ex.start(jobId, prepared.first, prepared.second, prepared.third) { r ->
+            r.onSuccess { promise.resolve(it) }.onFailure { promise.reject(toCoded(it)) }
+          }
+        } catch (t: Throwable) {
+          promise.reject(toCoded(t))
+        }
+      }
+    }
+
+    AsyncFunction("exportCancel") { jobId: String -> exporter?.cancel(jobId); Unit }.runOnQueue(Queues.MAIN)
+
+    AsyncFunction("clearCache") {
+      if (exporter?.busy == true) throw CodedException("ERR_BUSY", "Đang xuất video, chưa xoá được bộ nhớ đệm", null)
+      UriIO.cacheDir(context, "").deleteRecursively()
+      Unit
+    }
+
+    View(VideoEngineView::class) {
+      OnViewDestroys { v -> preview?.detach(v) }
+    }
+  }
+
+  private inline fun <T> guard(block: () -> T): T = try {
+    block()
+  } catch (t: Throwable) {
+    throw toCoded(t)
+  }
+
+  companion object {
+    const val ENGINE_VERSION = "1.0.0"
+
+    /** Một trình phát cho cả app; khung xem trước tự gắn vào khi hiện lên màn hình. */
+    @Volatile
+    var preview: PreviewController? = null
+      private set
+
+    val TEXT_ANIMATIONS = listOf(
+      "none", "fade", "slide-up", "slide-down", "slide-left", "slide-right",
+      "zoom", "pop", "bounce", "blink", "spin", "typewriter",
+    )
+
+    fun toCoded(t: Throwable): CodedException = when (t) {
+      is CodedException -> t
+      is EngineFailure -> CodedException("ERR_" + t.code, t.message, t)
+      is InvalidProjectException -> CodedException("ERR_INVALID_PROJECT", t.message, t)
+      is FileNotFoundException -> CodedException("ERR_FILE_NOT_FOUND", t.message, t)
+      is SecurityException -> CodedException("ERR_FILE_NOT_FOUND", t.message, t)
+      is UnsupportedFormatException -> CodedException("ERR_UNSUPPORTED_FORMAT", t.message, t)
+      is OutOfMemoryError -> CodedException("ERR_OUT_OF_MEMORY", "Máy hết bộ nhớ, thử độ phân giải thấp hơn", null)
+      else -> CodedException("ERR_UNKNOWN", t.message ?: t.javaClass.simpleName, t)
+    }
+  }
+}
