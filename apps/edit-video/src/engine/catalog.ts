@@ -1,4 +1,4 @@
-import type { ColorAdjust, TextAnimationType, TransitionType } from './types';
+import type { ClipAnimationType, ColorAdjust, TextAnimationType, TransitionType, VideoEffectType } from './types';
 
 /**
  * Danh mục hiệu ứng engine vẽ được. Phần C (template) và A (giao diện) chỉ dùng mã có ở đây.
@@ -110,3 +110,66 @@ export function findFilterPreset(id: string | undefined): FilterPreset | undefin
   if (!id) return undefined;
   return FILTER_PRESETS.find((p) => p.id === id);
 }
+
+/** Nhóm hiển thị của hiệu ứng hình. */
+export type EffectGroup = 'basic' | 'beat' | 'retro' | 'art' | 'light';
+
+export const EFFECT_GROUPS: readonly CatalogItem<EffectGroup>[] = [
+  { id: 'basic', name: 'Cơ bản' },
+  { id: 'beat', name: 'Theo nhịp' },
+  { id: 'retro', name: 'Hoài cổ' },
+  { id: 'art', name: 'Nghệ thuật' },
+  { id: 'light', name: 'Ánh sáng' },
+];
+
+export interface EffectItem extends CatalogItem<VideoEffectType> {
+  group: EffectGroup;
+  /** Hiệu ứng nặng (nhiều lần lấy mẫu): máy yếu xem trước ở độ mạnh thấp. */
+  heavy?: boolean;
+}
+
+/** Hiệu ứng hình engine vẽ được (đợt 2). Mỗi mã có shader trong ClipEffect.kt. */
+export const VIDEO_EFFECTS: readonly EffectItem[] = [
+  { id: 'blur', name: 'Làm mờ', group: 'basic', heavy: true },
+  { id: 'mirror', name: 'Gương', group: 'basic' },
+  { id: 'mirror-4', name: 'Bốn ô', group: 'basic' },
+  { id: 'invert', name: 'Âm bản', group: 'basic' },
+  { id: 'pixelate', name: 'Ô vuông', group: 'basic' },
+  { id: 'shake', name: 'Rung', group: 'beat' },
+  { id: 'zoom-pulse', name: 'Nhịp phóng', group: 'beat' },
+  { id: 'heartbeat', name: 'Nhịp tim', group: 'beat' },
+  { id: 'strobe', name: 'Nhấp nháy', group: 'beat' },
+  { id: 'bw-flash', name: 'Chớp trắng đen', group: 'beat' },
+  { id: 'rgb-split', name: 'Tách màu', group: 'retro' },
+  { id: 'glitch', name: 'Nhiễu sóng', group: 'retro' },
+  { id: 'vhs', name: 'Băng VHS', group: 'retro' },
+  { id: 'grain', name: 'Hạt phim', group: 'retro' },
+  { id: 'old-film', name: 'Phim xưa', group: 'retro' },
+  { id: 'toon', name: 'Hoạt hình', group: 'art' },
+  { id: 'sketch', name: 'Phác hoạ', group: 'art', heavy: true },
+  { id: 'neon', name: 'Viền neon', group: 'art', heavy: true },
+  { id: 'posterize', name: 'Tranh khối', group: 'art' },
+  { id: 'soft-glow', name: 'Toả sáng', group: 'light', heavy: true },
+  { id: 'light-leak', name: 'Lọt sáng', group: 'light' },
+  { id: 'rainbow', name: 'Cầu vồng', group: 'light' },
+];
+
+export const DEFAULT_EFFECT_INTENSITY = 0.6;
+export const MAX_EFFECTS_PER_CLIP = 3;
+
+export const CLIP_ANIMATIONS: readonly CatalogItem<ClipAnimationType>[] = [
+  { id: 'none', name: 'Không' },
+  { id: 'fade', name: 'Mờ dần' },
+  { id: 'zoom-in', name: 'Phóng vào' },
+  { id: 'zoom-out', name: 'Thu ra' },
+  { id: 'slide-left', name: 'Trượt trái' },
+  { id: 'slide-right', name: 'Trượt phải' },
+  { id: 'slide-up', name: 'Trượt lên' },
+  { id: 'slide-down', name: 'Trượt xuống' },
+  { id: 'spin', name: 'Xoay' },
+  { id: 'shake', name: 'Rung' },
+  { id: 'bounce', name: 'Nảy' },
+  { id: 'blur-in', name: 'Rõ dần' },
+];
+
+export const DEFAULT_CLIP_ANIMATION_MS = 500;
