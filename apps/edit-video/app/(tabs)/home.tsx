@@ -102,6 +102,22 @@ const TOOLS: Tool[] = [
     go: goAi('/ai/cartoon'),
   },
   {
+    key: 'style',
+    icon: 'aperture',
+    label: home2.tools.style,
+    color: '#d94dff',
+    badge: home2.home.ai,
+    go: goAi('/ai/style'),
+  },
+  {
+    key: 'enhance',
+    icon: 'maximize',
+    label: home2.tools.enhance,
+    color: '#2fb3a1',
+    badge: home2.home.ai,
+    go: goAi('/ai/enhance'),
+  },
+  {
     key: 'beat',
     icon: 'music',
     label: home2.tools.beat,
