@@ -1,6 +1,7 @@
 /**
  * Các bảng chỉnh trong màn chỉnh sửa (mở từ thanh công cụ dưới timeline). Mỗi bảng chỉ gọi `apply` với một thao tác
- * thuần trong ops.ts, nên mọi thay đổi đều hoàn tác được.
+ * thuần trong ops.ts, nên mọi thay đổi đều hoàn tác được. Bảng của đợt 2 (hiệu ứng, hoạt ảnh, điều chỉnh, xoay/lật,
+ * nhãn dán, mẫu chữ) nằm ở `src/ui/editor/sheets.tsx`.
  */
 import React, { useEffect, useState } from 'react';
 import { ScrollView, View } from 'react-native';
@@ -17,10 +18,14 @@ import type {
   TextOverlay,
   TransitionType,
 } from '../editor/model';
+import type { Overlay, TimedEffect } from '../engine/types';
+import type { Selection } from '../editor/history';
 import { ASPECTS } from '../editor/model';
 import {
   addText,
   audioTitle,
+  clipMs,
+  updateOverlay,
   projectMs,
   removeAudio,
   setAspect,
@@ -41,6 +46,22 @@ import { t } from '../i18n';
 import { isPremiumFont } from '../monetize';
 import { FONT_NAMES, TEMPLATE_FONT_IDS, fontIdOf, prepareFonts } from '../templates-fonts';
 import { UnlockSheet, perksNow, usePerks } from './perks';
+import {
+  AdjustBody,
+  ClipAnimationBody,
+  ClipEffectsBody,
+  ItemDurationBody,
+  OverlayAnimationBody,
+  OverlaySizeBody,
+  StickerBody,
+  TextTemplateBody,
+  TimedEffectEditBody,
+  TimedEffectNewBody,
+  TransformBody,
+  addStickerAt,
+  type Apply,
+} from './editor/sheets';
+import { editor2 as e2 } from '../i18n/editor2';
 
 export type SheetKind =
   | 'text-new'
@@ -56,9 +77,22 @@ export type SheetKind =
   | 'transition'
   | 'transition-all'
   | 'aspect'
-  | 'background';
-
-type Apply = (f: (p: Project, now: number) => Project) => void;
+  | 'background'
+  // Đợt 2
+  | 'clip-effects'
+  | 'clip-animation'
+  | 'adjust'
+  | 'adjust-all'
+  | 'transform'
+  | 'stickers'
+  | 'sticker-replace'
+  | 'text-templates'
+  | 'text-template-apply'
+  | 'effect-new'
+  | 'effect-edit'
+  | 'overlay-animation'
+  | 'item-duration'
+  | 'overlay-size';
 
 type Props = {
   kind: SheetKind | null;
@@ -66,10 +100,17 @@ type Props = {
   clip: MainClip | null;
   text: TextOverlay | null;
   audio: AudioClip | null;
+  /** Chữ hoặc nhãn dán đang chọn. */
+  overlay: Overlay | null;
+  /** Hiệu ứng trên rãnh hiệu ứng đang chọn. */
+  effect: TimedEffect | null;
   timeMs: number;
   apply: Apply;
   onClose: () => void;
   onTextAdded: (id: string) => void;
+  onSelect: (s: Selection) => void;
+  /** Mở bảng khác ngay sau bảng này (ví dụ thêm mẫu chữ xong mở bảng nhập chữ). */
+  openSheet: (k: SheetKind) => void;
   toast: (s: string) => void;
 };
 
@@ -172,7 +213,12 @@ function TextStyleBody({ x, apply }: { x: TextOverlay; apply: Apply }) {
       <Slider
         label={`${t.editor.textSize}: ${Math.round(size * 100)}`}
         value={(size - 0.03) / 0.12}
-        onChange={(v) => set({ style: { size: Math.round((0.03 + v * 0.12) * 1000) / 1000 } })}
+        onChange={(v) =>
+          apply(
+            (p, now) => updateText(p, x.id, { style: { size: Math.round((0.03 + v * 0.12) * 1000) / 1000 } }, now),
+            `tsize-${x.id}`,
+          )
+        }
       />
       <View style={{ flexDirection: 'row', gap: 16, flexWrap: 'wrap' }}>
         <Toggle label="Chữ đậm" value={!!s.bold} onChange={(bold) => set({ style: { bold } })} />
@@ -297,7 +343,7 @@ function AudioBody({
   apply: Apply;
   onClose: () => void;
 }) {
-  const set = (patch: Partial<AudioClip>) => apply((p, now) => updateAudio(p, a.id, patch, now));
+  const set = (patch: Partial<AudioClip>, key?: string) => apply((p, now) => updateAudio(p, a.id, patch, now), key);
   return (
     <View style={{ gap: 14 }}>
       <T v="body" numberOfLines={1}>
@@ -306,7 +352,7 @@ function AudioBody({
       <Slider
         label={`${t.editor.musicVolume}: ${Math.round((a.volume ?? 1) * 100)}%`}
         value={(a.volume ?? 1) / 2}
-        onChange={(v) => set({ volume: Math.round(v * 40) / 20 })}
+        onChange={(v) => set({ volume: Math.round(v * 40) / 20 }, `avol-${a.id}`)}
       />
       <Toggle
         label={t.editor.fadeOut}
@@ -354,7 +400,7 @@ function VolumeBody({ clip, apply }: { clip: MainClip; apply: Apply }) {
       <Slider
         label={`${t.editor.volumeTitle}: ${Math.round(v * 100)}%`}
         value={v / 2}
-        onChange={(x) => apply((p, now) => setVolume(p, clip.id, Math.round(x * 40) / 20, now))}
+        onChange={(x) => apply((p, now) => setVolume(p, clip.id, Math.round(x * 40) / 20, now), `vol-${clip.id}`)}
       />
       <Toggle
         label="Tắt tiếng đoạn này"
@@ -390,7 +436,7 @@ function FilterBody({ project, clip, apply }: { project: Project; clip: MainClip
         <Slider
           label={`${t.editor.filterAmount}: ${Math.round(amount * 100)}%`}
           value={amount}
-          onChange={(v) => apply((p, now) => setFilter(p, target, cur, v, now))}
+          onChange={(v) => apply((p, now) => setFilter(p, target, cur, v, now), `famt-${target}`)}
         />
       ) : null}
     </View>
@@ -523,10 +569,25 @@ const TITLES: Record<SheetKind, string> = {
   'transition-all': t.editor.transitionTitle,
   aspect: t.editor.aspectTitle,
   background: t.editor.backgroundTitle,
+  'clip-effects': e2.sheet.effectsClip,
+  'clip-animation': e2.sheet.animation,
+  adjust: e2.sheet.adjust,
+  'adjust-all': e2.sheet.adjust,
+  transform: e2.sheet.transform,
+  stickers: e2.sheet.stickers,
+  'sticker-replace': e2.sheet.stickerReplace,
+  'text-templates': e2.sheet.textTemplates,
+  'text-template-apply': e2.sheet.textTemplates,
+  'effect-new': e2.sheet.effectsTimed,
+  'effect-edit': e2.sheet.effectEdit,
+  'overlay-animation': e2.sheet.animation,
+  'item-duration': e2.sheet.duration,
+  'overlay-size': e2.sheet.size,
 };
 
 export function EditorSheet(props: Props) {
-  const { kind, project, clip, text, audio, timeMs, apply, onClose, onTextAdded, toast } = props;
+  const { kind, project, clip, text, audio, overlay, effect, timeMs, apply, onClose, onTextAdded, toast } = props;
+  const { onSelect, openSheet } = props;
   let body: React.ReactNode = null;
   switch (kind) {
     case 'text-new':
@@ -589,6 +650,92 @@ export function EditorSheet(props: Props) {
       break;
     case 'background':
       body = <BackgroundBody project={project} apply={apply} />;
+      break;
+    case 'clip-effects':
+      body = clip ? <ClipEffectsBody clip={clip} apply={apply} toast={toast} /> : null;
+      break;
+    case 'clip-animation':
+      body = clip ? <ClipAnimationBody clip={clip} clipMs={clipMs(clip)} apply={apply} /> : null;
+      break;
+    case 'adjust':
+      body = clip ? <AdjustBody project={project} clip={clip} apply={apply} /> : null;
+      break;
+    case 'adjust-all':
+      body = <AdjustBody project={project} clip={null} apply={apply} />;
+      break;
+    case 'transform':
+      body = clip ? <TransformBody clip={clip} apply={apply} /> : null;
+      break;
+    case 'stickers':
+      body = (
+        <StickerBody
+          onPick={(em) => {
+            const id = addStickerAt(apply, em, timeMs);
+            onSelect({ kind: 'sticker', id });
+            onClose();
+          }}
+        />
+      );
+      break;
+    case 'sticker-replace':
+      body =
+        overlay && overlay.type === 'text' ? (
+          <StickerBody
+            onPick={(em) => {
+              apply((p, now) => updateOverlay(p, overlay.id, { text: em }, now));
+              onClose();
+            }}
+          />
+        ) : null;
+      break;
+    case 'text-templates':
+      body = (
+        <TextTemplateBody
+          project={project}
+          targetId={null}
+          timeMs={timeMs}
+          apply={apply}
+          onAdded={(id) => {
+            onSelect({ kind: 'text', id });
+            openSheet('text-edit');
+          }}
+        />
+      );
+      break;
+    case 'text-template-apply':
+      body = text ? (
+        <TextTemplateBody project={project} targetId={text.id} timeMs={timeMs} apply={apply} onAdded={() => {}} />
+      ) : null;
+      break;
+    case 'effect-new':
+      body = (
+        <TimedEffectNewBody
+          timeMs={timeMs}
+          apply={apply}
+          onAdded={(id) => {
+            onSelect({ kind: 'effect', id });
+            onClose();
+          }}
+        />
+      );
+      break;
+    case 'effect-edit':
+      body = effect ? <TimedEffectEditBody effect={effect} apply={apply} /> : null;
+      break;
+    case 'overlay-animation':
+      body = overlay ? <OverlayAnimationBody overlay={overlay} apply={apply} /> : null;
+      break;
+    case 'item-duration': {
+      const it = effect
+        ? { kind: 'effect' as const, id: effect.id, startMs: effect.startMs, endMs: effect.endMs }
+        : overlay
+          ? { kind: 'overlay' as const, id: overlay.id, startMs: overlay.startMs, endMs: overlay.endMs }
+          : null;
+      body = it ? <ItemDurationBody item={it} project={project} apply={apply} /> : null;
+      break;
+    }
+    case 'overlay-size':
+      body = overlay ? <OverlaySizeBody overlay={overlay} apply={apply} /> : null;
       break;
   }
   return (

@@ -3,7 +3,10 @@
  * - Kéo timeline = tua. Khi đang phát, timeline tự cuộn theo đầu phát (scrollTo trực tiếp, không vẽ lại React).
  * - Chạm một đoạn để chọn; đoạn đang chọn có hai tay nắm để cắt đầu/đuôi (kéo xong mới ghi vào dự án).
  * - Ô nhỏ giữa hai đoạn: chuyển cảnh từ đoạn trước sang đoạn sau (`transitionOut` của đoạn trước).
- * Chỉ dùng ScrollView + PanResponder của React Native (0 KB thêm), mỗi đoạn là React.memo.
+ * - Dưới lớp chính là các rãnh phụ: chữ, nhãn dán, hiệu ứng, âm thanh. Mục chồng thời gian xếp thành nhiều hàng
+ *   (`packLanes`). Mục đang chọn kéo được hai mép (đổi thời gian) và kéo thân (dời), nhả tay mới ghi vào dự án.
+ * Chỉ dùng ScrollView + PanResponder của React Native (0 KB thêm), mỗi đoạn và mỗi mục là React.memo; đầu phát chạy
+ * không làm timeline vẽ lại (cuộn bằng scrollTo).
  */
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -16,28 +19,32 @@ import {
   useWindowDimensions,
 } from 'react-native';
 import { Icon, T, useTheme } from '@nam/ui';
-import type { AudioClip, MainClip, Project, TextOverlay } from '../editor/model';
+import type { IconName } from '@nam/ui';
+import type { MainClip, Project } from '../editor/model';
+import type { Selection } from '../editor/history';
 import {
   MIN_CLIP_MS,
-  audioMs,
-  audioTitle,
   clipMs,
   clipStarts,
   formatMs,
+  packLanes,
   projectMs,
   sourceMs,
-  textOverlays,
+  trackItems,
+  type TrackItem,
+  type TrackKind,
 } from '../editor/ops';
 import { usePlayhead } from '../editor/playhead';
 import { MediaThumb } from './components';
+import { editor2 as e2 } from '../i18n/editor2';
 
 export const PPS_MIN = 16;
 export const PPS_MAX = 240;
 const CLIP_H = 56;
-const ROW_H = 26;
+const ROW_H = 28;
 const HANDLE_W = 16;
-
-type Selected = { kind: 'clip' | 'text' | 'audio'; id: string } | null;
+/** Số hàng rãnh phụ thấy cùng lúc; nhiều hơn thì cuộn dọc. */
+const MAX_VISIBLE_ROWS = 4;
 
 /* ------------------------------------------------------------------ Thước thời gian */
 
@@ -159,6 +166,23 @@ const ClipTile = memo(function ClipTile({
         {Array.from({ length: thumbs }, (_, i) => (
           <MediaThumb key={i} uri={clip.uri} kind={clip.type} width={CLIP_H} height={CLIP_H} rounded={false} />
         ))}
+        {clip.effects?.length || clip.animationIn || clip.animationOut ? (
+          <View
+            style={{
+              position: 'absolute',
+              right: 4,
+              top: 3,
+              backgroundColor: 'rgba(0,0,0,0.6)',
+              borderRadius: 4,
+              paddingHorizontal: 3,
+              flexDirection: 'row',
+              gap: 2,
+            }}
+          >
+            {clip.effects?.length ? <Icon name="star" size={10} color="#ffffff" /> : null}
+            {clip.animationIn || clip.animationOut ? <Icon name="log-in" size={10} color="#ffffff" /> : null}
+          </View>
+        ) : null}
         {speed !== 1 ? (
           <View
             style={{
@@ -259,56 +283,202 @@ const Junction = memo(function Junction({
   );
 });
 
-/* ------------------------------------------------------------------ Thanh chữ / nhạc */
+/* ------------------------------------------------------------------ Mục trên rãnh phụ */
 
-const Bar = memo(function Bar({
-  id,
-  kind,
-  left,
-  width,
-  label,
+const KIND_ICON: Record<TrackKind, IconName> = { text: 'type', sticker: 'smile', effect: 'star', audio: 'music' };
+const KIND_LABEL: Record<TrackKind, string> = {
+  text: e2.menu.text,
+  sticker: e2.menu.sticker,
+  effect: e2.menu.effect,
+  audio: e2.menu.audio,
+};
+
+type Mode = 'move' | 'start' | 'end';
+
+const ItemBar = memo(function ItemBar({
+  item,
+  pps,
   selected,
   onSelect,
+  onRange,
 }: {
-  id: string;
-  kind: 'text' | 'audio';
-  left: number;
-  width: number;
-  label: string;
+  item: TrackItem;
+  pps: number;
   selected: boolean;
-  onSelect: (kind: 'text' | 'audio', id: string) => void;
+  onSelect: (item: TrackItem) => void;
+  onRange: (kind: TrackKind, id: string, startMs: number, endMs: number, mode: Mode) => void;
 }) {
   const { c } = useTheme();
-  const bg = kind === 'text' ? c.at : c.surface2;
-  return (
-    <Pressable
-      onPress={() => onSelect(kind, id)}
-      accessibilityRole="button"
-      accessibilityLabel={`${kind === 'text' ? 'Chữ' : 'Nhạc'}: ${label}`}
-      accessibilityState={{ selected }}
-      style={{
-        position: 'absolute',
-        left,
-        width: Math.max(12, width),
-        height: ROW_H - 4,
-        borderRadius: 5,
-        backgroundColor: bg,
-        borderWidth: selected ? 2 : 1,
-        borderColor: selected ? c.a : c.line,
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 4,
-        paddingHorizontal: 6,
-        overflow: 'hidden',
-      }}
-    >
-      <Icon name={kind === 'text' ? 'type' : 'music'} size={11} color={c.ink} />
+  // Độ lệch đang kéo (px) của mép trái / phải; kéo thân thì cả hai cùng lệch.
+  const [drag, setDrag] = useState({ l: 0, r: 0 });
+  const latest = useRef({ item, pps, onRange, onSelect });
+  latest.current = { item, pps, onRange, onSelect };
+  const minPx = (MIN_CLIP_MS / 1000) * pps;
+
+  const pans = useMemo(() => {
+    const make = (mode: Mode) =>
+      PanResponder.create({
+        // Mục đang chọn giữ cử chỉ ngay từ lúc chạm (kéo thân = dời, chạm nhẹ = bỏ chọn), không để timeline cuộn.
+        onStartShouldSetPanResponder: () => true,
+        onMoveShouldSetPanResponder: () => true,
+        onPanResponderTerminationRequest: () => false,
+        onPanResponderMove: (_, g) => {
+          const { item: it, pps: k } = latest.current;
+          const w = ((it.endMs - it.startMs) / 1000) * k;
+          const min = (MIN_CLIP_MS / 1000) * k;
+          if (mode === 'move') {
+            const dx = Math.max(-(it.startMs / 1000) * k, g.dx);
+            setDrag({ l: dx, r: dx });
+          } else if (mode === 'start') {
+            setDrag({ l: Math.max(-(it.startMs / 1000) * k, Math.min(w - min, g.dx)), r: 0 });
+          } else setDrag({ l: 0, r: Math.max(min - w, g.dx) });
+        },
+        onPanResponderRelease: (_, g) => {
+          const { item: it, pps: k, onRange: commit, onSelect: tap } = latest.current;
+          setDrag({ l: 0, r: 0 });
+          if (Math.abs(g.dx) < 3) {
+            if (mode === 'move') tap(it);
+            return;
+          }
+          const dMs = (g.dx / k) * 1000;
+          if (mode === 'move') commit(it.kind, it.id, it.startMs + dMs, it.endMs + dMs, 'move');
+          else if (mode === 'start') commit(it.kind, it.id, it.startMs + dMs, it.endMs, 'start');
+          else commit(it.kind, it.id, it.startMs, it.endMs + dMs, 'end');
+        },
+        onPanResponderTerminate: () => setDrag({ l: 0, r: 0 }),
+      });
+    return { move: make('move'), start: make('start'), end: make('end') };
+  }, []);
+
+  const left = (item.startMs / 1000) * pps + drag.l;
+  const width = Math.max(minPx, ((item.endMs - item.startMs) / 1000) * pps - drag.l + drag.r);
+  const bg =
+    item.kind === 'text' ? c.at : item.kind === 'effect' ? '#3b2a4f' : item.kind === 'sticker' ? '#3a3320' : c.surface2;
+  const bodyStyle = {
+    flex: 1,
+    borderRadius: 5,
+    backgroundColor: bg,
+    borderWidth: selected ? 2 : 1,
+    borderColor: selected ? c.a : c.line,
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
+    gap: 4,
+    paddingHorizontal: selected ? HANDLE_W / 2 + 2 : 6,
+    overflow: 'hidden' as const,
+  };
+  const inner = (
+    <>
+      <Icon name={KIND_ICON[item.kind]} size={11} color={c.ink} />
       <T v="caption" numberOfLines={1} style={{ fontSize: 11, flexShrink: 1 }}>
-        {label}
+        {item.label}
       </T>
-    </Pressable>
+    </>
+  );
+  return (
+    <View style={{ position: 'absolute', left, width: Math.max(12, width), top: 2, height: ROW_H - 4 }}>
+      {selected ? (
+        <View
+          {...pans.move.panHandlers}
+          accessible
+          accessibilityRole="button"
+          accessibilityLabel={`${KIND_LABEL[item.kind]}: ${item.label}`}
+          accessibilityState={{ selected }}
+          accessibilityHint="Kéo để dời, chạm để bỏ chọn"
+          style={bodyStyle}
+        >
+          {inner}
+        </View>
+      ) : (
+        <Pressable
+          onPress={() => onSelect(item)}
+          accessibilityRole="button"
+          accessibilityLabel={`${KIND_LABEL[item.kind]}: ${item.label}`}
+          accessibilityState={{ selected }}
+          style={bodyStyle}
+        >
+          {inner}
+        </Pressable>
+      )}
+      {selected ? (
+        <>
+          <View
+            {...pans.start.panHandlers}
+            accessibilityLabel="Kéo để đổi lúc bắt đầu"
+            hitSlop={{ left: 12, right: 4, top: 6, bottom: 6 }}
+            style={{
+              position: 'absolute',
+              left: -HANDLE_W / 2,
+              top: 0,
+              bottom: 0,
+              width: HANDLE_W,
+              borderRadius: 4,
+              backgroundColor: c.a,
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <Icon name="chevron-left" size={12} color={c.onAccent} />
+          </View>
+          <View
+            {...pans.end.panHandlers}
+            accessibilityLabel="Kéo để đổi lúc kết thúc"
+            hitSlop={{ left: 4, right: 12, top: 6, bottom: 6 }}
+            style={{
+              position: 'absolute',
+              right: -HANDLE_W / 2,
+              top: 0,
+              bottom: 0,
+              width: HANDLE_W,
+              borderRadius: 4,
+              backgroundColor: c.a,
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <Icon name="chevron-right" size={12} color={c.onAccent} />
+          </View>
+        </>
+      ) : null}
+    </View>
   );
 });
+
+/** Một hàng của rãnh phụ (đã xếp không chồng). */
+const Lane = memo(function Lane({
+  items,
+  pps,
+  selectedId,
+  onSelect,
+  onRange,
+}: {
+  items: TrackItem[];
+  pps: number;
+  selectedId: string | null;
+  onSelect: (item: TrackItem) => void;
+  onRange: (kind: TrackKind, id: string, startMs: number, endMs: number, mode: Mode) => void;
+}) {
+  return (
+    <View style={{ height: ROW_H }}>
+      {items.map((it) => (
+        <ItemBar
+          key={it.id}
+          item={it}
+          pps={pps}
+          selected={selectedId === it.id}
+          onSelect={onSelect}
+          onRange={onRange}
+        />
+      ))}
+    </View>
+  );
+});
+
+const LANE_ORDER: TrackKind[] = ['text', 'sticker', 'effect', 'audio'];
+
+/** Chiều cao timeline theo số hàng rãnh phụ (màn chỉnh sửa dùng để chia chỗ cho khung xem trước). */
+export function timelineHeight(rows: number): number {
+  return 18 + 8 + CLIP_H + 8 + Math.min(rows, MAX_VISIBLE_ROWS) * ROW_H + 8;
+}
 
 /* ------------------------------------------------------------------ Timeline */
 
@@ -319,13 +489,17 @@ export function Timeline({
   onSelect,
   onTrim,
   onTransition,
+  onItemRange,
+  onAdd,
 }: {
   project: Project;
   pps: number;
-  selected: Selected;
-  onSelect: (s: Selected) => void;
+  selected: Selection;
+  onSelect: (s: Selection) => void;
   onTrim: (id: string, inMs: number, outMs: number) => void;
   onTransition: (clipId: string) => void;
+  onItemRange: (kind: TrackKind, id: string, startMs: number, endMs: number, mode: Mode) => void;
+  onAdd?: () => void;
 }) {
   const { c } = useTheme();
   const { width: screenW } = useWindowDimensions();
@@ -336,12 +510,12 @@ export function Timeline({
   const starts = useMemo(() => clipStarts(project), [project]);
   const contentW = Math.max((totalMs / 1000) * pps, 1);
 
-  // Đầu phát chạy (do bộ phát) → cuộn timeline theo, không qua React.
+  // Đầu phát chạy (do bộ phát) hoặc nhảy tới một mốc → cuộn timeline theo, không qua React.
   useEffect(
     () =>
       usePlayhead.subscribe((s, prev) => {
-        if (s.timeMs === prev.timeMs || s.source !== 'player' || dragging.current) return;
-        scroll.current?.scrollTo({ x: (s.timeMs / 1000) * pps, animated: false });
+        if (s.timeMs === prev.timeMs || s.source === 'user' || dragging.current) return;
+        scroll.current?.scrollTo({ x: (s.timeMs / 1000) * pps, animated: s.source === 'jump' });
       }),
     [pps],
   );
@@ -353,7 +527,7 @@ export function Timeline({
 
   const onScroll = useCallback(
     (e: NativeSyntheticEvent<NativeScrollEvent>) => {
-      if (!dragging.current && usePlayhead.getState().source === 'player') return;
+      if (!dragging.current && usePlayhead.getState().source !== 'user') return;
       const t = (e.nativeEvent.contentOffset.x / pps) * 1000;
       usePlayhead.getState().seek(Math.min(t, totalMs), 'user');
     },
@@ -364,18 +538,32 @@ export function Timeline({
     (id: string) => onSelect(selected?.kind === 'clip' && selected.id === id ? null : { kind: 'clip', id }),
     [onSelect, selected],
   );
-  const selectBar = useCallback(
-    (kind: 'text' | 'audio', id: string) => onSelect(selected?.id === id ? null : { kind, id }),
+  const selectItem = useCallback(
+    (it: TrackItem) => {
+      if (selected?.id === it.id) {
+        onSelect(null);
+        return;
+      }
+      onSelect({ kind: it.kind, id: it.id });
+      // Đầu phát ngoài thời gian của mục: nhảy tới đầu mục để thấy nó trên khung xem trước.
+      const now = usePlayhead.getState().timeMs;
+      if (now < it.startMs || now >= it.endMs) usePlayhead.getState().seek(it.startMs, 'jump');
+    },
     [onSelect, selected],
   );
 
-  const texts = useMemo(() => textOverlays(project), [project]);
-  const audio = project.audio ?? [];
-  const textRows = texts.length ? 1 : 0;
-  const audioRows = audio.length ? 1 : 0;
+  const lanes = useMemo(() => {
+    const byKind = trackItems(project);
+    const out: TrackItem[][] = [];
+    for (const k of LANE_ORDER) out.push(...packLanes(byKind[k]));
+    return out;
+  }, [project]);
+  const rowsH = lanes.length * ROW_H;
+  const visibleRowsH = Math.min(lanes.length, MAX_VISIBLE_ROWS) * ROW_H;
+  const selectedId = selected && selected.kind !== 'clip' ? selected.id : null;
 
   return (
-    <View style={{ height: 18 + 8 + CLIP_H + (textRows + audioRows) * ROW_H + 12 }}>
+    <View style={{ height: timelineHeight(lanes.length) }}>
       <ScrollView
         ref={scroll}
         horizontal
@@ -420,37 +608,24 @@ export function Timeline({
               />
             ))}
           </View>
-          {textRows ? (
-            <View style={{ height: ROW_H }}>
-              {texts.map((x: TextOverlay) => (
-                <Bar
-                  key={x.id}
-                  id={x.id}
-                  kind="text"
-                  left={(x.startMs / 1000) * pps}
-                  width={((x.endMs - x.startMs) / 1000) * pps}
-                  label={x.text}
-                  selected={selected?.id === x.id}
-                  onSelect={selectBar}
+          {lanes.length ? (
+            <ScrollView
+              style={{ height: visibleRowsH, width: contentW }}
+              nestedScrollEnabled
+              scrollEnabled={rowsH > visibleRowsH}
+              showsVerticalScrollIndicator={rowsH > visibleRowsH}
+            >
+              {lanes.map((items, i) => (
+                <Lane
+                  key={i}
+                  items={items}
+                  pps={pps}
+                  selectedId={selectedId}
+                  onSelect={selectItem}
+                  onRange={onItemRange}
                 />
               ))}
-            </View>
-          ) : null}
-          {audioRows ? (
-            <View style={{ height: ROW_H }}>
-              {audio.map((a: AudioClip) => (
-                <Bar
-                  key={a.id}
-                  id={a.id}
-                  kind="audio"
-                  left={(a.startMs / 1000) * pps}
-                  width={(audioMs(project, a) / 1000) * pps}
-                  label={audioTitle(project, a)}
-                  selected={selected?.id === a.id}
-                  onSelect={selectBar}
-                />
-              ))}
-            </View>
+            </ScrollView>
           ) : null}
         </View>
       </ScrollView>
@@ -459,6 +634,27 @@ export function Timeline({
         pointerEvents="none"
         style={{ position: 'absolute', left: pad - 1, top: 0, bottom: 0, width: 2, backgroundColor: c.negative }}
       />
+      {onAdd ? (
+        <Pressable
+          onPress={onAdd}
+          accessibilityRole="button"
+          accessibilityLabel={e2.addMore}
+          hitSlop={6}
+          style={{
+            position: 'absolute',
+            right: 10,
+            top: 18 + 8 + (CLIP_H - 36) / 2,
+            width: 36,
+            height: 36,
+            borderRadius: 8,
+            backgroundColor: c.ink,
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          <Icon name="plus" size={20} color={c.bg} />
+        </Pressable>
+      ) : null}
     </View>
   );
 }
