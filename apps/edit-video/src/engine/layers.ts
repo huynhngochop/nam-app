@@ -37,8 +37,7 @@ import type {
 } from './types';
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
-const finite = (v: unknown, fallback: number): number =>
-  typeof v === 'number' && Number.isFinite(v) ? v : fallback;
+const finite = (v: unknown, fallback: number): number => (typeof v === 'number' && Number.isFinite(v) ? v : fallback);
 const unit = (v: unknown, fallback: number) => clamp(finite(v, fallback), 0, 1);
 const inUnit = (v: number | undefined) => v === undefined || (Number.isFinite(v) && v >= 0 && v <= 1);
 
@@ -166,7 +165,8 @@ export function normalizeTextStyle3(style: TextStyle | undefined): TextStyle | u
   if (!style) return style;
   const out: TextStyle = { ...style };
   if (out.activeColor !== undefined && !isHexColor(out.activeColor)) delete out.activeColor;
-  if (out.activeScale !== undefined) out.activeScale = clamp(finite(out.activeScale, DEFAULT_ACTIVE_SCALE), 1, MAX_ACTIVE_SCALE);
+  if (out.activeScale !== undefined)
+    out.activeScale = clamp(finite(out.activeScale, DEFAULT_ACTIVE_SCALE), 1, MAX_ACTIVE_SCALE);
   return out;
 }
 
@@ -258,7 +258,8 @@ export function checkVideoOverlay(o: VideoOverlay, path: string, add: Add) {
   if (!o.uri) add(`${path}.uri`, 'Thiếu uri');
   if (o.kind !== undefined && o.kind !== 'video' && o.kind !== 'image') add(`${path}.kind`, 'Phải là video hoặc image');
   if (o.trimInMs !== undefined && !(o.trimInMs >= 0)) add(`${path}.trimInMs`, 'Không được âm');
-  if (o.trimOutMs !== undefined && !(o.trimOutMs > (o.trimInMs ?? 0))) add(`${path}.trimOutMs`, 'Điểm cuối phải sau điểm đầu');
+  if (o.trimOutMs !== undefined && !(o.trimOutMs > (o.trimInMs ?? 0)))
+    add(`${path}.trimOutMs`, 'Điểm cuối phải sau điểm đầu');
   if (o.speed !== undefined && !(o.speed >= MIN_SPEED && o.speed <= MAX_SPEED)) {
     add(`${path}.speed`, `Phải trong ${MIN_SPEED}..${MAX_SPEED}`);
   }
@@ -492,4 +493,3 @@ export function evmaskFrameAt(times: readonly number[], sourceMs: number): numbe
   }
   return lo;
 }
-

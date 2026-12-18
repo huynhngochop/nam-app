@@ -696,7 +696,8 @@ export function validateProject(project: Project): ValidationIssue[] {
     if (o.type === 'video') {
       checkVideoOverlay(o, `overlays[${i}]`, add);
       const fx = o.effects ?? [];
-      if (fx.length > MAX_EFFECTS_PER_CLIP) add(`overlays[${i}].effects`, `Tối đa ${MAX_EFFECTS_PER_CLIP} hiệu ứng mỗi lớp`);
+      if (fx.length > MAX_EFFECTS_PER_CLIP)
+        add(`overlays[${i}].effects`, `Tối đa ${MAX_EFFECTS_PER_CLIP} hiệu ứng mỗi lớp`);
       fx.forEach((e, j) => checkEffect(e, `overlays[${i}].effects[${j}]`, add));
     }
   });
@@ -851,7 +852,9 @@ export function resolveForEngine(input: Project) {
     .filter(({ o }) => o.startMs < durationMs && o.endMs > o.startMs);
   // Lớp video chia vào rãnh (bộ giải mã); lớp không còn rãnh thì bỏ (assignVideoTracks).
   const videos = shown.filter(({ o }) => o.type === 'video');
-  const tracks = assignVideoTracks(videos.map(({ o }) => ({ startMs: o.startMs, endMs: Math.min(o.endMs, durationMs) })));
+  const tracks = assignVideoTracks(
+    videos.map(({ o }) => ({ startMs: o.startMs, endMs: Math.min(o.endMs, durationMs) })),
+  );
   const trackOf = new Map<number, number>(videos.map(({ i }, k) => [i, tracks[k]]));
   const overlays = shown
     .filter(({ o, i }) => o.type !== 'video' || (trackOf.get(i) ?? -1) >= 0)
