@@ -14,7 +14,10 @@ import {
   templateCard,
   templateCount,
   THEMES,
+  trendingIds,
+  trendingThemes,
   warmTemplateIndex,
+  weekIndex,
   type MediaRef,
   type TemplateCard,
   type TemplateDef,
@@ -41,6 +44,26 @@ export function featuredCards(n = 10): TemplateCard[] {
     if (out.length >= n) break;
     const card = templateCard(t.id);
     if (card) out.push(card);
+  }
+  return out;
+}
+
+/** Mẫu "Xu hướng" của tuần này (xoay vòng theo tuần, không cần mạng). */
+export function trendingCards(n = 6, now = new Date()): TemplateCard[] {
+  return cardsOf(trendingIds(weekIndex(now), n));
+}
+
+/** Chủ đề nổi của tuần cho hàng chip ở trang chủ. */
+export function trendingThemeChips(n = 6, now = new Date()): { id: string; name: string }[] {
+  return trendingThemes(weekIndex(now), n);
+}
+
+/** Thẻ của nhiều mã (bỏ mã không còn, ví dụ mẫu yêu thích của phiên bản bộ sinh cũ). */
+export function cardsOf(ids: readonly string[]): TemplateCard[] {
+  const out: TemplateCard[] = [];
+  for (const id of ids) {
+    const c = templateCard(id);
+    if (c) out.push(c);
   }
   return out;
 }
@@ -96,11 +119,12 @@ async function withDurations(media: MediaInput[]): Promise<MediaRef[]> {
 export async function projectFromTemplate(
   tpl: TemplateDef,
   media: MediaInput[],
-  opts: { projectId: string; name: string; now: number },
+  opts: { projectId: string; name: string; now: number; texts?: string[] },
 ): Promise<Project> {
   const refs = await withDurations(media);
   const resolveFont = await prepareFonts(tpl.texts.map((x) => x.font));
-  const p = applyTemplate(tpl, refs, { ...opts, resolveFont }) as Project;
+  // Dải ô ở màn Dùng mẫu chọn đúng số file: không nối thêm ô. Video hỏng bị bỏ thì ô đó lặp file khác.
+  const p = applyTemplate(tpl, refs, { ...opts, resolveFont, extend: false }) as Project;
   // Giữ độ dài file gốc để giới hạn khi kéo cắt trên timeline.
   const sources: Record<string, number> = { ...metaOf(p).sources };
   for (const r of refs) if (r.kind === 'video' && r.durationMs) sources[r.uri] = r.durationMs;
