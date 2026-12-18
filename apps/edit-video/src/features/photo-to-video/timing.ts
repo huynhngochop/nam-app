@@ -1,10 +1,16 @@
 // Chia thời lượng cho từng ảnh: đều nhau, theo tổng độ dài, hoặc cắt đúng nhịp nhạc.
+import { snapDurationsToBeats } from '../../beat';
 
 export type TimingOption =
   | { mode: 'perPhoto'; perPhotoMs: number }
   | { mode: 'total'; totalMs: number }
   /** Cắt ảnh đúng nhịp. beatsMs: mốc nhịp trong file nhạc; thiếu thì suy từ bpm. */
-  | { mode: 'beats'; beatsMs?: number[]; bpm?: number; targetMs?: number };
+  | { mode: 'beats'; beatsMs?: number[]; bpm?: number; targetMs?: number }
+  /**
+   * "Khớp nhịp nhạc": giữ độ dài người dùng chọn cho mỗi ảnh nhưng hút điểm chuyển ảnh vào mốc nhịp gần nhất
+   * (mốc dò từ dạng sóng bằng `src/beat`). Thiếu mốc thì suy từ bpm; không có cả hai thì như perPhoto.
+   */
+  | { mode: 'snap'; perPhotoMs: number; beatsMs?: number[]; bpm?: number };
 
 export interface TimingPlan {
   /** Độ dài từng ảnh. */
@@ -38,6 +44,15 @@ export function extendBeats(beatsMs: number[] | undefined, bpm: number | undefin
 export function planTiming(count: number, opt: TimingOption): TimingPlan {
   if (count <= 0) return { durations: [], musicStartMs: 0 };
   if (opt.mode === 'perPhoto') return { durations: Array(count).fill(clampMs(opt.perPhotoMs)), musicStartMs: 0 };
+  if (opt.mode === 'snap') {
+    const each = clampMs(opt.perPhotoMs);
+    const hasBeats = !!opt.beatsMs?.some((b) => Number.isFinite(b) && b >= 0);
+    if (!hasBeats && !(opt.bpm && opt.bpm > 30 && opt.bpm < 300))
+      return { durations: Array(count).fill(each), musicStartMs: 0 };
+    const beats = hasBeats ? opt.beatsMs! : extendBeats(undefined, opt.bpm, each * (count + 1));
+    const r = snapDurationsToBeats(Array(count).fill(each), beats, { minMs: MIN_PHOTO_MS, maxMs: MAX_PHOTO_MS });
+    return { durations: r.durations.map(clampMs), musicStartMs: r.startMs };
+  }
   if (opt.mode === 'total') {
     // Chia đều, dồn phần lẻ vào các ảnh đầu để tổng khớp đúng.
     const each = clampMs(opt.totalMs / count);

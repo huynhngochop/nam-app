@@ -21,16 +21,23 @@ const project = buildPhotoVideo(photos, {
 
 ## Cách dựng
 
-| Phần        | File             | Cách làm                                                                                                                                    |
-| ----------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| Cắt khung   | `geometry.ts`    | Phủ kín khung đích, giữ điểm nhấn (ảnh dọc ưu tiên phần trên). Ảnh giữ được dưới 42% diện tích (ảnh toàn cảnh vào khung dọc) thì để nền mờ. |
-| Chuyển động | `motion.ts`      | Zoom vào/ra hoặc lướt theo chiều ảnh còn dư, không lặp kiểu ảnh trước, không lộ mép ảnh, zoom tối đa 1,18.                                  |
-| Thời lượng  | `timing.ts`      | Đều mỗi ảnh, chia theo tổng độ dài, hoặc cắt đúng nhịp nhạc (mốc nhịp hoặc bpm). Nhạc bắt đầu từ nhịp đầu tiên.                             |
-| Chuyển cảnh | `transitions.ts` | Nhẹ nhàng (mờ dần, hoà) hoặc sôi động (trượt, zoom, loé, xen cắt thẳng). Tối đa 35% clip ngắn hơn.                                          |
-| Bộ nhớ      | `geometry.ts`    | `decodeMaxPx` cho mỗi ảnh: cạnh dài cần giải mã, tối đa 2560 px. Ảnh 12 MP vào video 1080p giải mã khoảng 2300 px thay vì 4000 px.          |
+| Phần        | File                         | Cách làm                                                                                                                                                                                           |
+| ----------- | ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Cắt khung   | `geometry.ts`                | Phủ kín khung đích, giữ điểm nhấn (ảnh dọc ưu tiên phần trên). Ảnh giữ được dưới 42% diện tích (ảnh toàn cảnh vào khung dọc) thì để nền mờ.                                                        |
+| Chuyển động | `motion.ts`                  | Zoom vào/ra hoặc lướt theo chiều ảnh còn dư, không lặp kiểu ảnh trước, không lộ mép ảnh, zoom tối đa 1,18.                                                                                         |
+| Thời lượng  | `timing.ts`                  | Đều mỗi ảnh, chia theo tổng độ dài, hoặc cắt đúng nhịp nhạc (mốc nhịp hoặc bpm). Nhạc bắt đầu từ nhịp đầu tiên.                                                                                    |
+| Khớp nhịp   | `timing.ts`, `beatSource.ts` | Chế độ `snap` (nút "Khớp nhịp nhạc"): giữ độ dài người dùng chọn, hút điểm chuyển ảnh vào mốc nhịp gần nhất. Mốc nhịp dò từ `waveform()` của bộ máy bằng `src/beat` (100 giây đầu bài, cột 25 ms). |
+| Chuyển cảnh | `transitions.ts`             | Nhẹ nhàng (mờ dần, hoà) hoặc sôi động (trượt, zoom, loé, xen cắt thẳng). Tối đa 35% clip ngắn hơn.                                                                                                 |
+| Bộ nhớ      | `geometry.ts`                | `decodeMaxPx` cho mỗi ảnh: cạnh dài cần giải mã, tối đa 2560 px. Ảnh 12 MP vào video 1080p giải mã khoảng 2300 px thay vì 4000 px.                                                                 |
 
 ## Còn chờ phần khác
 
 - Kiểu dự án: dùng hợp đồng engine của phần B (`src/engine/types.ts`, `timeline.ts`, `catalog.ts`), hiện nằm trên nhánh `claude/project-thread-xj2ckh` và đã gộp vào nhánh này. PR này cần gộp sau PR engine.
 - Mã chuyển cảnh và kiểu chữ: lấy theo danh sách phần B và C hỗ trợ.
 - Nhạc có sẵn và mốc nhịp: phần C hoặc A truyền vào `music`.
+
+## Dùng mẫu (đợt 2)
+
+`src/features/template-use`: dải ô "chọn đúng N file cho N ô" (`fillSlots`, `swapSlots`, `moveSlot`, `replaceSlot`,
+`clearSlot`, `slotMedia`) và danh sách yêu thích / mới dùng (`toggleId`, `pushRecent`). Hàm thuần, test ở
+`tests/edit-video-round2-home.test.ts`. Màn: `app/template/use/[id].tsx`.

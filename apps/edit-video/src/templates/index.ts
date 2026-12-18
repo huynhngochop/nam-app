@@ -29,3 +29,13 @@ export {
   type MediaRef,
 } from './apply';
 export { MUSIC, type MusicTrack } from './library';
+export {
+  previewSpec,
+  previewEnterOf,
+  PREVIEW_MAX_SCENES,
+  type PreviewEnter,
+  type PreviewScene,
+  type PreviewSpec,
+  type PreviewTextAnim,
+} from './preview';
+export { trendingIds, trendingThemes, weekIndex } from './trending';

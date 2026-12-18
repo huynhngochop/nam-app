@@ -3,7 +3,8 @@ import { persist } from 'zustand/middleware';
 import { bigKvStorage, kvStorage, uid } from '@nam/core';
 import type { ThemePref } from '@nam/ui';
 import type { AspectRatio, ExportHeight, Project } from '../editor/model';
-import { defaultName, newProject } from '../editor/ops';
+import { defaultName, newProject, rename as renameProject } from '../editor/ops';
+import { pushRecent, toggleId } from '../features/template-use/prefs';
 
 /**
  * Dự án lưu trên máy (SQLite key-value, gom nhiều lần ghi). Mỗi dự án là JSON nhỏ vài KB: chỉ có đường dẫn file
@@ -18,6 +19,8 @@ type ProjectsState = {
   put: (p: Project) => void;
   remove: (id: string) => void;
   duplicate: (id: string) => Project | null;
+  /** Đổi tên (đợt 2). Tên rỗng hoặc trùng thì không đổi. */
+  rename: (id: string, name: string) => void;
 };
 
 const front = (order: string[], id: string) => [id, ...order.filter((x) => x !== id)];
@@ -55,6 +58,13 @@ export const useProjects = create<ProjectsState>()(
         };
         set((s) => ({ byId: { ...s.byId, [p.id]: p }, order: front(s.order, p.id) }));
         return p;
+      },
+      rename: (id, name) => {
+        const src = get().byId[id];
+        if (!src) return;
+        const p = renameProject(src, name, Date.now());
+        // Đổi tên không đẩy dự án lên đầu danh sách.
+        if (p !== src) set((s) => ({ byId: { ...s.byId, [id]: p } }));
       },
     }),
     {
@@ -126,6 +136,37 @@ export const useSettings = create<SettingsState>()(
         lastInterstitialAt: s.lastInterstitialAt,
       }),
       onRehydrateStorage: () => () => useSettings.setState({ hydrated: true }),
+    },
+  ),
+);
+
+/* ------------------------------------------------------------------ Mẫu yêu thích, mẫu mới dùng (đợt 2) */
+
+type TemplatePrefsState = {
+  hydrated: boolean;
+  /** Mã mẫu yêu thích, mới thêm trước. */
+  favourites: string[];
+  /** Mã mẫu đã áp gần đây, mới nhất trước. */
+  recent: string[];
+  toggleFavourite: (id: string) => void;
+  markUsed: (id: string) => void;
+};
+
+export const useTemplatePrefs = create<TemplatePrefsState>()(
+  persist(
+    (set) => ({
+      hydrated: false,
+      favourites: [],
+      recent: [],
+      toggleFavourite: (id) => set((s) => ({ favourites: toggleId(s.favourites, id) })),
+      markUsed: (id) => set((s) => ({ recent: pushRecent(s.recent, id) })),
+    }),
+    {
+      name: 'ev-template-prefs',
+      version: 1,
+      storage: kvStorage,
+      partialize: (s) => ({ favourites: s.favourites, recent: s.recent }),
+      onRehydrateStorage: () => () => useTemplatePrefs.setState({ hydrated: true }),
     },
   ),
 );
