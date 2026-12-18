@@ -111,9 +111,18 @@ function toJson(project: Project): string {
 // ---------------------------------------------------------------------------------------------
 // Thông tin file
 
+/**
+ * Engine làm được gì. Bản engine cũ (trước 0.2) không báo effects/clipAnimations/overlayMotion: điền [] / false để
+ * giao diện ẩn nút hiệu ứng, hoạt ảnh và chuyển động thay vì đoán.
+ */
 export const capabilities = (): Promise<EngineCapabilities> =>
   native
-    ? call((n) => n.capabilities())
+    ? call((n) => n.capabilities()).then((c) => ({
+        ...c,
+        effects: c.effects ?? [],
+        clipAnimations: c.clipAnimations ?? [],
+        overlayMotion: c.overlayMotion ?? false,
+      }))
     : Promise.resolve({
         platform: 'none',
         engineVersion: '0',
@@ -125,6 +134,9 @@ export const capabilities = (): Promise<EngineCapabilities> =>
         transitions: [],
         textAnimations: [],
         lowEndDevice: false,
+        effects: [],
+        clipAnimations: [],
+        overlayMotion: false,
       });
 
 /** Đọc kích thước, độ dài, có tiếng hay không của file video/ảnh/nhạc. */

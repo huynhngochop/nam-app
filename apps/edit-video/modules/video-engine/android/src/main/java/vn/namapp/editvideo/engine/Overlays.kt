@@ -26,13 +26,14 @@ import kotlin.math.sin
 
 /**
  * Chữ và sticker vẽ bằng Canvas thành Bitmap một lần, rồi GPU đặt lên khung (vị trí, phóng, xoay,
- * mờ theo hoạt ảnh). Chỉ vẽ lại Bitmap khi nội dung đổi (hiệu ứng gõ chữ), nên rất nhẹ.
+ * mờ theo hoạt ảnh và chuyển động keyframe). Chỉ vẽ lại Bitmap khi nội dung đổi (hiệu ứng gõ chữ), nên rất nhẹ.
  */
 @OptIn(UnstableApi::class)
 abstract class LayerOverlay(protected val o: EOverlay) : BitmapOverlay() {
   protected var frameW = 0
   protected var frameH = 0
   private var settings = Settings()
+  private val motion = FloatArray(4)
 
   override fun configure(videoSize: Size) {
     super.configure(videoSize)
@@ -67,6 +68,14 @@ abstract class LayerOverlay(protected val o: EOverlay) : BitmapOverlay() {
     dx += a[2] + b[2]
     dy += a[3] + b[3]
     rot += a[4] + b[4]
+    // Chuyển động theo keyframe (đợt 2), atMs tính từ startMs của lớp. Giống evalOverlayMotion() ở timeline.ts.
+    if (o.keyframes.isNotEmpty()) {
+      evalKeyframes(o.keyframes, t - o.startMs, motion)
+      scale *= motion[0]
+      dx += motion[1]
+      dy += motion[2]
+      rot += motion[3]
+    }
     s.alpha = alpha.coerceIn(0f, 1f)
     s.scale = max(0.001f, scale)
     s.anchorX = (o.x + dx) * 2f - 1f
