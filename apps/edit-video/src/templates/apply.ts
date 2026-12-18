@@ -9,8 +9,8 @@
  *
  * Toàn bộ nội dung mẫu được chép vào Project, nên dự án đã lưu không đổi khi bộ sinh đổi phiên bản.
  */
-import { ENGINE_SCHEMA_VERSION } from './engine-types';
-import type { AudioClip, MainClip, Project, TextOverlay } from './engine-types';
+import { ENGINE_SCHEMA_VERSION } from '../engine/types';
+import type { AudioClip, MainClip, Project, TextOverlay } from '../engine/types';
 import { fitTransition, GEN_VERSION } from './generator';
 import { PALETTE_BY_ID } from './library';
 import { engineFilter, engineMotion, engineTextAnim, engineTextLayout, engineTransition } from './render';

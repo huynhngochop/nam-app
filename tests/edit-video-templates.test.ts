@@ -22,7 +22,7 @@ import { parseHandTemplates } from '../apps/edit-video/src/templates/dsl';
 import { validateLibrary, validateTemplate } from '../apps/edit-video/src/templates/validate';
 import { FILTERS, FONTS, TEXT_ANIMS, TRANSITIONS } from '../apps/edit-video/src/templates/library';
 import { MOODS, THEMES } from '../apps/edit-video/src/templates/styles';
-import { ENGINE_SCHEMA_VERSION } from '../apps/edit-video/src/templates/engine-types';
+import { ENGINE_SCHEMA_VERSION } from '../apps/edit-video/src/engine/types';
 
 const SAMPLE = Array.from({ length: 3000 }, (_, i) => Math.floor((i * GEN_COUNT) / 3000) + (i % 7));
 

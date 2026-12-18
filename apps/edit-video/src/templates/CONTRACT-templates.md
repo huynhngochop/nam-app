@@ -64,8 +64,8 @@ Template ghi mã font (`'be-vietnam-pro'`, `'lobster'`…). Giao diện có danh
 
 ## Cho phần B
 
-`src/templates/engine-types.ts` là bản sao phần kiểu dự án trong `src/engine/types.ts`, để nhánh này qua CI riêng.
-Khi `src/engine` vào main: xoá file đó, đổi import `./engine-types` thành `../engine/types`. `render.ts` liệt kê
+Kho template dùng thẳng kiểu dự án trong `src/engine/types.ts` (bản sao tạm `engine-types.ts` đã xoá khi ghép vào
+main). `render.ts` liệt kê
 `ENGINE_TRANSITIONS`, `ENGINE_TEXT_ANIMS`, `ENGINE_FILTER_PRESETS`; test kiểm tra mọi ánh xạ nằm trong đó. Bộ máy
 đổi danh sách thì báo phần C.
 
