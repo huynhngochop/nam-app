@@ -112,7 +112,7 @@ export default function CameraScreen() {
         attempt.current = 0;
         setErr(null);
       } else if (e.state === 'error') {
-        const code = (e.code ?? 'UNKNOWN') as CamError;
+        const code = (e.code || 'UNKNOWN') as CamError;
         setErr(code);
         if (code === 'AUTH' || code === 'NOT_FOUND' || code === 'UNSUPPORTED') return;
         setTimeout(() => {

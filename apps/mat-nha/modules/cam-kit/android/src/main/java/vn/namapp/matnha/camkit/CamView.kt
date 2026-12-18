@@ -273,7 +273,7 @@ class CamView(context: Context, appContext: AppContext) : ExpoView(context, appC
   }
 
   private fun emit(state: String, code: String? = null, message: String? = null) {
-    onCamState(mapOf("state" to state, "code" to code, "message" to message))
+    onCamState(mapOf<String, Any>("state" to state, "code" to (code ?: ""), "message" to (message ?: "")))
   }
 
   companion object {

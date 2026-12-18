@@ -76,7 +76,7 @@ export const CamTile = memo(function CamTile({ cam, live, quality, hot, onPress,
         return;
       }
       if (e.state !== 'error') return;
-      const code = (e.code ?? 'UNKNOWN') as CamError;
+      const code = (e.code || 'UNKNOWN') as CamError;
       setErr(code);
       if (FATAL.includes(code)) return;
       if (timer.current) clearTimeout(timer.current);
