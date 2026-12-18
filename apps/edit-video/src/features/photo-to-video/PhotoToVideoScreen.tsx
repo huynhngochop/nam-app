@@ -222,7 +222,11 @@ export function PhotoToVideoScreen({ music = [], onCreate, onBack }: PhotoToVide
           <EmptyState
             icon="image"
             title="Chọn ảnh để dựng video"
-            body={`Tối đa ${MAX_PHOTOS} ảnh. App tự thêm chuyển động, chuyển cảnh và nhạc, bạn sửa tiếp trong trình chỉnh sửa.`}
+            body={
+              music.length
+                ? `Tối đa ${MAX_PHOTOS} ảnh. App tự thêm chuyển động, chuyển cảnh và nhạc, bạn sửa tiếp trong trình chỉnh sửa.`
+                : `Tối đa ${MAX_PHOTOS} ảnh. App tự thêm chuyển động và chuyển cảnh, bạn thêm nhạc và sửa tiếp trong trình chỉnh sửa.`
+            }
             action="Chọn ảnh"
             onAction={pick}
           />

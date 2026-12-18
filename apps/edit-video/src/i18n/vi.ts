@@ -21,7 +21,7 @@ export const vi = {
     newProject: 'Dự án mới',
     newProjectSub: 'Chọn video hoặc ảnh trong máy',
     photoToVideo: 'Video từ ảnh',
-    photoToVideoSub: 'Chọn ảnh, app tự ghép có nhạc',
+    photoToVideoSub: 'Chọn ảnh, app tự ghép thành video',
     templates: 'Dùng mẫu',
     templatesSub: 'Thay ảnh của bạn vào mẫu có sẵn',
     recent: 'Gần đây',
@@ -98,8 +98,7 @@ export const vi = {
     textAnim: 'Hiệu ứng xuất hiện',
     textPosition: 'Vị trí',
     musicTitle: 'Nhạc nền',
-    musicLibrary: 'Nhạc có sẵn trong app',
-    musicLibraryEmpty: 'Thư viện nhạc đang được bổ sung.',
+    musicNote: 'Nhạc có bản quyền có thể bị TikTok, Facebook tắt tiếng khi đăng. Nên dùng nhạc bạn được phép dùng.',
     musicPick: 'Chọn file nhạc trong máy',
     musicRemove: 'Bỏ nhạc',
     musicVolume: 'Âm lượng nhạc',
@@ -165,6 +164,10 @@ export const vi = {
   licenses: {
     title: 'Giấy phép và ghi công',
     intro: 'App dùng các phần mềm và phông chữ mã nguồn mở sau. Cảm ơn các tác giả.',
+    fonts: 'Phông chữ',
+    software: 'Phần mềm',
+    showOfl: 'Xem toàn văn giấy phép SIL OFL 1.1',
+    hideOfl: 'Ẩn toàn văn giấy phép',
   },
 } as const;
 

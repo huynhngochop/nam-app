@@ -238,11 +238,9 @@ function MusicBody({ project, apply, toast, onClose }: Pick<Props, 'project' | '
         </T>
       ) : null}
       <Button title={t.editor.musicPick} icon="folder" onPress={choose} loading={busy} />
-      <T v="caption" muted weight="semibold">
-        {t.editor.musicLibrary}
-      </T>
+      {/* Chưa có nhạc đóng gói sẵn có giấy phép: không hiện mục "Nhạc có sẵn" cho tới khi có bài. */}
       <T v="caption" muted>
-        {t.editor.musicLibraryEmpty}
+        {t.editor.musicNote}
       </T>
     </View>
   );
