@@ -295,8 +295,9 @@ export function formatMs(ms: number, precise = false): string {
 }
 
 /** Ước lượng dung lượng file xuất (MB): 1080p ~12 Mbps, 720p ~6 Mbps, tiếng 128 kbps. */
-export function estimateExportMb(durationMs: number, height: 720 | 1080): number {
-  const mbps = (height === 1080 ? 12 : 6) + 0.128;
+export function estimateExportMb(durationMs: number, height: 720 | 1080 | 1440, fps = 30): number {
+  const base = height === 1440 ? 21 : height === 1080 ? 12 : 6;
+  const mbps = (base * Math.max(1, fps)) / 30 + 0.128;
   return Math.round(((mbps * durationMs) / 1000 / 8) * 10) / 10;
 }
 

@@ -9,21 +9,21 @@ Nếu sau này thêm máy chủ, thống kê hay báo lỗi (Firebase, Sentry…
 
 ## Câu hỏi chung
 
-| Câu hỏi                                                       | Trả lời gợi ý                                                                                       |
-| ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| App có thu thập hoặc chia sẻ dữ liệu người dùng không?        | Có (do SDK Google AdMob)                                                                            |
-| Mọi dữ liệu thu thập có được mã hoá khi truyền không?         | Có (AdMob dùng HTTPS)                                                                               |
-| Người dùng có cách yêu cầu xoá dữ liệu không?                 | App không lưu dữ liệu trên máy chủ. Ghi: dữ liệu nằm trên máy, xoá bằng cách xoá dự án hoặc gỡ app. |
-| Link chính sách quyền riêng tư                                | Đăng `legal/privacy-policy.md` lên một trang web công khai rồi dán link                             |
+| Câu hỏi                                                | Trả lời gợi ý                                                                                       |
+| ------------------------------------------------------ | --------------------------------------------------------------------------------------------------- |
+| App có thu thập hoặc chia sẻ dữ liệu người dùng không? | Có (do SDK Google AdMob)                                                                            |
+| Mọi dữ liệu thu thập có được mã hoá khi truyền không?  | Có (AdMob dùng HTTPS)                                                                               |
+| Người dùng có cách yêu cầu xoá dữ liệu không?          | App không lưu dữ liệu trên máy chủ. Ghi: dữ liệu nằm trên máy, xoá bằng cách xoá dự án hoặc gỡ app. |
+| Link chính sách quyền riêng tư                         | Đăng `legal/privacy-policy.md` lên một trang web công khai rồi dán link                             |
 
 ## Loại dữ liệu (theo hướng dẫn của Google cho AdMob)
 
-| Loại dữ liệu                                  | Thu thập | Chia sẻ | Mục đích                                         | Bắt buộc hay tuỳ chọn |
-| --------------------------------------------- | -------- | ------- | ------------------------------------------------ | --------------------- |
-| Mã thiết bị hoặc mã khác (Advertising ID)     | Có       | Có      | Quảng cáo hoặc tiếp thị, Phân tích, Chống gian lận | Bắt buộc              |
-| Vị trí gần đúng (suy ra từ IP)                | Có       | Có      | Quảng cáo hoặc tiếp thị, Phân tích, Chống gian lận | Bắt buộc              |
-| Hoạt động trong app: tương tác với quảng cáo  | Có       | Có      | Quảng cáo hoặc tiếp thị, Phân tích               | Bắt buộc              |
-| Thông tin và hiệu năng app: nhật ký lỗi, chẩn đoán | Có   | Có      | Phân tích, Chống gian lận                        | Bắt buộc              |
+| Loại dữ liệu                                       | Thu thập | Chia sẻ | Mục đích                                           | Bắt buộc hay tuỳ chọn |
+| -------------------------------------------------- | -------- | ------- | -------------------------------------------------- | --------------------- |
+| Mã thiết bị hoặc mã khác (Advertising ID)          | Có       | Có      | Quảng cáo hoặc tiếp thị, Phân tích, Chống gian lận | Bắt buộc              |
+| Vị trí gần đúng (suy ra từ IP)                     | Có       | Có      | Quảng cáo hoặc tiếp thị, Phân tích, Chống gian lận | Bắt buộc              |
+| Hoạt động trong app: tương tác với quảng cáo       | Có       | Có      | Quảng cáo hoặc tiếp thị, Phân tích                 | Bắt buộc              |
+| Thông tin và hiệu năng app: nhật ký lỗi, chẩn đoán | Có       | Có      | Phân tích, Chống gian lận                          | Bắt buộc              |
 
 Không khai: ảnh và video, file âm thanh, tên, email, danh bạ, vị trí chính xác, tin nhắn. Ảnh, video và nhạc người dùng
 chọn chỉ được xử lý trên máy, không rời khỏi máy (Google định nghĩa "thu thập" là truyền ra khỏi máy).

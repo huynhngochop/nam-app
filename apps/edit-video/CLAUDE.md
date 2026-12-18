@@ -36,17 +36,37 @@ Muốn phần khác đổi gì: ghi vào `REQUESTS.md` trong thư mục của ph
 
 - Banner cố định ngay trên thanh menu ở ba tab (`TabBarWithAd`); màn không có menu dùng `BottomAd` ở đáy (Cài đặt,
   Giấy phép, Chi tiết mẫu).
-- Không có quảng cáo ở màn Chỉnh sửa, Xuất video và Video từ ảnh (màn làm việc toàn màn hình, theo kế hoạch).
-- Mã thật: `ADMOB_EDIT_VIDEO_ANDROID_APP_ID`, `EXPO_PUBLIC_ADMOB_EDIT_VIDEO_ANDROID_BANNER`.
+- Ba chỗ Hợp đã duyệt (ngày 18/12/2026), số đếm lưu trên máy (`useSettings`), quy tắc trong `src/monetize.ts`:
+  - MREC giữa màn Xuất video khi đang xuất quá 5 giây, nút Dừng luôn nằm trên. Đây là ngoại lệ đã duyệt cho quy tắc
+    banner ở đáy, chỉ dành cho màn chờ xuất.
+  - Quảng cáo xen kẽ khi bấm Đóng hoặc Chia sẻ sau khi video đã lưu: bỏ qua 2 lần xuất đầu, cách nhau ít nhất 3 phút,
+    tối đa một lần mỗi lần xuất. Nạp sẵn trong lúc xuất.
+  - Quảng cáo có thưởng do người dùng bấm "Xem quảng cáo để mở": mở 24 giờ mẫu cao cấp (`isPremiumTemplate`), xuất 2K
+    và 60 khung hình/giây, phông chữ thêm. Miễn phí luôn: 1080p, không hình mờ, nhạc cơ bản, 4 phông
+    (`FREE_FONT_IDS`). Không có quảng cáo có thưởng thì mọi thứ mở sẵn.
+- Không quảng cáo khi mở app, trong màn Chỉnh sửa, Video từ ảnh, hay quảng cáo gốc trong lưới mẫu.
+- Mã thật: `ADMOB_EDIT_VIDEO_ANDROID_APP_ID`, `EXPO_PUBLIC_ADMOB_EDIT_VIDEO_ANDROID_{BANNER,MREC,INTERSTITIAL,REWARDED}`.
+  Bản phát hành chưa có mã thật thì không hiện quảng cáo; bản thử chạy `apk-build.yml` với `ads_test` để thấy mã thử.
+
+## Quyền riêng tư và giấy phép
+
+- Không xin quyền đọc thư viện ảnh: chọn ảnh và video qua bộ chọn của hệ thống, lưu video bằng `saveToGallery` của
+  bộ máy (MediaStore, thư mục Movies/<tên app>). Android 9 trở xuống mới cần quyền ghi. CI chặn quyền cấm theo
+  `.github/permission-policy.json`.
+- Màn "Chính sách quyền riêng tư" (`app/privacy.tsx`) đọc `src/legal/privacy.ts`; bản để đăng web là
+  `legal/privacy-policy.md`, tạo lại bằng `npx tsx apps/edit-video/tools/write-legal.ts`. Ghi chú khai báo Data safety
+  ở `legal/data-safety.md`. Cài đặt có nút "Tuỳ chọn quyền riêng tư" (UMP) khi vùng của người dùng cần.
+- Màn Giấy phép liệt kê 12 phông từ `assets/templates/licenses.json` kèm toàn văn OFL 1.1 (`src/legal/ofl.ts`).
 
 ## Còn dở
 
 - Bộ máy gốc (phần B): khi chưa có, xem trước hiện khung tĩnh và màn xuất báo chưa sẵn sàng.
-- Nhạc có sẵn: kho chưa có bài nào có giấy phép đóng gói; người dùng chọn nhạc trong máy.
+- Nhạc có sẵn: kho chưa có bài nào có giấy phép đóng gói, nên mục "Nhạc có sẵn" đang ẩn; người dùng chọn nhạc trong
+  máy.
 - Tên app, biểu tượng thật, giá gói bỏ quảng cáo (`PRICE_*` để trống).
 
 ## Số đo APK
 
-| Ngày | Bản | Dung lượng | Ghi chú                        |
-| ---- | --- | ---------- | ------------------------------ |
-|      |     |            | Điền sau lần build CI đầu tiên |
+| Ngày       | Bản       | Dung lượng (arm64) | Ghi chú                  |
+| ---------- | --------- | ------------------ | ------------------------ |
+| 18/12/2026 | 0.1.0 thử | 27,9 MB            | Bản ghép 4 phần đầu tiên |

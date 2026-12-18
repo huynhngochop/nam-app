@@ -38,6 +38,9 @@ import { BG_COLORS, FILTERS, SPEED_PRESETS, TEXT_ANIM_CHOICES, TEXT_COLORS, TRAN
 import { EffectChoice } from './components';
 import { pickAudio } from './media';
 import { t } from '../i18n';
+import { isPremiumFont } from '../monetize';
+import { FONT_NAMES, TEMPLATE_FONT_IDS, fontIdOf, prepareFonts } from '../templates-fonts';
+import { UnlockSheet, perksNow, usePerks } from './perks';
 
 export type SheetKind =
   | 'text-new'
@@ -113,8 +116,45 @@ function TextStyleBody({ x, apply }: { x: TextOverlay; apply: Apply }) {
     (k) => Math.abs(TEXT_POSITIONS[k].y - pos.y) < 0.02,
   );
   const set = (patch: Partial<Omit<TextOverlay, 'id' | 'type'>>) => apply((p, now) => updateText(p, x.id, patch, now));
+  const perks = usePerks();
+  const [askUnlock, setAskUnlock] = useState<string | null>(null);
+  const fontId = fontIdOf(s.fontUri);
+  const applyFont = async (id: string) => {
+    const lookup = await prepareFonts([id]);
+    const uri = lookup(id);
+    if (uri) set({ style: { fontUri: uri } });
+  };
+  const chooseFont = (id: string) => {
+    if (isPremiumFont(id) && !perksNow()) setAskUnlock(id);
+    else void applyFont(id);
+  };
   return (
     <View style={{ gap: 14 }}>
+      <T v="caption" muted weight="semibold">
+        {t.editor.textFont}
+      </T>
+      <Chips scroll>
+        <Chip
+          label={t.editor.textFontSystem}
+          selected={!s.fontUri}
+          onPress={() => set({ style: { fontUri: undefined } })}
+        />
+        {TEMPLATE_FONT_IDS.map((id) => (
+          <Chip
+            key={id}
+            label={FONT_NAMES[id] ?? id}
+            icon={isPremiumFont(id) && !perks.active ? 'lock' : undefined}
+            selected={fontId === id}
+            onPress={() => chooseFont(id)}
+          />
+        ))}
+      </Chips>
+      <UnlockSheet
+        visible={!!askUnlock}
+        what={t.editor.textFontWhat}
+        onClose={() => setAskUnlock(null)}
+        onUnlocked={() => askUnlock && void applyFont(askUnlock)}
+      />
       <T v="caption" muted weight="semibold">
         {t.editor.textColor}
       </T>

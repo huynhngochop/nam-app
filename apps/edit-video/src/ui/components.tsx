@@ -6,6 +6,7 @@ import { formatMs, projectMs } from '../editor/ops';
 import { engineAvailable, thumbnails } from '../engine';
 import type { TemplateCard } from './templateSource';
 import { t } from '../i18n';
+import { isPremiumTemplate } from '../monetize';
 
 export const ASPECT_RATIO: Record<AspectRatio, number> = {
   '9:16': 9 / 16,
@@ -90,7 +91,7 @@ export const TemplateTile = memo(function TemplateTile({
     <Pressable
       onPress={() => onPress(item.id)}
       accessibilityRole="button"
-      accessibilityLabel={`${item.name}, ${t.templates.slots(item.slotCount)}, ${formatMs(item.durationMs)}`}
+      accessibilityLabel={`${item.name}${isPremiumTemplate(item) ? `, ${t.templates.premium}` : ''}, ${t.templates.slots(item.slotCount)}, ${formatMs(item.durationMs)}`}
       style={{ width, gap: 6 }}
     >
       <View
@@ -137,6 +138,23 @@ export const TemplateTile = memo(function TemplateTile({
             {formatMs(item.durationMs)}
           </T>
         </View>
+        {isPremiumTemplate(item) ? (
+          <View
+            style={{
+              position: 'absolute',
+              left: 8,
+              top: 8,
+              backgroundColor: 'rgba(0,0,0,0.55)',
+              borderRadius: radius.pill,
+              paddingHorizontal: 8,
+              paddingVertical: 2,
+            }}
+          >
+            <T v="micro" color="#ffd27a">
+              {t.templates.premium}
+            </T>
+          </View>
+        ) : null}
       </View>
       <View>
         <T v="caption" weight="semibold" numberOfLines={1}>
