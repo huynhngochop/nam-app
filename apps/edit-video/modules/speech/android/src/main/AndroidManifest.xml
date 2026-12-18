@@ -1,0 +1,9 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <!-- INTERNET đã có sẵn trong app (quảng cáo). Mạng chỉ dùng khi người dùng bấm tải mô hình phụ đề (~57 MB). -->
+  <!-- Android 11+: phải khai báo để thấy và kết nối được bộ đọc chữ (TextToSpeech) của máy. -->
+  <queries>
+    <intent>
+      <action android:name="android.intent.action.TTS_SERVICE" />
+    </intent>
+  </queries>
+</manifest>

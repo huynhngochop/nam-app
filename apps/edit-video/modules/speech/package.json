@@ -1,0 +1,6 @@
+{
+  "name": "speech",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Giọng nói trên máy của app edit video (Android: whisper.cpp nhận giọng ra phụ đề từng chữ, mô hình tải khi dùng lần đầu; TextToSpeech đọc chữ ra file âm thanh) — module Expo cục bộ."
+}
