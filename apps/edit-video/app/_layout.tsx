@@ -15,6 +15,7 @@ function Routes() {
       <Stack.Screen name="editor/[id]" options={{ animation: 'fade', gestureEnabled: false }} />
       <Stack.Screen name="export/[id]" options={{ ...modal, gestureEnabled: false }} />
       <Stack.Screen name="licenses" options={modal} />
+      <Stack.Screen name="privacy" options={modal} />
     </Stack>
   );
 }

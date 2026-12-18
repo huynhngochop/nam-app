@@ -7,3 +7,4 @@ export async function initAds(_opts: { units: AdUnits; contentRating?: 'G' | 'PG
 export function setAdsHidden(hidden: boolean) {
   setAdsState({ hidden });
 }
+export async function showPrivacyOptions(): Promise<void> {}

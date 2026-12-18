@@ -157,6 +157,8 @@ export const vi = {
     themeDark: 'Tối',
     exportDefault: 'Chất lượng xuất mặc định',
     licenses: 'Giấy phép và ghi công',
+    privacy: 'Chính sách quyền riêng tư',
+    privacyOptions: 'Tuỳ chọn quyền riêng tư',
     storage: 'Dữ liệu dự án lưu trong máy, xoá app là mất.',
     version: 'Phiên bản',
   },
