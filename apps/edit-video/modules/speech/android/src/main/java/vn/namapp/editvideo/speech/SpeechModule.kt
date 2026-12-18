@@ -29,6 +29,9 @@ class SpeechModule : Module() {
   private val cancelFlag = AtomicBoolean(false)
   private val ttsCancel = AtomicBoolean(false)
   private val runningHandle = AtomicLong(0L)
+  /** Giữ khi huỷ hay giải phóng mô hình: không gọi nativeCancel lên một Handle đã bị giải phóng. */
+  private val handleLock = Any()
+  @Volatile
   private var tts: Tts? = null
 
   private val context: Context
@@ -149,11 +152,20 @@ class SpeechModule : Module() {
         progress("transcribe", 100)
         return String(bytes, Charsets.UTF_8)
       } finally {
-        runningHandle.set(0L)
-        WhisperBridge.nativeRelease(handle)
+        synchronized(handleLock) {
+          runningHandle.set(0L)
+          WhisperBridge.nativeRelease(handle)
+        }
       }
     } finally {
       pcm.delete()
+    }
+  }
+
+  private fun cancelNative() {
+    synchronized(handleLock) {
+      val h = runningHandle.get()
+      if (h != 0L) WhisperBridge.nativeCancel(h)
     }
   }
 
@@ -166,8 +178,7 @@ class SpeechModule : Module() {
     OnDestroy {
       cancelFlag.set(true)
       ttsCancel.set(true)
-      val h = runningHandle.get()
-      if (h != 0L) WhisperBridge.nativeCancel(h)
+      cancelNative()
       try {
         ttsWorker.execute {
           tts?.shutdown()
@@ -211,9 +222,9 @@ class SpeechModule : Module() {
     Function("cancel") {
       cancelFlag.set(true)
       ttsCancel.set(true)
-      val h = runningHandle.get()
-      if (h != 0L) WhisperBridge.nativeCancel(h)
+      cancelNative()
       tts?.stop()
+      Unit
     }
 
     AsyncFunction("ttsVoices") { promise: Promise ->

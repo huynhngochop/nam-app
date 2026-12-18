@@ -197,10 +197,6 @@ export function splitLines(words: CaptionWord[], opts: LineOptions = {}): Captio
 }
 
 /** Cả quy trình thuần: kết quả thô → dòng phụ đề trên timeline dự án. */
-export function captionLinesFromTranscript(
-  raw: RawTranscript,
-  plan: AudioPlan,
-  opts: LineOptions = {},
-): CaptionLine[] {
+export function captionLinesFromTranscript(raw: RawTranscript, plan: AudioPlan, opts: LineOptions = {}): CaptionLine[] {
   return splitLines(wordsFromTranscript(raw, plan), opts);
 }

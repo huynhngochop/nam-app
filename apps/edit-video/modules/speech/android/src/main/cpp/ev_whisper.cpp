@@ -227,7 +227,7 @@ Result transcribe_file(Handle* h, const char* pcm_path, const char* language, in
     err = "Mô hình chưa nạp";
     return FAILED;
   }
-  h->abort.store(false);
+  // Không xoá cờ huỷ ở đây: mỗi lần nhận giọng nạp một Handle mới, lệnh Dừng tới sớm vẫn phải có hiệu lực.
 
   FILE* f = fopen(pcm_path, "rb");
   if (!f) {
@@ -295,6 +295,10 @@ Result transcribe_file(Handle* h, const char* pcm_path, const char* language, in
       p.print_special = false;
       p.translate = false;
       p.token_timestamps = true;
+      // Mốc thời gian từng token; chữ được ghép ở assemble_words và chia dòng ở phía JS (src/speech/lines.ts) nên để
+      // max_len = 0 (không bắt whisper cắt đoạn). split_on_word chỉ có tác dụng khi max_len > 0, bật sẵn cho an toàn.
+      p.max_len = 0;
+      p.split_on_word = true;
       p.suppress_nst = true;
       p.language = lang.c_str();
       p.detect_language = false;

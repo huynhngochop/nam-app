@@ -1,5 +1,10 @@
 # Thư viện native nhận giọng nói: whisper.cpp (MIT, bản 1.9.1, ggml 0.15.1) chỉ với backend CPU, cộng cầu nối JNI.
 #
+# Nguồn chép vào thư mục whisper/: whisper.cpp 1.9.1 (ggml 0.15.1) đúng như bản đi kèm gói npm nodejs-whisper 0.4.1
+# (github.com/ggml-org/whisper.cpp không tải được trong môi trường dựng). Chỉ giữ file mà bản CPU cần: lõi ggml,
+# backend CPU (chung + arch/arm), whisper.cpp. Bỏ ggml-opt.cpp (huấn luyện), mọi backend GPU, ví dụ, test, công cụ.
+# Không sửa file nào của whisper.cpp; nâng bản thì chép đè cả thư mục rồi dịch thử.
+#
 # - arm64-v8a: hai bản. `evwhisper` cho mọi máy ARMv8 (NEON), `evwhisper_v82` cho máy ARMv8.2 trở lên (fp16 + dotprod,
 #   nhanh hơn rõ với mô hình lượng tử). Kotlin đọc /proc/cpuinfo để chọn bản (WhisperBridge.kt).
 # - armeabi-v7a: một bản NEON-VFPv4.
@@ -23,7 +28,6 @@ set(EV_SOURCES
   ${W}/ggml/src/ggml-backend-reg.cpp
   ${W}/ggml/src/ggml-backend-dl.cpp
   ${W}/ggml/src/ggml-backend-meta.cpp
-  ${W}/ggml/src/ggml-opt.cpp
   ${W}/ggml/src/ggml-quants.c
   ${W}/ggml/src/ggml-threading.cpp
   ${W}/ggml/src/gguf.cpp
@@ -86,7 +90,7 @@ function(ev_library name arch flags)
     -O3
     -pthread
     -fvisibility=hidden
-    -fvisibility-inlines-hidden
+    $<$<COMPILE_LANGUAGE:CXX>:-fvisibility-inlines-hidden>
     -ffunction-sections
     -fdata-sections
     -Wno-unused-function

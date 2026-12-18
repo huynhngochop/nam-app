@@ -98,7 +98,8 @@ export function createSpeechApi(native: NativeSpeech | null, model: CaptionModel
   /** Mô hình phụ đề đã có trên máy chưa (đọc file trên máy, không dùng mạng). */
   async function captionModelStatus(): Promise<CaptionModelStatus> {
     const r = await call((n) => n.modelStatus(specJson));
-    return { ready: !!r.ready, sizeBytes: num(r.sizeBytes, model.approxBytes) };
+    // Chưa có mô hình: báo dung lượng sẽ tải (native chỉ biết khoảng chấp nhận, không biết số đúng).
+    return { ready: !!r.ready, sizeBytes: r.ready ? num(r.sizeBytes, model.approxBytes) : model.approxBytes };
   }
 
   /**
