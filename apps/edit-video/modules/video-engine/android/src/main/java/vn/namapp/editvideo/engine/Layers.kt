@@ -163,7 +163,8 @@ object OverlayPlacement {
       "swing" -> r[3] = 25f * a * sin(tau * t)
       "heartbeat" -> r[2] = 1f + 0.25f * a * heartPulse(t)
       "blink" -> {
-        val s = 0.5f + 0.5f * cos(tau * t)
+        // Đầu chu kỳ hiện đủ, tắt ở nửa chu kỳ (giống layers.ts).
+        val s = 0.5f - 0.5f * cos(tau * t)
         val k = ((s - 0.3f) / 0.4f).coerceIn(0f, 1f)
         r[4] = 1f - a * k * k * (3f - 2f * k)
       }
@@ -931,9 +932,9 @@ float sdStar(vec2 p, float r, float rf) {
   return length(p - ba * h) * sign(p.y * ba.x - p.x * ba.y);
 }
 
-// Mặt nạ hình học tại uv (toạ độ lớp). half: nửa cỡ lớp (px), để xoay giữ đúng tỉ lệ. 1 = giữ, 0 = bỏ.
-float shapeMask(vec2 uv, vec4 m, vec4 n, vec2 half) {
-  float ar = half.x / max(half.y, 0.001);
+// Mặt nạ hình học tại uv (toạ độ lớp). hs: nửa cỡ lớp (px), để xoay giữ đúng tỉ lệ. 1 = giữ, 0 = bỏ.
+float shapeMask(vec2 uv, vec4 m, vec4 n, vec2 hs) {
+  float ar = hs.x / max(hs.y, 0.001);
   vec2 d = (uv - m.xy) * vec2(ar, 1.0);
   float c = cos(n.w);
   float s = sin(n.w);

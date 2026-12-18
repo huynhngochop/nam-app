@@ -360,7 +360,8 @@ export function evalOverlayLoop(loop: OverlayLoop | null | undefined, elapsedMs:
       out.scale = 1 + 0.25 * a * heartPulse(t);
       break;
     case 'blink': {
-      const s = 0.5 + 0.5 * Math.cos(TAU * t);
+      // Bắt đầu chu kỳ là hiện đủ (lớp vừa xuất hiện không bị tắt), tắt ở nửa chu kỳ.
+      const s = 0.5 - 0.5 * Math.cos(TAU * t);
       const k = clamp((s - 0.3) / 0.4, 0, 1);
       out.alpha = 1 - a * k * k * (3 - 2 * k);
       break;
