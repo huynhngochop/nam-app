@@ -2,13 +2,29 @@ import React, { useCallback, useState } from 'react';
 import { View } from 'react-native';
 import { router } from 'expo-router';
 import { FlashList } from '@shopify/flash-list';
-import { AppBar, Button, Dialog, EmptyState, ListItem, Screen, Sheet, TextField } from '@nam/ui';
+import {
+  AppBar,
+  Button,
+  Dialog,
+  EmptyState,
+  ListItem,
+  Screen,
+  Sheet,
+  T,
+  TextField,
+  Thumb,
+  useLayout,
+  useToast,
+} from '@nam/ui';
 import { selectProjectList, useProjects } from '../../src/store/projects';
-import { ProjectCard } from '../../src/ui/components';
+import { ProjectGridCard } from '../../src/ui/components';
 import { deleteUnused } from '../../src/ui/media';
-import { rename } from '../../src/editor/ops';
+import { formatMs, projectMs } from '../../src/editor/ops';
 import type { Project } from '../../src/editor/model';
 import { t } from '../../src/i18n';
+import { home2 } from '../../src/i18n/home2';
+
+const GAP = 12;
 
 /** Sau khi xoá dự án: dọn file media không còn dự án nào dùng (để sau, không chặn giao diện). */
 function cleanMedia() {
@@ -17,30 +33,62 @@ function cleanMedia() {
     for (const p of Object.values(useProjects.getState().byId)) {
       for (const c of p.main) used.add(c.uri);
       for (const a of p.audio ?? []) used.add(a.uri);
+      for (const o of p.overlays ?? []) if (o.type === 'sticker') used.add(o.uri);
     }
     deleteUnused(used);
   }, 500);
 }
 
+/** Tab Dự án: lưới 2 cột có ảnh bìa, độ dài; giữ một dự án (hoặc nút ⋮) để đổi tên, nhân bản, xoá. */
 export default function Projects() {
+  const layout = useLayout();
+  const toast = useToast();
   const list = useProjects(selectProjectList);
   const [menu, setMenu] = useState<string | null>(null);
   const [confirmDel, setConfirmDel] = useState<string | null>(null);
   const [renaming, setRenaming] = useState<{ id: string; name: string } | null>(null);
 
+  const cols = layout.columns(2);
+  const width = Math.min(layout.width, layout.readableWidth) - layout.gutter * 2;
+  const cardW = Math.floor((width - GAP * (cols - 1)) / cols);
+
   const open = useCallback((id: string) => router.push({ pathname: '/editor/[id]', params: { id } }), []);
   const render = useCallback(
-    ({ item }: { item: Project }) => <ProjectCard p={item} onPress={open} onLongPress={setMenu} />,
-    [open],
+    ({ item }: { item: Project }) => (
+      <View style={{ paddingBottom: 18 }}>
+        <ProjectGridCard p={item} width={cardW} onPress={open} onMenu={setMenu} />
+      </View>
+    ),
+    [open, cardW],
   );
-  const current = menu ? useProjects.getState().byId[menu] : null;
+  const current: Project | null = menu ? (useProjects.getState().byId[menu] ?? null) : null;
+  const deleting: Project | null = confirmDel ? (useProjects.getState().byId[confirmDel] ?? null) : null;
 
   return (
     <Screen>
-      <AppBar title={t.projects.title} large />
+      <AppBar
+        title={t.projects.title}
+        large
+        right={
+          <Button
+            title={home2.projects.newProject}
+            icon="plus"
+            size="sm"
+            variant="text"
+            full={false}
+            onPress={() => router.push('/home')}
+          />
+        }
+      />
+      {list.length ? (
+        <T v="caption" muted>
+          {home2.projects.count(list.length)}
+        </T>
+      ) : null}
       <View style={{ flex: 1 }}>
         <FlashList
           data={list}
+          numColumns={cols}
           keyExtractor={(p) => p.id}
           renderItem={render}
           ListEmptyComponent={
@@ -56,22 +104,37 @@ export default function Projects() {
       </View>
 
       <Sheet visible={!!current} onClose={() => setMenu(null)} title={current?.name}>
+        {current ? (
+          <T v="caption" muted>
+            {formatMs(projectMs(current))} · {t.projects.clips(current.main.length)} · {current.canvas.aspect}
+          </T>
+        ) : null}
         <ListItem
+          left={<Thumb icon="play" />}
+          title={home2.projects.open}
+          onPress={() => {
+            if (current) open(current.id);
+            setMenu(null);
+          }}
+        />
+        <ListItem
+          left={<Thumb icon="edit-3" />}
           title={t.common.rename}
-          left={null}
           onPress={() => {
             if (current) setRenaming({ id: current.id, name: current.name ?? '' });
             setMenu(null);
           }}
         />
         <ListItem
+          left={<Thumb icon="copy" />}
           title={t.common.duplicate}
           onPress={() => {
-            if (current) useProjects.getState().duplicate(current.id);
+            if (current && useProjects.getState().duplicate(current.id)) toast(home2.projects.duplicated);
             setMenu(null);
           }}
         />
         <ListItem
+          left={<Thumb icon="trash-2" />}
           title={t.common.delete}
           divider={false}
           onPress={() => {
@@ -89,8 +152,7 @@ export default function Projects() {
           <Button
             title={t.common.save}
             onPress={() => {
-              const p = renaming && useProjects.getState().byId[renaming.id];
-              if (p) useProjects.getState().put(rename(p, renaming.name, Date.now()));
+              if (renaming) useProjects.getState().rename(renaming.id, renaming.name);
               setRenaming(null);
             }}
           />
@@ -107,14 +169,17 @@ export default function Projects() {
 
       <Dialog
         visible={!!confirmDel}
-        title={t.projects.deleteTitle}
+        title={deleting?.name ? home2.projects.deleteNamed(deleting.name) : t.projects.deleteTitle}
         body={t.projects.deleteBody}
         confirm={t.common.delete}
         cancel={t.common.cancel}
         destructive
         onCancel={() => setConfirmDel(null)}
         onConfirm={() => {
-          if (confirmDel) useProjects.getState().remove(confirmDel);
+          if (confirmDel) {
+            useProjects.getState().remove(confirmDel);
+            toast(home2.projects.deleted);
+          }
           setConfirmDel(null);
           cleanMedia();
         }}

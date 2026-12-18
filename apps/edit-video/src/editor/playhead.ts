@@ -7,9 +7,14 @@ import { create } from 'zustand';
 type Playhead = {
   timeMs: number;
   playing: boolean;
-  /** Ai đang đổi thời gian: người kéo timeline hay bộ phát. Tránh hai bên giành nhau. */
-  source: 'user' | 'player';
-  seek: (t: number, source?: 'user' | 'player') => void;
+  /**
+   * Ai đang đổi thời gian, tránh hai bên giành nhau:
+   * - 'user': người kéo timeline (bộ phát tua theo),
+   * - 'player': bộ phát đang chạy (timeline cuộn theo),
+   * - 'jump': giao diện nhảy tới một mốc (cả bộ phát tua và timeline cuộn theo).
+   */
+  source: 'user' | 'player' | 'jump';
+  seek: (t: number, source?: 'user' | 'player' | 'jump') => void;
   setPlaying: (v: boolean) => void;
   reset: () => void;
 };

@@ -36,6 +36,10 @@ Lần nâng ngân sách 12/2026 (Pip English, Momo Nihongo): gộp hơn 1.000 tr
 - **Lý do giữ:** app chạy hoàn toàn offline, truyện là nội dung chính của bản Pro.
 - **Đã giảm thiệt hại:** truyện viết chung 4 cột (anh, nhật, romaji, việt); `packages/kids/strip-lang.js` (plugin Babel trong `babel.config.js` của hai app) bỏ cột app không dùng lúc đóng gói, Pip bỏ chữ Nhật và romaji, Momo bỏ tiếng Anh (chữ truyện còn khoảng 65–77%). Kệ truyện dùng FlashList, chỉ dựng thẻ đang hiện.
 
+Lần nâng ngân sách 12/2026 (app edit video): chủ app chốt chất lượng và sức cạnh tranh với CapCut quan trọng hơn giới hạn 35 MB, để gộp sẵn mô hình AI, phông chữ, bộ lọc và nhãn dán vào APK cho app chạy offline đầy đủ. Ngân sách: 35.000 → 100.000 KB.
+
+- **Vẫn giữ:** không công cụ dev trong bản phát hành, tài nguyên nén, không gộp thứ không dùng; mỗi thứ thêm vào ghi dung lượng trong PR.
+
 Muốn nâng ngân sách: ghi lý do trong PR (tính năng gì, nặng bao nhiêu, đã thử cách nhẹ hơn chưa) rồi mới sửa `apk-budget.json`.
 
 ## Dung lượng

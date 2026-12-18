@@ -1,7 +1,7 @@
 // Màn "Video từ ảnh": chọn ảnh, sắp thứ tự, chọn khung, nhạc, kiểu, rồi dựng dự án và mở trình chỉnh sửa.
 // Phần A gắn màn này vào route và truyền onCreate (mở trình chỉnh sửa) cùng danh sách nhạc.
 import React, { memo, useCallback, useMemo, useState } from 'react';
-import { Alert, Image, Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Alert, Image, Pressable, StyleSheet, View } from 'react-native';
 import { FlashList } from '@shopify/flash-list';
 import * as ImagePicker from 'expo-image-picker';
 import {
@@ -16,8 +16,12 @@ import {
   Stepper,
   T,
   TextField,
+  Toggle,
   useTheme,
 } from '@nam/ui';
+import { pickAudio } from '../../ui/media';
+import { home2 } from '../../i18n/home2';
+import { analyzeMusic, BeatSourceError } from './beatSource';
 import {
   buildPhotoVideo,
   MAX_PHOTOS,
@@ -41,6 +45,8 @@ export interface PhotoToVideoScreenProps {
   /** Nhận dự án đã dựng: lưu và mở trình chỉnh sửa. */
   onCreate: (project: Project) => void;
   onBack?: () => void;
+  /** Mở từ nút "Ghép theo nhịp": bật sẵn khớp nhịp và gợi ý chọn nhạc. */
+  initialBeatSync?: boolean;
 }
 
 const ASPECTS: { key: PhotoAspect; label: string }[] = [
@@ -96,13 +102,17 @@ const Thumb = memo(function Thumb({
   );
 });
 
-export function PhotoToVideoScreen({ music = [], onCreate, onBack }: PhotoToVideoScreenProps) {
+export function PhotoToVideoScreen({ music = [], onCreate, onBack, initialBeatSync }: PhotoToVideoScreenProps) {
   const { c } = useTheme();
   const [photos, setPhotos] = useState<PickedPhoto[]>([]);
   const [selected, setSelected] = useState<number | null>(null);
   const [aspect, setAspect] = useState<PhotoAspect>('9:16');
   const [mood, setMood] = useState<TransitionMood>('calm');
-  const [musicId, setMusicId] = useState<string | null>(music[0]?.id ?? null);
+  const [musicId, setMusicId] = useState<string | null>(initialBeatSync ? null : (music[0]?.id ?? null));
+  // Nhạc chọn từ máy (đã dò nhịp). Khớp nhịp: điểm chuyển ảnh hút vào mốc nhịp gần nhất.
+  const [deviceMusic, setDeviceMusic] = useState<MusicChoice | null>(null);
+  const [analyzing, setAnalyzing] = useState(false);
+  const [syncBeats, setSyncBeats] = useState(true);
   const [seconds, setSeconds] = useState(2.5);
   const [title, setTitle] = useState('');
   // Đổi seed = "Kiểu khác": cùng ảnh nhưng chuyển động và chuyển cảnh khác.
@@ -142,8 +152,31 @@ export function PhotoToVideoScreen({ music = [], onCreate, onBack }: PhotoToVide
     setSelected(null);
   }, []);
 
-  const chosenMusic = useMemo(() => music.find((m) => m.id === musicId), [music, musicId]);
-  const beatSynced = !!(chosenMusic && (chosenMusic.beatsMs?.length || chosenMusic.bpm));
+  const allMusic = useMemo(() => (deviceMusic ? [...music, deviceMusic] : music), [music, deviceMusic]);
+  const chosenMusic = useMemo(() => allMusic.find((m) => m.id === musicId), [allMusic, musicId]);
+  const hasBeats = !!(chosenMusic && (chosenMusic.beatsMs?.length || chosenMusic.bpm));
+  const beatSynced = hasBeats && syncBeats;
+
+  const pickDeviceMusic = useCallback(async () => {
+    if (analyzing) return;
+    const a = await pickAudio().catch(() => null);
+    if (!a) return;
+    setAnalyzing(true);
+    try {
+      const r = await analyzeMusic(a.uri);
+      const m: MusicChoice = { id: `device:${a.uri}`, title: a.title, uri: a.uri, ...r };
+      setDeviceMusic(m);
+      setMusicId(m.id);
+      setSyncBeats(true);
+    } catch (e) {
+      Alert.alert(
+        home2.beat.fail,
+        e instanceof BeatSourceError && e.code === 'noEngine' ? home2.beat.needEngine : undefined,
+      );
+    } finally {
+      setAnalyzing(false);
+    }
+  }, [analyzing]);
 
   const create = useCallback(() => {
     if (!photos.length || busy) return;
@@ -155,7 +188,14 @@ export function PhotoToVideoScreen({ music = [], onCreate, onBack }: PhotoToVide
         seed,
         title,
         music: chosenMusic,
-        timing: beatSynced ? undefined : { mode: 'perPhoto', perPhotoMs: Math.round(seconds * 1000) },
+        timing: beatSynced
+          ? {
+              mode: 'snap',
+              perPhotoMs: Math.round(seconds * 1000),
+              beatsMs: chosenMusic?.beatsMs,
+              bpm: chosenMusic?.bpm,
+            }
+          : { mode: 'perPhoto', perPhotoMs: Math.round(seconds * 1000) },
       };
       onCreate(buildPhotoVideo(photos, opts));
     } catch (e) {
@@ -164,6 +204,17 @@ export function PhotoToVideoScreen({ music = [], onCreate, onBack }: PhotoToVide
       setBusy(false);
     }
   }, [photos, busy, aspect, mood, seed, title, chosenMusic, beatSynced, seconds, onCreate]);
+
+  const beatLine = analyzing
+    ? home2.beat.analyzing
+    : chosenMusic && hasBeats
+      ? home2.beat.found(
+          chosenMusic.bpm ? String(chosenMusic.bpm).replace('.', ',') : '?',
+          chosenMusic.beatsMs?.length ?? 0,
+        )
+      : chosenMusic
+        ? home2.beat.notFound
+        : home2.beat.syncSub;
 
   const renderItem = useCallback(
     ({ item, index }: { item: PickedPhoto; index: number }) => (
@@ -223,9 +274,11 @@ export function PhotoToVideoScreen({ music = [], onCreate, onBack }: PhotoToVide
             icon="image"
             title="Chọn ảnh để dựng video"
             body={
-              music.length
-                ? `Tối đa ${MAX_PHOTOS} ảnh. App tự thêm chuyển động, chuyển cảnh và nhạc, bạn sửa tiếp trong trình chỉnh sửa.`
-                : `Tối đa ${MAX_PHOTOS} ảnh. App tự thêm chuyển động và chuyển cảnh, bạn thêm nhạc và sửa tiếp trong trình chỉnh sửa.`
+              initialBeatSync
+                ? home2.beat.emptyHint
+                : music.length
+                  ? `Tối đa ${MAX_PHOTOS} ảnh. App tự thêm chuyển động, chuyển cảnh và nhạc, bạn sửa tiếp trong trình chỉnh sửa.`
+                  : `Tối đa ${MAX_PHOTOS} ảnh. App tự thêm chuyển động và chuyển cảnh, bạn thêm nhạc và sửa tiếp trong trình chỉnh sửa.`
             }
             action="Chọn ảnh"
             onAction={pick}
@@ -244,37 +297,57 @@ export function PhotoToVideoScreen({ music = [], onCreate, onBack }: PhotoToVide
           </Chips>
           <Segmented options={ASPECTS} value={aspect} onChange={setAspect} />
           <Segmented options={MOODS} value={mood} onChange={setMood} />
-          {music.length ? (
-            <Chips scroll>
-              <Chip label="Không nhạc" icon="volume-x" selected={musicId === null} onPress={() => setMusicId(null)} />
-              {music.map((m) => (
-                <Chip
-                  key={m.id}
-                  label={m.title}
-                  icon="music"
-                  selected={musicId === m.id}
-                  onPress={() => setMusicId(m.id)}
-                />
-              ))}
-            </Chips>
-          ) : null}
-          {beatSynced ? (
-            <T v="caption" muted>
-              Ảnh đổi theo nhịp nhạc.
-            </T>
-          ) : (
-            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-              <T>Mỗi ảnh</T>
-              <Stepper
-                value={seconds}
-                onChange={setSeconds}
-                min={0.5}
-                max={10}
-                step={0.5}
-                format={(n) => `${n.toString().replace('.', ',')} giây`}
+          <Chips scroll>
+            <Chip label="Không nhạc" icon="volume-x" selected={musicId === null} onPress={() => setMusicId(null)} />
+            {allMusic.map((m) => (
+              <Chip
+                key={m.id}
+                label={m.title}
+                icon="music"
+                selected={musicId === m.id}
+                onPress={() => setMusicId(m.id)}
               />
+            ))}
+            <Chip
+              label={home2.beat.pickMusic}
+              icon="folder"
+              disabled={analyzing}
+              onPress={() => void pickDeviceMusic()}
+            />
+          </Chips>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+            <View style={{ flex: 1 }}>
+              <T weight="semibold">{home2.beat.sync}</T>
+              <T v="caption" muted>
+                {beatLine}
+              </T>
             </View>
-          )}
+            {analyzing ? (
+              <ActivityIndicator />
+            ) : hasBeats ? (
+              <Toggle value={syncBeats} onChange={setSyncBeats} label={home2.beat.sync} />
+            ) : (
+              <Button
+                title={home2.beat.pickMusic}
+                variant="secondary"
+                size="sm"
+                full={false}
+                icon="music"
+                onPress={() => void pickDeviceMusic()}
+              />
+            )}
+          </View>
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+            <T>{beatSynced ? home2.beat.perPhotoBeat : 'Mỗi ảnh'}</T>
+            <Stepper
+              value={seconds}
+              onChange={setSeconds}
+              min={0.5}
+              max={10}
+              step={0.5}
+              format={(n) => `${n.toString().replace('.', ',')} giây`}
+            />
+          </View>
           <TextField
             placeholder="Tiêu đề mở đầu (không bắt buộc)"
             value={title}

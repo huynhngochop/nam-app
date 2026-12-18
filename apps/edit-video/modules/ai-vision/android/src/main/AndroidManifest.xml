@@ -1,0 +1,5 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <!-- Cố ý KHÔNG khai báo meta-data com.google.mlkit.vision.DEPENDENCIES: không tải bộ nhận diện lúc cài app.
+       Bộ tìm mặt và bộ tách người chỉ tải khi người dùng mở công cụ AI (ModuleInstallClient trong Models.kt). -->
+  <application />
+</manifest>

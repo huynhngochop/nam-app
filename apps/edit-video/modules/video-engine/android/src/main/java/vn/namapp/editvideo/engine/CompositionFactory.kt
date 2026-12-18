@@ -43,6 +43,8 @@ object CompositionFactory {
 
   fun build(context: Context, p: EProject, width: Int, height: Int, preview: Boolean): BuiltComposition {
     val longEdge = max(width, height)
+    // Máy yếu xem trước: hiệu ứng nặng (nhoè, viền) lấy nửa số mẫu. Xuất luôn đủ mẫu.
+    val lite = preview && DeviceInfo.isLowEnd(context)
     val lut: (String) -> Bitmap? = { uri ->
       try {
         UriIO.open(context, uri).use {
@@ -54,17 +56,22 @@ object CompositionFactory {
     }
 
     val main = EditedMediaItemSequence.Builder(setOf(C.TRACK_TYPE_AUDIO, C.TRACK_TYPE_VIDEO))
-    for (c in p.main) main.addItem(mainItem(context, p, c, width, height, longEdge, preview, lut))
+    for (c in p.main) main.addItem(mainItem(context, p, c, width, height, longEdge, preview, lite, lut))
 
     val sequences = ArrayList<EditedMediaItemSequence>()
     sequences.add(main.build())
     for (a in p.audio) audioSequence(p, a)?.let(sequences::add)
 
     val effects = ArrayList<Effect>()
-    if ((p.filter != null && !p.filter.isNoOp) || p.fadeInMs > 0 || p.fadeOutMs > 0) {
+    // Lượt dùng chung: bộ lọc chung, rãnh hiệu ứng (sau bộ lọc), mờ đầu/cuối. Không có gì thì bỏ hẳn lượt vẽ.
+    if ((p.filter != null && !p.filter.isNoOp) || p.fadeInMs > 0 || p.fadeOutMs > 0 || p.effects.isNotEmpty()) {
       effects.add(
         ClipEffect(
-          ClipSpec(0, 0, null, p.filter, p.fadeInMs, p.fadeOutMs, p.durationMs, lut),
+          ClipSpec(
+            0, 0, null, p.filter, p.fadeInMs, p.fadeOutMs, p.durationMs, lut,
+            timedEffects = p.effects,
+            lite = lite,
+          ),
         ),
       )
     }
@@ -103,9 +110,10 @@ object CompositionFactory {
     height: Int,
     longEdge: Int,
     preview: Boolean,
+    lite: Boolean,
     lut: (String) -> Bitmap?,
   ): EditedMediaItem {
-    val video: List<Effect> = listOf(ClipEffect(ClipSpec(width, height, c, c.filter, lutLoader = lut)))
+    val video: List<Effect> = listOf(ClipEffect(ClipSpec(width, height, c, c.filter, lutLoader = lut, lite = lite)))
     if (c.isImage) {
       val maxPx = when {
         c.decodeMaxPx > 0 -> min(c.decodeMaxPx, MAX_IMAGE_PX)

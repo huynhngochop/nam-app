@@ -61,6 +61,10 @@ class VideoEngineModule : Module() {
         "transitions" to SUPPORTED_TRANSITIONS,
         "textAnimations" to TEXT_ANIMATIONS,
         "lowEndDevice" to lowEnd,
+        // Đợt 2: hiệu ứng hình, hoạt ảnh vào/ra của clip (kèm lật), chuyển động lớp chữ/sticker.
+        "effects" to SUPPORTED_EFFECTS,
+        "clipAnimations" to SUPPORTED_CLIP_ANIMATIONS,
+        "overlayMotion" to true,
       )
     }
 
@@ -153,7 +157,7 @@ class VideoEngineModule : Module() {
   }
 
   companion object {
-    const val ENGINE_VERSION = "1.0.0"
+    const val ENGINE_VERSION = "0.2.0"
 
     /** Một trình phát cho cả app; khung xem trước tự gắn vào khi hiện lên màn hình. */
     @Volatile

@@ -3,19 +3,36 @@
  * và video từ ảnh (D) dùng chung các hàm này để mọi phần hiểu thời gian giống nhau, và engine native
  * nhận dự án đã qua resolveForEngine().
  */
-import { DEFAULT_TRANSITION_MS, findFilterPreset, MAX_SPEED, MIN_CLIP_MS, MIN_SPEED } from './catalog';
+import {
+  CLIP_ANIMATIONS,
+  DEFAULT_CLIP_ANIMATION_MS,
+  DEFAULT_EFFECT_INTENSITY,
+  DEFAULT_TRANSITION_MS,
+  findFilterPreset,
+  MAX_EFFECTS_PER_CLIP,
+  MAX_SPEED,
+  MIN_CLIP_MS,
+  MIN_SPEED,
+  VIDEO_EFFECTS,
+} from './catalog';
 import {
   ENGINE_SCHEMA_VERSION,
   type AspectRatio,
+  type ClipAnimation,
+  type ClipAnimationType,
   type ColorAdjust,
   type Easing,
   type ExportResolution,
   type Filter,
   type MainClip,
   type Motion,
+  type Overlay,
   type Project,
+  type TimedEffect,
   type TransformKeyframe,
   type TransformState,
+  type VideoEffect,
+  type VideoEffectType,
 } from './types';
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
@@ -328,6 +345,151 @@ export function rectToTransform(rect: NormRect, srcAspect: number, canvasAspect:
 }
 
 // ---------------------------------------------------------------------------------------------
+// Đợt 2: hiệu ứng hình, hoạt ảnh vào/ra của clip, chuyển động lớp chữ/sticker
+
+/** Rãnh hiệu ứng: số hiệu ứng tối đa chạy cùng lúc. Thừa thì engine bỏ cái bắt đầu sau. */
+export const MAX_ACTIVE_TIMED_EFFECTS = 3;
+
+const EFFECT_IDS: ReadonlySet<string> = new Set(VIDEO_EFFECTS.map((e) => e.id));
+const CLIP_ANIMATION_IDS: ReadonlySet<string> = new Set(CLIP_ANIMATIONS.map((a) => a.id));
+
+const finite = (v: number | undefined, fallback: number) =>
+  typeof v === 'number' && Number.isFinite(v) ? v : fallback;
+
+export function isVideoEffectType(type: string): type is VideoEffectType {
+  return EFFECT_IDS.has(type);
+}
+
+/** Hiệu ứng đã điền mặc định: độ mạnh 0..1 (mặc định 0.6), tốc độ 0.25..4 (mặc định 1). */
+export function normalizeEffect<T extends VideoEffect>(effect: T): T & Required<VideoEffect> {
+  return {
+    ...effect,
+    intensity: clamp(finite(effect.intensity, DEFAULT_EFFECT_INTENSITY), 0, 1),
+    speed: clamp(finite(effect.speed, 1), MIN_SPEED, MAX_SPEED),
+  };
+}
+
+/** Độ dài thật của hoạt ảnh vào/ra của clip, ms. 0 nếu không có. Mỗi cái không quá nửa clip. */
+export interface ClipAnimationWindow {
+  inMs: number;
+  outMs: number;
+}
+
+/**
+ * Độ dài thật của hoạt ảnh vào và ra của clip (mặc định 500 ms, giới hạn ở nửa độ dài clip). `durationMs` là độ dài
+ * clip trên timeline, bỏ trống thì tính bằng clipDurationMs(clip). Hoạt ảnh vào chạy trong [0, inMs) tính từ đầu clip,
+ * hoạt ảnh ra trong [durationMs − outMs, durationMs).
+ */
+export function clipAnimationWindow(clip: MainClip, durationMs: number = clipDurationMs(clip)): ClipAnimationWindow {
+  const half = Math.max(0, durationMs) / 2;
+  const len = (a: ClipAnimation | undefined) =>
+    !a || a.type === 'none' || !CLIP_ANIMATION_IDS.has(a.type)
+      ? 0
+      : Math.max(0, round(Math.min(finite(a.durationMs, DEFAULT_CLIP_ANIMATION_MS), half)));
+  return { inMs: len(clip.animationIn), outMs: len(clip.animationOut) };
+}
+
+/** Vị trí (tâm, tỉ lệ khung), phóng và xoay (độ) của một lớp chữ/sticker. */
+export interface OverlayPlacement {
+  x: number;
+  y: number;
+  scale: number;
+  rotation: number;
+}
+
+/**
+ * Vị trí, phóng, xoay của lớp tại thời điểm `timeMs` của DỰ ÁN (chưa tính hoạt ảnh vào/ra): position + x/y của keyframe,
+ * scale × scale của keyframe, rotation + rotation của keyframe. Keyframe có atMs tính từ startMs của lớp. Engine native
+ * dùng đúng công thức này (Overlays.kt).
+ */
+export function evalOverlayMotion(
+  overlay: Pick<Overlay, 'startMs' | 'position' | 'scale' | 'rotation' | 'motion'>,
+  timeMs: number,
+): OverlayPlacement {
+  const base: OverlayPlacement = {
+    x: overlay.position?.x ?? 0.5,
+    y: overlay.position?.y ?? 0.5,
+    scale: overlay.scale ?? 1,
+    rotation: overlay.rotation ?? 0,
+  };
+  const ks = overlay.motion?.keyframes;
+  if (!ks || ks.length === 0) return base;
+  const m = evalKeyframes(ks, timeMs - overlay.startMs);
+  return { x: base.x + m.x, y: base.y + m.y, scale: base.scale * m.scale, rotation: base.rotation + m.rotation };
+}
+
+/**
+ * Hiệu ứng trên rãnh hiệu ứng đang chạy ở `timeMs` (startMs ≤ t < endMs), theo đúng thứ tự engine chọn: xếp theo
+ * startMs (bằng nhau thì theo thứ tự trong mảng), tối đa MAX_ACTIVE_TIMED_EFFECTS.
+ */
+export function activeEffectsAt(project: Pick<Project, 'effects'>, timeMs: number): TimedEffect[] {
+  return sortedTimedEffects(project.effects)
+    .filter((e) => e.startMs <= timeMs && timeMs < e.endMs)
+    .slice(0, MAX_ACTIVE_TIMED_EFFECTS);
+}
+
+function sortedTimedEffects(effects: TimedEffect[] | undefined): TimedEffect[] {
+  return (effects ?? [])
+    .map((e, i) => ({ e, i }))
+    .sort((a, b) => a.e.startMs - b.e.startMs || a.i - b.i)
+    .map(({ e }) => e);
+}
+
+function normalizeAnimation(a: ClipAnimation | undefined, maxMs: number): ClipAnimation | undefined {
+  if (!a || a.type === 'none' || !CLIP_ANIMATION_IDS.has(a.type)) return undefined;
+  return {
+    type: a.type as ClipAnimationType,
+    durationMs: Math.max(0, round(Math.min(finite(a.durationMs, DEFAULT_CLIP_ANIMATION_MS), maxMs))),
+  };
+}
+
+function normalizeMotion(m: Motion | undefined): Motion | undefined {
+  if (!m || m.keyframes.length === 0) return undefined;
+  return { keyframes: m.keyframes.slice().sort((a, b) => a.atMs - b.atMs) };
+}
+
+/**
+ * Điền mặc định cho các trường đợt 2 (không sửa dự án gốc, gọi lại nhiều lần cho cùng kết quả):
+ * - clip: `flipH`/`flipV` thành boolean, `effects` chỉ giữ mã có trong VIDEO_EFFECTS, tối đa 3, đã điền độ mạnh/tốc độ;
+ *   `animationIn/Out` bỏ nếu 'none' hoặc mã lạ, durationMs đã giới hạn ở nửa clip.
+ * - lớp chữ/sticker: keyframes của `motion` xếp theo atMs, motion rỗng thì bỏ.
+ * - `Project.effects`: bỏ mã lạ và khoảng rỗng (endMs ≤ startMs), làm tròn ms, xếp theo startMs, đã điền mặc định.
+ * Dự án đã qua validateProject thì normalizeProject không bỏ gì, chỉ điền mặc định.
+ */
+export function normalizeProject(project: Project): Project {
+  const main = project.main.map((c) => {
+    const dur = clipDurationMs(c);
+    const out: MainClip = {
+      ...c,
+      flipH: !!c.flipH,
+      flipV: !!c.flipV,
+      effects: (c.effects ?? [])
+        .filter((e) => isVideoEffectType(e.type))
+        .slice(0, MAX_EFFECTS_PER_CLIP)
+        .map((e) => normalizeEffect(e)),
+      animationIn: normalizeAnimation(c.animationIn, dur / 2),
+      animationOut: normalizeAnimation(c.animationOut, dur / 2),
+    };
+    if (!out.animationIn) delete out.animationIn;
+    if (!out.animationOut) delete out.animationOut;
+    return out;
+  });
+  const overlays = project.overlays?.map((o) => {
+    const motion = normalizeMotion(o.motion);
+    if (motion) return { ...o, motion };
+    const { motion: _drop, ...rest } = o;
+    return rest as Overlay;
+  });
+  const effects = sortedTimedEffects(project.effects)
+    .filter((e) => isVideoEffectType(e.type))
+    .map((e) => normalizeEffect({ ...e, startMs: Math.max(0, round(e.startMs)), endMs: round(e.endMs) }))
+    .filter((e) => e.endMs > e.startMs);
+  const res: Project = { ...project, main, effects };
+  if (overlays) res.overlays = overlays;
+  return res;
+}
+
+// ---------------------------------------------------------------------------------------------
 // Kích thước khung
 
 const ASPECTS: Record<AspectRatio, [number, number]> = {
@@ -399,6 +561,14 @@ export interface ValidationIssue {
   message: string;
 }
 
+function checkEffect(e: VideoEffect, path: string, add: (path: string, message: string) => void) {
+  if (!isVideoEffectType(e.type)) add(`${path}.type`, 'Hiệu ứng không có trong VIDEO_EFFECTS');
+  if (e.intensity !== undefined && !(e.intensity >= 0 && e.intensity <= 1)) add(`${path}.intensity`, 'Phải trong 0..1');
+  if (e.speed !== undefined && !(e.speed >= MIN_SPEED && e.speed <= MAX_SPEED)) {
+    add(`${path}.speed`, `Phải trong ${MIN_SPEED}..${MAX_SPEED}`);
+  }
+}
+
 /** Kiểm tra dự án trước khi xem trước hay xuất. Rỗng là hợp lệ. */
 export function validateProject(project: Project): ValidationIssue[] {
   const issues: ValidationIssue[] = [];
@@ -421,10 +591,32 @@ export function validateProject(project: Project): ValidationIssue[] {
     } else {
       add(`${p}.type`, 'Loại clip không hợp lệ');
     }
+    const fx = c.effects ?? [];
+    if (fx.length > MAX_EFFECTS_PER_CLIP) add(`${p}.effects`, `Tối đa ${MAX_EFFECTS_PER_CLIP} hiệu ứng mỗi clip`);
+    fx.forEach((e, j) => checkEffect(e, `${p}.effects[${j}]`, add));
+    for (const key of ['animationIn', 'animationOut'] as const) {
+      const a = c[key];
+      if (!a) continue;
+      if (!CLIP_ANIMATION_IDS.has(a.type)) add(`${p}.${key}.type`, 'Hoạt ảnh không có trong CLIP_ANIMATIONS');
+      if (a.durationMs !== undefined && !(a.durationMs >= 0)) add(`${p}.${key}.durationMs`, 'Không được âm');
+    }
   });
   (project.overlays ?? []).forEach((o, i) => {
     if (!(o.endMs > o.startMs)) add(`overlays[${i}]`, 'endMs phải sau startMs');
     if (o.type === 'sticker' && !o.uri) add(`overlays[${i}].uri`, 'Thiếu uri');
+    (o.motion?.keyframes ?? []).forEach((k, j) => {
+      if (!(k.atMs >= 0)) add(`overlays[${i}].motion.keyframes[${j}].atMs`, 'Không được âm');
+    });
+  });
+  const timedIds = new Set<string>();
+  (project.effects ?? []).forEach((e, i) => {
+    const p = `effects[${i}]`;
+    if (!e.id) add(`${p}.id`, 'Thiếu id');
+    else if (timedIds.has(e.id)) add(`${p}.id`, 'Trùng id');
+    timedIds.add(e.id);
+    if (!(e.startMs >= 0)) add(`${p}.startMs`, 'Không được âm');
+    if (!(e.endMs > e.startMs)) add(`${p}.endMs`, 'endMs phải sau startMs');
+    checkEffect(e, p, add);
   });
   (project.audio ?? []).forEach((a, i) => {
     if (!a.uri) add(`audio[${i}].uri`, 'Thiếu uri');
@@ -438,7 +630,8 @@ export function validateProject(project: Project): ValidationIssue[] {
  * Dạng dự án gửi xuống native: đã điền mặc định, đã tính sẵn thời điểm và độ dài, đã gộp bộ lọc.
  * Native không cần biết catalog hay quy tắc mặc định, nên hai bên không lệch nhau.
  */
-export function resolveForEngine(project: Project) {
+export function resolveForEngine(input: Project) {
+  const project = normalizeProject(input);
   const starts = clipStartsMs(project);
   const durationMs = projectDurationMs(project);
   const main = project.main.map((c, i) => {
@@ -464,6 +657,11 @@ export function resolveForEngine(project: Project) {
       transitionIn: tIn > 0 ? { type: project.main[i - 1].transitionOut!.type, durationMs: tIn } : null,
       transitionOut: tOut > 0 ? { type: c.transitionOut!.type, durationMs: tOut } : null,
       background: c.background ?? project.canvas.background ?? { type: 'color' as const, color: '#000000' },
+      flipH: !!c.flipH,
+      flipV: !!c.flipV,
+      effects: (c.effects ?? []).map((e) => ({ type: e.type, intensity: e.intensity!, speed: e.speed! })),
+      animationIn: c.animationIn ? { type: c.animationIn.type, durationMs: c.animationIn.durationMs! } : null,
+      animationOut: c.animationOut ? { type: c.animationOut.type, durationMs: c.animationOut.durationMs! } : null,
     };
     if (c.type === 'image') {
       return {
@@ -492,8 +690,14 @@ export function resolveForEngine(project: Project) {
     .map((o, i) => ({ o, i }))
     .filter(({ o }) => o.startMs < durationMs && o.endMs > o.startMs)
     .sort((a, b) => (a.o.z ?? a.i) - (b.o.z ?? b.i))
-    .map(({ o }) => ({
+    .map(({ o: { motion, ...o } }) => ({
       ...o,
+      // Chuyển động theo keyframe (atMs tính từ startMs của lớp), dạng đầy đủ như keyframes của clip. Rỗng = đứng yên.
+      keyframes: (motion?.keyframes ?? []).map((k) => ({
+        ...full(k),
+        atMs: k.atMs,
+        easing: k.easing ?? 'ease-in-out',
+      })),
       endMs: Math.min(o.endMs, durationMs),
       position: o.position ?? { x: 0.5, y: 0.5 },
       scale: o.scale ?? 1,
@@ -531,6 +735,17 @@ export function resolveForEngine(project: Project) {
     main,
     overlays,
     audio,
+    // Rãnh hiệu ứng, đã xếp theo startMs và cắt theo độ dài video. Engine chọn tối đa 3 cái đang chạy mỗi khung.
+    effects: (project.effects ?? [])
+      .filter((e) => e.startMs < durationMs)
+      .map((e) => ({
+        id: e.id,
+        type: e.type,
+        intensity: e.intensity!,
+        speed: e.speed!,
+        startMs: e.startMs,
+        endMs: Math.min(e.endMs, durationMs),
+      })),
   };
 }
 

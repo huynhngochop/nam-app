@@ -141,6 +141,75 @@ export interface Transition {
 }
 
 // ---------------------------------------------------------------------------------------------
+// Hiệu ứng hình (shader, không tốn dung lượng) và hoạt ảnh vào/ra của clip. Thêm 12/2026 (đợt 2).
+
+/** Mã hiệu ứng hình, tên tiếng Việt và nhóm ở VIDEO_EFFECTS (catalog.ts). Engine vẽ trong cùng lượt GPU của clip. */
+export type VideoEffectType =
+  | 'shake'
+  | 'zoom-pulse'
+  | 'heartbeat'
+  | 'rgb-split'
+  | 'glitch'
+  | 'vhs'
+  | 'grain'
+  | 'old-film'
+  | 'blur'
+  | 'soft-glow'
+  | 'mirror'
+  | 'mirror-4'
+  | 'pixelate'
+  | 'posterize'
+  | 'toon'
+  | 'sketch'
+  | 'neon'
+  | 'invert'
+  | 'strobe'
+  | 'bw-flash'
+  | 'light-leak'
+  | 'rainbow';
+
+export interface VideoEffect {
+  type: VideoEffectType;
+  /** Độ mạnh 0..1. Mặc định 0.6. */
+  intensity?: number;
+  /** Tốc độ nhịp của hiệu ứng có chuyển động (rung, nhấp nháy), 0.25..4. Mặc định 1. */
+  speed?: number;
+}
+
+/**
+ * Hiệu ứng nằm trên "rãnh hiệu ứng" của dự án: áp cho cả khung hình trong một khoảng thời gian, như lớp hiệu ứng
+ * của các app dựng phim. Engine vẽ ở lượt dùng chung (sau bộ lọc chung). Tối đa 3 hiệu ứng cùng lúc, thừa thì bỏ.
+ */
+export interface TimedEffect extends VideoEffect {
+  id: string;
+  /** Thời điểm trên timeline dự án, ms. */
+  startMs: number;
+  /** Không gồm, ms. */
+  endMs: number;
+}
+
+/** Hoạt ảnh vào/ra của clip trên lớp chính, tên ở CLIP_ANIMATIONS (catalog.ts). */
+export type ClipAnimationType =
+  | 'none'
+  | 'fade'
+  | 'zoom-in'
+  | 'zoom-out'
+  | 'slide-left'
+  | 'slide-right'
+  | 'slide-up'
+  | 'slide-down'
+  | 'spin'
+  | 'shake'
+  | 'bounce'
+  | 'blur-in';
+
+export interface ClipAnimation {
+  type: ClipAnimationType;
+  /** Mặc định 500. Bị giới hạn bởi nửa độ dài clip. */
+  durationMs?: number;
+}
+
+// ---------------------------------------------------------------------------------------------
 // Clip trên lớp video chính
 
 interface MainClipBase {
@@ -158,6 +227,14 @@ interface MainClipBase {
   transitionOut?: Transition;
   /** Nền riêng của clip khi clip không phủ kín khung (thu nhỏ, 'contain'). Mặc định theo canvas. */
   background?: CanvasBackground;
+  /** Lật ngang / lật dọc (áp trước transform). Mặc định false. */
+  flipH?: boolean;
+  flipV?: boolean;
+  /** Hiệu ứng hình riêng của clip, áp theo thứ tự, tối đa 3. */
+  effects?: VideoEffect[];
+  /** Hoạt ảnh lúc clip bắt đầu / kết thúc. Chạy cùng chuyển cảnh nếu có. */
+  animationIn?: ClipAnimation;
+  animationOut?: ClipAnimation;
 }
 
 export interface VideoClip extends MainClipBase {
@@ -257,6 +334,11 @@ interface OverlayBase {
   animationOut?: OverlayAnimation;
   /** Lớp cao hơn vẽ sau. Mặc định theo thứ tự trong mảng. */
   z?: number;
+  /**
+   * Chuyển động của lớp theo keyframe. atMs tính từ startMs của lớp. x, y cộng vào position (tỉ lệ khung), scale nhân
+   * với scale, rotation cộng với rotation. Dùng cho ảnh 3D (lớp người chạy ngược nền) và chữ/sticker di chuyển.
+   */
+  motion?: Motion;
 }
 
 export interface TextOverlay extends OverlayBase {
@@ -317,6 +399,8 @@ export interface Project {
   audio?: AudioClip[];
   /** Bộ lọc chung cho cả video, áp sau bộ lọc của từng clip. */
   filter?: Filter;
+  /** Rãnh hiệu ứng: hiệu ứng hình cho cả khung trong một khoảng thời gian. */
+  effects?: TimedEffect[];
   /** Mờ dần hình và tiếng ở đầu và cuối cả video, ms. */
   fadeInMs?: number;
   fadeOutMs?: number;
@@ -445,4 +529,8 @@ export interface EngineCapabilities {
   textAnimations: TextAnimationType[];
   /** Máy yếu: giao diện nên đề xuất 720p và tắt bớt hiệu ứng nặng khi xem trước. */
   lowEndDevice: boolean;
+  /** Đợt 2 (bản engine 0.2): hiệu ứng hình, hoạt ảnh clip, lật, chuyển động lớp chữ/sticker. Bản cũ: [] / false. */
+  effects?: VideoEffectType[];
+  clipAnimations?: ClipAnimationType[];
+  overlayMotion?: boolean;
 }

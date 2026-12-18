@@ -1,7 +1,7 @@
 # Dựng Video (tên tạm): app chỉnh sửa video offline, Android trước
 
 Quy tắc chung ở `/CLAUDE.md`. Kế hoạch MVP: tài liệu "Kế hoạch MVP app edit video offline" (Expo cho giao diện, Media3
-gốc cho dựng và xuất video, không FFmpeg, ngân sách APK 35 MB). Tên app chưa chốt; không dùng tên, logo hay màu của
+gốc cho dựng và xuất video, không FFmpeg, ngân sách ban đầu 35 MB). Tên app chưa chốt; không dùng tên, logo hay màu của
 CapCut.
 
 ## Bốn phần, mỗi phần một chủ
@@ -58,6 +58,42 @@ Muốn phần khác đổi gì: ghi vào `REQUESTS.md` trong thư mục của ph
   ở `legal/data-safety.md`. Cài đặt có nút "Tuỳ chọn quyền riêng tư" (UMP) khi vùng của người dùng cần.
 - Màn Giấy phép liệt kê 12 phông từ `assets/templates/licenses.json` kèm toàn văn OFL 1.1 (`src/legal/ofl.ts`).
 
+## AI trên máy
+
+- Tab "AI" (`app/(tabs)/ai.tsx`) và màn `app/ai/*`: thay mặt, hoá thân, xoá phông, ảnh động 3D, hoạt hình hoá, cam kết
+  dùng khuôn mặt, báo cáo. Màn công cụ không có quảng cáo. Chữ ở `src/i18n/ai.ts`.
+- Module native `modules/ai-vision` (Kotlin, `vn.namapp.editvideo.ai`): ML Kit bản qua Google Play services
+  (`play-services-mlkit-face-detection`, `play-services-mlkit-subject-segmentation`). Mô hình KHÔNG nằm trong APK và
+  KHÔNG khai báo `com.google.mlkit.vision.DEPENDENCIES`: chỉ tải khi người dùng bấm "Tải ngay" trong công cụ
+  (`ModuleInstallClient`, có tiến độ). Thêm vào APK ước ~0,4–0,5 MB (mã ML Kit + Kotlin). Hoạt hình hoá chạy CPU,
+  không cần mô hình.
+- JS chỉ gọi qua `src/ai/index.ts` (`aiAvailable` = false ngoài Android). Phần thuần TS, có test
+  (`tests/edit-video-round2-ai.test.ts`): `mesh.ts` (điểm mốc, Procrustes, Delaunay cho thay mặt; ma trận đặt mặt vào
+  khung), `scenes.ts` (18 khung hoá thân vẽ bằng đường vector M/L/C/Q/Z, native tự vẽ, không có ảnh mẫu trong APK),
+  `projects.ts` (dựng dự án từ kết quả AI), `consent.ts`, `report.ts`.
+- Nhãn "Tạo bằng AI": mọi dự án tạo từ công cụ AI có một TextOverlay nhãn, `meta.aiLabel = true`. Thay mặt thì
+  `meta.aiLocked = true`: trình sửa phải hỏi `canRemoveOverlay()` trước khi cho xoá lớp chữ và gọi `syncAiLabel()` sau
+  khi đổi độ dài video.
+- Thay mặt và hoá thân cần màn cam kết (`/ai/consent`) trước lần dùng đầu: mặt của mình hoặc đã được đồng ý, không giả
+  mạo, lừa đảo, khiêu dâm, bắt nạt. Lưu ở store `ev-ai` (`src/ai/store.ts`).
+- Báo cáo (`/ai/report`): lý do + ghi chú, không kèm ảnh, vào hàng chờ `outbox` kind `ai-report`, gửi khi có máy chủ.
+- Ảnh kết quả nằm ở `cache/ai` (tự xoá sau 2 ngày); khi thành dự án thì chuyển sang `document/ai`, tab AI dọn file
+  không còn dự án nào dùng (`cleanUnusedAiFiles`).
+- Xoá phông mở từ trình sửa với `/ai/remove-bg?projectId=<id>` thì có nút đặt người đã tách vào dự án đó làm nhãn dán.
+
+## Đợt 2 (cạnh tranh CapCut)
+
+Phân việc và hợp đồng chung: `ROUND2.md`, `src/engine/CONTRACT.md` mục "Đợt 2". Tóm tắt:
+
+- Bộ máy 0.2.0: 22 hiệu ứng hình trong một lượt GPU (tối đa 3 mỗi đoạn), lật, hoạt ảnh vào/ra, rãnh hiệu ứng
+  (`Project.effects`), chuyển động lớp (`OverlayBase.motion`). `validateProject` từ chối dữ liệu sai giới hạn.
+- Trình sửa luôn nền tối, thanh công cụ theo nhóm, timeline nhiều rãnh, nhãn dán emoji (lớp chữ, 0 KB), 30 mẫu chữ,
+  kéo/véo lớp trên khung xem trước, dừng hình. Mọi thay đổi đi qua `apply` trong `src/editor/history.ts`.
+- Nhãn "Tạo bằng AI": `apply` luôn chạy `guardAiLabel`, nên nhãn của ảnh thay mặt không gỡ hay sửa được và mọi nhãn
+  AI luôn phủ hết video. Đừng ghi `project` bỏ qua `apply`.
+- Trang chủ có lưới công cụ AI, xem trước mẫu động (tối đa 4 cái chạy cùng lúc), dùng mẫu theo ô, dự án dạng lưới,
+  khớp nhịp nhạc (`src/beat`).
+
 ## Còn dở
 
 - Bộ máy gốc (phần B): khi chưa có, xem trước hiện khung tĩnh và màn xuất báo chưa sẵn sàng.
@@ -65,8 +101,14 @@ Muốn phần khác đổi gì: ghi vào `REQUESTS.md` trong thư mục của ph
   máy.
 - Tên app, biểu tượng thật, giá gói bỏ quảng cáo (`PRICE_*` để trống).
 
+## Dung lượng
+
+Từ 18/12/2026 chủ app ưu tiên chất lượng hơn giới hạn 35 MB: ngân sách nâng lên 100 MB (`.github/apk-budget.json`)
+để gộp sẵn mô hình AI và tài nguyên. Vẫn không gộp thứ không dùng và ghi dung lượng của mỗi thứ thêm vào.
+
 ## Số đo APK
 
-| Ngày       | Bản       | Dung lượng (arm64) | Ghi chú                  |
-| ---------- | --------- | ------------------ | ------------------------ |
-| 18/12/2026 | 0.1.0 thử | 27,9 MB            | Bản ghép 4 phần đầu tiên |
+| Ngày       | Bản       | Dung lượng (arm64) | Ghi chú                              |
+| ---------- | --------- | ------------------ | ------------------------------------ |
+| 18/12/2026 | 0.1.0 thử | 27,9 MB            | Bản ghép 4 phần đầu tiên             |
+| 18/12/2026 | đợt 2 thử | 28,3 MB            | Hiệu ứng, trình sửa mới, AI trên máy |

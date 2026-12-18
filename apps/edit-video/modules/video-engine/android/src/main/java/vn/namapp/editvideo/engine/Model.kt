@@ -23,8 +23,11 @@ class EProject(
   val main: List<EClip>,
   val overlays: List<EOverlay>,
   val audio: List<EAudio>,
+  /** Rãnh hiệu ứng (đợt 2), đã xếp theo startMs. */
+  val effects: List<ETimedEffect> = emptyList(),
 ) {
-  fun withFps(f: Int) = if (f == fps) this else EProject(aspect, background, f, durationMs, fadeInMs, fadeOutMs, filter, main, overlays, audio)
+  fun withFps(f: Int) =
+    if (f == fps) this else EProject(aspect, background, f, durationMs, fadeInMs, fadeOutMs, filter, main, overlays, audio, effects)
 }
 
 class EBackground(val blur: Boolean, val color: Int, val amount: Float)
@@ -52,6 +55,15 @@ class EKeyframe(val atMs: Long, val scale: Float, val x: Float, val y: Float, va
 
 class ETransition(val type: String, val durationMs: Long)
 
+/** Hiệu ứng hình (đợt 2). code: mã số trong shader (effectCode), luôn > 0 vì mã lạ đã bị bỏ khi đọc. */
+class EEffect(val type: String, val code: Float, val intensity: Float, val speed: Float)
+
+/** Hiệu ứng trên rãnh hiệu ứng của dự án, theo thời gian dự án. */
+class ETimedEffect(val effect: EEffect, val startMs: Long, val endMs: Long)
+
+/** Hoạt ảnh vào/ra của clip lớp chính. durationMs đã bị JS giới hạn ở nửa clip. */
+class EClipAnim(val type: String, val durationMs: Long)
+
 class EClip(
   val id: String,
   val isImage: Boolean,
@@ -72,6 +84,12 @@ class EClip(
   val audioFadeInMs: Long,
   val audioFadeOutMs: Long,
   val decodeMaxPx: Int,
+  val flipH: Boolean = false,
+  val flipV: Boolean = false,
+  /** Tối đa 3, theo thứ tự áp. */
+  val effects: List<EEffect> = emptyList(),
+  val animIn: EClipAnim? = null,
+  val animOut: EClipAnim? = null,
 ) {
   val isStatic: Boolean
     get() = keyframes.size <= 1
@@ -118,6 +136,8 @@ class EOverlay(
   val style: ETextStyle?,
   val uri: String,
   val width: Float,
+  /** Chuyển động theo keyframe (đợt 2), atMs tính từ startMs của lớp. Rỗng = đứng yên. */
+  val keyframes: List<EKeyframe> = emptyList(),
 )
 
 class EAudio(
@@ -157,21 +177,50 @@ object ProjectParser {
       main = main,
       overlays = o.optJSONArray("overlays").objects().map(::overlay),
       audio = o.optJSONArray("audio").objects().map(::audio),
+      effects = o.optJSONArray("effects").objects().mapNotNull(::timedEffect).sortedBy { it.startMs },
     )
   }
 
+  private fun effect(e: JSONObject): EEffect? {
+    val type = e.optString("type", "")
+    val code = effectCode(type)
+    if (code <= 0f) return null
+    return EEffect(
+      type,
+      code,
+      e.optDouble("intensity", 0.6).toFloat().coerceIn(0f, 1f),
+      e.optDouble("speed", 1.0).toFloat().coerceIn(0.25f, 4f),
+    )
+  }
+
+  private fun timedEffect(e: JSONObject): ETimedEffect? {
+    val fx = effect(e) ?: return null
+    val start = max(0L, e.optLong("startMs", 0))
+    val end = e.optLong("endMs", 0)
+    return if (end > start) ETimedEffect(fx, start, end) else null
+  }
+
+  private fun clipAnim(a: JSONObject?): EClipAnim? {
+    if (a == null) return null
+    val type = a.optString("type", "none")
+    val d = a.optLong("durationMs", 0)
+    return if (type == "none" || d <= 0) null else EClipAnim(type, d)
+  }
+
+  private fun keyframes(arr: JSONArray?): List<EKeyframe> = arr.objects().map {
+    EKeyframe(
+      it.optLong("atMs", 0),
+      it.optDouble("scale", 1.0).toFloat(),
+      it.optDouble("x", 0.0).toFloat(),
+      it.optDouble("y", 0.0).toFloat(),
+      it.optDouble("rotation", 0.0).toFloat(),
+      it.optString("easing", "ease-in-out"),
+    )
+  }.sortedBy { it.atMs }
+
   private fun clip(c: JSONObject): EClip {
     val image = c.optString("type") == "image"
-    val kfs = c.optJSONArray("keyframes").objects().map {
-      EKeyframe(
-        it.optLong("atMs", 0),
-        it.optDouble("scale", 1.0).toFloat(),
-        it.optDouble("x", 0.0).toFloat(),
-        it.optDouble("y", 0.0).toFloat(),
-        it.optDouble("rotation", 0.0).toFloat(),
-        it.optString("easing", "ease-in-out"),
-      )
-    }.sortedBy { it.atMs }
+    val kfs = keyframes(c.optJSONArray("keyframes"))
     return EClip(
       id = c.optString("id"),
       isImage = image,
@@ -192,6 +241,11 @@ object ProjectParser {
       audioFadeInMs = c.optLong("audioFadeInMs", 0),
       audioFadeOutMs = c.optLong("audioFadeOutMs", 0),
       decodeMaxPx = c.optInt("decodeMaxPx", 0),
+      flipH = c.optBoolean("flipH", false),
+      flipV = c.optBoolean("flipV", false),
+      effects = c.optJSONArray("effects").objects().mapNotNull(::effect).take(MAX_CLIP_EFFECTS),
+      animIn = clipAnim(c.optJSONObject("animationIn")),
+      animOut = clipAnim(c.optJSONObject("animationOut")),
     )
   }
 
@@ -240,6 +294,7 @@ object ProjectParser {
       style = if (text) style(o.optJSONObject("style") ?: JSONObject()) else null,
       uri = o.optString("uri", ""),
       width = o.optDouble("width", 0.3).toFloat(),
+      keyframes = keyframes(o.optJSONArray("keyframes")),
     )
   }
 
@@ -293,6 +348,7 @@ object ProjectParser {
   }
 
   const val SCHEMA_VERSION = 1
+  const val MAX_CLIP_EFFECTS = 3
 }
 
 /** '#RGB', '#RRGGBB' hoặc '#RRGGBBAA' (thứ tự CSS, alpha ở cuối). */

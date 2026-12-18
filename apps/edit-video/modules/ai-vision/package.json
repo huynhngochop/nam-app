@@ -1,0 +1,6 @@
+{
+  "name": "ai-vision",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Công cụ AI trên máy của app edit video (Android: ML Kit tìm mặt và tách người qua Google Play services, mô hình tải khi cần) — module Expo cục bộ."
+}

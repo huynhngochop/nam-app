@@ -77,7 +77,8 @@ cache nếu không đưa `outputPath`; phần A tự lưu vào thư viện ảnh
 Phép tính dùng chung (`timeline.ts`): `clipDurationMs`, `clipStartsMs`, `projectDurationMs`, `clipAt`,
 `sourceTimeMs`, `transitionDurationMs`, `splitClip`, `trimVideoClip`, `setImageDuration`, `setClipSpeed`,
 `moveClip`, `removeClip`, `duplicateClip`, `evalKeyframes`, `clipTransformAt`, `kenBurns`, `rectToTransform`,
-`canvasSize`, `defaultBitrate`, `validateProject`, `emptyProject`.
+`canvasSize`, `defaultBitrate`, `validateProject`, `emptyProject`. Đợt 2: `normalizeProject`, `normalizeEffect`,
+`clipAnimationWindow`, `evalOverlayMotion`, `activeEffectsAt` (xem mục Đợt 2).
 
 ## Cách bản Android chạy (Media3 1.11)
 
@@ -101,6 +102,53 @@ Phép tính dùng chung (`timeline.ts`): `clipDurationMs`, `clipStartsMs`, `proj
 - Chữ: `position 'top'|'center'|'bottom'` → `TEXT_POSITIONS`, `durationMs` → `endMs = startMs + durationMs`.
 - `decodeMaxPx` có trên clip ảnh.
 
+## Đợt 2 (engine 0.2.0, schema vẫn 1)
+
+Trường mới đều tuỳ chọn, dự án cũ mở được như trước. Mặc định điền ở `normalizeProject()` (timeline.ts), và
+`resolveForEngine()` gọi nó trước khi gửi xuống native.
+
+| Trường                                      | Ý nghĩa, giới hạn                                                                                                                                                           |
+| ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `MainClip.flipH`, `flipV`                   | Lật ảnh nguồn trước khi đặt vào khung (cả nền mờ). Mặc định `false`.                                                                                                        |
+| `MainClip.effects: VideoEffect[]`           | Tối đa 3 (`MAX_EFFECTS_PER_CLIP`), áp theo thứ tự sau bộ lọc của clip. Mã trong `VIDEO_EFFECTS` (22 mã). `intensity` 0..1 (mặc định 0.6), `speed` 0,25..4 (mặc định 1).     |
+| `MainClip.animationIn`, `animationOut`      | Mã trong `CLIP_ANIMATIONS`. `durationMs` mặc định 500, mỗi cái không quá nửa clip: dùng `clipAnimationWindow(clip)`. Chạy cùng chuyển cảnh (chuyển cảnh bọc ngoài).         |
+| `OverlayBase.motion`                        | Keyframe như của clip, `atMs` tính từ `startMs` của lớp. x, y cộng vào `position`; scale nhân; rotation cộng. Dùng `evalOverlayMotion(overlay, timeMs)` để vẽ giống engine. |
+| `Project.effects: TimedEffect[]`            | Rãnh hiệu ứng cho cả khung, theo thời gian dự án `[startMs, endMs)`, áp sau bộ lọc chung. Cùng lúc tối đa 3 (xếp theo `startMs`): `activeEffectsAt(project, timeMs)`.       |
+| `capabilities().effects/clipAnimations/...` | Engine 0.2.0 báo đủ 22 hiệu ứng, 12 hoạt ảnh, `overlayMotion: true`. Engine cũ và nền không có engine: `[]` / `false`, giao diện ẩn nút tương ứng.                          |
+
+`validateProject` báo lỗi khi: quá 3 hiệu ứng trên một clip, mã hiệu ứng hay hoạt ảnh lạ, `intensity` ngoài 0..1,
+`speed` ngoài 0,25..4, hoạt ảnh có `durationMs` âm, `TimedEffect` thiếu/trùng `id`, `startMs` âm hoặc `endMs ≤ startMs`,
+keyframe của lớp có `atMs` âm.
+
+Hàm mới trong `timeline.ts`:
+
+```ts
+normalizeProject(project: Project): Project
+normalizeEffect<T extends VideoEffect>(effect: T): T & Required<VideoEffect>
+isVideoEffectType(type: string): type is VideoEffectType
+clipAnimationWindow(clip: MainClip, durationMs = clipDurationMs(clip)): { inMs: number; outMs: number }
+evalOverlayMotion(overlay, timeMs /* thời gian DỰ ÁN */): { x: number; y: number; scale: number; rotation: number }
+activeEffectsAt(project, timeMs): TimedEffect[] // tối đa MAX_ACTIVE_TIMED_EFFECTS = 3
+```
+
+`evalOverlayMotion` trả vị trí tâm, phóng, xoay đã cộng chuyển động, chưa tính hoạt ảnh vào/ra của lớp.
+
+### Cách native vẽ (ClipEffect.kt)
+
+- Vẫn MỘT lượt GPU cho mỗi clip. Thứ tự một điểm ảnh: chuyển cảnh → hoạt ảnh vào/ra → biến dạng toạ độ (rung, nhịp
+  phóng, nhịp tim, gương, bốn ô, ô vuông, nhiễu sóng, VHS) → lấy mẫu (clip đặt vào khung theo cover/contain và
+  chuyển động, nên hiệu ứng lấy mẫu lân cận vẫn đúng chỗ) → đổi màu (hạt phim, phim xưa, tranh khối, âm bản, nhấp nháy,
+  chớp trắng đen, lọt sáng, cầu vồng, phần màu của VHS và nhịp tim) → tối góc, mờ đầu/cuối.
+- Hiệu ứng nặng (nhoè 12 mẫu, toả sáng 12, hoạt hình/phác hoạ/neon Sobel 8): mỗi khung chỉ chạy hiệu ứng nặng ĐẦU TIÊN
+  của clip; cái nặng thứ hai trong cùng clip bị bỏ phần lấy mẫu. Máy yếu khi xem trước lấy nửa số mẫu (6 / chữ thập 4);
+  xuất luôn đủ mẫu. Trong chuyển cảnh nhiều mẫu (nhoè, nhiễu sóng, lướt nhanh) các mẫu phụ bỏ phần nặng.
+- Hiệu ứng có nhịp dùng thời gian tính từ đầu clip (hiệu ứng clip) hoặc từ `startMs` (rãnh hiệu ứng), nhân `speed`.
+- Hoạt ảnh vào/ra dịch, phóng, xoay cả khung của clip (lộ đen ở chỗ trống, giống chuyển cảnh), `fade` làm tối dần,
+  `blur-in` dùng nhoè đĩa (không chạy nếu clip đã có hiệu ứng nặng).
+- Rãnh hiệu ứng chạy trong lượt dùng chung (sau bộ lọc chung, trước chữ và sticker). Có hiệu ứng thì lượt dùng chung
+  luôn được thêm.
+- Chữ và sticker: chuyển động tính trong `getOverlaySettings` mỗi khung (Overlays.kt), không vẽ lại Bitmap.
+
 ## Cần phần A làm (cấu hình gốc)
 
 Xem `REQUESTS.md` trong thư mục module: `apps/edit-video/modules/video-engine/REQUESTS.md`.
@@ -110,3 +158,5 @@ Xem `REQUESTS.md` trong thư mục module: `apps/edit-video/modules/video-engine
 - 2026-12-17: bản đầu (schema 1). Thêm `dissolve`, `whip`, `zoom-fade`, `background` theo clip, `decodeMaxPx`,
   `AudioClip.durationMs`, `rectToTransform`, `TEXT_POSITIONS` theo yêu cầu phần D.
 - 2026-12-17: bản Android đầu tiên (Kotlin, Media3), ghi chú cách chạy ở trên.
+- 2026-12-18: đợt 2, engine 0.2.0: 22 hiệu ứng hình, lật, hoạt ảnh vào/ra của clip, rãnh hiệu ứng, chuyển động lớp
+  chữ/sticker. Sửa lỗi shader không gắn uniform trước khi vẽ (`bindAttributesAndUniforms`).
