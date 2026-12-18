@@ -60,6 +60,7 @@ export default function CameraScreen() {
   const [zoom, setZoom] = useState(1);
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const [recId, setRecId] = useState<string | null>(null);
+  const [talk, setTalk] = useState<'off' | 'connecting' | 'talking'>('off');
   const [recStart, setRecStart] = useState(0);
   const [presets, setPresets] = useState<Preset[]>([]);
   const attempt = useRef(0);
@@ -104,6 +105,38 @@ export default function CameraScreen() {
   }, [active]);
 
   useEffect(() => () => void camkit.setOrientation('auto'), []);
+
+  // Hỏi camera một lần xem có kênh nói ONVIF (loa) không; lưu kết quả vào caps.talk.
+  useEffect(() => {
+    if (!cam || cam.talkChecked || !camkitAvailable || (cam.connector !== 'onvif' && cam.connector !== 'rtsp')) return;
+    let on = true;
+    streamUrl(cam, 'main')
+      .then((u) => (u ? camkit.talkProbe(u) : null))
+      .then((codec) => {
+        if (!on) return;
+        useMN.getState().updateCamera(cam.id, { talkChecked: true, caps: { ...cam.caps, talk: !!codec } });
+      })
+      .catch(() => undefined);
+    return () => {
+      on = false;
+    };
+  }, [cam]);
+
+  // Trạng thái đàm thoại; rời màn thì dừng.
+  useEffect(() => {
+    const sub = camkit.onTalkState((t) => {
+      if (t.state === 'talking') setTalk('talking');
+      else if (t.state === 'connecting') setTalk('connecting');
+      else {
+        setTalk('off');
+        if (t.state === 'error' && t.message) toast(t.message, { tone: 'error' });
+      }
+    });
+    return () => {
+      sub.remove();
+      void camkit.talkStop();
+    };
+  }, [toast]);
 
   const onState = useCallback(
     (e: CamStateEvent) => {
@@ -231,7 +264,7 @@ export default function CameraScreen() {
         style={StyleSheet.absoluteFill}
         url={url}
         active={!!url && (active || pip)}
-        muted={muted}
+        muted={muted || talk !== 'off'}
         tcp={cam.tcp}
         texture
         fit="contain"
@@ -333,7 +366,7 @@ export default function CameraScreen() {
               <Button title="Camera sau" icon="chevron-right" variant="text" size="sm" onPress={() => go(1)} />
             </Row>
           ) : null}
-          <Row between>
+          <Row wrap style={{ justifyContent: 'space-around', rowGap: 12 }}>
             <Action icon="camera" label="Chụp ảnh" onPress={snapshot} disabled={!playing} />
             <Action
               icon={recId ? 'square' : 'circle'}
@@ -348,6 +381,31 @@ export default function CameraScreen() {
               onPress={() => setMuted(!muted)}
               disabled={!cam.caps.audio}
             />
+            {cam.caps.talk ? (
+              <Action
+                icon={talk === 'off' ? 'mic' : 'mic-off'}
+                label={talk === 'talking' ? 'Đang nói' : talk === 'connecting' ? 'Đang nối…' : 'Đàm thoại'}
+                danger={talk !== 'off'}
+                onPress={async () => {
+                  if (talk !== 'off') {
+                    await camkit.talkStop();
+                    setTalk('off');
+                    return;
+                  }
+                  if (!(await camkit.requestMic())) {
+                    toast('Cần quyền micro để nói qua loa camera', { tone: 'error' });
+                    return;
+                  }
+                  const u = await streamUrl(cam, 'main');
+                  if (!u) return;
+                  setTalk('connecting');
+                  await camkit.talkStart(u).catch((e) => {
+                    setTalk('off');
+                    toast((e as Error).message, { tone: 'error' });
+                  });
+                }}
+              />
+            ) : null}
             <Action
               icon="copy"
               label="Xem nổi"

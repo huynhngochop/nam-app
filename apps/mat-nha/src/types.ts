@@ -88,6 +88,8 @@ export type Camera = {
   order: number;
   /** Ghim lên widget màn hình chính. */
   pinned?: boolean;
+  /** Đã hỏi camera có kênh nói ONVIF chưa (để không hỏi lại mỗi lần mở). */
+  talkChecked?: boolean;
   /** Tắt cảnh báo của camera này. */
   muteAlerts?: boolean;
   createdAt: number;

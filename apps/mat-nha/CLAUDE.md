@@ -14,7 +14,7 @@ Màn hình chỉ gọi `src/connectors/index.ts` (streamUrl, PTZ, preset, playba
 
 ## Module native `modules/cam-kit`
 
-- Android (Kotlin, Media3 1.11.1: exoplayer + rtsp + hls, không FFmpeg/libVLC): `CamView` (một ExoPlayer mỗi ô, SurfaceView cho lưới, TextureView để phóng to), chụp ảnh (PixelCopy), ghi MP4 không giải mã lại (`Recorder.kt`: renderer đọc mẫu nén → MediaMuxer), quét WS-Discovery + cổng TCP, `HubService` (foreground connectedDevice), widget 4 ô, PiP, `deviceInfo` (số bộ giải mã phần cứng).
+- Android (Kotlin, Media3 1.11.1: exoplayer + rtsp + hls, không FFmpeg/libVLC): `CamView` (một ExoPlayer mỗi ô, SurfaceView cho lưới, TextureView để phóng to), chụp ảnh (PixelCopy), ghi MP4 không giải mã lại (`Recorder.kt`: renderer đọc mẫu nén → MediaMuxer), quét WS-Discovery + cổng TCP, `HubService` (foreground connectedDevice), widget 4 ô, PiP, `deviceInfo` (số bộ giải mã phần cứng), đàm thoại hai chiều (`TalkSession.kt`: RTSP backchannel ONVIF, micro → G.711 → RTP qua TCP; app hỏi camera một lần, lưu `caps.talk`, nút chỉ hiện khi camera có loa).
 - iOS (Swift, MobileVLCKit): chỉ ô video + chụp ảnh. Chưa build trong CI.
 - JS: `src/native/camkit.ts`, `src/native/CamView.tsx`; không có module thì trả rỗng, app vẫn mở được.
 
@@ -37,7 +37,6 @@ Banner ngay trên menu dưới ở 5 tab (`TabBarWithAd`); màn không có menu 
 ## Còn dở
 
 - Xem video trực tiếp từ xa qua Hub (WebRTC) chưa có; Hub hiện gửi sự kiện và ảnh.
-- Đàm thoại hai chiều (ONVIF backchannel / SDK hãng) chưa có: nút ẩn theo `caps.talk`.
 - Tuya và Imou cần thử với tài khoản thật; Imou có thể đã giới hạn số thiết bị của tài khoản nhà phát triển miễn phí.
 - Giá gói Pro (`PRICE_MN_PRO_*`) để trống.
 
