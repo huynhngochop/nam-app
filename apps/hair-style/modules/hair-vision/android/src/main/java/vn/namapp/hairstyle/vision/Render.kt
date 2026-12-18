@@ -150,19 +150,19 @@ object Render {
     val gr = gains.getOrElse(0) { 1f }
     val gg = gains.getOrElse(1) { 1f }
     val gb = gains.getOrElse(2) { 1f }
-    val alpha = FloatArray(px.size)
+    val tint = FloatArray(px.size)
     for (i in px.indices) {
       val c = px[i]
       val a = (c ushr 24) and 0xff
       // Đổi màu cả mép bán trong suốt (độ phủ đã do kênh alpha lo).
-      alpha[i] = if (a > 0) 1f else 0f
+      tint[i] = if (a > 0) 1f else 0f
       if (a == 0) continue
       val r = (((c shr 16) and 0xff) * gr).toInt().coerceIn(0, 255)
       val g = (((c shr 8) and 0xff) * gg).toInt().coerceIn(0, 255)
       val b = ((c and 0xff) * gb).toInt().coerceIn(0, 255)
       px[i] = (a shl 24) or (r shl 16) or (g shl 8) or b
     }
-    if (target != null) Recolor.apply(px, alpha, target, strength, hairLum * (gr + gg + gb) / 3f)
+    if (target != null) Recolor.apply(px, tint, target, strength, hairLum * (gr + gg + gb) / 3f)
     val hair = Bitmap.createBitmap(px, iw, ih, Bitmap.Config.ARGB_8888)
 
     // Uốn lên một lớp riêng cỡ ảnh, để lấy bóng từ chính hình tóc đã uốn.
