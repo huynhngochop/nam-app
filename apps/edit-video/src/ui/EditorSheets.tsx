@@ -469,9 +469,7 @@ function FilterBody({
         onChange={setTab}
       />
       {tab === 'film' ? <FilmLooksBody project={project} clip={clip} apply={apply} toast={toast} /> : null}
-      {tab === 'basic' ? (
-        <FilterBasic cur={cur} amount={amount} target={target} apply={apply} />
-      ) : null}
+      {tab === 'basic' ? <FilterBasic cur={cur} amount={amount} target={target} apply={apply} /> : null}
     </View>
   );
 }
@@ -702,11 +700,7 @@ export function EditorSheet(props: Props) {
   // Đợt 3: lớp chồng có hoà trộn/mặt nạ (lớp video, nhãn dán ảnh) và đích của phông xanh, tách nền, làm đẹp.
   const layer = overlay && (overlay.type === 'video' || overlay.type === 'sticker') ? overlay : null;
   const video = overlay && overlay.type === 'video' ? overlay : null;
-  const target: LayerRef | null = clip
-    ? { kind: 'clip', id: clip.id }
-    : video
-      ? { kind: 'layer', id: video.id }
-      : null;
+  const target: LayerRef | null = clip ? { kind: 'clip', id: clip.id } : video ? { kind: 'layer', id: video.id } : null;
   let body: React.ReactNode = null;
   switch (kind) {
     case 'text-new':

@@ -81,8 +81,12 @@ import {
   buildCaptionOverlays,
   cancelAnalyze,
   captionModelStatus,
+  cancelSpeech,
   captionStyles,
   downloadCaptionModel,
+  speak,
+  speakReady,
+  stopSpeaking,
   synthesize,
   transcribe,
   ttsVoices,
@@ -106,8 +110,8 @@ import {
   type VectorStickerGroup,
 } from '../../resources/stickers';
 import { StickerArt, useStickerRasterizer } from '../../resources/StickerArt';
-import { useFontFamily } from '../../templates-fonts';
-import { pickMedia } from '../media';
+import { prepareFonts, useFontFamily } from '../../templates-fonts';
+import { copyToMedia, keepFile, pickMedia } from '../media';
 import { editor3 as e3 } from '../../i18n/editor3';
 import type { Apply } from './sheets';
 
@@ -195,7 +199,14 @@ export function ProgressModal({
       <View style={{ flex: 1, backgroundColor: c.scrim, alignItems: 'center', justifyContent: 'center', padding: 24 }}>
         <View
           accessibilityRole="progressbar"
-          style={{ width: '100%', maxWidth: 400, backgroundColor: c.surface, borderRadius: radius.lg, padding: 20, gap: 12 }}
+          style={{
+            width: '100%',
+            maxWidth: 400,
+            backgroundColor: c.surface,
+            borderRadius: radius.lg,
+            padding: 20,
+            gap: 12,
+          }}
         >
           <T v="title">{title}</T>
           {body ? <T v="body">{body}</T> : null}
@@ -448,7 +459,13 @@ export function LayerMaskBody({ layer, apply }: { layer: VideoOverlay | StickerO
       <Grid>
         <Tile label={e3.mask.none} icon="slash" selected={!m} onPress={() => set(null)} />
         {MASK_SHAPES.map((s) => (
-          <Tile key={s} label={e3.mask[s]} icon={MASK_ICONS[s]} selected={m?.shape === s} onPress={() => set({ shape: s })} />
+          <Tile
+            key={s}
+            label={e3.mask[s]}
+            icon={MASK_ICONS[s]}
+            selected={m?.shape === s}
+            onPress={() => set({ shape: s })}
+          />
         ))}
       </Grid>
       {m ? (
@@ -748,11 +765,13 @@ export function CutoutBody({
     const res = await task.run(
       e3.cutout.running,
       e3.cutout.runningBody,
-      (onP) => analyzeVideo(src.uri, { mask: true, face: false, trimInMs: src.trimInMs, trimOutMs: src.trimOutMs }, onP),
+      (onP) =>
+        analyzeVideo(src.uri, { mask: true, face: false, trimInMs: src.trimInMs, trimOutMs: src.trimOutMs }, onP),
       () => void cancelAnalyze(),
     );
     if (res.ok && res.value.maskUri) {
-      const uri = res.value.maskUri;
+      // Chép khỏi bộ nhớ đệm để dự án mở lại về sau vẫn còn mặt nạ.
+      const uri = copyToMedia(res.value.maskUri);
       apply((p, now) => setCutoutMask(p, target, uri, now));
       toast(e3.cutout.done);
     } else if (!res.ok && !res.cancelled) toast(e3.cutout.fail);
@@ -805,7 +824,9 @@ export function CutoutBody({
               ))}
             </View>
           ) : null}
-          {bg === 'image' ? <Button title={e3.cutout.pickImage} variant="secondary" icon="image" onPress={pickBg} /> : null}
+          {bg === 'image' ? (
+            <Button title={e3.cutout.pickImage} variant="secondary" icon="image" onPress={pickBg} />
+          ) : null}
           <SliderRow
             label={e3.cutout.feather}
             shown={pct(cut.feather ?? 0.3)}
@@ -851,11 +872,12 @@ export function BeautyBody({
     const res = await task.run(
       e3.beauty.analyzing,
       e3.beauty.analyzingBody,
-      (onP) => analyzeVideo(src.uri, { mask: false, face: true, trimInMs: src.trimInMs, trimOutMs: src.trimOutMs }, onP),
+      (onP) =>
+        analyzeVideo(src.uri, { mask: false, face: true, trimInMs: src.trimInMs, trimOutMs: src.trimOutMs }, onP),
       () => void cancelAnalyze(),
     );
     if (res.ok && res.value.faceUri) {
-      const uri = res.value.faceUri;
+      const uri = copyToMedia(res.value.faceUri);
       apply((p, now) => setBeautyTrack(p, target, uri, now));
       toast(e3.beauty.analyzed);
     } else if (!(!res.ok && res.cancelled)) toast(e3.beauty.fail);
@@ -907,7 +929,8 @@ function linesFrom(list: TextOverlay[]): CaptionLine[] {
 /** Gắn mã mới cho lớp phụ đề trùng mã hoặc thiếu mã. */
 function withIds(list: TextOverlay[], taken: Set<string>): TextOverlay[] {
   return list.map((o) => {
-    const id = o.id && !taken.has(o.id) ? o.id : uid();
+    // Giữ tiền tố `cap-` của luồng S (nhận ra lớp phụ đề theo mã).
+    const id = o.id && !taken.has(o.id) ? o.id : `cap-${uid()}`;
     taken.add(id);
     return { ...o, id };
   });
@@ -934,9 +957,7 @@ const CaptionRow = memo(function CaptionRow({
       </View>
     );
   }
-  return (
-    <ListItem title={o.text} subtitle={`${sec(o.startMs)} – ${sec(o.endMs)} giây`} onPress={() => onEdit(o.id)} />
-  );
+  return <ListItem title={o.text} subtitle={`${sec(o.startMs)} – ${sec(o.endMs)} giây`} onPress={() => onEdit(o.id)} />;
 });
 
 export function CaptionsBody({
@@ -969,7 +990,12 @@ export function CaptionsBody({
   }, []);
 
   const download = async () => {
-    const res = await task.run(e3.captions.modelDownloading, undefined, (onP) => downloadCaptionModel(onP));
+    const res = await task.run(
+      e3.captions.modelDownloading,
+      undefined,
+      (onP) => downloadCaptionModel(onP),
+      cancelSpeech,
+    );
     if (res.ok) setModel((m) => ({ ready: true, sizeBytes: m?.sizeBytes ?? 0 }));
     else if (!res.cancelled) toast(e3.captions.modelFail);
   };
@@ -982,8 +1008,11 @@ export function CaptionsBody({
   };
 
   const create = async () => {
-    const res = await task.run(e3.captions.running, e3.captions.runningBody, (onP) =>
-      transcribe(project, lang, onP),
+    const res = await task.run(
+      e3.captions.running,
+      e3.captions.runningBody,
+      (onP) => transcribe(project, lang, onP),
+      cancelSpeech,
     );
     if (!res.ok) {
       if (!res.cancelled) toast(e3.captions.fail);
@@ -994,18 +1023,25 @@ export function CaptionsBody({
       return;
     }
     try {
-      const n = insert(buildCaptionOverlays(res.value, style));
+      const n = insert(buildCaptionOverlays(res.value, style, await styleOpts(style)));
       toast(e3.captions.done(n));
     } catch {
       toast(e3.captions.fail);
     }
   };
 
-  const restyle = (id: string) => {
+  /** Phông của kiểu phụ đề (copy ra máy khi cần) và khung dự án để đặt vị trí. */
+  const styleOpts = async (id: string) => {
+    const fontId = styles.find((x) => x.id === id)?.fontId;
+    const fontUri = fontId ? (await prepareFonts([fontId]).catch(() => null))?.(fontId) : undefined;
+    return { fontUri, aspect: project.canvas.aspect };
+  };
+
+  const restyle = async (id: string) => {
     setStyle(id);
     if (!list.length) return;
     try {
-      insert(buildCaptionOverlays(linesFrom(list), id));
+      insert(buildCaptionOverlays(linesFrom(list), id, await styleOpts(id)));
     } catch {
       toast(e3.captions.fail);
     }
@@ -1033,7 +1069,12 @@ export function CaptionsBody({
       {model && !ready ? (
         <>
           <T v="body">{e3.captions.modelNeed(Math.max(1, Math.round(model.sizeBytes / 1_000_000)))}</T>
-          <Button title={e3.captions.modelDownload} icon="download" onPress={() => void download()} loading={task.busy} />
+          <Button
+            title={e3.captions.modelDownload}
+            icon="download"
+            onPress={() => void download()}
+            loading={task.busy}
+          />
         </>
       ) : null}
       {ready ? (
@@ -1055,7 +1096,7 @@ export function CaptionsBody({
           </T>
           <Chips scroll>
             {styles.map((s) => (
-              <Chip key={s.id} label={s.name} selected={style === s.id} onPress={() => restyle(s.id)} />
+              <Chip key={s.id} label={s.name} selected={style === s.id} onPress={() => void restyle(s.id)} />
             ))}
           </Chips>
           <Button
@@ -1127,7 +1168,10 @@ export function TtsBody({
     try {
       const r = await synthesize(s, { voice, rate, pitch });
       const id = uid();
-      apply((p, now) => addVoiceAudio(p, id, { uri: r.uri, durationMs: r.durationMs, title: e3.tts.title(s.slice(0, 40)) }, timeMs, now));
+      // File giọng đọc nằm trong bộ nhớ đệm: chuyển vào thư mục của app như file người dùng chọn.
+      const uri = keepFile(r.uri, 'voice.m4a');
+      const title = e3.tts.title(s.slice(0, 40));
+      apply((p, now) => addVoiceAudio(p, id, { uri, durationMs: r.durationMs, title }, timeMs, now));
       toast(e3.tts.added);
       onAdded(id);
     } catch {
@@ -1137,6 +1181,26 @@ export function TtsBody({
     }
   };
   const empty = !project.main.length;
+  const canPreview = speakReady();
+  const [speaking, setSpeaking] = useState(false);
+  useEffect(() => () => stopSpeaking(), []);
+  const preview = async () => {
+    const s = text.trim();
+    if (!s) return;
+    if (speaking) {
+      stopSpeaking();
+      setSpeaking(false);
+      return;
+    }
+    setSpeaking(true);
+    try {
+      await speak(s, { voice, rate, pitch });
+    } catch {
+      toast(e3.tts.fail);
+    } finally {
+      setSpeaking(false);
+    }
+  };
   return (
     <View style={{ gap: 12 }}>
       <T v="caption" muted>
@@ -1175,7 +1239,22 @@ export function TtsBody({
         fraction={(pitch - 0.5) / 1.5}
         onChange={(f) => setPitch(Math.round((0.5 + f * 1.5) * 10) / 10)}
       />
-      <Button title={e3.tts.add} icon="mic" onPress={() => void add()} loading={busy} disabled={!text.trim() || empty} />
+      {canPreview ? (
+        <Button
+          title={speaking ? e3.tts.stop : e3.tts.preview}
+          icon={speaking ? 'square' : 'play'}
+          variant="secondary"
+          onPress={() => void preview()}
+          disabled={!text.trim()}
+        />
+      ) : null}
+      <Button
+        title={e3.tts.add}
+        icon="mic"
+        onPress={() => void add()}
+        loading={busy}
+        disabled={!text.trim() || empty}
+      />
     </View>
   );
 }
@@ -1507,4 +1586,3 @@ export function VectorStickerBody({
     </View>
   );
 }
-

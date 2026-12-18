@@ -45,7 +45,10 @@ export function looksIn(group: LookGroup): readonly Look[] {
  */
 export function lookIdFromUri(uri: string | undefined, hashes: Record<string, string> = {}): string | undefined {
   if (!uri) return undefined;
-  const name = uri.split(/[/?#]/).filter(Boolean).find((s) => /\.png$/i.test(s));
+  const name = uri
+    .split(/[/?#]/)
+    .filter(Boolean)
+    .find((s) => /\.png$/i.test(s));
   const base = name?.replace(/\.png$/i, '');
   if (base && findLook(base)) return base;
   for (const [id, h] of Object.entries(hashes)) if (h && uri.includes(h)) return id;

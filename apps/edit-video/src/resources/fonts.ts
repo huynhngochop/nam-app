@@ -97,7 +97,9 @@ const NEW: FontInfo[] = [
     name: 'Lora',
     category: 'serif',
     file: 'Lora_700Bold.ttf',
-    copyright: c('2011 The Lora Project Authors (https://github.com/cyrealtype/Lora-Cyrillic), with Reserved Font Name "Lora".'),
+    copyright: c(
+      '2011 The Lora Project Authors (https://github.com/cyrealtype/Lora-Cyrillic), with Reserved Font Name "Lora".',
+    ),
   },
   {
     id: 'spectral',

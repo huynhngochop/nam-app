@@ -23,7 +23,8 @@ export type StickerPart =
     }
   | { text: string; x: number; y: number; size: number; fill: string; stroke?: string };
 
-export type VectorStickerGroup = 'shapes' | 'arrows' | 'hearts' | 'sparkles' | 'bubbles' | 'badges' | 'frames' | 'doodles';
+export type VectorStickerGroup =
+  'shapes' | 'arrows' | 'hearts' | 'sparkles' | 'bubbles' | 'badges' | 'frames' | 'doodles';
 
 export interface VectorSticker {
   /** Mã ổn định, dạng `vs-<nhóm>-<số>`. */
@@ -171,10 +172,7 @@ const SHAPES: Def[] = [
   ['Vòng tròn', [line(circle(40), WHITE, 9)]],
   ['Dấu cộng', [fill('M38 8 H62 V38 H92 V62 H62 V92 H38 V62 H8 V38 H38 Z', RED)]],
   ['Trăng khuyết', [fill('M62 8 A42 42 0 1 0 92 70 A34 34 0 1 1 62 8 Z', YELLOW)]],
-  [
-    'Giọt nước',
-    [fill('M50 6 C50 6 18 46 18 64 C18 82 32 94 50 94 C68 94 82 82 82 64 C82 46 50 6 50 6 Z', BLUE)],
-  ],
+  ['Giọt nước', [fill('M50 6 C50 6 18 46 18 64 C18 82 32 94 50 94 C68 94 82 82 82 64 C82 46 50 6 50 6 Z', BLUE)]],
   ['Đám mây', [fill(CLOUD, WHITE)]],
 ];
 
@@ -211,7 +209,40 @@ const HEARTS: Def[] = [
   ['Bóng bay tim', [fill(heart(0.7, 0, -12), RED), line('M50 70 C44 80 56 86 50 96', WHITE, 3)]],
   ['Tim mũi tên', [fill(heart(0.8), PINK), line('M8 80 L92 18', YELLOW, 5), fill('M92 18 L78 20 L88 30 Z', YELLOW)]],
   ['Huy hiệu tim', [fill(circle(46), WHITE), fill(heart(0.62), RED)]],
-  ['Tim điểm ảnh', [fill(poly([[20, 20], [40, 20], [40, 26], [60, 26], [60, 20], [80, 20], [80, 26], [88, 26], [88, 50], [80, 50], [80, 60], [70, 60], [70, 70], [60, 70], [60, 80], [40, 80], [40, 70], [30, 70], [30, 60], [20, 60], [20, 50], [12, 50], [12, 26], [20, 26]]), RED)]],
+  [
+    'Tim điểm ảnh',
+    [
+      fill(
+        poly([
+          [20, 20],
+          [40, 20],
+          [40, 26],
+          [60, 26],
+          [60, 20],
+          [80, 20],
+          [80, 26],
+          [88, 26],
+          [88, 50],
+          [80, 50],
+          [80, 60],
+          [70, 60],
+          [70, 70],
+          [60, 70],
+          [60, 80],
+          [40, 80],
+          [40, 70],
+          [30, 70],
+          [30, 60],
+          [20, 60],
+          [20, 50],
+          [12, 50],
+          [12, 26],
+          [20, 26],
+        ]),
+        RED,
+      ),
+    ],
+  ],
 ];
 
 const SPARKLES: Def[] = [
@@ -219,21 +250,45 @@ const SPARKLES: Def[] = [
   ['Lấp lánh trắng', [fill(sparkle(), WHITE)]],
   ['Lấp lánh hồng', [fill(sparkle(), PINK)]],
   ['Lấp lánh xanh', [fill(sparkle(), TEAL)]],
-  ['Chùm sao', [fill(sparkle(30, 38, 42), YELLOW), fill(sparkle(16, 76, 72), WHITE), fill(sparkle(10, 74, 22), YELLOW)]],
-  ['Lung linh', [fill(sparkle(40, 50, 50, 0.08), WHITE), fill(circle(4, 20, 20), WHITE), fill(circle(3, 82, 80), WHITE)]],
+  [
+    'Chùm sao',
+    [fill(sparkle(30, 38, 42), YELLOW), fill(sparkle(16, 76, 72), WHITE), fill(sparkle(10, 74, 22), YELLOW)],
+  ],
+  [
+    'Lung linh',
+    [fill(sparkle(40, 50, 50, 0.08), WHITE), fill(circle(4, 20, 20), WHITE), fill(circle(3, 82, 80), WHITE)],
+  ],
   ['Tia sáng', [line(rays(12, 22, 46), YELLOW, 5)]],
   ['Mặt trời', [fill(circle(20), YELLOW), line(rays(10, 28, 44), ORANGE, 6)]],
   ['Sao băng', [fill(star(5, 18, 8, 72, 28), YELLOW), line('M60 38 L12 86 M52 32 L20 64 M68 46 L36 78', YELLOW, 4)]],
   ['Bùm', [fill(star(16, 48, 32), YELLOW, { stroke: RED, width: 4 }), txt('BÙM', 22, RED, 58)]],
   ['Lấp lánh tám tia', [fill(sparkle(44), YELLOW), fill(sparkle(30, 50, 50, 0.1), WHITE, { rotate: 45 })]],
-  ['Kim tuyến', [fill(circle(6, 24, 30), YELLOW), fill(circle(4, 60, 18), PINK), fill(circle(5, 78, 52), TEAL), fill(circle(3, 40, 70), WHITE), fill(circle(6, 66, 82), PURPLE), fill(sparkle(12, 44, 46), YELLOW)]],
+  [
+    'Kim tuyến',
+    [
+      fill(circle(6, 24, 30), YELLOW),
+      fill(circle(4, 60, 18), PINK),
+      fill(circle(5, 78, 52), TEAL),
+      fill(circle(3, 40, 70), WHITE),
+      fill(circle(6, 66, 82), PURPLE),
+      fill(sparkle(12, 44, 46), YELLOW),
+    ],
+  ],
   ['Lấp lánh viền', [line(sparkle(40), WHITE, 4)]],
-  ['Tia chớp sáng', [line('M30 10 L38 28 M70 10 L62 28 M10 50 H28 M72 50 H90 M30 90 L38 72 M70 90 L62 72', WHITE, 6), fill(sparkle(18), YELLOW)]],
+  [
+    'Tia chớp sáng',
+    [
+      line('M30 10 L38 28 M70 10 L62 28 M10 50 H28 M72 50 H90 M30 90 L38 72 M70 90 L62 72', WHITE, 6),
+      fill(sparkle(18), YELLOW),
+    ],
+  ],
   ['Sao nháy', [fill(star(4, 46, 10), WHITE), fill(star(4, 26, 6), YELLOW, { rotate: 45 })]],
 ];
 
 const bubble = (color: string, ink: string, text?: string): StickerPart[] => {
-  const parts: StickerPart[] = [fill(`${rrect(6, 12, 88, 58, 16)} M26 68 L20 92 L46 70 Z`, color, { stroke: ink, width: 3 })];
+  const parts: StickerPart[] = [
+    fill(`${rrect(6, 12, 88, 58, 16)} M26 68 L20 92 L46 70 Z`, color, { stroke: ink, width: 3 }),
+  ];
   if (text) parts.push(txt(text, text.length > 6 ? 15 : 22, ink, 48));
   return parts;
 };
@@ -246,14 +301,40 @@ const BUBBLES: Def[] = [
   ['Haha', bubble(YELLOW, BLACK, 'HAHA')],
   ['Xin chào', bubble(WHITE, BLACK, 'Xin chào!')],
   ['Yêu quá', bubble(PINK, WHITE, 'Yêu quá')],
-  ['Bóng thoại tròn', [fill('M50 10 C76 10 94 26 94 44 C94 62 76 78 50 78 C44 78 38 77 33 75 L14 90 L20 70 C10 63 6 54 6 44 C6 26 24 10 50 10 Z', WHITE, { stroke: BLACK, width: 3 })]],
-  ['Suy nghĩ', [fill(CLOUD, WHITE, { stroke: BLACK, width: 3 }), fill(circle(6, 26, 86), WHITE, { stroke: BLACK, width: 2 }), fill(circle(3.5, 14, 95), WHITE, { stroke: BLACK, width: 2 })]],
+  [
+    'Bóng thoại tròn',
+    [
+      fill(
+        'M50 10 C76 10 94 26 94 44 C94 62 76 78 50 78 C44 78 38 77 33 75 L14 90 L20 70 C10 63 6 54 6 44 C6 26 24 10 50 10 Z',
+        WHITE,
+        { stroke: BLACK, width: 3 },
+      ),
+    ],
+  ],
+  [
+    'Suy nghĩ',
+    [
+      fill(CLOUD, WHITE, { stroke: BLACK, width: 3 }),
+      fill(circle(6, 26, 86), WHITE, { stroke: BLACK, width: 2 }),
+      fill(circle(3.5, 14, 95), WHITE, { stroke: BLACK, width: 2 }),
+    ],
+  ],
   ['Hét to', [fill(star(14, 48, 34), WHITE, { stroke: BLACK, width: 3 }), txt('Á!', 26, RED, 60)]],
-  ['Thì thầm', [fill(rrect(6, 14, 88, 56, 28), WHITE, { stroke: BLACK, width: 3, }), { d: `${rrect(10, 18, 80, 48, 24)}`, stroke: BLACK, width: 2, dash: '4 4' }, fill('M70 68 L80 92 L58 70 Z', WHITE, { stroke: BLACK, width: 3 })]],
+  [
+    'Thì thầm',
+    [
+      fill(rrect(6, 14, 88, 56, 28), WHITE, { stroke: BLACK, width: 3 }),
+      { d: `${rrect(10, 18, 80, 48, 24)}`, stroke: BLACK, width: 2, dash: '4 4' },
+      fill('M70 68 L80 92 L58 70 Z', WHITE, { stroke: BLACK, width: 3 }),
+    ],
+  ],
   ['OMG', bubble(PURPLE, WHITE, 'OMG')],
   ['Đúng rồi', bubble(GREEN, WHITE, 'Đúng rồi')],
   ['Hả?', bubble(ORANGE, WHITE, 'HẢ?')],
-  ['Bình luận', [fill(`${rrect(8, 14, 84, 56, 10)} M30 68 L30 88 L50 70 Z`, BLUE), line('M22 32 H78 M22 46 H66', WHITE, 6)]],
+  [
+    'Bình luận',
+    [fill(`${rrect(8, 14, 84, 56, 10)} M30 68 L30 88 L50 70 Z`, BLUE), line('M22 32 H78 M22 46 H66', WHITE, 6)],
+  ],
 ];
 
 const seal = (color: string, text: string, ink = WHITE, size = 22): StickerPart[] => [
@@ -272,10 +353,36 @@ const BADGES: Def[] = [
   ['Trực tiếp', [fill(rrect(6, 30, 88, 40, 8), RED), fill(circle(6, 22, 50), WHITE), txt('LIVE', 22, WHITE, 58)]],
   ['Đăng ký', [fill(rrect(4, 30, 92, 40, 10), RED), txt('ĐĂNG KÝ', 16, WHITE, 56)]],
   ['Thích', [fill(rrect(10, 30, 80, 40, 20), BLUE), txt('THÍCH', 18, WHITE, 57)]],
-  ['Huy chương', [fill('M32 8 L44 40 L56 40 L68 8 Z', RED), fill(circle(26, 50, 64), YELLOW, { stroke: ORANGE, width: 4 }), fill(star(5, 14, 6, 50, 64), ORANGE)]],
-  ['Vương miện', [fill('M10 74 L16 30 L34 50 L50 20 L66 50 L84 30 L90 74 Z', YELLOW, { stroke: ORANGE, width: 3 }), fill(rrect(10, 74, 80, 12, 3), ORANGE)]],
-  ['Khiên', [fill('M50 6 L88 18 C88 56 74 80 50 94 C26 80 12 56 12 18 Z', BLUE, { stroke: WHITE, width: 4 }), fill(star(5, 20, 9, 50, 48), WHITE)]],
-  ['Dải băng', [fill('M4 36 H24 V64 H4 L12 50 Z M96 36 H76 V64 H96 L88 50 Z', RED), fill(rrect(16, 28, 68, 34, 4), PINK), txt('ƯU ĐÃI', 14, WHITE, 50)]],
+  [
+    'Huy chương',
+    [
+      fill('M32 8 L44 40 L56 40 L68 8 Z', RED),
+      fill(circle(26, 50, 64), YELLOW, { stroke: ORANGE, width: 4 }),
+      fill(star(5, 14, 6, 50, 64), ORANGE),
+    ],
+  ],
+  [
+    'Vương miện',
+    [
+      fill('M10 74 L16 30 L34 50 L50 20 L66 50 L84 30 L90 74 Z', YELLOW, { stroke: ORANGE, width: 3 }),
+      fill(rrect(10, 74, 80, 12, 3), ORANGE),
+    ],
+  ],
+  [
+    'Khiên',
+    [
+      fill('M50 6 L88 18 C88 56 74 80 50 94 C26 80 12 56 12 18 Z', BLUE, { stroke: WHITE, width: 4 }),
+      fill(star(5, 20, 9, 50, 48), WHITE),
+    ],
+  ],
+  [
+    'Dải băng',
+    [
+      fill('M4 36 H24 V64 H4 L12 50 Z M96 36 H76 V64 H96 L88 50 Z', RED),
+      fill(rrect(16, 28, 68, 34, 4), PINK),
+      txt('ƯU ĐÃI', 14, WHITE, 50),
+    ],
+  ],
   ['Miễn phí', seal(GREEN, 'FREE', WHITE, 20)],
   ['Số 1', [fill(circle(44), PURPLE), line(circle(36), WHITE, 3), txt('Nº1', 28, WHITE, 60)]],
 ];
@@ -286,8 +393,24 @@ const FRAMES: Def[] = [
   ['Khung tròn', [line(circle(44), WHITE, 5)]],
   ['Khung đôi', [line('M4 4 H96 V96 H4 Z', WHITE, 3), line('M12 12 H88 V88 H12 Z', WHITE, 2)]],
   ['Góc khung', [line('M6 26 V6 H26 M74 6 H94 V26 M94 74 V94 H74 M26 94 H6 V74', WHITE, 6)]],
-  ['Máy quay', [line('M6 22 V6 H22 M78 6 H94 V22 M94 78 V94 H78 M22 94 H6 V78', WHITE, 4), fill(circle(4, 16, 16), RED), txt('REC', 9, WHITE, 19)]],
-  ['Cuộn phim', [fill('M4 10 H96 V90 H4 Z M14 22 V78 H86 V22 Z', BLACK), fill('M6 12 h6 v6 h-6 Z M6 30 h6 v6 h-6 Z M6 48 h6 v6 h-6 Z M6 66 h6 v6 h-6 Z M6 82 h6 v6 h-6 Z M88 12 h6 v6 h-6 Z M88 30 h6 v6 h-6 Z M88 48 h6 v6 h-6 Z M88 66 h6 v6 h-6 Z M88 82 h6 v6 h-6 Z', WHITE)]],
+  [
+    'Máy quay',
+    [
+      line('M6 22 V6 H22 M78 6 H94 V22 M94 78 V94 H78 M22 94 H6 V78', WHITE, 4),
+      fill(circle(4, 16, 16), RED),
+      txt('REC', 9, WHITE, 19),
+    ],
+  ],
+  [
+    'Cuộn phim',
+    [
+      fill('M4 10 H96 V90 H4 Z M14 22 V78 H86 V22 Z', BLACK),
+      fill(
+        'M6 12 h6 v6 h-6 Z M6 30 h6 v6 h-6 Z M6 48 h6 v6 h-6 Z M6 66 h6 v6 h-6 Z M6 82 h6 v6 h-6 Z M88 12 h6 v6 h-6 Z M88 30 h6 v6 h-6 Z M88 48 h6 v6 h-6 Z M88 66 h6 v6 h-6 Z M88 82 h6 v6 h-6 Z',
+        WHITE,
+      ),
+    ],
+  ],
   ['Ảnh lấy liền', [fill('M6 4 H94 V96 H6 Z M14 12 V76 H86 V12 Z', WHITE)]],
   ['Khung nét đứt', [line(rrect(6, 6, 88, 88, 8), WHITE, 4, { dash: '8 6' })]],
   ['Khung tim', [line(heart(1.02), PINK, 6)]],
@@ -300,15 +423,49 @@ const FRAMES: Def[] = [
 
 const DOODLES: Def[] = [
   ['Gạch chân', [line('M6 60 C20 50 34 70 50 58 C64 48 78 66 94 54', YELLOW, 7)]],
-  ['Lò xo', [line('M8 50 C14 30 26 30 24 50 C22 70 36 70 40 50 C44 30 56 30 54 50 C52 70 66 70 70 50 C74 30 86 30 92 50', WHITE, 5)]],
-  ['Xoắn ốc', [line('M50 50 C50 44 58 44 58 50 C58 60 44 60 42 50 C40 36 62 34 66 50 C70 68 40 72 34 50 C28 28 70 22 76 50', WHITE, 5)]],
+  [
+    'Lò xo',
+    [
+      line(
+        'M8 50 C14 30 26 30 24 50 C22 70 36 70 40 50 C44 30 56 30 54 50 C52 70 66 70 70 50 C74 30 86 30 92 50',
+        WHITE,
+        5,
+      ),
+    ],
+  ],
+  [
+    'Xoắn ốc',
+    [
+      line(
+        'M50 50 C50 44 58 44 58 50 C58 60 44 60 42 50 C40 36 62 34 66 50 C70 68 40 72 34 50 C28 28 70 22 76 50',
+        WHITE,
+        5,
+      ),
+    ],
+  ],
   ['Vòng khoanh', [line('M70 18 C40 8 10 26 12 52 C14 78 52 88 76 72 C94 60 88 30 62 22', RED, 5)]],
   ['Vương miện vẽ', [line('M14 70 L18 32 L34 50 L50 24 L66 50 L82 32 L86 70 Z', YELLOW, 5)]],
   ['Tia chớp', [fill('M58 4 L18 56 H44 L36 96 L82 40 H56 Z', YELLOW, { stroke: BLACK, width: 3 })]],
   ['Mây vẽ', [line(CLOUD, WHITE, 5)]],
-  ['Bông hoa', [fill(`${circle(14, 50, 24)} ${circle(14, 76, 44)} ${circle(14, 66, 74)} ${circle(14, 34, 74)} ${circle(14, 24, 44)}`, PINK), fill(circle(12), YELLOW)]],
+  [
+    'Bông hoa',
+    [
+      fill(
+        `${circle(14, 50, 24)} ${circle(14, 76, 44)} ${circle(14, 66, 74)} ${circle(14, 34, 74)} ${circle(14, 24, 44)}`,
+        PINK,
+      ),
+      fill(circle(12), YELLOW),
+    ],
+  ],
   ['Nốt nhạc', [fill(`${circle(12, 30, 76)} ${circle(12, 74, 66)}`, WHITE), line('M40 76 V20 L84 10 V66', WHITE, 6)]],
-  ['Mặt cười', [fill(circle(44), YELLOW, { stroke: BLACK, width: 3 }), fill(`${circle(6, 34, 40)} ${circle(6, 66, 40)}`, BLACK), line('M28 60 C40 76 60 76 72 60', BLACK, 5)]],
+  [
+    'Mặt cười',
+    [
+      fill(circle(44), YELLOW, { stroke: BLACK, width: 3 }),
+      fill(`${circle(6, 34, 40)} ${circle(6, 66, 40)}`, BLACK),
+      line('M28 60 C40 76 60 76 72 60', BLACK, 5),
+    ],
+  ],
   ['Dấu tích', [line(CHECK, GREEN, 12)]],
   ['Dấu X', [line('M20 20 L80 80 M80 20 L20 80', RED, 12)]],
   ['Chấm than', [fill(rrect(40, 8, 20, 58, 10), RED), fill(circle(10, 50, 84), RED)]],

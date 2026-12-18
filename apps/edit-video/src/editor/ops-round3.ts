@@ -349,7 +349,7 @@ export const MASK_DEFAULT: Required<Omit<LayerMask, 'shape'>> = {
 export function normalizeMask(m: LayerMask): LayerMask {
   const center = m.center ?? MASK_DEFAULT.center;
   const size = m.size ?? MASK_DEFAULT.size;
-  const rot = ((Math.round(m.rotation ?? 0) % 360) + 540) % 360 - 180;
+  const rot = (((Math.round(m.rotation ?? 0) % 360) + 540) % 360) - 180;
   const out: LayerMask = {
     shape: MASK_SHAPES.includes(m.shape) ? m.shape : 'circle',
     center: { x: r3(clampN(center.x, 0, 1)), y: r3(clampN(center.y, 0, 1)) },

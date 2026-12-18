@@ -157,6 +157,7 @@ export const editor3 = {
     rate: 'Tốc độ đọc',
     pitch: 'Cao độ',
     preview: 'Nghe thử',
+    stop: 'Dừng đọc',
     add: 'Thêm vào video',
     making: 'Đang tạo giọng đọc',
     fail: 'Không tạo được giọng đọc.',
