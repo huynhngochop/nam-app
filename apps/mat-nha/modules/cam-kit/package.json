@@ -1,0 +1,6 @@
+{
+  "name": "cam-kit",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Trình phát camera (RTSP/HLS), chụp ảnh, ghi hình, quét ONVIF, Hub, widget của app Mắt Nhà — module Expo cục bộ."
+}

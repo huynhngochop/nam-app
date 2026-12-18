@@ -1,0 +1,43 @@
+# Mắt Nhà: xem camera mọi hãng trên một màn hình (Android trước)
+
+Quy tắc chung ở `/CLAUDE.md`. Thiết kế: canvas "App xem camera đa hãng"; kiến trúc: tài liệu "Mắt Nhà — Kiến trúc kỹ thuật".
+
+## Kết nối camera (ba tầng)
+
+| Tầng | Ở đâu | Ghi chú |
+| --- | --- | --- |
+| 1. ONVIF/RTSP | `src/onvif/*`, `src/connectors/onvif.ts`, `src/brands.ts` | SOAP tự viết (không thư viện XML), WS-Security + bù lệch giờ + HTTP Digest. Đường dẫn RTSP mặc định theo hãng chỉ là gợi ý khi không có ONVIF. |
+| 2. Cloud hãng | `src/connectors/cloud/{ezviz,imou,tuya}.ts` | HTTP API, không SDK native. Người dùng nhập khoá nhà phát triển của chính họ (như Home Assistant); khoá bí mật trong SecureStore. Chưa thử với tài khoản thật: cần kiểm tra trước khi phát hành. |
+| 3. Khép kín | — | Xiaomi Mi Home…: app nói rõ "chưa hỗ trợ". |
+
+Màn hình chỉ gọi `src/connectors/index.ts` (streamUrl, PTZ, preset, playbackUrl, httpSnapshot), không gọi thẳng ONVIF/cloud.
+
+## Module native `modules/cam-kit`
+
+- Android (Kotlin, Media3 1.11.1: exoplayer + rtsp + hls, không FFmpeg/libVLC): `CamView` (một ExoPlayer mỗi ô, SurfaceView cho lưới, TextureView để phóng to), chụp ảnh (PixelCopy), ghi MP4 không giải mã lại (`Recorder.kt`: renderer đọc mẫu nén → MediaMuxer), quét WS-Discovery + cổng TCP, `HubService` (foreground connectedDevice), widget 4 ô, PiP, `deviceInfo` (số bộ giải mã phần cứng).
+- iOS (Swift, MobileVLCKit): chỉ ô video + chụp ảnh. Chưa build trong CI.
+- JS: `src/native/camkit.ts`, `src/native/CamView.tsx`; không có module thì trả rỗng, app vẫn mở được.
+
+## Hiệu năng
+
+- Lưới: `src/grid.ts` giới hạn số ô phát cùng lúc theo RAM và `maxSupportedInstances` của bộ giải mã; ô còn lại hiện ảnh chụp gần nhất. Lưới luôn dùng luồng phụ; 4G thì tối đa 4 ô.
+- App chạy nền: mọi ô dừng (trừ PiP). Tự nối lại theo backoff 1→30 giây; lỗi mật khẩu/đường dẫn thì dừng hẳn.
+- Sự kiện: `src/events.ts` gộp trùng trong 60 giây, giữ 30 ngày, tối đa 3.000; lưu bằng `bigKvStorage`.
+
+## Riêng tư
+
+- Mật khẩu camera, khoá cloud, mã chia sẻ: chỉ trong `src/secure.ts` (SecureStore).
+- Chia sẻ gia đình: `src/lib/seal.ts` mã hoá đầu-cuối; máy chủ (RPC `nc_mn_*` trong nam-cloud) chỉ giữ dữ liệu đã mã hoá.
+- AI: tóm tắt chỉ gửi thống kê; gắn nhãn ảnh chỉ khi người dùng bật (Pro). Không có nhận diện khuôn mặt.
+
+## Quảng cáo
+
+Banner ngay trên menu dưới ở 5 tab (`TabBarWithAd`); màn không có menu dùng `BottomAd` (Hub, Điểm an ninh, Thư viện, Giới thiệu). Không quảng cáo ở màn xem camera, xem lại toàn màn hình và luồng thêm camera. Pro ẩn quảng cáo.
+
+## Còn dở
+
+- Xem video trực tiếp từ xa qua Hub (WebRTC) chưa có; Hub hiện gửi sự kiện và ảnh.
+- Đàm thoại hai chiều (ONVIF backchannel / SDK hãng) chưa có: nút ẩn theo `caps.talk`.
+- Tuya và Imou cần thử với tài khoản thật; Imou có thể đã giới hạn số thiết bị của tài khoản nhà phát triển miễn phí.
+- AI gắn nhãn ảnh sự kiện: code phía app có sẵn (`aiLabel` trong `src/watch.ts`, cờ `aiLabels`) nhưng đang ẩn, vì Cổng AI chưa nhận ảnh.
+- Giá gói Pro (`PRICE_MN_PRO_*`) để trống.

@@ -1,0 +1,9 @@
+{
+  "platforms": ["android", "ios"],
+  "android": {
+    "modules": ["vn.namapp.matnha.camkit.CamKitModule"]
+  },
+  "ios": {
+    "modules": ["CamKitModule"]
+  }
+}
