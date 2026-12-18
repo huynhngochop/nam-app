@@ -47,6 +47,10 @@ export interface ColorAdjust {
   hue?: number;
   /** Tối bốn góc, 0..1. */
   vignette?: number;
+  /** Đợt 3. Làm nét (unsharp mask), 0..1. Mặc định 0. */
+  sharpen?: number;
+  /** Đợt 3. Giảm nhiễu nhẹ (lọc giữ cạnh), 0..1. Mặc định 0. */
+  denoise?: number;
 }
 
 export interface Filter {
@@ -235,6 +239,102 @@ interface MainClipBase {
   /** Hoạt ảnh lúc clip bắt đầu / kết thúc. Chạy cùng chuyển cảnh nếu có. */
   animationIn?: ClipAnimation;
   animationOut?: ClipAnimation;
+  /** Đợt 3. Tách người khỏi nền bằng rãnh mặt nạ đã phân tích trước (xem MaskTrack). */
+  cutout?: Cutout;
+  /** Đợt 3. Làm đẹp khuôn mặt. */
+  beauty?: Beauty;
+  /** Đợt 3. Phông xanh: xoá một màu. */
+  chromaKey?: ChromaKey;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Đợt 3: tách nền, làm đẹp, phông xanh, nhiều lớp video
+
+/**
+ * Rãnh mặt nạ người/nền do module AI phân tích trước (file `.evmask` trong cache). Định dạng (little-endian):
+ * 4 byte "EVMK", u16 phiên bản = 1, u16 rộng W, u16 cao H, u16 số khung N, f32 fps, rồi N khung, mỗi khung:
+ * u32 thời điểm theo thời gian NGUỒN (ms, tính từ đầu file gốc), u32 độ dài nén L, rồi L byte zlib (deflate) của
+ * W×H byte xám (255 = người, 0 = nền). W, H giữ tỉ lệ khung nguồn, cạnh dài ≤ 256. Ảnh tĩnh: N = 1, thời điểm 0.
+ * Engine lấy khung gần nhất (≤ thời điểm hiện tại), kéo giãn mượt lên kích thước clip.
+ */
+export interface MaskTrack {
+  /** file:// tới .evmask. */
+  uri: string;
+}
+
+export interface Cutout {
+  mask: MaskTrack;
+  /** Phần nền: trong suốt (lộ lớp dưới hoặc nền khung), một màu, làm mờ nền gốc, hay một ảnh khác. Mặc định 'transparent'. */
+  background?: 'transparent' | 'color' | 'blur' | 'image';
+  color?: string;
+  /** Ảnh nền khi background = 'image'. */
+  imageUri?: string;
+  /** Làm mềm mép, 0..1. Mặc định 0.3. */
+  feather?: number;
+  /** Đảo: giữ nền, bỏ người. Mặc định false. */
+  invert?: boolean;
+}
+
+/**
+ * Rãnh mốc khuôn mặt do module AI phân tích trước (file `.evface`, JSON). Dạng:
+ * { v: 1, w, h, samples: [{ t, faces: [{ box: [x,y,w,h], oval: [[x,y]…36], le: [x,y,r], re: [x,y,r], nose: [x,y],
+ * mouth: [x,y] }] }] }. Toạ độ chuẩn hoá 0..1 theo khung NGUỒN (đã xoay EXIF), t là ms thời gian nguồn.
+ * Tối đa 3 mặt mỗi mẫu, khoảng 10 mẫu/giây. Engine nội suy giữa hai mẫu.
+ */
+export interface FaceTrack {
+  uri: string;
+}
+
+export interface Beauty {
+  /** Mịn da (lọc giữ cạnh trong vùng da), 0..1. Không cần rãnh mặt. */
+  smooth?: number;
+  /** Sáng da, 0..1. Không cần rãnh mặt. */
+  whiten?: number;
+  /** Thon mặt, 0..1. Cần track. */
+  slim?: number;
+  /** To mắt, 0..1. Cần track. */
+  eyes?: number;
+  /** Rãnh mốc khuôn mặt cho slim/eyes. Không có thì chỉ áp smooth/whiten. */
+  track?: FaceTrack;
+}
+
+export interface ChromaKey {
+  /** Màu cần xoá, '#RRGGBB'. Mặc định '#00FF00'. */
+  color?: string;
+  /** Độ gần màu, 0..1. Mặc định 0.4. */
+  similarity?: number;
+  /** Làm mềm mép, 0..1. Mặc định 0.1. */
+  smoothness?: number;
+  /** Khử viền màu loang, 0..1. Mặc định 0.3. */
+  spill?: number;
+}
+
+export type BlendMode =
+  | 'normal'
+  | 'multiply'
+  | 'screen'
+  | 'overlay'
+  | 'darken'
+  | 'lighten'
+  | 'add'
+  | 'difference'
+  | 'soft-light'
+  | 'color-dodge';
+
+export type MaskShape = 'linear' | 'mirror' | 'circle' | 'rect' | 'heart' | 'star';
+
+/** Mặt nạ hình học cho lớp video/ảnh. Toạ độ theo lớp (0..1). */
+export interface LayerMask {
+  shape: MaskShape;
+  /** Tâm. Mặc định { x: 0.5, y: 0.5 }. */
+  center?: { x: number; y: number };
+  /** Kích thước theo lớp. Mặc định { w: 0.6, h: 0.6 }. 'linear'/'mirror' chỉ dùng h làm bề dày dải. */
+  size?: { w: number; h: number };
+  /** Độ. Mặc định 0. */
+  rotation?: number;
+  /** Làm mềm mép, 0..1. Mặc định 0.1. */
+  feather?: number;
+  invert?: boolean;
 }
 
 export interface VideoClip extends MainClipBase {
@@ -314,6 +414,10 @@ export interface TextStyle {
   box?: { color: string; padding?: number; radius?: number };
   /** Bề rộng tối đa trước khi xuống dòng, theo bề rộng khung. Mặc định 0.9. */
   maxWidth?: number;
+  /** Đợt 3. Màu chữ đang đọc khi lớp có `words`. Mặc định '#FFE14D'. */
+  activeColor?: string;
+  /** Đợt 3. Phóng chữ đang đọc, 1..1.5. Mặc định 1.1. */
+  activeScale?: number;
 }
 
 interface OverlayBase {
@@ -339,6 +443,26 @@ interface OverlayBase {
    * với scale, rotation cộng với rotation. Dùng cho ảnh 3D (lớp người chạy ngược nền) và chữ/sticker di chuyển.
    */
   motion?: Motion;
+  /** Đợt 3. Chuyển động lặp suốt thời gian lớp hiện (nhãn dán động). Cộng thêm vào motion. */
+  loop?: OverlayLoop;
+}
+
+/** Đợt 3. Chuyển động lặp của lớp. */
+export type OverlayLoopType = 'bounce' | 'pulse' | 'spin' | 'wiggle' | 'float' | 'swing' | 'heartbeat' | 'blink';
+
+export interface OverlayLoop {
+  type: OverlayLoopType;
+  /** Số chu kỳ mỗi giây. Mặc định 1. */
+  speed?: number;
+  /** Biên độ 0..1. Mặc định 0.5. */
+  amount?: number;
+}
+
+/** Đợt 3. Một chữ trong phụ đề, thời gian theo timeline dự án (ms). */
+export interface CaptionWord {
+  text: string;
+  startMs: number;
+  endMs: number;
 }
 
 export interface TextOverlay extends OverlayBase {
@@ -346,6 +470,11 @@ export interface TextOverlay extends OverlayBase {
   /** Cho phép xuống dòng bằng '\n'. */
   text: string;
   style?: TextStyle;
+  /**
+   * Đợt 3. Phụ đề theo từng chữ: nối lại bằng dấu cách phải ra `text`. Chữ đang đọc vẽ bằng style.activeColor (và
+   * phóng style.activeScale) kiểu karaoke.
+   */
+  words?: CaptionWord[];
 }
 
 export interface StickerOverlay extends OverlayBase {
@@ -354,9 +483,42 @@ export interface StickerOverlay extends OverlayBase {
   uri: string;
   /** Bề rộng sticker theo bề rộng khung, khi scale = 1. Mặc định 0.3. */
   width?: number;
+  /** Đợt 3. Cách hoà vào lớp dưới. Mặc định 'normal'. */
+  blend?: BlendMode;
+  /** Đợt 3. Mặt nạ hình học. */
+  mask?: LayerMask;
 }
 
-export type Overlay = TextOverlay | StickerOverlay;
+/** Đợt 3. Lớp video chồng lên (lồng video trong video). Âm thanh trộn cùng lớp chính. */
+export interface VideoOverlay extends OverlayBase {
+  type: 'video';
+  /** Video hoặc ảnh. */
+  uri: string;
+  kind?: 'video' | 'image';
+  /** Điểm bắt đầu/kết thúc trong file gốc (video). Độ dài lớp vẫn theo endMs − startMs: hết đoạn thì đứng ở khung cuối. */
+  trimInMs?: number;
+  trimOutMs?: number;
+  /** 0.25..4. Mặc định 1. */
+  speed?: number;
+  /** 0..2. Mặc định 1. */
+  volume?: number;
+  /** Bề rộng lớp theo bề rộng khung khi scale = 1. Mặc định 0.5. Chiều cao theo tỉ lệ nguồn. */
+  width?: number;
+  flipH?: boolean;
+  flipV?: boolean;
+  filter?: Filter;
+  effects?: VideoEffect[];
+  blend?: BlendMode;
+  mask?: LayerMask;
+  chromaKey?: ChromaKey;
+  cutout?: Cutout;
+  beauty?: Beauty;
+  /** Viền và bo góc, theo bề rộng lớp. */
+  border?: { color: string; width: number };
+  radius?: number;
+}
+
+export type Overlay = TextOverlay | StickerOverlay | VideoOverlay;
 
 // ---------------------------------------------------------------------------------------------
 // Âm thanh (nhạc nền, thu âm, hiệu ứng âm thanh)
@@ -533,4 +695,16 @@ export interface EngineCapabilities {
   effects?: VideoEffectType[];
   clipAnimations?: ClipAnimationType[];
   overlayMotion?: boolean;
+  /**
+   * Đợt 3 (engine 0.3): lớp video chồng, chế độ hoà trộn, mặt nạ, phông xanh, tách nền bằng rãnh mặt nạ, làm đẹp,
+   * làm nét/giảm nhiễu, phụ đề từng chữ, chuyển động lặp. Bản cũ: undefined.
+   */
+  videoOverlays?: boolean;
+  blendModes?: BlendMode[];
+  maskShapes?: MaskShape[];
+  chromaKey?: boolean;
+  cutout?: boolean;
+  beauty?: boolean;
+  captionWords?: boolean;
+  overlayLoops?: OverlayLoopType[];
 }

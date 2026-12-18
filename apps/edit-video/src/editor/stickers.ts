@@ -105,7 +105,7 @@ export function isEmojiText(s: string): boolean {
 export type OverlayKind = 'text' | 'sticker';
 
 export function overlayKind(o: Overlay): OverlayKind {
-  if (o.type === 'sticker') return 'sticker';
+  if (o.type === 'sticker' || o.type === 'video') return 'sticker';
   return isEmojiText(o.text) && !o.style?.box ? 'sticker' : 'text';
 }
 
