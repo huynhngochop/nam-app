@@ -125,6 +125,8 @@ declare module 'expo-image-picker' {
   export type launchCameraAsync = any;
   export const requestCameraPermissionsAsync: any;
   export type requestCameraPermissionsAsync = any;
+  export const getCameraPermissionsAsync: any;
+  export type getCameraPermissionsAsync = any;
   export const requestMediaLibraryPermissionsAsync: any;
   export type requestMediaLibraryPermissionsAsync = any;
   export const MediaTypeOptions: any;
@@ -223,6 +225,11 @@ declare module 'expo-modules-core' {
   export const EventEmitter: any;
   export type EventEmitter = any;
   export function requireOptionalNativeModule<T = any>(name: string): T | null;
+  export function requireNativeViewManager<P = any>(name: string): any;
+}
+declare module 'expo-asset' {
+  export const Asset: any;
+  export type Asset = any;
 }
 declare module 'expo-local-authentication' {
   export const authenticateAsync: any;

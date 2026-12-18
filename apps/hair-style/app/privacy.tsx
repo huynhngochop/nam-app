@@ -1,0 +1,44 @@
+import React from 'react';
+import { AppBar, Card, Screen, T } from '@nam/ui';
+import { goBack } from '../src/nav';
+
+const SECTIONS: { title: string; body: string }[] = [
+  {
+    title: 'Ảnh xử lý trên máy',
+    body: 'Tìm khuôn mặt, tách vùng tóc, đo dáng mặt, đo tông da và ướm tóc đều chạy trên điện thoại. Không cần mạng, không gửi ảnh đi.',
+  },
+  {
+    title: 'Những gì được lưu',
+    body: 'Ảnh chân dung gần nhất, kết quả phân tích và ảnh bạn bấm Lưu, nằm trong thư mục riêng của app. Gỡ app hoặc dùng Xoá toàn bộ ảnh là xoá hết. App không ghi vào thư viện ảnh của máy.',
+  },
+  {
+    title: 'Camera',
+    body: 'Khung hình camera chỉ dùng để tìm vùng tóc theo thời gian thực, không ghi hình, không ghi âm.',
+  },
+  {
+    title: 'Ảnh AI (tuỳ chọn)',
+    body: 'Chỉ khi bạn bật và đồng ý, app mới gửi phần ảnh quanh khuôn mặt để tạo ảnh. Bạn rút lại đồng ý trong Cài đặt.',
+  },
+  {
+    title: 'Nhận diện khuôn mặt',
+    body: 'App dùng bộ nhận diện khuôn mặt của dịch vụ Google Play có sẵn trên máy. Lần đầu dùng, máy có thể cần mạng để tải bộ này.',
+  },
+  {
+    title: 'Quảng cáo',
+    body: 'Bản miễn phí có một banner quảng cáo của Google. Quảng cáo không nhận được ảnh của bạn.',
+  },
+];
+
+export default function Privacy() {
+  return (
+    <Screen scroll>
+      <AppBar onBack={goBack} backIcon="x" title="Quyền riêng tư" />
+      {SECTIONS.map((s) => (
+        <Card key={s.title}>
+          <T v="headline">{s.title}</T>
+          <T v="body">{s.body}</T>
+        </Card>
+      ))}
+    </Screen>
+  );
+}

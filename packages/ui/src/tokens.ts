@@ -1,6 +1,6 @@
 /** Sinh từ design system "Năm App" (tokens.json). Đổi màu ở đây, không viết cứng trong màn hình. */
 export type SchemeName = 'light' | 'dark';
-export type AppId = 'meo' | 'nhip' | 'sansang' | 'hen' | 'vi' | 'xuan' | 'pip' | 'momo' | 'tt' | 'kl' | 'ev';
+export type AppId = 'meo' | 'nhip' | 'sansang' | 'hen' | 'vi' | 'xuan' | 'pip' | 'momo' | 'tt' | 'kl' | 'ev' | 'hs';
 
 const base = {
   light: {
@@ -76,6 +76,11 @@ const accents: Record<AppId, Record<SchemeName, Accent>> = {
       surface2: '#262236',
       line: '#332e45',
     },
+  },
+  // Tóc Hợp (chọn kiểu tóc): nâu cognac như ghế salon + hồng đào; chữ nâu ấm, ảnh chân dung nổi trên nền kem.
+  hs: {
+    light: { a: '#8a4b2d', a2: '#c0567a', at: '#f6e9e1', bg: '#f8f4ef' },
+    dark: { a: '#e3a27c', a2: '#f28fb0', at: '#3a261c', bg: '#151210', surface: '#1f1a17', surface2: '#2b2420' },
   },
 };
 

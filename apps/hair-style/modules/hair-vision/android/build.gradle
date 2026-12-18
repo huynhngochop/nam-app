@@ -1,0 +1,33 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'vn.namapp.hairstyle.vision'
+version = '0.1.0'
+
+android {
+  namespace "vn.namapp.hairstyle.vision"
+  defaultConfig {
+    versionCode 1
+    versionName "0.1.0"
+    consumerProguardFiles 'proguard-rules.pro'
+  }
+  lintOptions {
+    abortOnError false
+  }
+}
+
+// Chỉ những gói cần (docs/lean-app.md):
+// - MediaPipe tasks-vision: tách tóc từng điểm ảnh (mô hình hair_segmenter 0,78 MB nằm trong assets).
+// - ML Kit tìm mặt qua Google Play services: mô hình không nằm trong APK (nhẹ hơn MediaPipe Face Landmarker ~3,6 MB).
+// - CameraX core/camera2/lifecycle cho camera trực tiếp; không dùng camera-view.
+def camerax = '1.4.2'
+
+dependencies {
+  implementation 'com.google.mediapipe:tasks-vision:0.10.29'
+  implementation 'com.google.android.gms:play-services-mlkit-face-detection:17.1.0'
+  implementation "androidx.camera:camera-core:${camerax}"
+  implementation "androidx.camera:camera-camera2:${camerax}"
+  implementation "androidx.camera:camera-lifecycle:${camerax}"
+}
