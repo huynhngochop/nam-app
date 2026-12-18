@@ -44,7 +44,7 @@ import { EffectChoice } from './components';
 import { pickAudio } from './media';
 import { t } from '../i18n';
 import { isPremiumFont } from '../monetize';
-import { FONT_NAMES, TEMPLATE_FONT_IDS, fontIdOf, prepareFonts } from '../templates-fonts';
+import { fontIdOf, prepareFonts } from '../templates-fonts';
 import { UnlockSheet, perksNow, usePerks } from './perks';
 import {
   AdjustBody,
@@ -62,6 +62,26 @@ import {
   type Apply,
 } from './editor/sheets';
 import { editor2 as e2 } from '../i18n/editor2';
+import { editor3 as e3 } from '../i18n/editor3';
+import type { LayerRef } from '../editor/ops-round3';
+import { updateCaptionText } from '../editor/ops-round3';
+import { lookIdOf } from '../resources/lookAssets';
+import {
+  BeautyBody,
+  CaptionsBody,
+  ChromaBody,
+  CutoutBody,
+  FilmLooksBody,
+  FontPicker,
+  LayerAudioBody,
+  LayerBlendBody,
+  LayerBorderBody,
+  LayerMaskBody,
+  LayerTrimBody,
+  LoopBody,
+  TtsBody,
+  VectorStickerBody,
+} from './editor/round3';
 
 export type SheetKind =
   | 'text-new'
@@ -92,7 +112,19 @@ export type SheetKind =
   | 'effect-edit'
   | 'overlay-animation'
   | 'item-duration'
-  | 'overlay-size';
+  | 'overlay-size'
+  // Đợt 3
+  | 'layer-blend'
+  | 'layer-mask'
+  | 'layer-border'
+  | 'layer-audio'
+  | 'layer-trim'
+  | 'chroma'
+  | 'cutout'
+  | 'beauty'
+  | 'loop'
+  | 'captions'
+  | 'tts';
 
 type Props = {
   kind: SheetKind | null;
@@ -174,22 +206,18 @@ function TextStyleBody({ x, apply }: { x: TextOverlay; apply: Apply }) {
       <T v="caption" muted weight="semibold">
         {t.editor.textFont}
       </T>
-      <Chips scroll>
+      <Chips>
         <Chip
           label={t.editor.textFontSystem}
           selected={!s.fontUri}
           onPress={() => set({ style: { fontUri: undefined } })}
         />
-        {TEMPLATE_FONT_IDS.map((id) => (
-          <Chip
-            key={id}
-            label={FONT_NAMES[id] ?? id}
-            icon={isPremiumFont(id) && !perks.active ? 'lock' : undefined}
-            selected={fontId === id}
-            onPress={() => chooseFont(id)}
-          />
-        ))}
       </Chips>
+      <FontPicker
+        selectedId={fontId ?? undefined}
+        onPick={chooseFont}
+        isLocked={(id) => isPremiumFont(id) && !perks.active}
+      />
       <UnlockSheet
         visible={!!askUnlock}
         what={t.editor.textFontWhat}
@@ -411,16 +439,56 @@ function VolumeBody({ clip, apply }: { clip: MainClip; apply: Apply }) {
   );
 }
 
-function FilterBody({ project, clip, apply }: { project: Project; clip: MainClip | null; apply: Apply }) {
+function FilterBody({
+  project,
+  clip,
+  apply,
+  toast,
+}: {
+  project: Project;
+  clip: MainClip | null;
+  apply: Apply;
+  toast: (s: string) => void;
+}) {
   const f = clip ? clip.filter : project.filter;
   const cur = f?.preset ?? 'original';
   const amount = f?.intensity ?? 1;
   const target = clip ? clip.id : null;
+  const [tab, setTab] = useState<'basic' | 'film'>(() => (lookIdOf(f?.lut) ? 'film' : 'basic'));
   return (
     <View style={{ gap: 14 }}>
       <T v="caption" muted>
         {clip ? 'Áp cho đoạn đang chọn' : 'Áp cho cả video'}
       </T>
+      <Segmented
+        options={[
+          { key: 'basic', label: e3.filter.basic },
+          { key: 'film', label: e3.filter.film },
+        ]}
+        value={tab}
+        onChange={setTab}
+      />
+      {tab === 'film' ? <FilmLooksBody project={project} clip={clip} apply={apply} toast={toast} /> : null}
+      {tab === 'basic' ? (
+        <FilterBasic cur={cur} amount={amount} target={target} apply={apply} />
+      ) : null}
+    </View>
+  );
+}
+
+function FilterBasic({
+  cur,
+  amount,
+  target,
+  apply,
+}: {
+  cur: string;
+  amount: number;
+  target: string | null;
+  apply: Apply;
+}) {
+  return (
+    <View style={{ gap: 14 }}>
       <Row>
         {FILTERS.map((x) => (
           <EffectChoice
@@ -583,11 +651,62 @@ const TITLES: Record<SheetKind, string> = {
   'overlay-animation': e2.sheet.animation,
   'item-duration': e2.sheet.duration,
   'overlay-size': e2.sheet.size,
+  'layer-blend': e3.sheet.blend,
+  'layer-mask': e3.sheet.mask,
+  'layer-border': e3.sheet.border,
+  'layer-audio': e3.sheet.layerAudio,
+  'layer-trim': e3.sheet.trim,
+  chroma: e3.sheet.chroma,
+  cutout: e3.sheet.cutout,
+  beauty: e3.sheet.beauty,
+  loop: e3.sheet.loop,
+  captions: e3.sheet.captions,
+  tts: e3.sheet.tts,
 };
+
+/** Nhãn dán: biểu tượng cảm xúc (đợt 2) hoặc hình vẽ vector (đợt 3). */
+function StickersTabs({
+  timeMs,
+  apply,
+  toast,
+  onAdded,
+}: {
+  timeMs: number;
+  apply: Apply;
+  toast: (s: string) => void;
+  onAdded: (id: string) => void;
+}) {
+  const [tab, setTab] = useState<'emoji' | 'vector'>('emoji');
+  return (
+    <View style={{ gap: 12 }}>
+      <Segmented
+        options={[
+          { key: 'emoji', label: e3.sticker.emoji },
+          { key: 'vector', label: e3.sticker.vector },
+        ]}
+        value={tab}
+        onChange={setTab}
+      />
+      {tab === 'emoji' ? (
+        <StickerBody onPick={(em) => onAdded(addStickerAt(apply, em, timeMs))} />
+      ) : (
+        <VectorStickerBody timeMs={timeMs} apply={apply} toast={toast} onAdded={onAdded} />
+      )}
+    </View>
+  );
+}
 
 export function EditorSheet(props: Props) {
   const { kind, project, clip, text, audio, overlay, effect, timeMs, apply, onClose, onTextAdded, toast } = props;
   const { onSelect, openSheet } = props;
+  // Đợt 3: lớp chồng có hoà trộn/mặt nạ (lớp video, nhãn dán ảnh) và đích của phông xanh, tách nền, làm đẹp.
+  const layer = overlay && (overlay.type === 'video' || overlay.type === 'sticker') ? overlay : null;
+  const video = overlay && overlay.type === 'video' ? overlay : null;
+  const target: LayerRef | null = clip
+    ? { kind: 'clip', id: clip.id }
+    : video
+      ? { kind: 'layer', id: video.id }
+      : null;
   let body: React.ReactNode = null;
   switch (kind) {
     case 'text-new':
@@ -609,7 +728,9 @@ export function EditorSheet(props: Props) {
           key={text.id}
           initial={text.text}
           onDone={(s) => {
-            apply((p, now) => updateText(p, text.id, { text: s.trim() }, now));
+            // Dòng phụ đề tự động: giữ mốc thời gian từng chữ khi sửa.
+            if (text.words?.length) apply((p, now) => updateCaptionText(p, text.id, s, now));
+            else apply((p, now) => updateText(p, text.id, { text: s.trim() }, now));
             onClose();
           }}
         />
@@ -634,10 +755,10 @@ export function EditorSheet(props: Props) {
       body = clip ? <VolumeBody clip={clip} apply={apply} /> : null;
       break;
     case 'filter':
-      body = clip ? <FilterBody project={project} clip={clip} apply={apply} /> : null;
+      body = clip ? <FilterBody project={project} clip={clip} apply={apply} toast={toast} /> : null;
       break;
     case 'filter-all':
-      body = <FilterBody project={project} clip={null} apply={apply} />;
+      body = <FilterBody project={project} clip={null} apply={apply} toast={toast} />;
       break;
     case 'transition':
       body = clip ? <TransitionBody project={project} clip={clip} apply={apply} /> : null;
@@ -668,9 +789,11 @@ export function EditorSheet(props: Props) {
       break;
     case 'stickers':
       body = (
-        <StickerBody
-          onPick={(em) => {
-            const id = addStickerAt(apply, em, timeMs);
+        <StickersTabs
+          timeMs={timeMs}
+          apply={apply}
+          toast={toast}
+          onAdded={(id) => {
             onSelect({ kind: 'sticker', id });
             onClose();
           }}
@@ -736,6 +859,50 @@ export function EditorSheet(props: Props) {
     }
     case 'overlay-size':
       body = overlay ? <OverlaySizeBody overlay={overlay} apply={apply} /> : null;
+      break;
+    case 'layer-blend':
+      body = layer ? <LayerBlendBody layer={layer} apply={apply} /> : null;
+      break;
+    case 'layer-mask':
+      body = layer ? <LayerMaskBody layer={layer} apply={apply} /> : null;
+      break;
+    case 'layer-border':
+      body = video ? <LayerBorderBody layer={video} apply={apply} /> : null;
+      break;
+    case 'layer-audio':
+      body = video ? <LayerAudioBody layer={video} apply={apply} /> : null;
+      break;
+    case 'layer-trim':
+      body = video ? <LayerTrimBody project={project} layer={video} apply={apply} /> : null;
+      break;
+    case 'chroma':
+      body = target ? <ChromaBody project={project} target={target} apply={apply} /> : null;
+      break;
+    case 'cutout':
+      body = target ? <CutoutBody project={project} target={target} apply={apply} toast={toast} /> : null;
+      break;
+    case 'beauty':
+      body = target ? <BeautyBody project={project} target={target} apply={apply} toast={toast} /> : null;
+      break;
+    case 'loop':
+      body = overlay ? <LoopBody overlay={overlay} apply={apply} /> : null;
+      break;
+    case 'captions':
+      body = <CaptionsBody project={project} apply={apply} toast={toast} />;
+      break;
+    case 'tts':
+      body = (
+        <TtsBody
+          project={project}
+          timeMs={timeMs}
+          apply={apply}
+          toast={toast}
+          onAdded={(aid) => {
+            onSelect({ kind: 'audio', id: aid });
+            onClose();
+          }}
+        />
+      );
       break;
   }
   return (

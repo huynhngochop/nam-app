@@ -34,6 +34,8 @@ export type ProjectMeta = {
   sources?: Record<string, number>;
   /** Tên bài nhạc để hiện trên timeline. Khoá là id của AudioClip. */
   audioTitles?: Record<string, string>;
+  /** Đợt 3. Tỉ lệ rộng/cao của file gốc (lớp video chồng), để vẽ khung chọn đúng hình. Khoá là URI. */
+  aspects?: Record<string, number>;
 };
 
 export function metaOf(p: Project): ProjectMeta {
