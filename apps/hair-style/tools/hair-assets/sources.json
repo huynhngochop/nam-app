@@ -77,5 +77,12 @@
     "license": "CC0-1.0",
     "author": "Năm App",
     "note": "16 kiểu nam ngắn (khoá gen_*) dựng bằng mã nguồn trong repo trên đầu mẫu CC0 của MakeHuman; không dùng tệp tóc nào bên ngoài."
+  },
+  "community": {
+    "id": "community",
+    "index": "https://www.makehumancommunity.org/sites/default/files/assets.json",
+    "manifest": "community/manifest.json",
+    "tool": "fetch_community.py",
+    "note": "18 mẫu cộng đồng MakeHuman (khoá c<nid>_*, mã m53–m56, f59–f72). Chỉ CC0 hoặc CC BY, lấy giấy phép chặt hơn khi trang và tệp ghi khác nhau; bỏ mọi mẫu mà tệp ghi AGPL. Không đưa 4 mẫu hoạt hình (1404, 1472, 2895, 2919) và 3729 Low Taper Fade V2 (tệp gắn lên base mesh khác bản app dùng). Mesh quá 240 KB được bớt đều số lọn cho màn xem 3D; ảnh mặt trước dựng từ bản đủ lọn."
   }
 }

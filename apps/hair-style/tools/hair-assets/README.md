@@ -7,11 +7,15 @@ Từ bản 0.4, **mọi kiểu tóc trong app đều là mẫu 3D** (bỏ hết 
 - **Thử lên ảnh**: ảnh mặt trước dựng sẵn từ mẫu 3D (`<mã>.front.webp`), uốn theo viền mặt và hai mắt của người dùng
   (`src/lib/warp.ts`), xoá tóc gốc, cân ánh sáng theo da và đổi màu (`Render.kt`, `HideHair.kt`).
 
-Hai nguồn mẫu:
+Ba nguồn mẫu:
 
 1. **Gói tóc cộng đồng MakeHuman** (CC0 hoặc CC BY, dùng thương mại được; nguồn, giấy phép và kiểu bị loại ghi ở
    `sources.json`). Kiểu CC BY ghi tên tác giả ở màn Ghi công của app.
-2. **Kiểu tự dựng** bằng `gen_hair.py` (khoá bắt đầu bằng `gen_`), chủ yếu kiểu nam ngắn mà gói miễn phí còn thiếu.
+2. **Mẫu lẻ trong kho cộng đồng MakeHuman** (khoá `c<nid>_<tên>`): danh sách, giấy phép, tác giả và SHA-256 từng tệp ở
+   `community/manifest.json`; `fetch_community.py` tải tệp gốc về `src/community/<nid>/` (không lên git). Chỉ CC0
+   hoặc CC BY; mẫu mà tệp ghi AGPL bị bỏ dù trang ghi khác. Mẫu dày lọn được bớt đều số lọn cho màn xem 3D
+   (`mesh3d.thin_cards`), còn ảnh mặt trước để thử lên ảnh dựng từ bản đủ lọn.
+3. **Kiểu tự dựng** bằng `gen_hair.py` (khoá bắt đầu bằng `gen_`), chủ yếu kiểu nam ngắn mà gói miễn phí còn thiếu.
    Không dùng tệp nguồn nào bên ngoài, phát hành CC0 cùng app. Cách dựng: chân tóc rải theo diện tích trên da đầu của
    đầu mẫu trong đường chân tóc; mỗi sợi mọc theo hướng chải của vùng (ra sau, rẽ ngôi, vuốt lên, rủ xuống), nâng khỏi
    da đầu một góc và uốn theo trọng lực, thành dải phẳng (thẻ tóc) dùng một cột của texture vẽ sẵn nhiều sợi mảnh; thêm
@@ -31,6 +35,7 @@ khoảng 3 lần và đọc thẳng vào bộ đệm OpenGL không cần thư vi
 python build_head.py <base.obj của MakeHuman>       # đầu mẫu CC0 -> modules/hair-vision/.../assets/head.h3d
 python build_front.py head                          # viền mặt, mắt, màu da của đầu mẫu -> front_meta.json
 python extract_packs.py <thư mục zip> <nguồn>       # chỉ lấy thư mục tóc, in tác giả và giấy phép từng kiểu
+python fetch_community.py --new                     # tải tệp gốc mẫu cộng đồng, kiểm SHA-256
 python gen_hair.py --list                           # các kiểu tự dựng
 python gen_hair.py gen_quiff <thư mục ra>           # dựng thử một kiểu tự dựng (hair.h3d + hair.webp)
 python pack3d.py <nguồn> <thư mục làm việc>          # dựng mọi kiểu trong styles3d.txt -> hair3d/v1, src/data/hair3d.ts
@@ -44,9 +49,9 @@ Thêm kiểu: thêm dòng vào `styles3d.txt` (khoá kiểu, tác giả, giấy 
 Kiểu tự dựng thì thêm vào `STYLES` trong `gen_hair.py` trước. Mã đã phát hành không dùng lại cho kiểu khác. Đổi tệp của
 kiểu đã phát hành thì tăng `VERSION` trong `pack3d.py` (thư mục mới `hair3d/v2`), để máy đã tải bản cũ tự tải lại.
 
-Giới hạn mỗi kiểu (CI chặn qua `check.mjs`): hình khối ≤ 250 KB, texture ≤ 100 KB, ảnh mặt trước ≤ 90 KB, ảnh nhỏ
-≤ 16 KB; tổng ảnh nhỏ trong app ≤ 160 KB; tổng tải mọi kiểu ≤ 11 MB (người dùng chỉ tải kiểu mình mở). Kiểu nào trong
-`styles.ts` cũng phải có mẫu 3D. Kiểu quá nặng (hàng chục nghìn đỉnh) bị bỏ vì vừa tốn mạng vừa chậm trên máy yếu.
+Giới hạn mỗi kiểu (CI chặn qua `check.mjs`): hình khối ≤ 300 KB, texture ≤ 100 KB, ảnh mặt trước ≤ 90 KB, ảnh nhỏ
+≤ 16 KB; tổng ảnh nhỏ trong app ≤ 160 KB; tổng tải mọi kiểu ≤ 14 MB (người dùng chỉ tải kiểu mình mở). Kiểu nào trong
+`styles.ts` cũng phải có mẫu 3D. Mẫu quá nặng được bớt lọn tới khoảng 240 KB; mẫu không bớt được thì bỏ.
 
 ## Giới hạn hiện tại
 

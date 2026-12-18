@@ -52,3 +52,22 @@ gen_mohawk|Năm App|CC0-1.0|m49
 gen_curly|Năm App|CC0-1.0|m50
 gen_middle|Năm App|CC0-1.0|m51
 gen_shoulder|Năm App|CC0-1.0|m52
+# Mẫu cộng đồng MakeHuman (khoá c<nid>_<tên>, tệp gốc do fetch_community.py tải, giấy phép theo community/manifest.json).
+c3660_cornrows_male|WojackOWL|CC-BY|m53
+c3662_low_taper_fade|WojackOWL|CC-BY|m54
+c3663_dreads_taper_fade|WojackOWL|CC-BY|m55
+c3677_short_hair_b|WojackOWL|CC-BY|m56
+c1466_o4saken_curly01|O4saken, chỉnh sửa: punkduck|CC-BY|f59
+c1471_o4saken_long01|O4saken, chỉnh sửa: punkduck|CC-BY|f60
+c1479_elvs_f_short_side_do|Elvaerwyn|CC-BY|f61
+c1659_elvs_braided_rows|Elvaerwyn|CC-BY|f62
+c1811_elvs_island_princess_hair|Elvaerwyn|CC-BY|f63
+c2667_hair1|Faydaen|CC0-1.0|f64
+c2817_elvs_micky_afro|Elvaerwyn|CC-BY|f65
+c3532_elvs_braided_curly_beads|Elvaerwyn|CC-BY|f66
+c3542_messy_bun|Umongus|CC0-1.0|f67
+c3639_afro_ponytail|WojackOWL|CC-BY|f68
+c3642_afro_ponytail_slick_down|WojackOWL|CC-BY|f69
+c3661_cornrows_female|WojackOWL|CC-BY|f70
+c3688_elvs_chrissy_pigtails|Elvaerwyn|CC-BY|f71
+c3689_elvs_elle_may_hair|Elvaerwyn|CC-BY|f72

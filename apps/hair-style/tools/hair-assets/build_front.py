@@ -51,7 +51,10 @@ def draw_head(c, torso=False):
 
 def load_hair(path):
     pos, nrm, uv, idx, _ = mesh3d.read_h3d(path)
-    tex = np.asarray(Image.open(path[: -len(".h3d")] + ".webp").convert("RGBA"), np.float32) / 255
+    tex_path = path[: -len(".h3d")] + ".webp"
+    if not os.path.exists(tex_path):  # hair_full.h3d dùng chung texture hair.webp
+        tex_path = os.path.join(os.path.dirname(path), "hair.webp")
+    tex = np.asarray(Image.open(tex_path).convert("RGBA"), np.float32) / 255
     return pos, nrm, uv, idx, tex
 
 

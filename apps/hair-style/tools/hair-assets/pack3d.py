@@ -14,6 +14,7 @@ Ghi ra:
 """
 import json
 import os
+import re
 import shutil
 import sys
 
@@ -33,9 +34,15 @@ PAGES = {
     "hair02": "https://static.makehumancommunity.org/assets/assetpacks/hair02.html",
     "hair03": "https://static.makehumancommunity.org/assets/assetpacks/hair03.html",
     # Kiểu tóc tự dựng bằng gen_hair.py (khoá bắt đầu bằng gen_), phát hành CC0 cùng app.
+    "community": "https://www.makehumancommunity.org/",
     "tochop": "https://github.com/huynhngochop/nam-app/blob/main/apps/hair-style/tools/hair-assets/gen_hair.py",
 }
-LIMIT_KB = {"mesh": 250, "tex": 100, "front": 90, "thumb": 16}
+# Mẫu tóc cộng đồng (khoá c<nid>_<tên>): tệp gốc do fetch_community.py tải về src/community/<nid>/, giấy phép và
+# tác giả theo community/manifest.json. Kho không có trang riêng cho từng mẫu nên ghi trang chủ kho;
+# đường tải từng tệp nằm trong manifest.
+COMMUNITY_SRC = os.path.join(HERE, "src", "community")
+COMMUNITY_KEY = re.compile(r"^c(\d+)_")
+LIMIT_KB = {"mesh": 300, "tex": 100, "front": 90, "thumb": 16}
 
 
 def read_list():
@@ -48,6 +55,23 @@ def read_list():
         assert lic in ("CC0-1.0", "CC-BY"), line
         rows.append({"key": key, "author": author, "license": lic, "id": sid})
     return rows
+
+
+def stage_community(nid, out):
+    """Chép tệp gốc của mẫu cộng đồng sang thư mục tạm với tên gốc (bỏ tiền tố loại tệp), bỏ ảnh xem trước,
+    để build_hair tìm đúng .obj và texture mà .mhclo/.mhmat ghi."""
+    src = os.path.join(COMMUNITY_SRC, str(nid))
+    if not os.path.isdir(src):
+        raise SystemExit(f"Chưa có tệp gốc mẫu {nid}: chạy fetch_community.py --only {nid}")
+    if os.path.isdir(out):
+        shutil.rmtree(out)
+    os.makedirs(out)
+    for name in os.listdir(src):
+        kind, _, base = name.partition("__")
+        if kind in ("thumb", "render"):
+            continue
+        shutil.copyfile(os.path.join(src, name), os.path.join(out, base))
+    return out
 
 
 def ts(entries, meta, ref):
@@ -118,17 +142,23 @@ def main():
     entries, problems = [], []
     for r in read_list():
         gen = r["key"].startswith("gen_")
-        c = {"pack": "tochop"} if gen else catalog[r["key"]]
+        comm = COMMUNITY_KEY.match(r["key"])
+        c = {"pack": "tochop"} if gen else {"pack": "community"} if comm else catalog[r["key"]]
         w = os.path.join(work, r["key"])
         if not (reuse and os.path.exists(os.path.join(w, "hair.h3d"))):
             if gen:
                 gen_hair.build(r["key"], w)
+            elif comm:
+                build_hair.build(stage_community(int(comm.group(1)), os.path.join(work, "_stage", r["key"])), w)
             else:
                 build_hair.build(os.path.join(src, c["pack"], r["key"]), w)
         fj = os.path.join(w, "front.json")
         fresh = reuse and os.path.exists(fj) and os.path.getmtime(fj) > max(
             os.path.getmtime(os.path.join(w, "hair.h3d")), os.path.getmtime(build_front.__file__))
-        info = json.load(open(fj)) if fresh else build_front.hair_front(os.path.join(w, "hair.h3d"), w)
+        # Ảnh mặt trước dựng từ bản đủ lọn nếu build_hair đã phải bớt lọn cho bản xem 3D.
+        full = os.path.join(w, "hair_full.h3d")
+        info = json.load(open(fj)) if fresh else build_front.hair_front(
+            full if os.path.exists(full) else os.path.join(w, "hair.h3d"), w)
         files = {
             "mesh": (os.path.join(w, "hair.h3d"), os.path.join(dist, r["id"] + ".h3d")),
             "tex": (os.path.join(w, "hair.webp"), os.path.join(dist, r["id"] + ".tex.webp")),

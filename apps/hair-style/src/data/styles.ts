@@ -1,5 +1,5 @@
 /**
- * Thư viện kiểu tóc: 22 nam + 28 nữ, kiểu nào cũng có mẫu 3D thật (tools/hair-assets/styles3d.txt). Viết dạng
+ * Thư viện kiểu tóc: 26 nam + 42 nữ, kiểu nào cũng có mẫu 3D thật (tools/hair-assets/styles3d.txt). Viết dạng
  * một dòng một kiểu để chỉnh theo ý thợ tóc mà không sửa code (docs/lean-app.md mục 8). Kiểm thử ở tests/hair-style.test.ts chặn dòng sai cột, sai mã.
  *
  * Cột: id | giới (m/f) | tên | độ dài (n ngắn, v vừa, d dài) | chất tóc hợp (t thẳng, g gợn, x xoăn) |
@@ -58,6 +58,10 @@ m49|m|Faux hawk|n|tg|2|h|7789366|Đỉnh nhô cao làm mặt tròn và vuông tr
 m50|m|Xoăn ruffled|n|gx|2|h|8879577|Độ rối nhẹ trên đỉnh, che khuyết điểm trán|
 m51|m|Rẽ ngôi giữa|v|t|2|h|8579665|Hai mảng mái ôm má làm mặt tròn trông thon|
 m52|m|Tóc dài ngang vai|d|tgx|2|h|8569675|Tóc dài hai bên che bớt hàm rộng|
+m53|m|Tết cornrows|n|gx|3|h|7577567|Tết sát đầu gọn gàng, giữ được lâu, hợp tóc xoăn|
+m54|m|Low taper fade|n|gx|1|lh|8475544|Hai bên mờ dần xuống gáy, gọn và hiện đại|
+m55|m|Dreads, hai bên fade|v|x|3|h|7679576|Lọn dreads trên đỉnh tạo chiều cao, hai bên mờ gọn|
+m56|m|Ngắn tỉa lớp mái nhẹ|n|tg|1|lh|8778677|Tóc ngắn tỉa lớp phủ nhẹ trán, dễ chăm|
 f31|f|Bob lệch che mắt|n|tg|2|h|8669777|Mảng mái dài lệch tạo đường chéo, làm thon mặt tròn|
 f32|f|Bob mái lệch|n|tg|1|lh|8659777|Ngang cằm, mái lệch nhẹ cân lại trán rộng|
 f33|f|Tết lệch một bên|d|tgx|2|ch|8778777|Bím lệch một bên làm mềm khuôn mặt|
@@ -86,6 +90,20 @@ f55|f|Lob rẽ giữa|v|t|1|lhc|8788777|Độ dài vừa phải hợp hầu hế
 f56|f|Xoăn sóng dài|d|gx|3|c|8689787|Lọn xoăn to bồng bềnh làm đầy mặt dài|
 f57|f|Bob sóng cổ điển|n|g|3|c|8679787|Sóng cổ điển ngang cằm, nữ tính và sang|
 f58|f|Bob tầng mái thưa|n|t|2|h|8669786|Mái thưa và tầng ngắn làm mặt trông nhỏ gọn|
+f59|f|Xoăn lọn dài lệch|d|x|3|hc|8679787|Lọn xoăn dày lệch một bên tạo độ phồng, làm mặt thon|
+f60|f|Dài tỉa lớp mái lệch|d|tg|2|lh|8789687|Lớp tỉa và mái lệch che bớt trán, làm mặt tròn thon gọn|
+f61|f|Bob rẽ lệch dài|v|tg|2|lh|8789687|Mảng tóc lệch ôm một bên má, làm mặt tròn và vuông thon hơn|
+f62|f|Tết sát đầu, lọn rủ|v|gx|3|hc|8577566|Tết gọn sát đầu, vài lọn rủ hai bên mềm mại|
+f63|f|Dài suôn buộc nửa đầu|d|tg|2|ch|8689676|Tóc dài suôn, buộc nửa trên đầu làm mặt trông dài ra|
+f64|f|Ngang vai mái thưa|v|tg|1|lh|8778777|Dài vừa, mái thưa nhẹ, dễ chăm hằng ngày|
+f65|f|Búi afro hai bên|v|x|2|hc|7469566|Hai búi afro tròn hai bên tạo nét vui, hợp mặt dài|
+f66|f|Tết xoăn đính hạt|v|x|3|c|8578667|Tết xoăn kèm hạt, nổi bật trong dịp lễ|
+f67|f|Búi cao tết sát|v|gx|2|ch|8679456|Tết sát đầu dồn lên búi cao, kéo dài khuôn mặt|
+f68|f|Afro buộc đuôi|v|x|2|lh|8578567|Buộc gọn ra sau, giữ độ phồng tự nhiên của tóc xoăn|
+f69|f|Afro vuốt sát buộc đuôi|v|x|2|lc|8477467|Vuốt sát và bóng, gọn gàng cho dịp trang trọng|
+f70|f|Tết cornrows hai dải|v|gx|3|h|7577567|Hai dải tết dài sát đầu, gọn và giữ được lâu|
+f71|f|Buộc hai bên thấp|d|tg|1|h|7489676|Hai túm buộc thấp tạo độ rộng hai bên, hợp mặt dài|
+f72|f|Dài gợn sóng tết hai bên|d|gx|3|hc|8689787|Sóng lớn và hai bím tết làm mềm nét mặt|
 `;
 
 function parse(raw: string): HairStyle[] {

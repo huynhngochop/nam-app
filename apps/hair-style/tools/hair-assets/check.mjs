@@ -11,9 +11,9 @@ const MAX_THUMB = 16 * 1024;
 const errors = [];
 
 // Ảnh nhỏ nằm sẵn trong app, ba tệp còn lại (mesh, texture, ảnh mặt trước) tải theo kiểu.
-const LIMIT3D = { mesh: 250 * 1024, tex: 100 * 1024, front: 90 * 1024 };
-// Tổng mọi kiểu: người dùng chỉ tải kiểu mình mở (mỗi kiểu ≤ 440 KB), không bao giờ tải cả bộ một lần.
-const MAX_DOWNLOAD_TOTAL = 11 * 1024 * 1024;
+const LIMIT3D = { mesh: 300 * 1024, tex: 100 * 1024, front: 90 * 1024 };
+// Tổng mọi kiểu: người dùng chỉ tải kiểu mình mở (mỗi kiểu ≤ 490 KB), không bao giờ tải cả bộ một lần.
+const MAX_DOWNLOAD_TOTAL = 14 * 1024 * 1024;
 const MAX_THUMBS_TOTAL = 160 * 1024;
 const styleIds = new Set(
   [...readFileSync(join(app, 'src', 'data', 'styles.ts'), 'utf8').matchAll(/^([a-z0-9-]+)\|[mf]\|/gm)].map((m) => m[1]),

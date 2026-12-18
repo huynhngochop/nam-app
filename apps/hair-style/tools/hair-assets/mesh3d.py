@@ -153,3 +153,48 @@ def head_frame(v, groups):
     head_h = (top - mid[1]) * 2.1
     origin = np.array([mid[0], mid[1], mid[2] - head_h * 0.38], np.float32)
     return origin, head_h, eyes
+
+
+def card_groups(pos, idx):
+    """Nhãn nhóm liền nhau cho từng tam giác (một lọn/thẻ tóc là một nhóm). Đỉnh trùng vị trí coi là nối nhau."""
+    t = idx.reshape(-1, 3)
+    _, weld = np.unique(np.round(pos * 1e4).astype(np.int64), axis=0, return_inverse=True)
+    weld = weld.reshape(-1)
+    parent = np.arange(weld.max() + 1)
+    a = weld[t].reshape(-1, 3)
+    edges = np.concatenate([a[:, [0, 1]], a[:, [1, 2]]])
+    while True:
+        # Gộp mỗi cạnh về nhãn nhỏ hơn, rồi nén đường đi tới gốc.
+        pa, pb = parent[edges[:, 0]], parent[edges[:, 1]]
+        lo = np.minimum(pa, pb)
+        before = parent.copy()
+        np.minimum.at(parent, pa, lo)
+        np.minimum.at(parent, pb, lo)
+        while True:
+            nxt = parent[parent]
+            if np.array_equal(nxt, parent):
+                break
+            parent = nxt
+        if np.array_equal(parent, before):
+            break
+    return parent[a[:, 0]]
+
+
+def thin_cards(pos, uv, idx, max_tris, seed=7):
+    """Bớt đều số lọn tóc (giữ nguyên từng lọn, không méo UV) cho tới khi còn ≤ max_tris tam giác.
+    Trả (pos, uv, idx) đã gọn chỉ còn đỉnh dùng tới. Nhóm lớn nhất (thường là da đầu) luôn giữ."""
+    tri = card_groups(pos, idx)
+    labels, inv, counts = np.unique(tri, return_inverse=True, return_counts=True)
+    order = np.random.default_rng(seed).permutation(len(labels))
+    big = int(np.argmax(counts))
+    order = np.concatenate([[big], order[order != big]])
+    keep_lab = np.zeros(len(labels), bool)
+    total = 0
+    for g in order:
+        if total + counts[g] > max_tris and keep_lab.any():
+            continue
+        keep_lab[g] = True
+        total += counts[g]
+    t = idx.reshape(-1, 3)[keep_lab[inv]]
+    used, new = np.unique(t, return_inverse=True)
+    return pos[used], uv[used], new.reshape(-1).astype(np.uint32)

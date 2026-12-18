@@ -103,10 +103,10 @@ if [ -n "$appdir" ]; then
 fi
 
 # Chọn Kiểu Tóc: mở màn xem 3D của vài kiểu (tải mẫu qua mạng lần đầu), kéo để xoay, chụp màn. f34: gói MakeHuman;
-# m43, m52: kiểu tự dựng (nhiều đỉnh nhất); m05: mã kiểu vẽ tạm đã bỏ (ảnh lưu từ bản cũ), app phải không văng.
+# m43, m52: kiểu tự dựng; f61, m55: mẫu cộng đồng có mesh nặng nhất; m05: mã kiểu vẽ tạm đã bỏ (ảnh lưu từ bản cũ), app phải không văng.
 if [ "$pkg" = "vn.namapp.hairstyle" ]; then
   adb logcat -c
-  for sid in f34 m43 m52 m05; do
+  for sid in f34 m43 m52 f61 m55 m05; do
     adb shell "am start -W -a android.intent.action.VIEW -d 'tochop://view3d?id=$sid' $pkg" > /dev/null 2>&1
     sleep 15
     adb exec-out screencap -p > "smoke-hair3d-$sid-a.png" || true
@@ -121,5 +121,5 @@ if [ "$pkg" = "vn.namapp.hairstyle" ]; then
     echo "::error title=view3d $pkg::màn xem 3D làm app văng. ${fatal4} ${gl}"
     exit 1
   fi
-  echo "::notice title=view3d $pkg::mở 3 kiểu 3D và 1 mã cũ, kéo xoay, app không văng${gl:+ · log GL: $gl}"
+  echo "::notice title=view3d $pkg::mở 5 kiểu 3D và 1 mã cũ, kéo xoay, app không văng${gl:+ · log GL: $gl}"
 fi

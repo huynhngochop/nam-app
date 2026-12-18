@@ -17,6 +17,8 @@ import mesh3d
 import mhclo
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+# Cỡ nhắm tới (byte, đã nén) khi bớt lọn; pack3d.py chặn ở 300 KB (mẫu có một mảng liền lớn không bớt lọn được).
+MAX_MESH = 240 * 1024
 
 
 def mhmat_texture(folder):
@@ -97,13 +99,31 @@ def build(folder, out, max_tex=512):
     pos = pos - origin
     nrm = mesh3d.normals(pos, idx)
     os.makedirs(out, exist_ok=True)
+    full = os.path.join(out, "hair_full.h3d")
+    if os.path.exists(full):
+        os.remove(full)
     size = mesh3d.write_h3d(os.path.join(out, "hair.h3d"), pos, nrm, uv, idx, b.parts)
+    thinned = None
+    if size > MAX_MESH:
+        # Mẫu cộng đồng dày lọn (tới hàng trăm nghìn tam giác): giữ bản đủ để dựng ảnh mặt trước (thử lên ảnh),
+        # còn bản tải cho màn xem 3D thì bớt đều số lọn cho vừa cỡ tải.
+        os.replace(os.path.join(out, "hair.h3d"), full)
+        tris = len(idx) // 3
+        target = int(tris * MAX_MESH * 0.9 / size)
+        for _ in range(4):
+            p2, uv2, idx2 = mesh3d.thin_cards(pos, uv, idx, target)
+            size = mesh3d.write_h3d(os.path.join(out, "hair.h3d"), p2, mesh3d.normals(p2, idx2), uv2, idx2,
+                                    [(mesh3d.KIND_HAIR, 0, len(idx2))])
+            if size <= MAX_MESH:
+                break
+            target = int(target * MAX_MESH * 0.95 / size)
+        thinned = {"keptTris": len(idx2) // 3, "of": tris}
     tex_src = mhmat_texture(folder)
     img = texture(tex_src, max_tex)
     img.save(os.path.join(out, "hair.webp"), "WEBP", quality=82, method=6)
     tsize = os.path.getsize(os.path.join(out, "hair.webp"))
     return {"verts": len(pos), "tris": len(idx) // 3, "meshKB": round(size / 1024, 1), "texKB": round(tsize / 1024, 1),
-            "texture": os.path.basename(tex_src), "bboxMin": pos.min(0).round(3).tolist(), "bboxMax": pos.max(0).round(3).tolist()}
+            "texture": os.path.basename(tex_src), "thinned": thinned, "bboxMin": pos.min(0).round(3).tolist(), "bboxMax": pos.max(0).round(3).tolist()}
 
 
 if __name__ == "__main__":

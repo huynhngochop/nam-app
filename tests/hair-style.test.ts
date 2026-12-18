@@ -113,8 +113,8 @@ const TRIANGLE: [number, number][] = [
 test('hair-style: dữ liệu kiểu tóc, màu đúng định dạng; kiểu nào cũng có mẫu 3D', () => {
   assert.deepEqual(validateStyles(), []);
   assert.deepEqual(validateColors(), []);
-  assert.equal(STYLES.filter((s) => s.gender === 'm').length, 22);
-  assert.equal(STYLES.filter((s) => s.gender === 'f').length, 28);
+  assert.equal(STYLES.filter((s) => s.gender === 'm').length, 26);
+  assert.equal(STYLES.filter((s) => s.gender === 'f').length, 42);
   assert.equal(COLORS.length, 40);
   assert.equal(salonCode(COLORS[0]), '1.0 · #1D1915');
   assert.deepEqual(faceBox([10, 20, 30, 5, 25, 60]), [10, 5, 30, 60]);
