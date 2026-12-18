@@ -1,4 +1,5 @@
 import { test } from 'node:test';
+import { spawnSync } from 'node:child_process';
 import assert from 'node:assert/strict';
 import { STYLES, validateStyles } from '../apps/hair-style/src/data/styles';
 import { COLORS, validateColors, salonCode } from '../apps/hair-style/src/data/colors';
@@ -113,13 +114,19 @@ const TRIANGLE: [number, number][] = [
 test('hair-style: dữ liệu kiểu tóc, màu, hình tạm đúng định dạng', () => {
   assert.deepEqual(validateStyles(), []);
   assert.deepEqual(validateColors(), []);
-  assert.equal(STYLES.filter((s) => s.gender === 'm').length, 30);
-  assert.equal(STYLES.filter((s) => s.gender === 'f').length, 30);
+  assert.equal(STYLES.filter((s) => s.gender === 'm').length, 36);
+  assert.equal(STYLES.filter((s) => s.gender === 'f').length, 58);
   assert.equal(COLORS.length, 40);
   for (const id of SILHOUETTE_IDS) {
     assert.match(SILHOUETTES[id].front, /^M[\d\s.,MLCQZz-]+$/i, `path ${id}`);
   }
   assert.equal(salonCode(COLORS[0]), '1.0 · #1D1915');
+});
+
+test('hair-style: mẫu tóc 2D và 3D đủ tệp, đúng cỡ, khớp danh sách kiểu', () => {
+  const r = spawnSync(process.execPath, ['apps/hair-style/tools/hair-assets/check.mjs'], { encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stderr || r.stdout);
+  assert.match(r.stdout, / [1-9]\d* mẫu 3D/);
 });
 
 test('hair-style: đổi màu tóc giữ sáng tối, mặt nạ 0 không đổi điểm ảnh', () => {

@@ -58,3 +58,44 @@ Mỗi mẫu khoảng 40–80 KB. Gói cơ bản nên giữ khoảng 20–30 mẫ
 - Đổi từ tóc dài sang kiểu ngắn: tóc gốc được xoá bằng màu lân cận nên vùng vai, cổ có thể hơi nhoè.
 - Tóc mẫu chụp ở ánh sáng khác hẳn thì chỉ cân được độ sáng và tông màu chung, không cân được hướng sáng.
   Muốn ảnh giống thật như ảnh chụp, dùng chế độ Ảnh AI.
+
+## Mẫu tóc 3D (từ bản 0.3)
+
+Phần lớn kiểu tóc thật của app là **mẫu 3D** lấy từ các gói tóc miễn phí của cộng đồng MakeHuman (CC0 hoặc CC BY, dùng
+thương mại được; nguồn, giấy phép và kiểu bị loại ghi ở `sources.json`). Mỗi mẫu dùng cho hai việc:
+
+- **Xem 3D** (màn `app/view3d.tsx`): tóc trên đầu mẫu trung tính, kéo để xoay 360°, chụm để phóng to, đổi màu.
+  Vẽ bằng OpenGL ES 3 trong module `modules/hair-vision` (`Viewer3D.kt`).
+- **Thử lên ảnh**: ảnh mặt trước dựng sẵn từ mẫu 3D (`<mã>.front.webp`), uốn theo viền mặt người dùng như mẫu 2D.
+
+App không ôm mẫu 3D trong APK: ảnh nhỏ (≈1,5 KB/kiểu) nằm ở `assets/hair3d/`, còn hình khối, texture và ảnh mặt trước
+nằm trong repo ở `hair3d/v1/` (ngoài thư mục assets nên không vào APK) và app tải theo từng kiểu khi mở lần đầu qua
+raw.githubusercontent.com (`src/hair3d.ts`), giữ lại để dùng không mạng. Đường tải ghim theo một commit, nên tệp đã
+phát hành không đổi dù nhánh đổi.
+
+Định dạng hình khối là `.h3d` riêng của app (gzip: toạ độ u16, pháp tuyến i8, UV u16, chỉ số u16/u32), nhỏ hơn glTF
+khoảng 3 lần và đọc thẳng vào bộ đệm OpenGL không cần thư viện. Khung toạ độ: gốc ở tâm đầu ngang mắt, y lên, mặt hướng +z.
+
+Các bước (máy dev, Python 3.10+, cần `numpy` và `Pillow`; không cần MediaPipe):
+
+```
+python build_head.py <base.obj của MakeHuman>       # đầu mẫu CC0 -> modules/hair-vision/.../assets/head.h3d
+python build_front.py head                          # viền mặt, mắt, màu da của đầu mẫu -> front_meta.json
+python extract_packs.py <thư mục zip> <nguồn>       # chỉ lấy thư mục tóc, in tác giả và giấy phép từng kiểu
+python pack3d.py <nguồn> <thư mục làm việc>          # dựng mọi kiểu trong styles3d.txt -> hair3d/v1, src/data/hair3d.ts
+git commit hair3d/ ...                               # đưa tệp lên trước, lấy mã commit đó
+python pack3d.py <nguồn> <thư mục làm việc> --reuse --ref <mã commit>   # ghim đường tải theo commit
+node check.mjs                                      # kiểm cỡ, mã, ảnh nhỏ, tệp khớp danh sách (npm test cũng chạy)
+python view3d.py ../../hair3d/v1/<mã>.h3d           # xem nhanh một kiểu trên máy dev
+```
+
+Thêm kiểu: thêm dòng vào `styles3d.txt` (khoá kiểu trong gói, tác giả, giấy phép, mã) và dòng cùng mã vào
+`src/data/styles.ts`. Đổi tệp của kiểu đã phát hành thì tăng `VERSION` trong `pack3d.py` (thư mục mới `hair3d/v2`), để máy
+đã tải bản cũ tự tải lại.
+
+Giới hạn mỗi kiểu (CI chặn qua `check.mjs`): hình khối ≤ 250 KB, texture ≤ 100 KB, ảnh mặt trước ≤ 90 KB, ảnh nhỏ
+≤ 16 KB; tổng tải mọi kiểu ≤ 6 MB, tổng ảnh nhỏ trong app ≤ 160 KB. Kiểu quá nặng (hàng chục nghìn đỉnh) bị bỏ vì vừa
+tốn mạng vừa chậm trên máy yếu.
+
+Giới hạn hiện tại: tóc 3D mới xem trên đầu mẫu; chưa dựng lại đầu 3D của người dùng để đội tóc 3D lên. Thử lên ảnh vẫn
+là ảnh 2D (mặt trước) uốn theo mặt, nên ảnh chụp nghiêng nhiều sẽ khớp kém.

@@ -1,0 +1,37 @@
+# Kiểu tóc 3D đưa vào app: khoá kiểu trong gói MakeHuman | tác giả | giấy phép (CC0-1.0 / CC-BY) | mã kiểu.
+# Tên, độ dài, điểm hợp... của mỗi mã nằm ở src/data/styles.ts như mọi kiểu khác.
+# Chỉ kiểu có giấy phép sạch (xem sources.json, mục excluded). Tác giả theo tệp .mhclo/.mhmat của kiểu, hoặc trang gói.
+short01|MakeHuman team|CC0-1.0|m31
+short02|MakeHuman team|CC0-1.0|m32
+short04|MakeHuman team|CC0-1.0|m33
+elvs_maxwell_hair|Elvaerwyn|CC-BY|m34
+afro01|MakeHuman team|CC0-1.0|m35
+elvs_grump_hair|Elvaerwyn|CC-BY|m36
+bob01|MakeHuman team|CC0-1.0|f31
+bob02|MakeHuman team|CC0-1.0|f32
+braid01|MakeHuman team|CC0-1.0|f33
+long01|MakeHuman team|CC0-1.0|f34
+ponytail01|MakeHuman team|CC0-1.0|f35
+short03|MakeHuman team|CC0-1.0|f36
+toigo_blunt_bob|MRT|CC0-1.0|f37
+toigo_blunt_bob_with_bangs|MRT|CC0-1.0|f38
+toigo_curled_under_bob|MRT|CC0-1.0|f39
+toigo_curled_under_bob_with_bangs|MRT|CC0-1.0|f40
+toigo_inverted_bob|MRT|CC0-1.0|f41
+toigo_inverted_bob_with_bangs|MRT|CC0-1.0|f42
+elvs_reverse_french_braid_bun|Elvaerwyn|CC-BY|f43
+elvs_50s_updo|Elvaerwyn|CC-BY|f44
+elvs_adrienne_hair|Elvaerwyn|CC-BY|f45
+elvs_ashley_may_hair|Elvaerwyn|CC-BY|f46
+elvs_braid_bun|Elvaerwyn|CC-BY|f47
+elvs_daisy_hair|Elvaerwyn|CC-BY|f48
+elvs_hazel_hair|Elvaerwyn|CC-BY|f49
+elvs_inverted_curly_bob|Elvaerwyn|CC-BY|f50
+elvs_katherine_hair|Elvaerwyn|CC-BY|f51
+elvs_keylth_hair|Elvaerwyn|CC-BY|f52
+elvs_lady_hippy_hair|Elvaerwyn|CC-BY|f53
+elvs_lara_hair|Elvaerwyn|CC-BY|f54
+elvs_short_daisy_hair|Elvaerwyn|CC-BY|f55
+elvs_that_80s_babe_hair|Elvaerwyn|CC-BY|f56
+elvs_wavy_bob|Elvaerwyn|CC-BY|f57
+o4saken_chinesebob01|O4saken|CC-BY|f58

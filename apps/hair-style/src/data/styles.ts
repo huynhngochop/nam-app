@@ -1,6 +1,6 @@
 /**
- * Thư viện kiểu tóc gói cơ bản: 30 nam + 30 nữ. Viết dạng một dòng một kiểu để chỉnh theo ý thợ tóc mà không
- * sửa code (docs/lean-app.md mục 8). Kiểm thử ở tests/hair-style.test.ts chặn dòng sai cột, sai mã.
+ * Thư viện kiểu tóc: 36 nam + 58 nữ; m31–m36 và f31–f58 có mẫu 3D thật (tools/hair-assets/styles3d.txt). Viết dạng
+ * một dòng một kiểu để chỉnh theo ý thợ tóc mà không sửa code (docs/lean-app.md mục 8). Kiểm thử ở tests/hair-style.test.ts chặn dòng sai cột, sai mã.
  *
  * Cột: id | giới (m/f) | tên | độ dài (n ngắn, v vừa, d dài) | chất tóc hợp (t thẳng, g gợn, x xoăn) |
  *      độ khó chăm (1 dễ – 3 khó) | dịp (l đi làm, c cưới/sự kiện, h hằng ngày) |
@@ -97,6 +97,40 @@ f27|f|Layer ngắn|n|tg|2|h|8768777|w-bob|Nhiều lớp ngắn tạo độ phồ
 f28|f|Ngang vai uốn đuôi|v|tg|2|lh|8888787|w-lob|Đuôi uốn ra ngoài tạo độ rộng ở ngang cằm|
 f29|f|Half up half down|d|tg|1|ch|8778677|w-wavy|Buộc nửa trên tạo chiều cao, nửa dưới mềm mại|
 f30|f|Xoăn tự nhiên dài|d|x|2|h|8789787|w-wavy|Giữ xoăn tự nhiên, tỉa lớp cho gọn|
+m31|m|Nam ngắn gọn|n|tg|1|lh|8686676|m-crop|Ngắn gọn tự nhiên, hợp hầu hết khuôn mặt|
+m32|m|Ngắn rối nhẹ|n|tgx|1|h|8778677|m-crop|Vân rối nhẹ trên đỉnh, ít phải vuốt|
+m33|m|Vuốt ngược gọn|n|tg|2|lc|8677466|m-quiff|Lộ trán gọn gàng, hợp mặt trái xoan và vuông|
+m34|m|Vuốt dựng|n|tg|2|h|7789366|m-quiff|Đỉnh dựng cao làm mặt tròn trông dài hơn|
+m35|m|Xoăn ngắn sát|n|x|1|h|8668577|m-curly|Giữ xoăn tự nhiên, cắt gọn sát đầu|
+m36|m|Vuốt ngược gợn sóng|v|gx|2|lc|8679576|m-quiff|Sóng vuốt ra sau tạo độ phồng, làm mặt thon|
+f31|f|Bob lệch che mắt|n|tg|2|h|8669777|w-bob|Mảng mái dài lệch tạo đường chéo, làm thon mặt tròn|
+f32|f|Bob mái lệch|n|tg|1|lh|8659777|w-bob|Ngang cằm, mái lệch nhẹ cân lại trán rộng|
+f33|f|Tết lệch một bên|d|tgx|2|ch|8778777|w-long|Bím lệch một bên làm mềm khuôn mặt|
+f34|f|Dài thẳng rẽ giữa|d|t|1|lhc|8573766|w-long|Hai mảng dài ôm mặt, làm thon gò má|
+f35|f|Đuôi ngựa|d|tgx|1|lh|8577464|w-ponytail|Kéo tóc ra sau gọn gàng, trẻ trung|
+f36|f|Pixie mái lệch|n|tg|1|h|8357564|w-pixie|Ngắn sát lộ cổ, mái lệch làm mềm trán|
+f37|f|Bob ngang|n|t|1|lh|8559765|w-bob|Đường cắt ngang dứt khoát cân lại trán rộng|
+f38|f|Bob ngang mái bằng|n|t|2|h|7449765|w-bangs|Mái bằng che trán, làm mặt dài ngắn lại|
+f39|f|Bob cụp|n|t|2|lh|8559765|w-bob|Đuôi cụp ôm hàm, làm mềm cằm nhọn|
+f40|f|Bob cụp mái bằng|n|t|2|lh|7449775|w-bangs|Mái bằng và đuôi cụp, hợp mặt dài, trán cao|
+f41|f|Bob chữ A|n|t|2|lh|8669777|w-bob|Ngắn sau dài trước tạo đường chéo làm thon mặt|
+f42|f|Bob chữ A mái bằng|n|t|2|h|7559775|w-bangs|Đường chéo và mái bằng, cân lại mặt dài|
+f43|f|Búi tết sau|d|tgx|2|c|8568565|w-updo|Búi gọn có tết, thanh lịch cho dịp cưới hỏi|
+f44|f|Búi phồng cổ điển|v|tg|3|c|8469574|w-updo|Độ phồng trên đỉnh tạo chiều dài cho mặt tròn|
+f45|f|Dài gợn vén một bên|d|tg|2|ch|8888777|w-wavy|Sóng vén một bên tạo đường chéo, mềm mại|
+f46|f|Ngang vai uốn cụp|v|tg|2|lh|8778777|w-lob|Đuôi cụp vào ôm cằm, gọn gàng nữ tính|
+f47|f|Búi cao tết|d|tgx|2|ch|8469574|w-updo|Búi cao tạo chiều dài cho mặt tròn|
+f48|f|Dài thẳng mái thưa|d|t|1|lh|8669786|w-bangs|Mái thưa che bớt trán, tóc dài thẳng dễ chăm|
+f49|f|Dài gợn rẽ giữa|d|tg|2|h|8879787|w-wavy|Sóng mềm hai bên tạo độ đầy cho mặt dài|
+f50|f|Bob xoăn rối|n|gx|2|h|8679787|w-bob|Lọn xoăn hai bên làm đầy mặt dài, hẹp|
+f51|f|Ngang vai mái bằng|v|t|2|lh|7559775|w-bangs|Mái bằng ngang chân mày cân lại mặt dài|
+f52|f|Dài buộc nửa đầu|d|tg|1|ch|8778677|w-wavy|Buộc nửa trên tạo chiều cao, nửa dưới mềm mại|
+f53|f|Dài mái lệch|d|tg|1|h|8888777|w-long|Mái lệch tạo đường chéo, làm thon mặt tròn|
+f54|f|Tết đuôi sau|d|tgx|2|lh|8577464|w-ponytail|Bím gọn phía sau, lộ đường nét, năng động|
+f55|f|Lob rẽ giữa|v|t|1|lhc|8788777|w-lob|Độ dài vừa phải hợp hầu hết khuôn mặt|
+f56|f|Xoăn sóng dài|d|gx|3|c|8689787|w-wavy|Lọn xoăn to bồng bềnh làm đầy mặt dài|
+f57|f|Bob sóng cổ điển|n|g|3|c|8679787|w-bob|Sóng cổ điển ngang cằm, nữ tính và sang|
+f58|f|Bob tầng mái thưa|n|t|2|h|8669786|w-bangs|Mái thưa và tầng ngắn làm mặt trông nhỏ gọn|
 `;
 
 function parse(raw: string): HairStyle[] {

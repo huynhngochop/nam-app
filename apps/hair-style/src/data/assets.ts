@@ -7,5 +7,3 @@ import type { HairMeta } from '../lib/warp';
 export type HairAsset = { hair: number; thumb: number; meta: HairMeta };
 
 export const HAIR_ASSETS: Record<string, HairAsset> = {};
-
-export const hasRealHair = (id: string | null | undefined): boolean => !!id && id in HAIR_ASSETS;

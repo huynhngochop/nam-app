@@ -25,7 +25,7 @@ import { colorById, salonCode } from '../src/data/colors';
 import { recommendColors, scoreStyle } from '../src/lib/recommend';
 import { NO_ADJUST, type Adjust } from '../src/lib/transform';
 import { canFitRealHair, lookOptions } from '../src/look';
-import { HAIR_ASSETS, hasRealHair } from '../src/data/assets';
+import { has3D, hasRealHair, realHairCount } from '../src/data/real';
 import { renderLook, visionMessage, visionReady } from '../src/vision';
 import { keep } from '../src/files';
 import { aiEnabled, aiLeft, makeAiPhoto } from '../src/ai';
@@ -256,7 +256,18 @@ export default function Studio() {
           <AppBar
             onBack={goBack}
             title="Thử trên ảnh"
-            right={<IconButton icon="share-2" label="Chia sẻ ảnh" onPress={() => void share()} />}
+            right={
+              <Row gap={4}>
+                {has3D(tryState.styleId) ? (
+                  <IconButton
+                    icon="rotate-cw"
+                    label="Xem kiểu này dạng 3D"
+                    onPress={() => router.push({ pathname: '/view3d', params: { id: tryState.styleId ?? '' } })}
+                  />
+                ) : null}
+                <IconButton icon="share-2" label="Chia sẻ ảnh" onPress={() => void share()} />
+              </Row>
+            }
           />
         </View>
         <Pressable
@@ -284,7 +295,7 @@ export default function Studio() {
         </Pressable>
         <View style={{ paddingHorizontal: 16, gap: 10, paddingTop: 10 }}>
           {!visionReady ? <Banner text="Bản này chưa có bộ xử lý ảnh, chỉ xem được gợi ý." /> : null}
-          {Object.keys(HAIR_ASSETS).length === 0 ? (
+          {realHairCount() === 0 ? (
             <Banner text="Bản này chưa có mẫu tóc thật, nên trên ảnh mới đổi được màu tóc. Kiểu tóc xem ở danh sách gợi ý." />
           ) : !canFitRealHair(portrait) ? (
             <Banner text="Ảnh này cần phân tích lại để thử tóc thật. Chọn lại ảnh ở tab Thử tóc." />

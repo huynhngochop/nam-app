@@ -1,25 +1,15 @@
 import React, { useState } from 'react';
 import { View } from 'react-native';
 import { router } from 'expo-router';
-import {
-  Badge,
-  Card,
-  Dialog,
-  ListItem,
-  PricePlaceholder,
-  Row,
-  Screen,
-  Segmented,
-  T,
-  Toggle,
-  type ThemePref,
-} from '@nam/ui';
+import { Card, Dialog, ListItem, PricePlaceholder, Row, Screen, Segmented, T, Toggle, type ThemePref } from '@nam/ui';
 import { getPrice } from '@nam/core';
 import { useHair } from '../../src/store';
 import { wipeAll } from '../../src/files';
 import { aiEnabled } from '../../src/ai';
 import { STYLES } from '../../src/data/styles';
 import { COLORS } from '../../src/data/colors';
+import { realHairCount } from '../../src/data/real';
+import { clearHair3D, downloadedBytes } from '../../src/hair3d';
 
 /** Cài đặt: giao diện, gói Pro, gói kiểu tải thêm, Ảnh AI, quyền riêng tư, xoá ảnh. */
 export default function Me() {
@@ -30,6 +20,7 @@ export default function Me() {
   const setAiConsent = useHair((s) => s.setAiConsent);
   const wipe = useHair((s) => s.wipe);
   const [ask, setAsk] = useState(false);
+  const [saved, setSaved] = useState(downloadedBytes);
   return (
     <Screen scroll>
       <T v="display" accessibilityRole="header" style={{ paddingTop: 16 }}>
@@ -58,8 +49,30 @@ export default function Me() {
       </Card>
       <ListItem
         title="Thư viện kiểu tóc"
-        subtitle={`${STYLES.length} kiểu, ${COLORS.length} màu có sẵn trong máy. Gói tải thêm sẽ có sau.`}
-        right={<Badge label="Sắp có" />}
+        subtitle={`${STYLES.length} kiểu, ${COLORS.length} màu. ${realHairCount()} kiểu có mẫu thật, tải theo kiểu khi mở lần đầu.`}
+      />
+      <ListItem
+        title="Mẫu tóc 3D đã tải"
+        subtitle={
+          saved
+            ? `${(saved / 1024 / 1024).toFixed(1)} MB. Chạm để xoá, lần sau mở kiểu sẽ tải lại.`
+            : 'Chưa tải mẫu nào.'
+        }
+        chevron={saved > 0}
+        onPress={
+          saved
+            ? () => {
+                clearHair3D();
+                setSaved(0);
+              }
+            : undefined
+        }
+      />
+      <ListItem
+        title="Ghi công mẫu tóc 3D"
+        subtitle="Tác giả và giấy phép"
+        chevron
+        onPress={() => router.push('/credits')}
       />
       {aiEnabled() ? (
         <Card>

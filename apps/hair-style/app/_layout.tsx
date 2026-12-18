@@ -17,6 +17,7 @@ function Routes() {
       <Stack.Screen name="analyze" options={{ animation: 'fade', gestureEnabled: false }} />
       <Stack.Screen name="ai-consent" options={modal} />
       <Stack.Screen name="privacy" options={modal} />
+      <Stack.Screen name="credits" options={modal} />
     </Stack>
   );
 }

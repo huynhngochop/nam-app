@@ -93,6 +93,7 @@ export function visionMessage(e: unknown): string {
   const code = (e as { code?: string })?.code ?? '';
   const msg = (e as Error)?.message ?? '';
   if (e instanceof VisionUnavailable) return e.message;
+  if (code === 'HAIR3D_OFFLINE') return msg;
   if (code.includes('FACE_MODEL_DOWNLOADING') || msg.includes('FACE_MODEL_DOWNLOADING'))
     return 'Máy đang tải bộ nhận diện khuôn mặt của Google Play. Thử lại sau ít phút, nhớ bật mạng một lần.';
   return 'Không phân tích được ảnh này. Thử ảnh khác, mặt nhìn thẳng và đủ sáng.';

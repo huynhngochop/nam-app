@@ -5,6 +5,7 @@ import { useTheme } from '@nam/ui';
 import { SILHOUETTES } from '../data/silhouettes';
 import type { HairStyle } from '../data/styles';
 import { HAIR_ASSETS } from '../data/assets';
+import { HAIR3D } from '../data/hair3d';
 
 const SKIN = '#e7c3a5';
 
@@ -19,7 +20,7 @@ export const StyleThumb = memo(function StyleThumb({
   hair?: string;
 }) {
   const { c } = useTheme();
-  const real = HAIR_ASSETS[style.id];
+  const real = HAIR_ASSETS[style.id] ?? HAIR3D[style.id];
   if (real)
     return (
       <Image
