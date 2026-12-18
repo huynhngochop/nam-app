@@ -117,7 +117,9 @@ export function createVision(native: NativeVision | null, deps: VisionDeps = {})
   let queue: Promise<unknown> = Promise.resolve();
 
   const listen = (event: string, cb?: (percent: number) => void): Subscription | undefined =>
-    native && cb ? native.addListener(event, ((p: { percent: number }) => cb(p.percent)) as (p: never) => void) : undefined;
+    native && cb
+      ? native.addListener(event, ((p: { percent: number }) => cb(p.percent)) as (p: never) => void)
+      : undefined;
 
   async function runAnalyze(
     uri: string,

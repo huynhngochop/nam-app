@@ -26,7 +26,17 @@ import { ai } from '../../src/i18n/ai';
 const THUMB = 76;
 
 /** Một ô mẫu tranh: ảnh nhỏ + tên, viền màu nhấn khi đang chọn. */
-function StyleTile({ id, name, selected, onPress }: { id: string; name: string; selected: boolean; onPress: () => void }) {
+function StyleTile({
+  id,
+  name,
+  selected,
+  onPress,
+}: {
+  id: string;
+  name: string;
+  selected: boolean;
+  onPress: () => void;
+}) {
   const { c } = useTheme();
   return (
     <Pressable

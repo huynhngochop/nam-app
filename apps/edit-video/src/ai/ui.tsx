@@ -238,7 +238,15 @@ export function ResultImage({ image, maxHeight = 460 }: { image: ImageResult; ma
  * So trước/sau trong một khung: ảnh sau phủ cả khung, ảnh trước hiện bên trái vạch dọc. Kéo hay chạm để dời vạch;
  * trình đọc màn hình tăng/giảm 10%.
  */
-export function BeforeAfter({ before, after, maxHeight = 460 }: { before: string; after: ImageResult; maxHeight?: number }) {
+export function BeforeAfter({
+  before,
+  after,
+  maxHeight = 460,
+}: {
+  before: string;
+  after: ImageResult;
+  maxHeight?: number;
+}) {
   const { c } = useTheme();
   const [w, setW] = useState(0);
   const [split, setSplit] = useState(0.5);

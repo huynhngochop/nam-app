@@ -15,7 +15,11 @@ export interface StylePreset {
 
 export const STYLE_PRESETS: readonly StylePreset[] = [
   { id: 'starry-night', name: 'Đêm đầy sao', source: 'Vincent van Gogh, "Đêm đầy sao" (1889), phạm vi công cộng' },
-  { id: 'great-wave', name: 'Sóng lừng', source: 'Katsushika Hokusai, "Sóng lừng ngoài khơi Kanagawa" (~1831), phạm vi công cộng' },
+  {
+    id: 'great-wave',
+    name: 'Sóng lừng',
+    source: 'Katsushika Hokusai, "Sóng lừng ngoài khơi Kanagawa" (~1831), phạm vi công cộng',
+  },
   { id: 'scream', name: 'Tiếng thét', source: 'Edvard Munch, "Tiếng thét" (1893), phạm vi công cộng' },
   { id: 'kandinsky', name: 'Trừu tượng', source: 'Wassily Kandinsky, "Composition VII" (1913), phạm vi công cộng' },
   { id: 'turner', name: 'Bão biển', source: 'J. M. W. Turner, "Đắm tàu Minotaur" (~1810), phạm vi công cộng' },

@@ -70,9 +70,7 @@ export default function EnhanceScreen() {
     <ToolScreen
       title={ai.tools.enhance.title}
       footer={
-        result ? null : (
-          <Button title={ai.enhance.run} icon="maximize" onPress={go} loading={busy} disabled={!photo} />
-        )
+        result ? null : <Button title={ai.enhance.run} icon="maximize" onPress={go} loading={busy} disabled={!photo} />
       }
     >
       <PhotoSlot label={ai.enhance.photo} hint={ai.enhance.photoHint} photo={photo} onPick={pick} />

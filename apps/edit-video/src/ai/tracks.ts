@@ -240,7 +240,10 @@ export function parseFaceTrack(input: string | unknown): FaceTrackData | null {
     const t = num((s as Record<string, unknown>)?.t);
     const faces = (s as Record<string, unknown>)?.faces;
     if (t === null || t < 0 || !Array.isArray(faces)) continue;
-    const ok = faces.map(parseFace).filter((f): f is FaceTrackFace => !!f).slice(0, FACE_MAX);
+    const ok = faces
+      .map(parseFace)
+      .filter((f): f is FaceTrackFace => !!f)
+      .slice(0, FACE_MAX);
     samples.push({ t: Math.round(t), faces: ok });
   }
   samples.sort((a, b) => a.t - b.t);
@@ -323,7 +326,12 @@ const lerpXY = (a: XY, b: XY, k: number): XY => [lerp(a[0], b[0], k), lerp(a[1],
 
 function lerpFace(a: FaceTrackFace, b: FaceTrackFace, k: number): FaceTrackFace {
   return {
-    box: [lerp(a.box[0], b.box[0], k), lerp(a.box[1], b.box[1], k), lerp(a.box[2], b.box[2], k), lerp(a.box[3], b.box[3], k)],
+    box: [
+      lerp(a.box[0], b.box[0], k),
+      lerp(a.box[1], b.box[1], k),
+      lerp(a.box[2], b.box[2], k),
+      lerp(a.box[3], b.box[3], k),
+    ],
     oval: a.oval.map((p, i) => lerpXY(p, b.oval[i] ?? p, k)),
     le: [lerp(a.le[0], b.le[0], k), lerp(a.le[1], b.le[1], k), lerp(a.le[2], b.le[2], k)],
     re: [lerp(a.re[0], b.re[0], k), lerp(a.re[1], b.re[1], k), lerp(a.re[2], b.re[2], k)],
@@ -342,7 +350,10 @@ export function faceTrackAt(track: FaceTrackData, t: number, maxGapMs = 400): Fa
   if (t <= s[0].t) return s[0].faces;
   const last = s[s.length - 1];
   if (t >= last.t) return last.faces;
-  const i = maskFrameAt(s.map((x) => ({ timeMs: x.t })), t);
+  const i = maskFrameAt(
+    s.map((x) => ({ timeMs: x.t })),
+    t,
+  );
   const a = s[i];
   const b = s[i + 1];
   const span = b.t - a.t;

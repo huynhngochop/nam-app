@@ -8,7 +8,7 @@ import kotlin.math.roundToInt
 
 /**
  * Phong cách tranh cho ảnh: mạng chuyển phong cách tuỳ ý của Magenta (Apache 2.0), bản TFLite float16 đã dựng lại
- * để nhận ảnh cỡ bất kỳ (tools/vision trong ROUND3.md). Véc-tơ phong cách (100 số) của từng mẫu đã tính sẵn từ tranh
+ * để nhận ảnh cỡ bất kỳ (modules/ai-vision/tools/rebuild_style.py, nguồn trong ROUND3.md). Véc-tơ phong cách (100 số) của từng mẫu đã tính sẵn từ tranh
  * (assets/ai-vision/styles.json), nên trên máy chỉ chạy mạng chuyển (~0,4 MB), không cần mạng dự đoán (~4,7 MB).
  *
  * Chạy CPU (XNNPACK) với cỡ đầu vào đổi theo ảnh: cạnh dài 960 px mất khoảng 1–2 giây trên máy tầm trung.

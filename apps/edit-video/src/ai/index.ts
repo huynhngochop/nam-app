@@ -175,4 +175,3 @@ export const styleImage = vision.styleImage;
  */
 export const enhanceImage = vision.enhanceImage;
 export const cancelEnhance = vision.cancelEnhance;
-
