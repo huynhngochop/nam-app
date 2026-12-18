@@ -28,7 +28,7 @@ Màn hình chỉ gọi `src/connectors/index.ts` (streamUrl, PTZ, preset, playba
 
 - Mật khẩu camera, khoá cloud, mã chia sẻ: chỉ trong `src/secure.ts` (SecureStore).
 - Chia sẻ gia đình: `src/lib/seal.ts` mã hoá đầu-cuối; máy chủ (RPC `nc_mn_*` trong nam-cloud) chỉ giữ dữ liệu đã mã hoá.
-- AI: tóm tắt chỉ gửi thống kê; gắn nhãn ảnh chỉ khi người dùng bật (Pro). Không có nhận diện khuôn mặt.
+- AI: tóm tắt chỉ gửi thống kê. Lọc báo động giả (Pro, người dùng bật): ảnh sự kiện ≤ 320 KB gửi Cổng AI `mn-label` (Gemini), không lưu; `src/lib/label.ts` đổi loại sự kiện và bỏ báo khi AI không thấy gì. Không có nhận diện khuôn mặt.
 
 ## Quảng cáo
 
@@ -39,7 +39,6 @@ Banner ngay trên menu dưới ở 5 tab (`TabBarWithAd`); màn không có menu 
 - Xem video trực tiếp từ xa qua Hub (WebRTC) chưa có; Hub hiện gửi sự kiện và ảnh.
 - Đàm thoại hai chiều (ONVIF backchannel / SDK hãng) chưa có: nút ẩn theo `caps.talk`.
 - Tuya và Imou cần thử với tài khoản thật; Imou có thể đã giới hạn số thiết bị của tài khoản nhà phát triển miễn phí.
-- AI gắn nhãn ảnh sự kiện: code phía app có sẵn (`aiLabel` trong `src/watch.ts`, cờ `aiLabels`) nhưng đang ẩn, vì Cổng AI chưa nhận ảnh.
 - Giá gói Pro (`PRICE_MN_PRO_*`) để trống.
 
 ## Số đo APK

@@ -10,6 +10,7 @@ import { callAi } from '@nam/core';
 import { DRIVERS, downloadImage, httpSnapshot } from './connectors';
 import { useEvents } from './events';
 import { base64 } from './lib/hash';
+import { applyAiLabel, parseAiLabel, type AiLabel } from './lib/label';
 import { classify, createPullPoint, pullMessages, renewPullPoint, unsubscribe } from './onvif/client';
 import { alertEvent, shouldAlert } from './notify';
 import { getCloudSecret, getCredential } from './secure';
@@ -54,27 +55,30 @@ export async function handleNew(ev: CamEvent) {
     useEvents.setState((st) => ({ events: st.events.map((e) => (e.id === ev.id ? { ...e, thumb } : e)) }));
     useEvents.getState().setSnap(cam.id, thumb);
   }
-  let label = ev.label;
+  let final: CamEvent = { ...ev, thumb };
+  let falseAlarm = false;
   if (thumb && s.aiLabels && s.pro && (ev.kind === 'person' || ev.kind === 'motion' || ev.kind === 'vehicle')) {
-    label = (await aiLabel(thumb).catch(() => undefined)) ?? label;
-    if (label) useEvents.getState().setLabel(ev.id, label);
+    const ai = await aiLabel(thumb).catch(() => null);
+    const r = applyAiLabel(final, ai);
+    final = r.event;
+    falseAlarm = r.falseAlarm;
+    if (ai) {
+      useEvents.setState((st) => ({
+        events: st.events.map((e) => (e.id === ev.id ? { ...e, kind: final.kind, label: final.label } : e)),
+      }));
+    }
   }
-  const final = { ...ev, thumb, label };
-  if (shouldAlert(final, cam)) await alertEvent(final, cam).catch(() => undefined);
+  if (!falseAlarm && shouldAlert(final, cam)) await alertEvent(final, cam).catch(() => undefined);
   if (s.hubOn) await pushHubEvent(final, cam).catch(() => undefined);
 }
 
-/** Gắn nhãn ảnh sự kiện bằng Cổng AI (chỉ khi người dùng bật). Ảnh được thu nhỏ trước khi gửi và không lưu. */
-async function aiLabel(uri: string): Promise<string | undefined> {
+/** Gắn nhãn ảnh sự kiện bằng Cổng AI (chỉ khi người dùng bật, gói Pro). Ảnh chỉ đi qua máy chủ, không lưu. */
+async function aiLabel(uri: string): Promise<AiLabel | null> {
   const f = new File(uri);
-  if (!f.exists || (f.size ?? 0) > 400_000) return undefined;
+  // Cổng AI nhận ảnh tới ~320 KB; ảnh lớn hơn (luồng chính 4K) thì bỏ qua.
+  if (!f.exists || (f.size ?? 0) > 320_000) return null;
   const img = base64(await f.bytes());
-  const r = await callAi<{ label?: string; kind?: string }>(
-    'mn-label',
-    { image: img, lang: 'vi' },
-    { timeoutMs: 15000 },
-  );
-  return r?.label?.slice(0, 60);
+  return parseAiLabel(await callAi<unknown>('mn-label', { image: img }, { timeoutMs: 15000 }));
 }
 
 function addEvents(list: Omit<CamEvent, 'id'>[]) {

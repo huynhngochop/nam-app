@@ -127,6 +127,20 @@ export default function Settings() {
           </View>
           <Toggle value={s.digestOn} onChange={s.setDigestOn} label="Tóm tắt buổi sáng" />
         </Row>
+        <Row between>
+          <View style={{ flex: 1 }}>
+            <T v="headline">AI lọc báo động giả{s.pro ? '' : ' (Pro)'}</T>
+            <T v="caption" muted>
+              Gửi ảnh nhỏ của sự kiện lên máy chủ để nhận ra người, xe, shipper và bỏ qua lá cây, bóng đổ. Ảnh không
+              được lưu lại.
+            </T>
+          </View>
+          <Toggle
+            value={s.aiLabels && s.pro}
+            onChange={(v) => (s.pro ? s.setAiLabels(v) : router.push('/pro'))}
+            label="AI lọc báo động giả"
+          />
+        </Row>
       </Card>
 
       <Card>
@@ -148,7 +162,7 @@ export default function Settings() {
           {s.pro ? <Badge label="Đang dùng" tone="pro" /> : <Badge label="Nâng cấp" tone="pro" />}
         </Row>
         <T v="caption" muted>
-          Không quảng cáo, tới 32 camera, nhiều địa điểm.
+          Không quảng cáo, tới 32 camera, nhiều địa điểm, AI lọc báo động giả.
         </T>
       </Card>
 

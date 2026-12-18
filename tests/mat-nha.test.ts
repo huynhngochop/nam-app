@@ -405,3 +405,18 @@ test('mat-nha: chữ ký API Imou và Tuya', () => {
   const sign = tuyaSign('cid', 'sec', '1700000000000', '', sts, 'tok');
   assert.equal(sign, createHmac('sha256', 'sec').update(`cidtok1700000000000${sts}`).digest('hex').toUpperCase());
 });
+
+test('mat-nha: AI lọc báo động giả và gắn nhãn', async () => {
+  const { applyAiLabel, parseAiLabel } = await import('../apps/mat-nha/src/lib/label');
+  const ev: CamEvent = { id: '1', camId: 'a', kind: 'motion', at: 0, source: 'camera' };
+  assert.equal(parseAiLabel({ kind: 'robot', label: 'x' }), null);
+  assert.equal(parseAiLabel(null), null);
+  const pkg = applyAiLabel(ev, parseAiLabel({ kind: 'package', label: '  Shipper   giao hàng ' }));
+  assert.deepEqual([pkg.event.kind, pkg.event.label, pkg.falseAlarm], ['package', 'Shipper giao hàng', false]);
+  const none = applyAiLabel(ev, { kind: 'none', label: '' });
+  assert.equal(none.falseAlarm, true);
+  assert.equal(none.event.kind, 'motion');
+  const person = applyAiLabel({ ...ev, kind: 'person' }, { kind: 'none', label: '' });
+  assert.equal(person.falseAlarm, false, 'camera đã báo người thì không bỏ báo');
+  assert.equal(applyAiLabel(ev, null).event, ev);
+});
