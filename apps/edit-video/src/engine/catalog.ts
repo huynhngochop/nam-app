@@ -1,4 +1,13 @@
-import type { ClipAnimationType, ColorAdjust, TextAnimationType, TransitionType, VideoEffectType } from './types';
+import type {
+  BlendMode,
+  ClipAnimationType,
+  ColorAdjust,
+  MaskShape,
+  OverlayLoopType,
+  TextAnimationType,
+  TransitionType,
+  VideoEffectType,
+} from './types';
 
 /**
  * Danh mục hiệu ứng engine vẽ được. Phần C (template) và A (giao diện) chỉ dùng mã có ở đây.
@@ -173,3 +182,56 @@ export const CLIP_ANIMATIONS: readonly CatalogItem<ClipAnimationType>[] = [
 ];
 
 export const DEFAULT_CLIP_ANIMATION_MS = 500;
+
+// ---------------------------------------------------------------------------------------------
+// Đợt 3: hoà trộn, mặt nạ, chuyển động lặp. Thứ tự ở đây là mã số trong shader (Layers.kt), đừng đổi chỗ.
+
+export const BLEND_MODES: readonly CatalogItem<BlendMode>[] = [
+  { id: 'normal', name: 'Thường' },
+  { id: 'multiply', name: 'Nhân' },
+  { id: 'screen', name: 'Sáng lọc' },
+  { id: 'overlay', name: 'Phủ' },
+  { id: 'darken', name: 'Tối hơn' },
+  { id: 'lighten', name: 'Sáng hơn' },
+  { id: 'add', name: 'Cộng sáng' },
+  { id: 'difference', name: 'Hiệu' },
+  { id: 'soft-light', name: 'Ánh sáng dịu' },
+  { id: 'color-dodge', name: 'Làm sáng màu' },
+];
+
+export const MASK_SHAPES: readonly CatalogItem<MaskShape>[] = [
+  { id: 'linear', name: 'Đường thẳng' },
+  { id: 'mirror', name: 'Dải gương' },
+  { id: 'circle', name: 'Tròn' },
+  { id: 'rect', name: 'Chữ nhật' },
+  { id: 'heart', name: 'Trái tim' },
+  { id: 'star', name: 'Ngôi sao' },
+];
+
+export const OVERLAY_LOOPS: readonly CatalogItem<OverlayLoopType>[] = [
+  { id: 'bounce', name: 'Nảy' },
+  { id: 'pulse', name: 'Phập phồng' },
+  { id: 'spin', name: 'Xoay tròn' },
+  { id: 'wiggle', name: 'Lắc lư' },
+  { id: 'float', name: 'Bồng bềnh' },
+  { id: 'swing', name: 'Đung đưa' },
+  { id: 'heartbeat', name: 'Nhịp tim' },
+  { id: 'blink', name: 'Nhấp nháy' },
+];
+
+/** Mặc định đợt 3 (xem chú thích trong types.ts). */
+export const DEFAULT_CHROMA_COLOR = '#00FF00';
+export const DEFAULT_CHROMA_SIMILARITY = 0.4;
+export const DEFAULT_CHROMA_SMOOTHNESS = 0.1;
+export const DEFAULT_CHROMA_SPILL = 0.3;
+export const DEFAULT_CUTOUT_FEATHER = 0.3;
+export const DEFAULT_MASK_FEATHER = 0.1;
+export const DEFAULT_ACTIVE_COLOR = '#FFE14D';
+export const DEFAULT_ACTIVE_SCALE = 1.1;
+export const MAX_ACTIVE_SCALE = 1.5;
+export const DEFAULT_LOOP_AMOUNT = 0.5;
+export const DEFAULT_VIDEO_OVERLAY_WIDTH = 0.5;
+/** Số rãnh lớp video (mỗi rãnh một bộ giải mã chạy song song với lớp chính). Lớp không chồng giờ dùng chung rãnh. */
+export const MAX_VIDEO_TRACKS = 3;
+/** Số lớp vẽ cùng lúc trong lượt ghép (lớp video + nhãn dán có hoà trộn/mặt nạ). Thừa thì bỏ lớp thấp nhất. */
+export const MAX_LAYER_SLOTS = 4;
