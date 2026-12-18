@@ -203,6 +203,8 @@ class EVideoLayer(
   val borderWidth: Float,
   val radius: Float,
   val track: Int,
+  /** Vị trí trong danh sách lớp JS đã xếp theo z: để lớp video và nhãn dán của lượt ghép xen đúng thứ tự. */
+  val order: Int = 0,
 ) : EPlaced
 
 class EAnimation(val type: String, val durationMs: Long)
@@ -256,6 +258,8 @@ class EOverlay(
   val blend: Float = 0f,
   val mask: EMask? = null,
   val words: List<EWord> = emptyList(),
+  /** Vị trí trong danh sách lớp JS đã xếp theo z. */
+  val order: Int = 0,
 ) : EPlaced {
   /** Nhãn dán cần lượt ghép (hoà trộn khác thường hoặc có mặt nạ) thay vì OverlayEffect. */
   val needsCompositing: Boolean
@@ -288,6 +292,8 @@ object ProjectParser {
     if (schema != SCHEMA_VERSION) throw InvalidProjectException("schemaVersion $schema, engine cần $SCHEMA_VERSION")
     val main = o.optJSONArray("main").objects().map(::clip)
     if (main.isEmpty()) throw InvalidProjectException("Chưa có clip nào")
+    // Lớp đã xếp theo z ở JS; giữ vị trí để lượt ghép vẽ đúng thứ tự.
+    val layers = o.optJSONArray("overlays").objects().withIndex().toList()
     return EProject(
       aspect = o.optString("aspect", "9:16"),
       background = background(o.optJSONObject("background")),
@@ -297,12 +303,12 @@ object ProjectParser {
       fadeOutMs = o.optLong("fadeOutMs", 0),
       filter = o.optJSONObject("filter")?.let(::filter),
       main = main,
-      overlays = o.optJSONArray("overlays").objects().filter { it.optString("type") != "video" }.map(::overlay),
+      overlays = layers.filter { it.value.optString("type") != "video" }.map { overlay(it.value, it.index) },
       audio = o.optJSONArray("audio").objects().map(::audio),
       effects = o.optJSONArray("effects").objects().mapNotNull(::timedEffect).sortedBy { it.startMs },
-      videoLayers = o.optJSONArray("overlays").objects()
-        .filter { it.optString("type") == "video" }
-        .mapNotNull(::videoLayer)
+      videoLayers = layers
+        .filter { it.value.optString("type") == "video" }
+        .mapNotNull { videoLayer(it.value, it.index) }
         .filter { it.track in 0 until MAX_VIDEO_TRACKS },
     )
   }
@@ -402,7 +408,7 @@ object ProjectParser {
     return out
   }
 
-  private fun videoLayer(o: JSONObject): EVideoLayer? {
+  private fun videoLayer(o: JSONObject, order: Int): EVideoLayer? {
     val uri = o.optString("uri", "")
     if (uri.isBlank()) return null
     val start = o.optLong("startMs", 0)
@@ -443,6 +449,7 @@ object ProjectParser {
       borderWidth = (border?.optDouble("width", 0.0)?.toFloat() ?: 0f).coerceIn(0f, 0.5f),
       radius = o.optDouble("radius", 0.0).toFloat().coerceIn(0f, 0.5f),
       track = o.optInt("track", -1),
+      order = order,
     )
   }
 
@@ -546,7 +553,7 @@ object ProjectParser {
     )
   }
 
-  private fun overlay(o: JSONObject): EOverlay {
+  private fun overlay(o: JSONObject, order: Int): EOverlay {
     val pos = o.optJSONObject("position")
     val text = o.optString("type") == "text"
     return EOverlay(
@@ -570,6 +577,7 @@ object ProjectParser {
       blend = if (text) 0f else blendCode(o.optString("blend", "normal")),
       mask = if (text) null else mask(o.optJSONObject("mask")),
       words = if (text) words(o) else emptyList(),
+      order = order,
     )
   }
 
