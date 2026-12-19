@@ -1,0 +1,8 @@
+# Màn chỉnh sửa: bấm Phát (script chờ và chụp màn giữa các bước).
+appId: vn.namapp.editvideo
+---
+- extendedWaitUntil:
+    visible: 'Xuất'
+    timeout: 20000
+- tapOn: 'Phát'
+- takeScreenshot: 06-play-tapped

@@ -1,0 +1,89 @@
+# Dựng Video: thử trọn luồng trên máy ảo bằng bản release thật (R8, Hermes), không chỉ mở màn.
+# Nhập video và ảnh qua bộ chọn của hệ thống, xem trước, phát, cắt, thêm chữ, xuất, lưu vào thư viện.
+# Chạy Maestro (công cụ ngoài, không nằm trong APK). Ảnh chụp từng bước và logcat ở artifact e2e-edit-video-*.
+name: Dựng Video e2e
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/**']
+    paths:
+      - 'apps/edit-video/**'
+      - 'packages/**'
+      - '.github/workflows/edit-video-e2e.yml'
+      - '.github/scripts/edit-video-e2e.sh'
+  pull_request:
+    paths:
+      - 'apps/edit-video/**'
+      - '.github/workflows/edit-video-e2e.yml'
+      - '.github/scripts/edit-video-e2e.sh'
+
+concurrency:
+  group: edit-video-e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  e2e:
+    name: e2e API ${{ matrix.api }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [34, 29]
+    env:
+      EXPO_PUBLIC_APP_VARIANT: preview
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      - run: npm ci --no-audit --no-fund
+      - name: Prebuild
+        run: cd apps/edit-video && npx expo prebuild -p android --no-install --clean 2>&1 | tail -20
+      # Máy ảo x86_64: build bản release x86_64 (cùng mã, cùng R8, cùng Hermes với bản arm64 phát cho người dùng).
+      - name: Gradle assembleRelease (x86_64)
+        run: cd apps/edit-video/android && ./gradlew :app:assembleRelease -PreactNativeArchitectures=x86_64 --no-daemon -q 2>&1 | grep -v '^w:' | tail -30
+      - name: Media thử + Maestro
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
+          m=apps/edit-video/e2e/media
+          mkdir -p "$m"
+          # Video dọc 1080x1920 có tiếng (giống quay bằng điện thoại), video ngang 1280x720, hai ảnh.
+          ffmpeg -loglevel error -y -f lavfi -i testsrc2=size=1080x1920:rate=30:duration=8 -f lavfi -i sine=frequency=440:duration=8 \
+            -c:v libx264 -pix_fmt yuv420p -profile:v high -c:a aac -b:a 128k -shortest "$m/clip-portrait.mp4"
+          ffmpeg -loglevel error -y -f lavfi -i smptebars=size=1280x720:rate=30:duration=5 -f lavfi -i sine=frequency=660:duration=5 \
+            -c:v libx264 -pix_fmt yuv420p -c:a aac -shortest "$m/clip-landscape.mp4"
+          ffmpeg -loglevel error -y -f lavfi -i "gradients=size=1200x1600:duration=1" -frames:v 1 "$m/photo-1.jpg"
+          ffmpeg -loglevel error -y -f lavfi -i "mandelbrot=size=1600x1200" -frames:v 1 "$m/photo-2.jpg"
+          ls -la "$m"
+          curl -fsSL "https://get.maestro.mobile.dev" | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+          echo "APK=$(ls apps/edit-video/android/app/build/outputs/apk/release/*.apk | head -1)" >> "$GITHUB_ENV"
+      - name: Bật KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Chạy luồng trên máy ảo
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          arch: x86_64
+          target: google_apis
+          ram-size: 4096M
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          script: bash .github/scripts/edit-video-e2e.sh "${{ env.APK }}" "api${{ matrix.api }}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: e2e-edit-video-api${{ matrix.api }}
+          path: e2e-out/
+          if-no-files-found: ignore
