@@ -1,12 +1,11 @@
 /**
  * Khớp ảnh tóc thật lên khuôn mặt bằng lưới uốn (thin-plate spline), thay cho phép phóng to và xoay đều.
  *
- * Mỗi mẫu tóc được cắt từ một ảnh chân dung, kèm viền mặt và hai mắt của người trong ảnh đó (meta.json, do
- * tools/hair-assets/make_asset.py ghi). Ta lấy 16 điểm trên viền mặt theo góc, cộng hai vòng điểm ngoài và hai mắt,
- * ở cả mặt mẫu lẫn mặt người dùng, rồi uốn ảnh tóc sao cho các điểm đó trùng nhau. Nhờ vậy tóc ôm đúng trán, thái
- * dương, góc hàm của từng người, kể cả mặt dài, mặt tròn hay đầu nghiêng.
- *
- * Phải khớp với hàm cùng tên trong tools/hair-assets/hairlib.py: sửa một bên thì sửa bên kia.
+ * Ảnh tóc là ảnh mặt trước dựng từ mẫu 3D trên đầu mẫu; viền mặt và hai mắt của đầu mẫu được đo bằng chính máy dò
+ * mặt (FRONT_META, hoặc ML Kit trên máy qua src/template.ts), cùng quy ước với ảnh người dùng: đỉnh viền mặt ở giữa
+ * trán, không phải chân tóc. Ta lấy 16 điểm trên viền mặt theo góc, cộng hai vòng điểm ngoài và hai mắt, ở cả mặt mẫu
+ * lẫn mặt người dùng, rồi uốn ảnh tóc sao cho các điểm đó trùng nhau. Nhờ vậy tóc ôm đúng trán, thái dương, góc hàm
+ * của từng người, kể cả mặt dài, mặt tròn hay đầu nghiêng.
  */
 import type { Pt } from './face';
 import type { Adjust } from './transform';
@@ -42,7 +41,7 @@ function frameOf(oval: Pt[], eyes: [Pt, Pt]): Frame {
     cy += p.y;
   }
   const c = { x: cx / oval.length, y: cy / oval.length };
-  const [l, r] = eyes[0].x <= eyes[1].x ? eyes : [eyes[1], eyes[0]];
+  const [l, r] = eyesLeftRight(eyes);
   return { c, ang: -Math.atan2(r.y - l.y, r.x - l.x) };
 }
 
@@ -73,7 +72,16 @@ function rayHit(poly: Pt[], c: Pt, theta: number): Pt | null {
   return best > 0 ? { x: c.x + dx * best, y: c.y + dy * best } : null;
 }
 
-/** 16 điểm viền mặt lấy đều theo góc (bắt đầu từ đỉnh trán), 2 vòng ngoài (×1.7, ×2.6), rồi 2 mắt: 50 điểm. */
+/** Hai mắt theo thứ tự trái rồi phải trên ảnh. ML Kit trả mắt trái *của người trong ảnh* (nằm bên phải ảnh) trước. */
+export function eyesLeftRight(eyes: [Pt, Pt]): [Pt, Pt] {
+  return eyes[0].x <= eyes[1].x ? [eyes[0], eyes[1]] : [eyes[1], eyes[0]];
+}
+
+/**
+ * 16 điểm viền mặt lấy đều theo góc (bắt đầu từ đỉnh trán), 2 vòng ngoài (×1.7, ×2.6), rồi 2 mắt (trái rồi phải
+ * trên ảnh): 50 điểm. Mắt luôn sắp theo vị trí trên ảnh, để mắt mẫu khớp đúng mắt người dùng dù máy dò trả theo thứ
+ * tự nào (đảo thứ tự làm lưới gập lại, tóc tràn xuống mặt).
+ */
 export function controlPoints(oval: Pt[], eyes: [Pt, Pt]): Pt[] | null {
   if (oval.length < 8) return null;
   const { c, ang } = frameOf(oval, eyes);
@@ -86,7 +94,8 @@ export function controlPoints(oval: Pt[], eyes: [Pt, Pt]): Pt[] | null {
   }
   const pts = [...ring];
   for (const f of RINGS) for (const p of ring) pts.push({ x: c.x + (p.x - c.x) * f, y: c.y + (p.y - c.y) * f });
-  return [...pts.map((p) => rot(p, c, -ang)), eyes[0], eyes[1]];
+  const [l, r] = eyesLeftRight(eyes);
+  return [...pts.map((p) => rot(p, c, -ang)), l, r];
 }
 
 export type Tps = { ctrl: Pt[]; scale: number; w: Pt[]; a: [Pt, Pt, Pt] };

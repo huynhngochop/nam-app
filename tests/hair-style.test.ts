@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import { spawnSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { STYLES, validateStyles } from '../apps/hair-style/src/data/styles';
 import { COLORS, validateColors, salonCode } from '../apps/hair-style/src/data/colors';
@@ -26,6 +27,7 @@ import {
   type HairMeta,
 } from '../apps/hair-style/src/lib/warp';
 import { NO_ADJUST } from '../apps/hair-style/src/lib/transform';
+import { templateFromFace } from '../apps/hair-style/src/lib/template';
 
 /** Viền mặt giả: nửa bề rộng (so với gò má = 1) tại các mốc chiều cao 0..1, nối thẳng, đối xứng. */
 function face(profile: [number, number][], length: number, cx = 300, cy = 400, angle = 0): Pt[] {
@@ -233,7 +235,7 @@ function ellipseFace(cx: number, cy: number, rx: number, ry: number, deg: number
   return { oval, eyes };
 }
 
-test('hair-style: điểm khớp tóc thật trùng bản Python (tools/hair-assets/hairlib.py)', () => {
+test('hair-style: điểm khớp tóc thật (16 điểm viền theo góc, 2 vòng ngoài, 2 mắt)', () => {
   const { oval, eyes } = ellipseFace(300, 400, 100, 140, 10);
   // Mắt đúng như bản Python: (±40, -20) trên khung trước khi xoay.
   const a = (10 * Math.PI) / 180;
@@ -255,8 +257,48 @@ test('hair-style: điểm khớp tóc thật trùng bản Python (tools/hair-ass
   for (const [i, [x, y]] of want) {
     assert.ok(Math.abs(cp[i].x - x) < 0.01 && Math.abs(cp[i].y - y) < 0.01, `điểm ${i}: ${cp[i].x},${cp[i].y}`);
   }
-  // Thứ tự hai mắt không ảnh hưởng.
-  assert.deepEqual(controlPoints(oval, [eyes[1], eyes[0]])?.slice(0, 48), controlPoints(oval, eyes)?.slice(0, 48));
+  // Thứ tự hai mắt không ảnh hưởng, kể cả hai điểm mắt (luôn trái rồi phải trên ảnh).
+  assert.deepEqual(controlPoints(oval, [eyes[1], eyes[0]]), controlPoints(oval, eyes));
+  const cpe = controlPoints(oval, [eyes[1], eyes[0]])!;
+  assert.ok(cpe[48].x < cpe[49].x);
+});
+
+test('hair-style: ML Kit trả mắt trái của người (bên phải ảnh) trước, tóc vẫn đặt y như mắt theo thứ tự ảnh', () => {
+  const model = ellipseFace(240, 280, 72, 82, 0);
+  const meta: HairMeta = {
+    w: 480,
+    h: 600,
+    oval: model.oval.map((p) => [p.x, p.y]),
+    eyes: model.eyes.map((p) => [p.x, p.y]),
+    skin: [200, 160, 140],
+    hairLum: 0.2,
+  };
+  const user = ellipseFace(500, 640, 110, 140, 6);
+  const ordered = hairMesh(meta, user.oval, user.eyes, NO_ADJUST)!;
+  const mlkit = hairMesh(meta, user.oval, [user.eyes[1], user.eyes[0]], NO_ADJUST)!;
+  assert.deepEqual(mlkit.verts, ordered.verts);
+  // Mẫu ghi mắt theo thứ tự nào cũng vậy.
+  const flipped = hairMesh({ ...meta, eyes: [meta.eyes[1], meta.eyes[0]] }, user.oval, user.eyes, NO_ADJUST)!;
+  assert.deepEqual(flipped.verts, ordered.verts);
+});
+
+test('hair-style: viền mặt mẫu theo quy ước máy dò mặt (đỉnh ở giữa trán, không phải chân tóc)', () => {
+  const dir = new URL('../apps/hair-style/', import.meta.url);
+  const FRONT_META = JSON.parse(readFileSync(new URL('tools/hair-assets/front_meta.json', dir), 'utf8')) as {
+    oval: [number, number][];
+    eyes: [number, number][];
+  };
+  // src/data/hair3d.ts (do pack3d.py sinh) phải mang đúng số đo này.
+  const ts = readFileSync(new URL('src/data/hair3d.ts', dir), 'utf8');
+  const inTs = JSON.parse(/FRONT_META[^=]*= (\{.*\});/.exec(ts)![1]) as typeof FRONT_META;
+  assert.deepEqual([inTs.oval, inTs.eyes], [FRONT_META.oval, FRONT_META.eyes], 'hair3d.ts khớp front_meta.json');
+  const eyeY = (FRONT_META.eyes[0][1] + FRONT_META.eyes[1][1]) / 2;
+  const top = Math.min(...FRONT_META.oval.map(([, y]) => y));
+  const chin = Math.max(...FRONT_META.oval.map(([, y]) => y));
+  // Máy dò mặt đặt đỉnh viền ở khoảng 0,4–0,6 lần (mắt → cằm) phía trên mắt. 0,7 là chân tóc: tóc bị kéo xuống trán.
+  const ratio = (eyeY - top) / (chin - eyeY);
+  assert.ok(ratio > 0.35 && ratio < 0.6, `tỉ lệ trán ${ratio}`);
+  assert.ok(FRONT_META.eyes[0][0] < FRONT_META.eyes[1][0], 'mắt mẫu theo thứ tự trái rồi phải trên ảnh');
 });
 
 test('hair-style: lưới uốn đưa mặt mẫu về đúng mặt người dùng, kể cả mặt hẹp và nghiêng', () => {
@@ -328,4 +370,38 @@ test('hair-style: cân ánh sáng tóc thật theo màu da', () => {
   );
   const bright = lightGains([255, 255, 255], [40, 40, 40]);
   assert.ok(bright.every((g) => g <= 1.6 + 1e-9));
+});
+
+test('hair-style: viền mặt đầu mẫu đo bằng ML Kit trên máy chỉ dùng khi hợp lý', () => {
+  const base = {
+    w: 480,
+    h: 600,
+    oval: ellipseFace(240, 275, 72, 82, 0).oval.map((p) => [p.x, p.y] as [number, number]),
+    eyes: [
+      [208, 243],
+      [272, 243],
+    ] as [number, number][],
+    skin: [190, 150, 130] as [number, number, number],
+  };
+  const flat = (o: [number, number][]) => o.flatMap(([x, y]) => [x, y]);
+  // ML Kit: mắt trái của người (bên phải ảnh) trước; đỉnh viền cao hơn số đo sẵn 30 điểm ảnh vẫn nhận.
+  const higher = base.oval.map(([x, y]) => [x, y < 275 ? y - 30 * ((275 - y) / 82) : y] as [number, number]);
+  const ok = templateFromFace(
+    { contour: flat(higher), leftEye: [271, 244], rightEye: [209, 242], width: 480, height: 600 },
+    base,
+  );
+  assert.ok(ok);
+  assert.deepEqual(ok.eyes, [
+    [209, 242],
+    [271, 244],
+  ]);
+  assert.equal(ok.oval.length, 36);
+  // Thiếu mắt, sai cỡ ảnh, mắt lệch xa (nhận nhầm mặt) thì bỏ.
+  assert.equal(templateFromFace({ contour: flat(higher), leftEye: null, rightEye: [209, 242] }, base), null);
+  assert.equal(
+    templateFromFace({ contour: flat(higher), leftEye: [271, 244], rightEye: [209, 242], width: 240 }, base),
+    null,
+  );
+  assert.equal(templateFromFace({ contour: flat(higher), leftEye: [320, 300], rightEye: [209, 242] }, base), null);
+  assert.equal(templateFromFace(null, base), null);
 });
