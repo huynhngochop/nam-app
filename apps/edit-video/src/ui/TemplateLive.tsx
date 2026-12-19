@@ -84,7 +84,9 @@ export function TemplateLivePreview({
         setFocused(false);
         status.remove();
         error.remove();
-        preview.release().catch(() => undefined);
+        // Chỉ dừng (nhẹ): giải phóng trình phát chặn luồng giao diện vài trăm ms lúc chuyển màn. Lần nạp sau (màn
+        // chỉnh sửa hay quay lại đây) tự thay trình phát cũ.
+        preview.pause().catch(() => undefined);
       };
     }, [tpl, card.theme]),
   );
