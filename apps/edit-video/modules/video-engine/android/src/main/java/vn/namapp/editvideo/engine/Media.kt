@@ -27,31 +27,34 @@ import kotlin.math.roundToInt
 /** Đọc file theo URI: file://, content://, đường dẫn trần, asset:/ (tài sản đóng trong app). */
 object UriIO {
   /**
-   * Bản release của Expo đóng ảnh/phông trong APK thành tài nguyên Android: Asset.localUri chỉ là tên (vd.
-   * "assets_demo_lake"), không phải file. Tên trơn như vậy được đọc như tài nguyên drawable/raw của app.
+   * Bản release của Expo đóng ảnh, phông, nhạc trong APK thành tài nguyên Android: Asset.localUri chỉ là tên (vd.
+   * "assets_demo_lake"), không phải file. Tên trơn như vậy đổi thành android.resource://<gói>/<loại>/<tên>, dạng mà
+   * ContentResolver, MediaMetadataRetriever và Media3 (DefaultDataSource) đều đọc được.
    */
   private val RES_NAME = Regex("^[a-z0-9_]+$")
 
-  fun parse(uri: String): Uri = when {
-    uri.startsWith("/") -> Uri.fromFile(File(uri))
-    RES_NAME.matches(uri) -> Uri.parse("res:$uri")
-    else -> Uri.parse(uri)
-  }
+  @Volatile
+  var app: Context? = null
 
-  private fun openResource(context: Context, name: String): InputStream {
-    val r = context.resources
-    for (type in arrayOf("drawable", "raw")) {
-      val id = r.getIdentifier(name, type, context.packageName)
-      if (id != 0) return r.openRawResource(id)
+  fun parse(uri: String): Uri {
+    if (uri.startsWith("/")) return Uri.fromFile(File(uri))
+    if (RES_NAME.matches(uri)) {
+      val c = app
+      if (c != null) {
+        for (type in arrayOf("raw", "drawable")) {
+          if (c.resources.getIdentifier(uri, type, c.packageName) != 0) {
+            return Uri.parse("android.resource://${c.packageName}/$type/$uri")
+          }
+        }
+      }
     }
-    throw FileNotFoundException(name)
+    return Uri.parse(uri)
   }
 
   fun open(context: Context, uri: String): InputStream {
     val u = parse(uri)
     return when (u.scheme) {
       "asset" -> context.assets.open(u.path!!.trimStart('/'))
-      "res" -> openResource(context, u.schemeSpecificPart)
       "file", null -> File(u.path ?: uri).inputStream()
       else -> context.contentResolver.openInputStream(u) ?: throw FileNotFoundException(uri)
     }

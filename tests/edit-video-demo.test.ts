@@ -18,3 +18,14 @@ test('mọi chủ đề có ảnh mẫu, ổn định theo mã mẫu, các ô c�
   }
   assert.ok(DEMO_NAMES.includes(demoPhotoFor('x', 'khong-co', 0)));
 });
+
+test('nhạc đóng sẵn: mỗi bài có file, mọi tâm trạng của mẫu đều có bài', async () => {
+  const { BUILT_IN_MUSIC, musicForMood } = await import('../apps/edit-video/src/resources/musicList');
+  const { MOODS } = await import('../apps/edit-video/src/templates/styles');
+  for (const m of BUILT_IN_MUSIC) {
+    assert.ok(existsSync(join(__dirname, '../apps/edit-video/assets/music', `${m.id}.m4a`)), m.id);
+    assert.ok(m.durationMs > 20000);
+  }
+  for (const mood of MOODS) assert.ok(musicForMood(mood.id));
+  assert.equal(musicForMood('khong-co').id, 'vui-tuoi');
+});

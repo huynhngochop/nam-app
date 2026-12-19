@@ -37,6 +37,7 @@ class VideoEngineModule : Module() {
     Events("onPlaybackStatus", "onPreviewError", "onExportProgress")
 
     OnCreate {
+      UriIO.app = context
       preview = PreviewController(context, ::send)
       exporter = Exporter(context, ::send)
     }

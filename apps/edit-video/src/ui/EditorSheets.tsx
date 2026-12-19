@@ -42,6 +42,7 @@ import {
 import { BG_COLORS, FILTERS, SPEED_PRESETS, TEXT_ANIM_CHOICES, TEXT_COLORS, TRANSITION_CHOICES } from './catalog';
 import { EffectChoice } from './components';
 import { pickAudio } from './media';
+import { BUILT_IN_MUSIC, musicUri } from '../resources/music';
 import { t } from '../i18n';
 import { isPremiumFont } from '../monetize';
 import { fontIdOf, prepareFonts } from '../templates-fonts';
@@ -325,6 +326,17 @@ function TextDurationBody({ x, total, apply }: { x: TextOverlay; total: number; 
 
 /* ------------------------------------------------------------------ Nhạc */
 
+const MOOD_LABEL: Record<string, string> = {
+  'vui-tuoi': 'vui tươi',
+  'lang-man': 'lãng mạn',
+  'nang-dong': 'sôi động',
+  'binh-yen': 'nhẹ nhàng',
+  'dien-anh': 'điện ảnh',
+  'hoai-niem': 'lofi',
+  'hai-huoc': 'hài hước',
+  'sang-trong': 'sang trọng',
+};
+
 function MusicBody({ project, apply, toast, onClose }: Pick<Props, 'project' | 'apply' | 'toast' | 'onClose'>) {
   const [busy, setBusy] = useState(false);
   const current = (project.audio ?? []).find((a) => a.kind === 'music');
@@ -351,8 +363,32 @@ function MusicBody({ project, apply, toast, onClose }: Pick<Props, 'project' | '
           {audioTitle(project, current)}
         </T>
       ) : null}
-      <Button title={t.editor.musicPick} icon="folder" onPress={choose} loading={busy} />
-      {/* Chưa có nhạc đóng gói sẵn có giấy phép: không hiện mục "Nhạc có sẵn" cho tới khi có bài. */}
+      <T v="caption" muted weight="semibold">
+        Nhạc có sẵn (dùng thoải mái trên mạng xã hội)
+      </T>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+        {BUILT_IN_MUSIC.map((m) => (
+          <Chip
+            key={m.id}
+            label={`${m.name} · ${MOOD_LABEL[m.moods[0]] ?? ''}`}
+            selected={current ? audioTitle(project, current) === m.name : false}
+            onPress={async () => {
+              if (busy) return;
+              setBusy(true);
+              try {
+                const uri = await musicUri(m);
+                apply((p, now) => setMusic(p, { id: uid(), uri, title: m.name, durationMs: m.durationMs }, now));
+                onClose();
+              } catch {
+                toast(t.editor.importFail);
+              } finally {
+                setBusy(false);
+              }
+            }}
+          />
+        ))}
+      </View>
+      <Button title={t.editor.musicPick} icon="folder" variant="secondary" onPress={choose} loading={busy} />
       <T v="caption" muted>
         {t.editor.musicNote}
       </T>
