@@ -191,7 +191,10 @@ export default function ExportScreen() {
     } catch (e) {
       job.current = null;
       if (e instanceof VideoEngineError && e.code === 'CANCELLED') setPhase({ k: 'idle' });
-      else setPhase({ k: 'error', message: errorText(e) });
+      else {
+        console.warn('[VideoEngine] export', e);
+        setPhase({ k: 'error', message: errorText(e) });
+      }
     } finally {
       deactivateKeepAwake(KEEP_AWAKE_TAG).catch(() => {});
     }

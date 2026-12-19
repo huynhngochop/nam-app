@@ -72,6 +72,7 @@ export const vi = {
     zoomOut: 'Thu nhỏ timeline',
     emptyTimeline: 'Chưa có đoạn nào. Bấm Thêm để chọn video hoặc ảnh.',
     previewSoon: 'Xem trước sẽ chạy khi bộ máy video sẵn sàng',
+    previewError: 'Không xem trước được đoạn này. Thử bỏ bớt hiệu ứng hoặc chọn file khác.',
     tools: {
       add: 'Thêm',
       text: 'Chữ',

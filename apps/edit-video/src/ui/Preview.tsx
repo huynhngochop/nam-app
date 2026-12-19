@@ -18,6 +18,36 @@ import { ASPECT_RATIO, MediaThumb } from './components';
 import { OverlayLayer } from './editor/OverlayLayer';
 import type { Apply } from './editor/sheets';
 import { t } from '../i18n';
+import { create } from 'zustand';
+
+/** Lỗi xem trước gần nhất (null = đang ổn). Hiện trên khung xem trước thay vì để màn đen im lặng. */
+export const usePreviewError = create<{ message: string | null; set: (m: string | null) => void }>((set) => ({
+  message: null,
+  set: (message) => set({ message }),
+}));
+
+function PreviewErrorBanner() {
+  const msg = usePreviewError((s) => s.message);
+  if (!msg) return null;
+  return (
+    <View
+      pointerEvents="none"
+      style={{
+        position: 'absolute',
+        left: 8,
+        right: 8,
+        bottom: 8,
+        padding: 8,
+        borderRadius: 6,
+        backgroundColor: '#000c',
+      }}
+    >
+      <T v="micro" style={{ color: '#ffb4a8' }}>
+        {t.editor.previewError}
+      </T>
+    </View>
+  );
+}
 
 /** Điều khiển phát cho cả hai chế độ. Gọi một lần trong màn chỉnh sửa. */
 export function usePlayback(project: Project | null) {
@@ -29,13 +59,24 @@ export function usePlayback(project: Project | null) {
   useEffect(() => {
     if (!engineAvailable || !project || !project.main.length) return;
     const h = setTimeout(() => {
-      preview.load(project, usePlayhead.getState().timeMs).catch(() => {});
+      preview
+        .load(project, usePlayhead.getState().timeMs)
+        .then(() => usePreviewError.getState().set(null))
+        .catch((e: unknown) => {
+          console.warn('[VideoEngine] previewLoad', e);
+          usePreviewError.getState().set(e instanceof Error ? e.message : String(e));
+        });
     }, 150);
     return () => clearTimeout(h);
   }, [project]);
 
   useEffect(() => {
     if (!engineAvailable) return;
+    const err = preview.onError((e) => {
+      console.warn('[VideoEngine] preview', e.code, e.message);
+      usePreviewError.getState().set(e.message || e.code);
+      usePlayhead.getState().setPlaying(false);
+    });
     const sub = preview.onStatus((s) => {
       const ph = usePlayhead.getState();
       if (s.isPlaying) ph.seek(s.positionMs, 'player');
@@ -51,6 +92,7 @@ export function usePlayback(project: Project | null) {
       preview.seek(s.timeMs).catch(() => {});
     });
     return () => {
+      err.remove();
       sub.remove();
       unsub();
       preview.release().catch(() => {});
@@ -161,7 +203,10 @@ export function Preview({
     <View style={{ alignItems: 'center', justifyContent: 'center', height: maxHeight }}>
       <View style={{ width: w, height: h, borderRadius: 4, overflow: 'hidden', backgroundColor: '#000' }}>
         {engineAvailable ? (
-          <VideoPreview style={{ width: w, height: h }} />
+          <>
+            <VideoPreview style={{ width: w, height: h }} />
+            <PreviewErrorBanner />
+          </>
         ) : (
           <FallbackFrame project={project} width={w} height={h} />
         )}

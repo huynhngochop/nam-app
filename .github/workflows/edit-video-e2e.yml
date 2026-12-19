@@ -50,6 +50,9 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - name: Prebuild
         run: cd apps/edit-video && npx expo prebuild -p android --no-install --clean 2>&1 | tail -20
+      # Chỉ bản thử: giữ tên lớp và số dòng để log lỗi đọc được (R8 vẫn rút gọn như bản phát hành).
+      - name: Log lỗi đọc được
+        run: printf '\n-dontobfuscate\n-keepattributes SourceFile,LineNumberTable\n' >> apps/edit-video/android/app/proguard-rules.pro
       # Máy ảo x86_64: build bản release x86_64 (cùng mã, cùng R8, cùng Hermes với bản arm64 phát cho người dùng).
       - name: Gradle assembleRelease (x86_64)
         run: cd apps/edit-video/android && ./gradlew :app:assembleRelease -PreactNativeArchitectures=x86_64 --no-daemon -q 2>&1 | grep -v '^w:' | tail -30

@@ -1,6 +1,15 @@
 # Trong bộ chọn: chọn mục đầu tiên (Photo picker của Android 13+, hoặc DocumentsUI ở máy cũ), rồi bấm Thêm/Xong.
 appId: vn.namapp.editvideo
 ---
+# Android 9-10 (DocumentsUI): mục Gần đây trống, mở mục Videos trước.
+- runFlow:
+    when:
+      visible: 'No items|No matches in Recent'
+    commands:
+      - tapOn: 'Show roots'
+      - tapOn: 'Videos'
+      - waitForAnimationToEnd:
+          timeout: 3000
 - runFlow:
     when:
       visible: '(?i)(video|clip-portrait).*'
