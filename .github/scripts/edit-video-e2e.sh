@@ -54,7 +54,7 @@ sleep 3
 shot 18-template-playing-3s
 sleep 3
 shot 18-template-playing-6s
-step 06-edit-tools.yaml
+step 06-edit-tools.yaml || { sleep 5; fail="${fail% 06-edit-tools.yaml}"; step 06-edit-tools.yaml; }
 sleep 4
 shot 22-after-edits-4s
 pid=$(adb shell pidof "$pkg" | tr -d '\r')

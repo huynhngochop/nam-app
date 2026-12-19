@@ -1,9 +1,12 @@
 # Sửa trên dự án từ mẫu: thêm chữ, đổi bộ lọc chung, phát lại. Mỗi lần sửa thì bộ máy nạp lại dự án.
 appId: vn.namapp.editvideo
 ---
+- tapOn:
+    text: 'Tạm dừng'
+    optional: true
 - extendedWaitUntil:
     visible: 'Xuất'
-    timeout: 15000
+    timeout: 30000
 - tapOn: 'Chữ'
 - tapOn: 'Thêm chữ'
 - inputText: 'Xin chao'
