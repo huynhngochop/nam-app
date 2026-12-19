@@ -28,26 +28,30 @@ appId: vn.namapp.editvideo
 - waitForAnimationToEnd:
     timeout: 4000
 - takeScreenshot: 14-template-picker
-- runFlow:
-    when:
-      visible: '(?i)(photo|video|image).*'
-    commands:
-      - tapOn:
-          text: '(?i)(photo|video|image).*'
-          index: 0
-          optional: true
-      - tapOn:
-          text: '(?i)(photo|video|image).*'
-          index: 1
-          optional: true
-      - tapOn:
-          text: '(?i)(photo|video|image).*'
-          index: 2
-          optional: true
-      - tapOn:
-          text: '(?i)(photo|video|image).*'
-          index: 3
-          optional: true
+- tapOn:
+    text: '(?i)(photo|video|image).*'
+    index: 0
+    optional: true
+- tapOn:
+    text: '(?i)(photo|video|image).*'
+    index: 1
+    optional: true
+- tapOn:
+    text: '(?i)(photo|video|image).*'
+    index: 2
+    optional: true
+- tapOn:
+    text: '(?i)(photo|video|image).*'
+    index: 3
+    optional: true
+- tapOn:
+    text: '(?i)(photo|video|image).*'
+    index: 4
+    optional: true
+- tapOn:
+    text: '(?i)(photo|video|image).*'
+    index: 5
+    optional: true
 - tapOn:
     text: '(?i)(add|thêm|done|xong|select|chọn|open|mở)( \(\d+\))?'
     optional: true
@@ -61,5 +65,6 @@ appId: vn.namapp.editvideo
     visible: 'Xuất'
     timeout: 30000
 - takeScreenshot: 16-template-editor
+- assertNotVisible: 'Không xem trước được.*'
 - tapOn: 'Phát'
 - takeScreenshot: 17-template-play-tapped

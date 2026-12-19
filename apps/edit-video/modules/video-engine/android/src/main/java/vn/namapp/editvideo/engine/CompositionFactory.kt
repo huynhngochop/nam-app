@@ -77,7 +77,7 @@ object CompositionFactory {
     if (plan != null) {
       for (tiles in plan.tracks) sequences.add(layerSequence(context, p, tiles, preview, lite, lut, assets))
     }
-    for (a in p.audio) audioSequence(p, a)?.let(sequences::add)
+    for (a in p.audio) audioSequence(context, p, a)?.let(sequences::add)
 
     val effects = ArrayList<Effect>()
     // Lượt ghép (đợt 3): lớp video và nhãn dán có hoà trộn/mặt nạ, xen theo thứ tự z. Nhãn dán thừa chỗ thì vẽ thường.
@@ -194,6 +194,7 @@ object CompositionFactory {
     val b = EditedMediaItem.Builder(item)
       .setRemoveAudio(c.volume <= 0f)
       .setEffects(Effects(audio, video))
+    withDuration(context, b, c.uri)
     if (c.speed != 1f) b.setSpeed(SpeedParameters(ConstantSpeed(c.speed), c.keepPitch))
     return b.build()
   }
@@ -272,6 +273,7 @@ object CompositionFactory {
       val b = EditedMediaItem.Builder(item)
         .setRemoveAudio(!keepAudio)
         .setEffects(Effects(audio, listOf(layerEffect(tile, clip, 0L, lut, lite, assets))))
+      withDuration(context, b, l.uri)
       if (speed != 1f) b.setSpeed(SpeedParameters(ConstantSpeed(speed), true))
       out.add(b.build())
     }
@@ -371,7 +373,7 @@ object CompositionFactory {
       .build()
   }
 
-  private fun audioSequence(p: EProject, a: EAudio): EditedMediaItemSequence? {
+  private fun audioSequence(context: Context, p: EProject, a: EAudio): EditedMediaItemSequence? {
     val segment = a.trimOutMs - a.trimInMs
     if (segment <= 0 || a.durationMs <= 0 || a.startMs >= p.durationMs) return null
     val seq = EditedMediaItemSequence.Builder(setOf(C.TRACK_TYPE_AUDIO))
@@ -400,6 +402,7 @@ object CompositionFactory {
         EditedMediaItem.Builder(item)
           .setRemoveVideo(true)
           .setEffects(Effects(procs, emptyList()))
+          .also { withDuration(context, it, a.uri) }
           .build(),
       )
       placed += take
@@ -407,6 +410,12 @@ object CompositionFactory {
       if (!a.loop) break
     }
     return seq.build()
+  }
+
+  /** Khai độ dài cả file cho Media3 (CompositionPlayer bắt buộc; Transformer cũng dùng để báo tiến độ chính xác). */
+  private fun withDuration(context: Context, b: EditedMediaItem.Builder, uri: String) {
+    val us = UriIO.durationUs(context, uri)
+    if (us > 0) b.setDurationUs(us)
   }
 
   /** Cạnh ngắn của khung xem trước: nhẹ hơn khung xuất nhiều mà trên màn điện thoại vẫn nét. */

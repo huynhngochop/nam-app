@@ -68,6 +68,9 @@ jobs:
             -c:v libx264 -pix_fmt yuv420p -c:a aac -shortest "$m/clip-landscape.mp4"
           ffmpeg -loglevel error -y -f lavfi -i "gradients=size=1200x1600:duration=1" -frames:v 1 "$m/photo-1.jpg"
           ffmpeg -loglevel error -y -f lavfi -i "mandelbrot=size=1600x1200" -frames:v 1 "$m/photo-2.jpg"
+          ffmpeg -loglevel error -y -f lavfi -i "cellauto=s=1080x1350:rule=110" -frames:v 1 "$m/photo-3.jpg"
+          ffmpeg -loglevel error -y -f lavfi -i "life=s=1200x900:mold=10:r=1:ratio=0.2" -frames:v 1 "$m/photo-4.jpg"
+          ffmpeg -loglevel error -y -f lavfi -i "testsrc=size=1440x1080" -frames:v 1 "$m/photo-5.jpg"
           ls -la "$m"
           curl -fsSL "https://get.maestro.mobile.dev" | bash
           echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"

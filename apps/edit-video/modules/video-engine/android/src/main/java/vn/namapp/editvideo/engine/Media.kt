@@ -26,12 +26,32 @@ import kotlin.math.roundToInt
 
 /** Đọc file theo URI: file://, content://, đường dẫn trần, asset:/ (tài sản đóng trong app). */
 object UriIO {
-  fun parse(uri: String): Uri = if (uri.startsWith("/")) Uri.fromFile(File(uri)) else Uri.parse(uri)
+  /**
+   * Bản release của Expo đóng ảnh/phông trong APK thành tài nguyên Android: Asset.localUri chỉ là tên (vd.
+   * "assets_demo_lake"), không phải file. Tên trơn như vậy được đọc như tài nguyên drawable/raw của app.
+   */
+  private val RES_NAME = Regex("^[a-z0-9_]+$")
+
+  fun parse(uri: String): Uri = when {
+    uri.startsWith("/") -> Uri.fromFile(File(uri))
+    RES_NAME.matches(uri) -> Uri.parse("res:$uri")
+    else -> Uri.parse(uri)
+  }
+
+  private fun openResource(context: Context, name: String): InputStream {
+    val r = context.resources
+    for (type in arrayOf("drawable", "raw")) {
+      val id = r.getIdentifier(name, type, context.packageName)
+      if (id != 0) return r.openRawResource(id)
+    }
+    throw FileNotFoundException(name)
+  }
 
   fun open(context: Context, uri: String): InputStream {
     val u = parse(uri)
     return when (u.scheme) {
       "asset" -> context.assets.open(u.path!!.trimStart('/'))
+      "res" -> openResource(context, u.schemeSpecificPart)
       "file", null -> File(u.path ?: uri).inputStream()
       else -> context.contentResolver.openInputStream(u) ?: throw FileNotFoundException(uri)
     }
@@ -42,6 +62,30 @@ object UriIO {
     true
   } catch (_: Exception) {
     false
+  }
+
+  /**
+   * Độ dài cả file (µs), có bộ nhớ đệm. CompositionPlayer của Media3 bắt mọi EditedMediaItem khai độ dài
+   * (thiếu thì setComposition ném IllegalStateException và xem trước không chạy).
+   */
+  private val durations = java.util.concurrent.ConcurrentHashMap<String, Long>()
+
+  fun durationUs(context: Context, uri: String): Long {
+    durations[uri]?.let { return it }
+    val r = MediaMetadataRetriever()
+    val us = try {
+      Probe.setSource(context, r, uri)
+      (r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull() ?: 0L) * 1000
+    } catch (_: Exception) {
+      0L
+    } finally {
+      try {
+        r.release()
+      } catch (_: Exception) {
+      }
+    }
+    if (us > 0) durations[uri] = us
+    return us
   }
 
   /** Đường dẫn file thật (font cần file). content:// thì chép vào bộ nhớ đệm một lần. */

@@ -1,6 +1,9 @@
 # Dừng phát, mở Xuất, chọn 720p, bấm Xuất video, chờ kết quả.
 appId: vn.namapp.editvideo
 ---
+# Đã phát được: đồng hồ phải chạy qua 0:00.0 và không có lỗi xem trước.
+- assertNotVisible: 'Không xem trước được.*'
+- assertNotVisible: '0:00.0 / .*'
 - tapOn:
     text: 'Tạm dừng'
     optional: true
