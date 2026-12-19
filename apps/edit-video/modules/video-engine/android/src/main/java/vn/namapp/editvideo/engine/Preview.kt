@@ -13,6 +13,7 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.transformer.CompositionPlayer
 import expo.modules.kotlin.AppContext
 import expo.modules.kotlin.views.ExpoView
+import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
 
@@ -30,6 +31,8 @@ class PreviewController(
   private var surface: SurfaceView? = null
   private var view: VideoEngineView? = null
   private var durationMs = 0L
+  private var ready = false
+  private var pendingSeek = -1L
   var canvasW = 9
     private set
   var canvasH = 16
@@ -46,7 +49,15 @@ class PreviewController(
   }
 
   private val listener = object : Player.Listener {
-    override fun onPlaybackStateChanged(playbackState: Int) = emitStatus()
+    override fun onPlaybackStateChanged(playbackState: Int) {
+      if (playbackState == Player.STATE_READY && !ready) {
+        ready = true
+        val s = pendingSeek
+        pendingSeek = -1L
+        if (s >= 0) player?.seekTo(s)
+      }
+      emitStatus()
+    }
 
     override fun onIsPlayingChanged(isPlaying: Boolean) {
       emitStatus()
@@ -55,6 +66,7 @@ class PreviewController(
     }
 
     override fun onPlayerError(error: PlaybackException) {
+      android.util.Log.w("VideoEngine", "preview error", error)
       emit("onPreviewError", mapOf("code" to errorCode(error), "message" to (error.message ?: error.errorCodeName)))
     }
   }
@@ -73,31 +85,56 @@ class PreviewController(
     surface = null
   }
 
+  /**
+   * Mỗi lần nạp dựng một trình phát MỚI. CompositionPlayer của Media3 chỉ nhận setComposition một lần (gọi lần hai
+   * ném IllegalStateException), và tua trước khi trình phát sẵn sàng làm đường âm thanh của nó lỗi (NullPointerException
+   * trong PlaybackAudioGraphWrapper). Đây là hai lỗi làm xem trước đen trên mọi máy ở bản 0.1.0.
+   */
   fun load(built: BuiltComposition, startMs: Long) {
-    val p = player ?: CompositionPlayer.Builder(context).build().also {
-      it.addListener(listener)
-      player = it
-    }
+    val wasPlaying = player?.playWhenReady == true
+    releasePlayer()
+    val p = CompositionPlayer.Builder(context).build()
+    p.addListener(listener)
+    player = p
+    ready = false
     canvasW = built.width
     canvasH = built.height
     durationMs = built.durationMs
     view?.setAspect(canvasW, canvasH)
     surface?.let(p::setVideoSurfaceView)
-    p.setComposition(built.composition, startMs.coerceIn(0, durationMs))
+    val start = startMs.coerceIn(0, max(0L, durationMs - 1))
+    pendingSeek = -1L
+    p.setComposition(built.composition, start)
     p.prepare()
+    if (wasPlaying) p.play()
   }
 
   fun play() {
     val p = player ?: return
+    if (!ready) {
+      p.playWhenReady = true
+      return
+    }
     if (p.playbackState == Player.STATE_ENDED) p.seekTo(0)
     p.play()
   }
 
   fun pause() = player?.pause()
 
-  fun seek(ms: Long) = player?.seekTo(ms.coerceIn(0, durationMs))
+  /** Tua. Chưa sẵn sàng thì nhớ lại, tua khi trình phát báo READY (tua sớm làm Media3 lỗi). */
+  fun seek(ms: Long) {
+    val p = player ?: return
+    val to = ms.coerceIn(0, max(0L, durationMs - 1))
+    if (!ready) {
+      pendingSeek = to
+      return
+    }
+    p.seekTo(to)
+  }
 
-  fun setScrubbing(on: Boolean) = player?.setScrubbingModeEnabled(on)
+  fun setScrubbing(on: Boolean) {
+    if (ready) player?.setScrubbingModeEnabled(on)
+  }
 
   fun status(): Map<String, Any?> {
     val p = player
@@ -116,11 +153,18 @@ class PreviewController(
   }
 
   fun release() {
-    main.removeCallbacks(ticker)
-    player?.removeListener(listener)
-    player?.release()
-    player = null
+    releasePlayer()
     durationMs = 0
+  }
+
+  private fun releasePlayer() {
+    main.removeCallbacks(ticker)
+    val p = player ?: return
+    player = null
+    ready = false
+    p.removeListener(listener)
+    surface?.let { runCatching { p.clearVideoSurfaceView(it) } }
+    runCatching { p.release() }
   }
 
   private fun emitStatus() = emit("onPlaybackStatus", status())

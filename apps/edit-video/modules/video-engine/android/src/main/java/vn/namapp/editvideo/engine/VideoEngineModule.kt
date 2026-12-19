@@ -179,7 +179,12 @@ class VideoEngineModule : Module() {
       "zoom", "pop", "bounce", "blink", "spin", "typewriter",
     )
 
-    fun toCoded(t: Throwable): CodedException = when (t) {
+    fun toCoded(t: Throwable): CodedException {
+      android.util.Log.w("VideoEngine", "engine call failed", t)
+      return toCodedInner(t)
+    }
+
+    private fun toCodedInner(t: Throwable): CodedException = when (t) {
       is CodedException -> t
       is EngineFailure -> CodedException("ERR_" + t.code, t.message, t)
       is InvalidProjectException -> CodedException("ERR_INVALID_PROJECT", t.message, t)

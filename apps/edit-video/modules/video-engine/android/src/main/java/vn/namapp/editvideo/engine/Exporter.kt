@@ -8,6 +8,7 @@ import android.os.Handler
 import android.os.Looper
 import android.os.StatFs
 import androidx.annotation.OptIn
+import androidx.media3.common.C
 import androidx.media3.common.MimeTypes
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.transformer.Composition
@@ -52,6 +53,7 @@ class Exporter(private val context: Context, private val emit: (String, Map<Stri
       val pct = if (state == Transformer.PROGRESS_STATE_AVAILABLE) progress.progress else -1
       if (pct != lastPercent) {
         lastPercent = pct
+        android.util.Log.i("VideoEngine", "export $pct%")
         emit("onExportProgress", mapOf("jobId" to jobId, "percent" to pct))
       }
       main.postDelayed(this, POLL_MS)
@@ -86,6 +88,8 @@ class Exporter(private val context: Context, private val emit: (String, Map<Stri
       .setAudioMimeType(MimeTypes.AUDIO_AAC)
       .setEncoderFactory(encoder)
       .setLooper(Looper.getMainLooper())
+      // Máy yếu (và GPU giả lập) có thể mất hơn 10 giây mới ra khung đầu sau bộ lọc nặng: không huỷ vì "muxer chờ lâu".
+      .setMaxDelayBetweenMuxerSamplesMs(C.TIME_UNSET)
       .addListener(object : Transformer.Listener {
         override fun onCompleted(composition: Composition, exportResult: ExportResult) {
           finish(

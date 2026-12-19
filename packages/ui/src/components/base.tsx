@@ -399,7 +399,13 @@ export const Chip = memo(function Chip({
 export function Chips({ children, scroll }: { children: ReactNode; scroll?: boolean }) {
   if (scroll)
     return (
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+      // flexGrow 0: trong màn không cuộn (cột flex), ScrollView ngang tự giãn hết chiều cao, làm chip cao bất thường.
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        style={{ flexGrow: 0, flexShrink: 0 }}
+        contentContainerStyle={{ gap: 8, alignItems: 'center' }}
+      >
         {children}
       </ScrollView>
     );

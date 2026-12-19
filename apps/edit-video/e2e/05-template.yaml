@@ -11,15 +11,16 @@ appId: vn.namapp.editvideo
     timeout: 4000
 - takeScreenshot: 12-templates-tab
 - tapOn:
-    point: '30%,45%'
+    text: '.*Cần [0-9]+ ảnh hoặc video.*'
+    index: 0
 - waitForAnimationToEnd:
     timeout: 4000
 - takeScreenshot: 13-template-detail
 - scrollUntilVisible:
-    element: 'Dùng mẫu này'
+    element: 'Dùng mẫu.*'
     direction: DOWN
     optional: true
-- tapOn: 'Dùng mẫu này'
+- tapOn: 'Dùng mẫu.*'
 - extendedWaitUntil:
     visible: 'Chọn từ thư viện|Chọn thêm.*'
     timeout: 10000

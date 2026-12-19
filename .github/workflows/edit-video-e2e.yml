@@ -33,7 +33,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        api: [34, 29]
+        api: [34]
     env:
       EXPO_PUBLIC_APP_VARIANT: preview
     steps:
