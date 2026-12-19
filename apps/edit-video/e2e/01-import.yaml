@@ -14,8 +14,6 @@ appId: vn.namapp.editvideo
 - extendedWaitUntil:
     visible: 'Dự án mới.*'
     timeout: 40000
-- takeScreenshot: 01-home
 - tapOn: 'Dự án mới.*'
 - waitForAnimationToEnd:
     timeout: 5000
-- takeScreenshot: 02-picker

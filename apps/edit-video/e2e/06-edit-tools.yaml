@@ -10,7 +10,6 @@ appId: vn.namapp.editvideo
 - tapOn: 'Xong'
 - waitForAnimationToEnd:
     timeout: 3000
-- takeScreenshot: 19-text-added
 - tapOn:
     point: '50%,20%'
 - pressKey: back
@@ -19,12 +18,10 @@ appId: vn.namapp.editvideo
     optional: true
 - waitForAnimationToEnd:
     timeout: 3000
-- takeScreenshot: 20-filter-sheet
 - tapOn:
     text: '(?i)(phim|ấm|lạnh|film|vintage|trong).*'
     index: 0
     optional: true
 - pressKey: back
 - tapOn: 'Phát'
-- takeScreenshot: 21-after-edits-play
 - assertNotVisible: 'Không xem trước được.*'

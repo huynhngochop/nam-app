@@ -29,6 +29,7 @@ step() {
   mv "$flows"/*.png "$out/" 2>/dev/null || true
   echo "::endgroup::"
   dump "after-$f"
+  shot "after-${f%.yaml}"
   if [ $rc -ne 0 ]; then fail="$fail $f"; fi
   return $rc
 }
@@ -46,6 +47,9 @@ shot 07-playing-5s
 step 04-export.yaml
 shot 11-final
 step 05-template.yaml
+sleep 6
+shot 13-template-detail-live-6s
+step 05b-template-use.yaml
 sleep 3
 shot 18-template-playing-3s
 sleep 3
