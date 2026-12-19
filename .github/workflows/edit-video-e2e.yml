@@ -18,6 +18,9 @@ on:
       - '.github/workflows/edit-video-e2e.yml'
       - '.github/scripts/edit-video-e2e.sh'
 
+permissions:
+  contents: write
+
 concurrency:
   group: edit-video-e2e-${{ github.ref }}
   cancel-in-progress: true
@@ -81,6 +84,21 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
           script: bash .github/scripts/edit-video-e2e.sh "${{ env.APK }}" "api${{ matrix.api }}"
+      # Ảnh chụp và log lên nhánh e2e-results/<nhánh>/api<N> (xem thẳng trên GitHub, không cần tải artifact).
+      - name: Đẩy kết quả lên nhánh e2e-results
+        if: always() && github.event_name != 'pull_request'
+        env:
+          BR: e2e-results-api${{ matrix.api }}
+        run: |
+          [ -d e2e-out ] || exit 0
+          cd e2e-out
+          git init -q -b "$BR"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
+          find . -name '*.json' -size +2M -delete
+          git add -A
+          git commit -qm "e2e ${{ github.sha }} run ${{ github.run_id }}"
+          git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" "HEAD:$BR"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

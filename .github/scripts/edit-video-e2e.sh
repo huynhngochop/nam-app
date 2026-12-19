@@ -43,14 +43,29 @@ sleep 3
 shot 07-playing-5s
 step 04-export.yaml
 shot 11-final
+step 05-template.yaml
+sleep 3
+shot 18-template-playing-3s
+sleep 3
+shot 18-template-playing-6s
 pid=$(adb shell pidof "$pkg" | tr -d '\r')
 adb shell ls -la /sdcard/Movies /sdcard/Movies/* > "$out/movies.txt" 2>&1 || true
 sleep 1
 kill $logpid 2>/dev/null || true
 
 L="$out/logcat.txt"
-echo "::group::logcat lỗi"
-grep -nE "FATAL EXCEPTION|AndroidRuntime|ReactNativeJS|Media3|ExoPlayer|CompositionPlayer|Transformer|VideoEngine|vn\.namapp|GlUtil|GLES|MediaCodec.*(rror|xception)|ExportException|PlaybackException" "$L" | grep -viE "chatty|D/MediaCodec" | head -250
+# Chỉ dòng của tiến trình app (cột 3 = pid), bỏ rác của hệ thống.
+pids=$(grep -oE "Start proc [0-9]+:$pkg/" "$L" | grep -oE "[0-9]+" | sort -u | paste -sd'|')
+[ -n "$pid" ] && pids="${pids:+$pids|}$pid"
+awk -v re="^($pids)$" '$3 ~ re' "$L" > "$out/app-log.txt"
+echo "::group::log của app (lỗi, cảnh báo, JS)"
+grep -E " [EWF] |ReactNativeJS" "$out/app-log.txt" | grep -vE "chromium|cr_|Choreographer|Davey|ProfileInstaller" | cut -c1-600 | head -220
+echo "::endgroup::"
+echo "::group::chữ trên màn sau từng bước"
+for j in "$out"/after-*.json; do
+  echo "== $(basename "$j")"
+  grep -oE '"(text|accessibilityText|hintText)" *: *"[^"]+"' "$j" | sed -E 's/^[^:]*: *"//; s/"$//' | sort -u | paste -sd'|' | cut -c1-1500
+done
 echo "::endgroup::"
 echo "::group::Movies"
 cat "$out/movies.txt"

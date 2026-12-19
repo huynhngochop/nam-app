@@ -1,0 +1,64 @@
+# Luồng mẫu: tab Mẫu, mở mẫu đầu tiên, Dùng mẫu này, chọn ảnh/video, Tạo video, xem trước và phát.
+appId: vn.namapp.editvideo
+---
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: 'Dự án mới.*'
+    timeout: 30000
+- tapOn: 'Mẫu'
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: 12-templates-tab
+- tapOn:
+    point: '30%,45%'
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: 13-template-detail
+- scrollUntilVisible:
+    element: 'Dùng mẫu này'
+    direction: DOWN
+    optional: true
+- tapOn: 'Dùng mẫu này'
+- extendedWaitUntil:
+    visible: 'Chọn từ thư viện|Chọn thêm.*'
+    timeout: 10000
+- tapOn: 'Chọn từ thư viện|Chọn thêm.*'
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: 14-template-picker
+- runFlow:
+    when:
+      visible: '(?i)(photo|video|image).*'
+    commands:
+      - tapOn:
+          text: '(?i)(photo|video|image).*'
+          index: 0
+          optional: true
+      - tapOn:
+          text: '(?i)(photo|video|image).*'
+          index: 1
+          optional: true
+      - tapOn:
+          text: '(?i)(photo|video|image).*'
+          index: 2
+          optional: true
+      - tapOn:
+          text: '(?i)(photo|video|image).*'
+          index: 3
+          optional: true
+- tapOn:
+    text: '(?i)(add|thêm|done|xong|select|chọn|open|mở)( \(\d+\))?'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: 15-template-slots
+- tapOn:
+    text: 'Tạo video'
+    optional: true
+- extendedWaitUntil:
+    visible: 'Xuất'
+    timeout: 30000
+- takeScreenshot: 16-template-editor
+- tapOn: 'Phát'
+- takeScreenshot: 17-template-play-tapped
