@@ -27,4 +27,6 @@ dependencies {
   implementation "androidx.media3:media3-exoplayer-rtsp:${media3}"
   implementation "androidx.media3:media3-exoplayer-hls:${media3}"
   implementation "androidx.media3:media3-common:${media3}"
+  // Đã có sẵn trong React Native (cùng phiên bản): dùng cho relay WebSocket, không làm APK nặng thêm.
+  compileOnly "com.squareup.okhttp3:okhttp:4.9.2"
 }

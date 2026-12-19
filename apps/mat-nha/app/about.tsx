@@ -8,7 +8,7 @@ const PRIVACY = [
   'Video và ảnh đi thẳng giữa camera và điện thoại của bạn (hoặc qua máy chủ của chính hãng camera với tài khoản cloud). Mắt Nhà không lưu video của bạn.',
   'Mật khẩu camera và khoá tài khoản hãng nằm trong vùng bảo mật của điện thoại (Android Keystore).',
   'Chia sẻ gia đình được mã hoá đầu-cuối bằng mã chia sẻ; máy chủ chỉ giữ dữ liệu đã mã hoá.',
-  'Tóm tắt bằng AI chỉ gửi thống kê sự kiện (giờ, loại, tên camera bạn đặt).',
+  'Tóm tắt bằng AI chỉ gửi thống kê sự kiện (giờ, loại, tên camera bạn đặt). AI lọc báo động giả chỉ chạy khi bạn bật: ảnh nhỏ của sự kiện đi qua máy chủ để gắn nhãn rồi bị bỏ, không lưu.',
   'Nhận diện khuôn mặt người quen là dữ liệu sinh trắc học nhạy cảm nên chưa có trong app.',
   'Bản miễn phí có quảng cáo của Google AdMob, nội dung phù hợp mọi lứa tuổi.',
 ];

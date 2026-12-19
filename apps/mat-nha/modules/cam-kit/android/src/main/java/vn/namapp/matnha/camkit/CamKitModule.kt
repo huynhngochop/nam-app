@@ -1,5 +1,6 @@
 package vn.namapp.matnha.camkit
 
+import android.Manifest
 import android.app.ActivityManager
 import android.app.PictureInPictureParams
 import android.media.MediaCodecList
@@ -9,6 +10,7 @@ import android.os.Build
 import android.util.Rational
 import androidx.annotation.OptIn
 import androidx.media3.common.util.UnstableApi
+import expo.modules.interfaces.permissions.Permissions
 import expo.modules.kotlin.Promise
 import expo.modules.kotlin.exception.CodedException
 import expo.modules.kotlin.functions.Queues
@@ -22,6 +24,7 @@ import expo.modules.kotlin.modules.ModuleDefinition
 @OptIn(UnstableApi::class)
 class CamKitModule : Module() {
   private val recorders = HashMap<String, Recorder>()
+  private var talk: TalkSession? = null
 
   private val context: Context
     get() = requireNotNull(appContext.reactContext) { "React context chưa sẵn sàng" }.applicationContext
@@ -36,13 +39,16 @@ class CamKitModule : Module() {
 
   override fun definition() = ModuleDefinition {
     Name("CamKit")
-    Events("onRecordEnd")
+    Events("onRecordEnd", "onTalkState")
 
     OnDestroy {
       android.os.Handler(android.os.Looper.getMainLooper()).post {
         recorders.values.toList().forEach { it.stop("user") }
         recorders.clear()
       }
+      talk?.stop()
+      ViewTunnel.closeAll()
+      talk = null
     }
 
     /** Máy mạnh hay yếu, giải mã phần cứng được bao nhiêu luồng cùng lúc: JS dùng để giới hạn số ô phát. */
@@ -97,6 +103,48 @@ class CamKitModule : Module() {
     }.runOnQueue(Queues.MAIN)
 
     AsyncFunction("recordingIds") { recorders.keys.toList() }.runOnQueue(Queues.MAIN)
+
+    // ---- Đàm thoại hai chiều (ONVIF backchannel) ----
+    AsyncFunction("requestMic") { promise: Promise ->
+      Permissions.askForPermissionsWithPermissionsManager(appContext.permissions, promise, Manifest.permission.RECORD_AUDIO)
+    }
+
+    /** Camera có kênh nói qua ONVIF không: trả mã âm (PCMU/PCMA) hoặc null. Chạy nền, ~1 giây. */
+    AsyncFunction("talkProbe") { url: String ->
+      try {
+        TalkSession(url) { _, _, _ -> }.probe()?.codec
+      } catch (_: Throwable) {
+        null
+      }
+    }
+
+    AsyncFunction("talkStart") { url: String ->
+      talk?.stop()
+      talk = TalkSession(url) { state, code, message ->
+        send("onTalkState", mapOf("state" to state, "code" to code, "message" to message))
+      }.also { it.start() }
+      true
+    }
+
+    // Xem từ xa qua Hub: đường hầm TCP qua relay WebSocket (Tunnel.kt).
+    AsyncFunction("hubTunnelSet") { relay: String, rooms: Map<String, List<String>> ->
+      if (rooms.isEmpty()) HubTunnel.stopAll() else HubTunnel.set(relay, rooms.mapValues { it.value.toSet() })
+      true
+    }
+    AsyncFunction("hubTunnelStatus") { HubTunnel.connectedRooms() }
+    AsyncFunction("viewTunnel") { relay: String, room: String, host: String, port: Int ->
+      ViewTunnel.open(relay, room, host, port)
+    }
+    AsyncFunction("viewTunnelCloseAll") {
+      ViewTunnel.closeAll()
+      true
+    }
+    AsyncFunction("talkStop") {
+      val t = talk
+      talk = null
+      Thread { t?.stop() }.start()
+      true
+    }
 
     AsyncFunction("enterPip") { w: Int, h: Int ->
       val act = appContext.currentActivity ?: return@AsyncFunction false

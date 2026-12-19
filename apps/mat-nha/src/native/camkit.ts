@@ -28,7 +28,21 @@ export type DeviceInfo = {
   sdk: number;
 };
 
+export type TalkState = {
+  state: 'connecting' | 'talking' | 'stopped' | 'error';
+  code?: string | null;
+  message?: string | null;
+};
+
 interface NativeCamKit {
+  requestMic(): Promise<{ granted: boolean }>;
+  talkProbe(url: string): Promise<string | null>;
+  talkStart(url: string): Promise<boolean>;
+  talkStop(): Promise<boolean>;
+  hubTunnelSet(relay: string, rooms: Record<string, string[]>): Promise<boolean>;
+  hubTunnelStatus(): Promise<number>;
+  viewTunnel(relay: string, room: string, host: string, port: number): Promise<number>;
+  viewTunnelCloseAll(): Promise<boolean>;
   deviceInfo(): Promise<DeviceInfo>;
   discover(timeoutMs: number): Promise<ProbeReply[]>;
   localNetwork(): Promise<{ ip: string | null; prefix: number }>;
@@ -81,6 +95,19 @@ export const camkit = {
   hubRunning: () => (native ? native.hubRunning() : Promise.resolve(false)),
   updateWidget: (items: { id: string; name: string; path: string }[]) =>
     native ? native.updateWidget(JSON.stringify(items.slice(0, 4))) : Promise.resolve(0),
+  requestMic: async () => (native ? (await native.requestMic()).granted : false),
+  /** Mã âm của kênh nói (PCMU/PCMA) nếu camera hỗ trợ đàm thoại ONVIF, null nếu không. */
+  talkProbe: (url: string) => (native ? native.talkProbe(url).catch(() => null) : Promise.resolve(null)),
+  talkStart: (url: string) => need().talkStart(url),
+  hubTunnelSet: (relay: string, rooms: Record<string, string[]>) =>
+    native ? native.hubTunnelSet(relay, rooms) : Promise.resolve(false),
+  /** Số địa điểm Hub đang nối được tới relay. */
+  hubTunnelStatus: () => (native ? native.hubTunnelStatus() : Promise.resolve(0)),
+  viewTunnel: (relay: string, room: string, host: string, port: number) => need().viewTunnel(relay, room, host, port),
+  viewTunnelCloseAll: () => (native ? native.viewTunnelCloseAll() : Promise.resolve(true)),
+  talkStop: () => (native ? native.talkStop() : Promise.resolve(true)),
+  onTalkState: (cb: (s: TalkState) => void): Sub =>
+    native ? native.addListener('onTalkState', cb as (p: never) => void) : { remove() {} },
   onRecordEnd: (cb: (r: RecordResult) => void): Sub =>
     native ? native.addListener('onRecordEnd', cb as (p: never) => void) : { remove() {} },
 };

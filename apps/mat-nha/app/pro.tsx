@@ -17,6 +17,7 @@ export default function Pro() {
         'Không quảng cáo',
         'Tới 32 camera, lưới 16 ô',
         'Nhiều địa điểm: nhà, cửa hàng, kho',
+        'AI lọc báo động giả, gắn nhãn người, xe, shipper',
 
         'Chia sẻ cho cả nhà không giới hạn',
       ]}

@@ -14,9 +14,13 @@ Màn hình chỉ gọi `src/connectors/index.ts` (streamUrl, PTZ, preset, playba
 
 ## Module native `modules/cam-kit`
 
-- Android (Kotlin, Media3 1.11.1: exoplayer + rtsp + hls, không FFmpeg/libVLC): `CamView` (một ExoPlayer mỗi ô, SurfaceView cho lưới, TextureView để phóng to), chụp ảnh (PixelCopy), ghi MP4 không giải mã lại (`Recorder.kt`: renderer đọc mẫu nén → MediaMuxer), quét WS-Discovery + cổng TCP, `HubService` (foreground connectedDevice), widget 4 ô, PiP, `deviceInfo` (số bộ giải mã phần cứng).
+- Android (Kotlin, Media3 1.11.1: exoplayer + rtsp + hls, không FFmpeg/libVLC): `CamView` (một ExoPlayer mỗi ô, SurfaceView cho lưới, TextureView để phóng to), chụp ảnh (PixelCopy), ghi MP4 không giải mã lại (`Recorder.kt`: renderer đọc mẫu nén → MediaMuxer), quét WS-Discovery + cổng TCP, `HubService` (foreground connectedDevice), widget 4 ô, PiP, `deviceInfo` (số bộ giải mã phần cứng), đàm thoại hai chiều (`TalkSession.kt`: RTSP backchannel ONVIF, micro → G.711 → RTP qua TCP; app hỏi camera một lần, lưu `caps.talk`, nút chỉ hiện khi camera có loa).
 - iOS (Swift, MobileVLCKit): chỉ ô video + chụp ảnh. Chưa build trong CI.
 - JS: `src/native/camkit.ts`, `src/native/CamView.tsx`; không có module thì trả rỗng, app vẫn mở được.
+
+## Xem từ xa qua Hub
+
+Không dùng WebRTC (APK không nặng thêm). `Tunnel.kt`: Hub giữ WebSocket tới relay cho mỗi địa điểm đang chia sẻ; máy xem ở ngoài mạng camera mở cổng 127.0.0.1, ExoPlayer phát RTSP (TCP) qua cổng đó → relay → Hub → camera. `src/remote.ts` quyết định khi nào đi đường này (`viaHub` trong `streamUrl`); `src/lib/relay.ts` phần thuần có test. Phòng relay = sha256(mã chia sẻ + ":relay"); Hub chỉ mở tới đúng ip:cổng camera của địa điểm. OkHttp dùng bản có sẵn của React Native (`compileOnly`). Không cấu hình relay thì tắt hẳn.
 
 ## Hiệu năng
 
@@ -28,7 +32,7 @@ Màn hình chỉ gọi `src/connectors/index.ts` (streamUrl, PTZ, preset, playba
 
 - Mật khẩu camera, khoá cloud, mã chia sẻ: chỉ trong `src/secure.ts` (SecureStore).
 - Chia sẻ gia đình: `src/lib/seal.ts` mã hoá đầu-cuối; máy chủ (RPC `nc_mn_*` trong nam-cloud) chỉ giữ dữ liệu đã mã hoá.
-- AI: tóm tắt chỉ gửi thống kê; gắn nhãn ảnh chỉ khi người dùng bật (Pro). Không có nhận diện khuôn mặt.
+- AI: tóm tắt chỉ gửi thống kê. Lọc báo động giả (Pro, người dùng bật): ảnh sự kiện ≤ 320 KB gửi Cổng AI `mn-label` (Gemini), không lưu; `src/lib/label.ts` đổi loại sự kiện và bỏ báo khi AI không thấy gì. Không có nhận diện khuôn mặt.
 
 ## Quảng cáo
 
@@ -36,10 +40,8 @@ Banner ngay trên menu dưới ở 5 tab (`TabBarWithAd`); màn không có menu 
 
 ## Còn dở
 
-- Xem video trực tiếp từ xa qua Hub (WebRTC) chưa có; Hub hiện gửi sự kiện và ảnh.
-- Đàm thoại hai chiều (ONVIF backchannel / SDK hãng) chưa có: nút ẩn theo `caps.talk`.
+- Xem từ xa cần dựng relay (`relay/` trong nam-cloud) và build với `EXPO_PUBLIC_MN_RELAY=wss://…`; chưa thử với mạng 4G thật.
 - Tuya và Imou cần thử với tài khoản thật; Imou có thể đã giới hạn số thiết bị của tài khoản nhà phát triển miễn phí.
-- AI gắn nhãn ảnh sự kiện: code phía app có sẵn (`aiLabel` trong `src/watch.ts`, cờ `aiLabels`) nhưng đang ẩn, vì Cổng AI chưa nhận ảnh.
 - Giá gói Pro (`PRICE_MN_PRO_*`) để trống.
 
 ## Số đo APK
@@ -47,3 +49,4 @@ Banner ngay trên menu dưới ở 5 tab (`TabBarWithAd`); màn không có menu 
 | Ngày | Bản | Dung lượng | Ghi chú |
 | --- | --- | --- | --- |
 | 18/12/2026 | 0.1.0 | 27.512 KB (arm64, release) | Lần build CI đầu (PR #38); ngân sách 29.700 KB (+8%) |
+| 19/12/2026 | 0.1.0 | 27.536 KB (arm64, release) | +24 KB: AI lọc báo động giả, đàm thoại 2 chiều, xem từ xa qua Hub (PR #41) |

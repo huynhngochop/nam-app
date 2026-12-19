@@ -150,7 +150,7 @@ class CamView(context: Context, appContext: AppContext) : ExpoView(context, appC
       .build()
     if (u.startsWith("rtsp", ignoreCase = true)) {
       val src = RtspMediaSource.Factory()
-        .setForceUseRtpTcp(tcp)
+        .setForceUseRtpTcp(tcp || viaTunnel(url))
         .setTimeoutMs(RTSP_TIMEOUT_MS)
         .createMediaSource(item)
       p.setMediaSource(src)
@@ -300,3 +300,6 @@ class CamView(context: Context, appContext: AppContext) : ExpoView(context, appC
     }
   }
 }
+
+/** Luồng đi qua đường hầm Hub (127.0.0.1) chỉ chạy được trên TCP. */
+internal fun viaTunnel(url: String?) = url?.contains("@127.0.0.1:") == true || url?.startsWith("rtsp://127.0.0.1:") == true

@@ -8,7 +8,7 @@ import UIKit
 public class CamKitModule: Module {
   public func definition() -> ModuleDefinition {
     Name("CamKit")
-    Events("onRecordEnd")
+    Events("onRecordEnd", "onTalkState")
 
     AsyncFunction("deviceInfo") { () -> [String: Any] in
       let mem = ProcessInfo.processInfo.physicalMemory / (1024 * 1024)
@@ -29,6 +29,12 @@ public class CamKitModule: Module {
       throw Exception(name: "ERR_UNSUPPORTED", description: "Ghi hình chưa có trên iOS")
     }
     AsyncFunction("recordStop") { (_: String) -> [String: Any] in [:] }
+    AsyncFunction("requestMic") { () -> [String: Any] in ["granted": false, "status": "denied"] }
+    AsyncFunction("talkProbe") { (_: String) -> String? in nil }
+    AsyncFunction("talkStart") { (_: String) throws -> Bool in
+      throw Exception(name: "ERR_UNSUPPORTED", description: "Đàm thoại chưa có trên iOS")
+    }
+    AsyncFunction("talkStop") { () -> Bool in true }
     AsyncFunction("enterPip") { (_: Int, _: Int) -> Bool in false }
     AsyncFunction("setOrientation") { (_: String) in }
     AsyncFunction("hubStart") { (_: String) -> Bool in false }
