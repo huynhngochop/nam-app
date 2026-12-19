@@ -28,6 +28,8 @@ concurrency:
 jobs:
   e2e:
     name: e2e API ${{ matrix.api }}
+    # Nhánh claude/** đã chạy khi push: PR từ các nhánh đó không chạy lần hai.
+    if: github.event_name != 'pull_request' || !startsWith(github.head_ref, 'claude/')
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     strategy:
@@ -92,7 +94,7 @@ jobs:
           script: bash .github/scripts/edit-video-e2e.sh "${{ env.APK }}" "api${{ matrix.api }}"
       # Ảnh chụp và log lên nhánh e2e-results/<nhánh>/api<N> (xem thẳng trên GitHub, không cần tải artifact).
       - name: Đẩy kết quả lên nhánh e2e-results
-        if: always() && github.event_name != 'pull_request'
+        if: always() && github.event_name != 'pull_request' && github.ref_name != 'main'
         env:
           BR: e2e-results-api${{ matrix.api }}
         run: |
