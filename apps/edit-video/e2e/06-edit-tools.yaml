@@ -10,6 +10,7 @@ appId: vn.namapp.editvideo
 - tapOn: 'Chữ'
 - tapOn: 'Thêm chữ'
 - inputText: 'Xin chao'
+- hideKeyboard
 - tapOn: 'Xong'
 - waitForAnimationToEnd:
     timeout: 3000

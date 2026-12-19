@@ -38,10 +38,26 @@ class PreviewController(
   var canvasH = 16
     private set
 
+  private var lastPos = -1L
+  private var stalledTicks = 0
+
   private val ticker = object : Runnable {
     override fun run() {
       val p = player ?: return
       if (p.isPlaying) {
+        // Canh gác: CompositionPlayer đôi khi báo đang phát mà vị trí đứng yên sau một lần tua (đường âm thanh
+        // không chạy). Đứng quá ~2 giây thì tua lại đúng chỗ để khởi động lại các luồng giải mã.
+        val pos = p.currentPosition
+        if (pos == lastPos) {
+          stalledTicks++
+          if (stalledTicks == STALL_TICKS) {
+            android.util.Log.w("VideoEngine", "preview stalled at $pos ms, re-seeking")
+            p.seekTo(pos)
+          }
+        } else {
+          stalledTicks = 0
+        }
+        lastPos = pos
         emitStatus()
         main.postDelayed(this, TICK_MS)
       }
@@ -62,6 +78,8 @@ class PreviewController(
     override fun onIsPlayingChanged(isPlaying: Boolean) {
       emitStatus()
       main.removeCallbacks(ticker)
+      lastPos = -1L
+      stalledTicks = 0
       if (isPlaying) main.postDelayed(ticker, TICK_MS)
     }
 
@@ -129,6 +147,8 @@ class PreviewController(
       pendingSeek = to
       return
     }
+    // Tua tới đúng chỗ đang đứng là thừa và có thể làm trình phát kẹt khi bấm Phát ngay sau đó.
+    if (!p.isPlaying && kotlin.math.abs(p.currentPosition - to) < 15) return
     p.seekTo(to)
   }
 
@@ -184,6 +204,7 @@ class PreviewController(
 
   companion object {
     private const val TICK_MS = 250L
+    private const val STALL_TICKS = 8
   }
 }
 
