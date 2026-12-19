@@ -14,9 +14,11 @@ appId: vn.namapp.editvideo
 - tapOn: 'Xong'
 - waitForAnimationToEnd:
     timeout: 3000
-- tapOn:
-    point: '50%,20%'
-- pressKey: back
+- scrollUntilVisible:
+    element: 'Bộ lọc'
+    direction: RIGHT
+    timeout: 10000
+    optional: true
 - tapOn:
     text: 'Bộ lọc'
     optional: true
@@ -26,6 +28,14 @@ appId: vn.namapp.editvideo
     text: '(?i)(phim|ấm|lạnh|film|vintage|trong).*'
     index: 0
     optional: true
-- pressKey: back
+- tapOn:
+    text: 'Xong|Đóng'
+    optional: true
+# Nút Phát bị bảng che thì đóng bảng; không bấm Back khi bảng đã đóng vì Back rời trình sửa.
+- runFlow:
+    when:
+      notVisible: 'Phát'
+    commands:
+      - pressKey: back
 - tapOn: 'Phát'
 - assertNotVisible: 'Không xem trước được.*'

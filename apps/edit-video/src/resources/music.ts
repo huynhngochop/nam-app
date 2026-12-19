@@ -3,6 +3,7 @@
  * release) hoặc file (bản dev); bộ máy đọc được cả hai (UriIO.parse).
  */
 import { Asset } from 'expo-asset';
+import { File } from 'expo-file-system';
 import type { BuiltInTrack } from './musicList';
 
 export * from './musicList';
@@ -23,10 +24,21 @@ const ready = new Map<string, string>();
 /** Đường dẫn file của bài (chép ra máy lần đầu). */
 export async function musicUri(track: BuiltInTrack): Promise<string> {
   const hit = ready.get(track.id);
-  if (hit) return hit;
+  if (hit && exists(hit)) return hit;
   const a = Asset.fromModule(FILES[track.id]);
+  if (a.localUri && !exists(a.localUri)) a.downloaded = false;
   await a.downloadAsync();
   const uri = a.localUri ?? a.uri;
   ready.set(track.id, uri);
   return uri;
+}
+
+/** File chép ra bộ nhớ đệm có thể bị hệ điều hành xoá; tên tài nguyên trong APK thì luôn còn. */
+function exists(uri: string): boolean {
+  if (!uri.startsWith('file:')) return true;
+  try {
+    return new File(uri).exists;
+  } catch {
+    return true;
+  }
 }
