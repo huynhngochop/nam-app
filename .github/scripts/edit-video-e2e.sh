@@ -25,6 +25,8 @@ step() {
   (cd "$out" && maestro test --no-ansi "$flows/$f" > "$out/$f.log" 2>&1)
   local rc=$?
   tail -40 "$out/$f.log"
+  # takeScreenshot của Maestro ghi cạnh file luồng: chuyển về thư mục kết quả.
+  mv "$flows"/*.png "$out/" 2>/dev/null || true
   echo "::endgroup::"
   dump "after-$f"
   if [ $rc -ne 0 ]; then fail="$fail $f"; fi
