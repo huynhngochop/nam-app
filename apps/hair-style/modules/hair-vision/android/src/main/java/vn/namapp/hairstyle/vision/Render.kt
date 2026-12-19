@@ -19,7 +19,8 @@ import java.io.File
  * - Chỉ đổi màu: đổi màu tóc thật theo mặt nạ tóc.
  * - Có kiểu tóc mới (lớp "mesh"): xoá tóc gốc (HideHair), rồi vẽ ảnh tóc 3D dựng sẵn uốn theo lưới do TS tính
  *   (src/lib/warp.ts) bằng drawBitmapMesh. Cho giống ảnh chụp: cân độ sáng và tông theo da, đổi sang màu đã chọn
- *   hoặc màu tóc thật của người trong ảnh, đổ sáng một bên theo hướng sáng đo trên mặt, kèm bóng mờ dưới mép tóc.
+ *   hoặc màu tóc thật của người trong ảnh, đổ sáng một bên theo hướng sáng đo trên mặt, lót kín lòng khối tóc (chỗ
+ *   lọn tóc mẫu thưa, khỏi lộ nền), rắc hạt theo độ hạt của ảnh, kèm bóng mờ dưới mép tóc.
  */
 object Render {
   data class Layer(val kind: String, val raw: Map<String, Any?>)
@@ -102,16 +103,28 @@ object Render {
 
     val out = base.copy(Bitmap.Config.ARGB_8888, true)
     val canvas = Canvas(out)
-    if (hideHair) HideHair.apply(canvas, base, w, h) { sw, sh -> Images.loadMask(context, maskUri!!, sw, sh) }
+    val oval = (o["faceOval"] as? List<Number>)?.map { it.toFloat() * k }?.toFloatArray()
+    // Độ hạt ảnh đo ngoài vùng tóc (mặt nạ ở cỡ nhỏ là đủ để biết đâu là tóc).
+    val grain = if (maskUri != null && (hideHair || o["layers"] != null)) {
+      val gw = maxOf(1, w / 4)
+      val gh = maxOf(1, h / 4)
+      val gm = Images.loadMask(context, maskUri, gw, gh)
+      Grain.sigma(px, w, h) { x, y -> gm[minOf(gh - 1, y / 4) * gw + minOf(gw - 1, x / 4)] > 0.1f }.coerceIn(0f, 6f)
+    } else {
+      0f
+    }
+    if (hideHair) HideHair.apply(canvas, base, w, h, oval, grain) { sw, sh -> Images.loadMask(context, maskUri!!, sw, sh) }
     val layers = (o["layers"] as? List<Map<String, Any?>>).orEmpty().map {
       Layer(it["kind"] as? String ?: "", it)
     }
     // Chưa chọn màu: tóc mới mang màu tóc thật của người trong ảnh, như đi cắt tóc chứ không nhuộm.
     val own = Recolor.parseColor(o["fallbackHex"] as? String) ?: 0x2a1e18
-    val light = faceLight(px, w, h, (o["faceBox"] as? List<Number>)?.map { it.toFloat() * k })
+    val box = (o["faceBox"] as? List<Number>)?.map { it.toFloat() * k }
+    val light = faceLight(px, w, h, box)
+    val faceW = if (box != null && box.size >= 4) box[2] - box[0] else w * 0.3f
     layers.filter { it.kind == "mesh" }.forEach {
-      if (target != null) drawMesh(context, canvas, it.raw, k, w, h, target, strength, light)
-      else drawMesh(context, canvas, it.raw, k, w, h, own, OWN_STRENGTH, light)
+      if (target != null) drawMesh(context, canvas, it.raw, k, w, h, target, strength, light, faceW, grain)
+      else drawMesh(context, canvas, it.raw, k, w, h, own, OWN_STRENGTH, light, faceW, grain)
     }
     base.recycle()
 
@@ -143,6 +156,8 @@ object Render {
     target: Int,
     strength: Float,
     light: FloatArray,
+    faceW: Float,
+    grain: Float,
   ) {
     val cols = (l["cols"] as? Number)?.toInt() ?: return
     val rows = (l["rows"] as? Number)?.toInt() ?: return
@@ -202,6 +217,7 @@ object Render {
         Canvas(layer).drawRect(0f, 0f, w.toFloat(), h.toFloat(), p)
       }
     }
+    fillBody(layer, w, h, faceW, grain)
     val off = IntArray(2)
     val radius = maxOf(3f, w * 0.01f)
     val shadow = layer.extractAlpha(Paint().apply { maskFilter = BlurMaskFilter(radius, BlurMaskFilter.Blur.NORMAL) }, off)
@@ -210,6 +226,88 @@ object Render {
     shadow.recycle()
     canvas.drawBitmap(layer, 0f, 0f, Paint(Paint.FILTER_BITMAP_FLAG))
     layer.recycle()
+  }
+
+  /**
+   * Lót lòng khối tóc: tóc mẫu dựng từ thẻ tóc nên giữa khối có chỗ thưa, lộ nền hoặc da phía sau như bị hói. Chỗ nào
+   * độ phủ trung bình quanh đó cao (lòng khối) thì lót màu chân tóc (tối hơn tóc) dưới tóc; mép ngoài giữ sợi mảnh.
+   * Rồi rắc hạt [grain] lên tóc cho cùng độ hạt với ảnh.
+   */
+  internal fun fillBody(layer: Bitmap, w: Int, h: Int, faceW: Float, grain: Float) {
+    val px = IntArray(w * h)
+    layer.getPixels(px, 0, w, 0, 0, w, h)
+    // Độ phủ trung bình ở lưới nhỏ (1/4), làm mờ cỡ 3% bề ngang mặt.
+    val q = 4
+    val gw = (w + q - 1) / q
+    val gh = (h + q - 1) / q
+    val cov = FloatArray(gw * gh)
+    var sr = 0.0
+    var sg = 0.0
+    var sb = 0.0
+    var nd = 0
+    for (y in 0 until h) for (x in 0 until w) {
+      val c = px[y * w + x]
+      val a = (c ushr 24) and 0xff
+      if (a == 0) continue
+      cov[(y / q) * gw + x / q] += a / 255f / (q * q)
+      if (a > 153) {
+        sr += (c shr 16) and 0xff
+        sg += (c shr 8) and 0xff
+        sb += c and 0xff
+        nd++
+      }
+    }
+    if (nd == 0) return
+    val r = maxOf(1, (faceW * 0.03f / q).toInt())
+    var cv = cov
+    repeat(3) { cv = boxBlur(cv, gw, gh, r) }
+    val rr = (sr / nd * 0.55).toFloat()
+    val rg = (sg / nd * 0.55).toFloat()
+    val rb = (sb / nd * 0.55).toFloat()
+    for (y in 0 until h) {
+      val fy = ((y + 0.5f) / q - 0.5f).coerceIn(0f, (gh - 1).toFloat())
+      val y0 = fy.toInt()
+      val y1 = minOf(gh - 1, y0 + 1)
+      val ty = fy - y0
+      for (x in 0 until w) {
+        val i = y * w + x
+        val c = px[i]
+        val a0 = ((c ushr 24) and 0xff) / 255f
+        val fx = ((x + 0.5f) / q - 0.5f).coerceIn(0f, (gw - 1).toFloat())
+        val x0 = fx.toInt()
+        val x1 = minOf(gw - 1, x0 + 1)
+        val tx = fx - x0
+        val cover = (cv[y0 * gw + x0] * (1 - tx) + cv[y0 * gw + x1] * tx) * (1 - ty) +
+          (cv[y1 * gw + x0] * (1 - tx) + cv[y1 * gw + x1] * tx) * ty
+        val inner = ((cover - 0.35f) / 0.3f).coerceIn(0f, 1f)
+        val base = inner * (1 - a0)
+        val na = a0 + base
+        if (na <= 0.004f) continue
+        val g = if (grain > 0f) Grain.at(x, y) * grain else 0f
+        val cr = ((((c shr 16) and 0xff) * a0 + rr * base) / na + g + 0.5f).toInt().coerceIn(0, 255)
+        val cg = ((((c shr 8) and 0xff) * a0 + rg * base) / na + g + 0.5f).toInt().coerceIn(0, 255)
+        val cb = (((c and 0xff) * a0 + rb * base) / na + g + 0.5f).toInt().coerceIn(0, 255)
+        px[i] = ((na * 255f + 0.5f).toInt().coerceIn(0, 255) shl 24) or (cr shl 16) or (cg shl 8) or cb
+      }
+    }
+    layer.setPixels(px, 0, w, 0, 0, w, h)
+  }
+
+  private fun boxBlur(a: FloatArray, w: Int, h: Int, r: Int): FloatArray {
+    val d = 2f * r + 1f
+    val t = FloatArray(a.size)
+    for (y in 0 until h) for (x in 0 until w) {
+      var s = 0f
+      for (k in -r..r) s += a[y * w + (x + k).coerceIn(0, w - 1)]
+      t[y * w + x] = s / d
+    }
+    val o = FloatArray(a.size)
+    for (y in 0 until h) for (x in 0 until w) {
+      var s = 0f
+      for (k in -r..r) s += t[(y + k).coerceIn(0, h - 1) * w + x]
+      o[y * w + x] = s / d
+    }
+    return o
   }
 
   private fun watermark(canvas: Canvas, w: Int, h: Int) {
