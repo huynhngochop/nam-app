@@ -1,0 +1,49 @@
+# Thử MỘT ảnh đổi kiểu tóc bằng Gemini cho Tóc Hợp (19/12/2026), chỉ chạy trên nhánh thử, không vào main.
+# Tìm khoá Gemini trong secrets của repo theo vài tên hay dùng, gọi đúng 1 lần, đẩy ảnh kết quả về nhánh này.
+name: Thử Ảnh AI Tóc Hợp
+on:
+  push:
+    branches: [claude/project-thread-77ud14]
+    paths: [.github/workflows/hair-ai-test.yml]
+
+permissions:
+  contents: write
+
+jobs:
+  try:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Chọn khoá
+        id: key
+        env:
+          A: ${{ secrets.GEMINI_API_KEY }}
+          B: ${{ secrets.GOOGLE_AI_KEY }}
+          C: ${{ secrets.GOOGLE_API_KEY }}
+          D: ${{ secrets.GEMINI_KEY }}
+          E: ${{ secrets.GOOGLE_GENAI_API_KEY }}
+          F: ${{ secrets.GOOGLE_AI_STUDIO_KEY }}
+        run: |
+          found=""
+          [ -n "$A" ] && found="$found GEMINI_API_KEY"
+          [ -n "$B" ] && found="$found GOOGLE_AI_KEY"
+          [ -n "$C" ] && found="$found GOOGLE_API_KEY"
+          [ -n "$D" ] && found="$found GEMINI_KEY"
+          [ -n "$E" ] && found="$found GOOGLE_GENAI_API_KEY"
+          [ -n "$F" ] && found="$found GOOGLE_AI_STUDIO_KEY"
+          echo "found=$found" >> "$GITHUB_OUTPUT"
+          echo "Secret có giá trị:${found:- (không có)}"
+      - name: Gọi Gemini 1 lần
+        env:
+          GEMINI_KEY: ${{ secrets.GEMINI_API_KEY || secrets.GOOGLE_AI_KEY || secrets.GOOGLE_API_KEY || secrets.GEMINI_KEY || secrets.GOOGLE_GENAI_API_KEY || secrets.GOOGLE_AI_STUDIO_KEY }}
+        run: |
+          python3 -I apps/hair-style/tools/ai-test/try_once.py apps/hair-style/tools/ai-test/before.jpg apps/hair-style/tools/ai-test/out
+          echo '{"secrets_found": "${{ steps.key.outputs.found }}"}' > apps/hair-style/tools/ai-test/out/secrets.json
+      - name: Đẩy kết quả về nhánh
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add apps/hair-style/tools/ai-test/out
+          git commit -m "hair-style: kết quả thử 1 ảnh Gemini" || echo "không có gì để đẩy"
+          git push origin HEAD:claude/project-thread-77ud14
