@@ -1,0 +1,11 @@
+Anonymous analytics enabled. To opt out, set MAESTRO_CLI_NO_ANALYTICS environment variable to any value before running Maestro.
+
+Running on test
+ > Flow 01-import
+Adding media files(4) to the device... COMPLETED
+Launch app "vn.namapp.editvideo" with clear state... COMPLETED
+Assert that "Dự án mới.*" is visible... COMPLETED
+Take screenshot 01-home... COMPLETED
+Tap on "Dự án mới.*"... COMPLETED
+Wait for animation to end within 5000 ms... COMPLETED
+Take screenshot 02-picker... COMPLETED

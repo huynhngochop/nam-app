@@ -1,0 +1,462 @@
+12-19 13:22:06.651  6508  6508 W amapp.editvide: Unexpected CPU variant for X86 using defaults: x86_64
+12-19 13:22:06.763  6508  6508 D WM-WrkMgrInitializer: Initializing WorkManager with default configuration.
+12-19 13:22:06.785  6508  6508 W SoLoader: Initializing SoLoader: 0
+12-19 13:22:06.785  6508  6508 W SoLoader: Recording new base apk path: /data/app/vn.namapp.editvideo-Rj_pCm4NG_zTIliLz91NoQ==/base.apk
+12-19 13:22:06.785  6508  6508 W SoLoader: Previously recorded 0 base apk paths.
+12-19 13:22:06.785  6508  6508 I SoLoader: Preparing SO source: DirectorySoSource[root = /vendor/lib64 flags = 2]
+12-19 13:22:06.786  6508  6508 I SoLoader: Preparing SO source: DirectorySoSource[root = /system/lib64 flags = 2]
+12-19 13:22:06.786  6508  6508 I SoLoader: Preparing SO source: DirectApkSoSource[root = [/data/app/vn.namapp.editvideo-Rj_pCm4NG_zTIliLz91NoQ==/base.apk!/lib/x86_64]]
+12-19 13:22:06.789  6508  6508 I SoLoader: Preparing SO source: ApplicationSoSource[DirectorySoSource[root = /data/app/vn.namapp.editvideo-Rj_pCm4NG_zTIliLz91NoQ==/lib/x86_64 flags = 0]]
+12-19 13:22:06.789  6508  6508 I SoLoader: init finish: 4 SO sources prepared
+12-19 13:22:06.789  6508  6508 W SoLoader: SoLoader initialized: 8
+12-19 13:22:06.836  6508  6508 D jni_lib_merge: Entering merged library JNI_OnLoad.
+12-19 13:22:06.836  6508  6508 D jni_lib_merge: Preparing 12 pre-merged libs (including stub)
+12-19 13:22:06.836  6508  6508 D jni_lib_merge: Preparing to register libfabricjni_so.  onload_func: 0x7b05a2e71ba0
+12-19 13:22:06.836  6508  6508 D jni_lib_merge: Preparing to register libreact_devsupportjni_so.  onload_func: 0x7b05a2f4d530
+12-19 13:22:06.836  6508  6508 D jni_lib_merge: Preparing to register libreact_featureflagsjni_so.  onload_func: 0x7b05a2f600a0
+12-19 13:22:06.836  6508  6508 D jni_lib_merge: Preparing to register libreact_newarchdefaults_so.  onload_func: 0x7b05a2f86fa0
+12-19 13:22:06.836  6508  6508 D jni_lib_merge: Preparing to register libreactnativeblob_so.  onload_func: 0x7b05a302ea50
+12-19 13:22:06.836  6508  6508 D jni_lib_merge: Preparing to register libreactnativejni_so.  onload_func: 0x7b05a30498c0
+12-19 13:22:06.836  6508  6508 D jni_lib_merge: Preparing to register libreactnativejni_common_so.  onload_func: 0x7b05a3050150
+12-19 13:22:06.836  6508  6508 D jni_lib_merge: Preparing to register librninstance_so.  onload_func: 0x7b05a306e450
+12-19 13:22:06.836  6508  6508 D jni_lib_merge: Preparing to register libturbomodulejsijni_so.  onload_func: 0x7b05a3119b80
+12-19 13:22:06.836  6508  6508 D jni_lib_merge: Preparing to register libuimanagerjni_so.  onload_func: 0x7b05a3121ab0
+12-19 13:22:06.836  6508  6508 D jni_lib_merge: Preparing to register libyoga_so.  onload_func: 0x7b05a3129130
+12-19 13:22:06.836  6508  6508 D jni_lib_merge: About to register 11 actual methods.
+12-19 13:22:06.839  6508  6508 D jni_lib_merge: Entering merged library JNI_OnLoad.
+12-19 13:22:06.839  6508  6508 D jni_lib_merge: Preparing 12 pre-merged libs (including stub)
+12-19 13:22:06.839  6508  6508 D jni_lib_merge: Preparing to register libfabricjni_so.  onload_func: 0x7b05a2e71ba0
+12-19 13:22:06.839  6508  6508 D jni_lib_merge: Preparing to register libreact_devsupportjni_so.  onload_func: 0x7b05a2f4d530
+12-19 13:22:06.839  6508  6508 D jni_lib_merge: Preparing to register libreact_featureflagsjni_so.  onload_func: 0x7b05a2f600a0
+12-19 13:22:06.839  6508  6508 D jni_lib_merge: Preparing to register libreact_newarchdefaults_so.  onload_func: 0x7b05a2f86fa0
+12-19 13:22:06.839  6508  6508 D jni_lib_merge: Preparing to register libreactnativeblob_so.  onload_func: 0x7b05a302ea50
+12-19 13:22:06.839  6508  6508 D jni_lib_merge: Preparing to register libreactnativejni_so.  onload_func: 0x7b05a30498c0
+12-19 13:22:06.839  6508  6508 D jni_lib_merge: Preparing to register libreactnativejni_common_so.  onload_func: 0x7b05a3050150
+12-19 13:22:06.839  6508  6508 D jni_lib_merge: Preparing to register librninstance_so.  onload_func: 0x7b05a306e450
+12-19 13:22:06.839  6508  6508 D jni_lib_merge: Preparing to register libturbomodulejsijni_so.  onload_func: 0x7b05a3119b80
+12-19 13:22:06.839  6508  6508 D jni_lib_merge: Preparing to register libuimanagerjni_so.  onload_func: 0x7b05a3121ab0
+12-19 13:22:06.839  6508  6508 D jni_lib_merge: Preparing to register libyoga_so.  onload_func: 0x7b05a3129130
+12-19 13:22:06.839  6508  6508 D jni_lib_merge: About to register 11 actual methods.
+12-19 13:22:06.844  6508  6508 D jni_lib_merge: Entering merged library JNI_OnLoad.
+12-19 13:22:06.844  6508  6508 D jni_lib_merge: Preparing 12 pre-merged libs (including stub)
+12-19 13:22:06.844  6508  6508 D jni_lib_merge: Preparing to register libfabricjni_so.  onload_func: 0x7b05a2e71ba0
+12-19 13:22:06.844  6508  6508 D jni_lib_merge: Preparing to register libreact_devsupportjni_so.  onload_func: 0x7b05a2f4d530
+12-19 13:22:06.844  6508  6508 D jni_lib_merge: Preparing to register libreact_featureflagsjni_so.  onload_func: 0x7b05a2f600a0
+12-19 13:22:06.844  6508  6508 D jni_lib_merge: Preparing to register libreact_newarchdefaults_so.  onload_func: 0x7b05a2f86fa0
+12-19 13:22:06.844  6508  6508 D jni_lib_merge: Preparing to register libreactnativeblob_so.  onload_func: 0x7b05a302ea50
+12-19 13:22:06.844  6508  6508 D jni_lib_merge: Preparing to register libreactnativejni_so.  onload_func: 0x7b05a30498c0
+12-19 13:22:06.844  6508  6508 D jni_lib_merge: Preparing to register libreactnativejni_common_so.  onload_func: 0x7b05a3050150
+12-19 13:22:06.844  6508  6508 D jni_lib_merge: Preparing to register librninstance_so.  onload_func: 0x7b05a306e450
+12-19 13:22:06.844  6508  6508 D jni_lib_merge: Preparing to register libturbomodulejsijni_so.  onload_func: 0x7b05a3119b80
+12-19 13:22:06.844  6508  6508 D jni_lib_merge: Preparing to register libuimanagerjni_so.  onload_func: 0x7b05a3121ab0
+12-19 13:22:06.844  6508  6508 D jni_lib_merge: Preparing to register libyoga_so.  onload_func: 0x7b05a3129130
+12-19 13:22:06.844  6508  6508 D jni_lib_merge: About to register 11 actual methods.
+12-19 13:22:06.862  6508  6508 D AppCompatDelegate: Checking for metadata for AppLocalesMetadataHolderService : Service not found
+12-19 13:22:06.871  6508  6534 D libEGL  : Emulator has host GPU support, qemu.gles is set to 1.
+12-19 13:22:06.894  6508  6534 W libc    : Unable to set property "qemu.gles" to "1": connection failed; errno=13 (Permission denied)
+12-19 13:22:06.906  6508  6534 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
+12-19 13:22:06.907  6508  6534 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+12-19 13:22:06.908  6508  6534 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
+12-19 13:22:06.870  6508  6508 W RenderThread: type=1400 audit(0.0:33): avc: denied { write } for name="property_service" dev="tmpfs" ino=6844 scontext=u:r:untrusted_app:s0:c146,c256,c512,c768 tcontext=u:object_r:property_socket:s0 tclass=sock_file permissive=0 app=vn.namapp.editvideo
+12-19 13:22:06.915  6508  6508 W unknown:BridgelessReact: ReactHost{0}.startSurface(surfaceId = 0): Schedule
+12-19 13:22:06.915  6508  6508 W unknown:BridgelessReact: ReactHost{0}.attachSurface(surfaceId = 0)
+12-19 13:22:06.918  6508  6537 W unknown:BridgelessReact: ReactHost{0}.getOrCreateReactInstanceTask()
+12-19 13:22:06.918  6508  6537 W unknown:BridgelessReact: ReactHost{0}.getOrCreateReactInstanceTask(): Start
+12-19 13:22:06.918  6508  6537 W unknown:BridgelessReact: ReactHost{0}.getJSBundleLoader()
+12-19 13:22:06.920  6508  6537 W unknown:BridgelessReact: ReactHost{0}.getOrCreateReactContext(): Creating BridgelessReactContext
+12-19 13:22:06.921  6508  6508 W unknown:BridgelessReact: ReactHost{0}.onHostResume(activity)
+12-19 13:22:06.922  6508  6537 W unknown:BridgelessReact: ReactHost{0}.getOrCreateReactInstanceTask(): Creating ReactInstance
+12-19 13:22:06.932  6508  6532 D HostConnection: HostConnection::get() New Host Connection established 0x7b05ef81bce0, tid 6532
+12-19 13:22:06.937  6508  6532 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-19 13:22:06.943  6508  6532 D EGL_emulation: eglCreateContext: 0x7b05ef94fa00: maj 3 min 0 rcv 3
+12-19 13:22:06.944  6508  6532 D EGL_emulation: eglMakeCurrent: 0x7b05ef94fa00: ver 3 0 (tinfo 0x7b05ef7e89c0)
+12-19 13:22:06.961  6508  6537 D jni_lib_merge: Entering merged library JNI_OnLoad.
+12-19 13:22:06.961  6508  6537 D jni_lib_merge: Preparing 4 pre-merged libs (including stub)
+12-19 13:22:06.961  6508  6537 D jni_lib_merge: Preparing to register libhermes_executor_so.  onload_func: 0x7b05a2617730
+12-19 13:22:06.961  6508  6537 D jni_lib_merge: Preparing to register libhermesinstancejni_so.  onload_func: 0x7b05a261edb0
+12-19 13:22:06.961  6508  6537 D jni_lib_merge: Preparing to register libjsijniprofiler_so.  onload_func: 0x7b05a261f540
+12-19 13:22:06.961  6508  6537 D jni_lib_merge: About to register 3 actual methods.
+12-19 13:22:06.962  6508  6532 W Gralloc3: mapper 3.x is not supported
+12-19 13:22:07.020  6508  6532 D HostConnection: createUnique: call
+12-19 13:22:07.021  6508  6532 D HostConnection: HostConnection::get() New Host Connection established 0x7b05ef94fc80, tid 6532
+12-19 13:22:07.021  6508  6532 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-19 13:22:07.021  6508  6532 D eglCodecCommon: allocate: Ask for block of size 0x1000
+12-19 13:22:07.022  6508  6532 D eglCodecCommon: allocate: ioctl allocate returned offset 0x3ffff8000 size 0x2000
+12-19 13:22:07.095  6508  6537 I ExpoModulesCore: ✅ AppContext was initialized
+12-19 13:22:07.123  6508  6539 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-19 13:22:07.131  6508  6537 W unknown:BridgelessReact: ReactHost{0}.getOrCreateReactInstanceTask(): Loading JS Bundle
+12-19 13:22:07.146  6508  6538 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.th3rdwave.safeareacontext.SafeAreaProviderManager
+12-19 13:22:07.147  6508  6538 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.facebook.react.uimanager.LayoutShadowNode
+12-19 13:22:07.147  6508  6538 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.swmansion.rnscreens.SearchBarManager
+12-19 13:22:07.148  6508  6538 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.swmansion.rnscreens.ScreenFooterManager
+12-19 13:22:07.148  6508  6538 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.swmansion.rnscreens.gamma.tabs.TabScreenViewManager
+12-19 13:22:07.149  6508  6538 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.swmansion.rnscreens.ScreenContainerViewManager
+12-19 13:22:07.149  6508  6538 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.swmansion.rnscreens.gamma.tabs.TabsHostViewManager
+12-19 13:22:07.149  6508  6538 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class io.invertase.googlemobileads.ReactNativeGoogleMobileAdsNativeAdViewManager
+12-19 13:22:07.150  6508  6537 W unknown:BridgelessReact: ReactHost{0}.getOrCreateReactInstanceTask(): Calling DevSupportManagerBase.onNewReactContextCreated(reactContext)
+12-19 13:22:07.152  6508  6537 W unknown:BridgelessReact: ReactHost{0}.startSurface(surfaceId = 0): Execute
+12-19 13:22:07.154  6508  6538 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.swmansion.rnscreens.ModalScreenViewManager
+12-19 13:22:07.158  6508  6538 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class expo.modules.kotlin.views.GroupViewManagerWrapper
+12-19 13:22:07.159  6508  6538 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.swmansion.rnscreens.ScreenStackHeaderConfigViewManager
+12-19 13:22:07.161  6508  6538 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.swmansion.rnscreens.ScreenContentWrapperManager
+12-19 13:22:07.162  6508  6538 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class io.invertase.googlemobileads.ReactNativeGoogleMobileAdsMediaViewManager
+12-19 13:22:07.163  6508  6538 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class io.invertase.googlemobileads.ReactNativeGoogleMobileAdsBannerAdViewManager
+12-19 13:22:07.164  6508  6538 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.th3rdwave.safeareacontext.SafeAreaViewManager
+12-19 13:22:07.164  6508  6538 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.th3rdwave.safeareacontext.SafeAreaViewShadowNode
+12-19 13:22:07.165  6508  6538 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.swmansion.rnscreens.ScreenViewManager
+12-19 13:22:07.165  6508  6538 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.swmansion.rnscreens.ScreenStackHeaderSubviewManager
+12-19 13:22:07.166  6508  6538 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.swmansion.rnscreens.ScreenStackViewManager
+12-19 13:22:07.168  6508  6508 W unknown:BridgelessReact: ReactContext.onHostResume()
+12-19 13:22:07.186  6508  6508 W unknown:BridgelessReact: ReactHost{0}.getOrCreateReactInstanceTask(): Executing ReactInstanceEventListeners
+12-19 13:22:07.266  6508  6538 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.horcrux.svg.RenderableViewManager$DefsViewManager
+12-19 13:22:07.268  6508  6538 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.horcrux.svg.VirtualViewManager$RenderableShadowNode
+12-19 13:22:07.274  6508  6538 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.horcrux.svg.RenderableViewManager$FeMergeManager
+12-19 13:22:07.279  6508  6538 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.facebook.react.views.safeareaview.ReactSafeAreaViewManager
+12-19 13:22:07.279  6508  6538 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.facebook.react.views.safeareaview.ReactSafeAreaViewShadowNode
+12-19 13:22:07.283  6508  6538 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.horcrux.svg.RenderableViewManager$LinearGradientManager
+12-19 13:22:07.289  6508  6538 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.horcrux.svg.RenderableViewManager$FeGaussianBlurManager
+12-19 13:22:07.293  6508  6538 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.facebook.react.views.progressbar.ReactProgressBarViewManager
+12-19 13:22:07.293  6508  6538 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.facebook.react.views.progressbar.ProgressBarShadowNode
+12-19 13:22:07.297  6508  6538 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.facebook.react.views.scroll.ReactHorizontalScrollViewManager
+12-19 13:22:07.304  6508  6538 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.facebook.react.views.text.ReactTextViewManager
+12-19 13:22:07.304  6508  6538 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.facebook.react.views.text.ReactTextShadowNode
+12-19 13:22:07.310  6508  6538 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.horcrux.svg.RenderableViewManager$FeColorMatrixManager
+12-19 13:22:07.315  6508  6538 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.facebook.react.views.scroll.ReactHorizontalScrollContainerViewManager
+12-19 13:22:07.321  6508  6538 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.horcrux.svg.RenderableViewManager$ClipPathViewManager
+12-19 13:22:07.326  6508  6538 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.horcrux.svg.RenderableViewManager$SymbolManager
+12-19 13:22:07.332  6508  6538 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.horcrux.svg.RenderableViewManager$PatternManager
+12-19 13:22:07.339  6508  6538 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.horcrux.svg.RenderableViewManager$FeBlendManager
+12-19 13:22:07.345  6508  6538 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.facebook.react.views.view.ReactViewManager
+12-19 13:22:07.354  6508  6538 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.horcrux.svg.SvgViewManager
+12-19 13:22:07.361  6508  6538 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.facebook.react.views.switchview.ReactSwitchManager
+12-19 13:22:07.361  6508  6538 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.facebook.react.views.switchview.ReactSwitchShadowNode
+12-19 13:22:07.366  6508  6538 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.horcrux.svg.RenderableViewManager$UseViewManager
+12-19 13:22:07.374  6508  6538 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.horcrux.svg.RenderableViewManager$CircleViewManager
+12-19 13:22:07.380  6508  6538 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.horcrux.svg.RenderableViewManager$TSpanViewManager
+12-19 13:22:07.387  6508  6538 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.horcrux.svg.RenderableViewManager$FilterManager
+12-19 13:22:07.392  6508  6538 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.horcrux.svg.RenderableViewManager$MarkerManager
+12-19 13:22:07.397  6508  6538 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.facebook.react.views.modal.ReactModalHostManager
+12-19 13:22:07.404  6508  6538 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.horcrux.svg.RenderableViewManager$ForeignObjectManager
+12-19 13:22:07.410  6508  6538 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.horcrux.svg.RenderableViewManager$EllipseViewManager
+12-19 13:22:07.415  6508  6538 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.horcrux.svg.RenderableViewManager$LineViewManager
+12-19 13:22:07.421  6508  6538 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.facebook.react.views.text.frescosupport.FrescoBasedReactTextInlineImageViewManager
+12-19 13:22:07.421  6508  6538 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.facebook.react.views.text.frescosupport.FrescoBasedReactTextInlineImageShadowNode
+12-19 13:22:07.426  6508  6538 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.horcrux.svg.RenderableViewManager$FeFloodManager
+12-19 13:22:07.431  6508  6538 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.horcrux.svg.RenderableViewManager$GroupViewManager
+12-19 13:22:07.436  6508  6538 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.horcrux.svg.RenderableViewManager$TextViewManager
+12-19 13:22:07.443  6508  6538 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.horcrux.svg.RenderableViewManager$ImageViewManager
+12-19 13:22:07.450  6508  6538 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.horcrux.svg.RenderableViewManager$FeCompositeManager
+12-19 13:22:07.457  6508  6538 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.facebook.react.views.image.ReactImageManager
+12-19 13:22:07.462  6508  6538 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.horcrux.svg.RenderableViewManager$RadialGradientManager
+12-19 13:22:07.468  6508  6538 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.horcrux.svg.RenderableViewManager$MaskManager
+12-19 13:22:07.474  6508  6538 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.facebook.react.views.unimplementedview.ReactUnimplementedViewManager
+12-19 13:22:07.478  6508  6538 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.horcrux.svg.RenderableViewManager$RectViewManager
+12-19 13:22:07.484  6508  6538 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.horcrux.svg.RenderableViewManager$TextPathViewManager
+12-19 13:22:07.490  6508  6538 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.facebook.react.views.scroll.ReactScrollViewManager
+12-19 13:22:07.496  6508  6538 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.horcrux.svg.RenderableViewManager$FeOffsetManager
+12-19 13:22:07.502  6508  6538 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.horcrux.svg.RenderableViewManager$PathViewManager
+12-19 13:22:07.507  6508  6538 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.facebook.react.views.drawer.ReactDrawerLayoutManager
+12-19 13:22:07.512  6508  6538 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.facebook.react.views.text.ReactVirtualTextViewManager
+12-19 13:22:07.512  6508  6538 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.facebook.react.views.text.ReactVirtualTextShadowNode
+12-19 13:22:07.516  6508  6538 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.facebook.react.views.swiperefresh.SwipeRefreshLayoutManager
+12-19 13:22:07.522  6508  6538 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.facebook.react.views.text.ReactRawTextManager
+12-19 13:22:07.522  6508  6538 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.facebook.react.views.text.ReactRawTextShadowNode
+12-19 13:22:07.522  6508  6538 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.facebook.react.views.textinput.ReactTextInputManager
+12-19 13:22:07.524  6508  6538 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.facebook.react.views.textinput.ReactTextInputShadowNode
+12-19 13:22:07.532  6508  6538 W BridgelessReactContext: [WARNING] Bridgeless doesn't support CatalystInstance. Accessing an API that's not part of the new architecture is not encouraged usage.
+12-19 13:22:07.538  6508  6538 I ExpoModulesCore: ✅ JSI interop was installed
+12-19 13:22:07.541  6508  6538 I ExpoModulesCore: ✅ Constants were exported
+12-19 13:22:07.563  6508  6538 I ReactNativeJS: Running "main"
+12-19 13:22:07.886  6508  6508 W [RNScreens]: backTitleVisible prop is not available on Android
+12-19 13:22:07.886  6508  6508 W [RNScreens]: backTitleFontFamily prop is not available on Android
+12-19 13:22:07.886  6508  6508 W [RNScreens]: disableBackButtonMenu prop is not available on Android
+12-19 13:22:07.886  6508  6508 W [RNScreens]: largeTitleFontFamily prop is not available on Android
+12-19 13:22:07.886  6508  6508 W [RNScreens]: largeTitleFontWeight prop is not available on Android
+12-19 13:22:07.886  6508  6508 W [RNScreens]: largeTitleHideShadow prop is not available on Android
+12-19 13:22:07.893  6508  6532 D EGL_emulation: eglMakeCurrent: 0x7b05ef94fa00: ver 3 0 (tinfo 0x7b05ef7e89c0)
+12-19 13:22:08.123  6508  6508 W [RNScreens]: backTitleVisible prop is not available on Android
+12-19 13:22:08.123  6508  6508 W [RNScreens]: backTitleFontFamily prop is not available on Android
+12-19 13:22:08.123  6508  6508 W [RNScreens]: disableBackButtonMenu prop is not available on Android
+12-19 13:22:08.123  6508  6508 W [RNScreens]: largeTitleFontFamily prop is not available on Android
+12-19 13:22:08.123  6508  6508 W [RNScreens]: largeTitleFontWeight prop is not available on Android
+12-19 13:22:08.123  6508  6508 W [RNScreens]: largeTitleHideShadow prop is not available on Android
+12-19 13:22:08.215  6508  6539 W unknown:ReactNative: StatusBarModule: Ignored status bar change, current activity is edge-to-edge.
+12-19 13:22:08.215  6508  6539 W unknown:ReactNative: StatusBarModule: Ignored status bar change, current activity is edge-to-edge.
+12-19 13:22:08.341  6508  6556 D UserMessagingPlatform: Stored info not exists: IABTCF_TCString
+12-19 13:22:08.341  6508  6556 D UserMessagingPlatform: Stored info not exists: IABGPP_HDR_GppString
+12-19 13:22:08.341  6508  6556 D UserMessagingPlatform: Stored info not exists: IABGPP_GppSID
+12-19 13:22:08.341  6508  6556 D UserMessagingPlatform: Stored info not exists: IABUSPrivacy_String
+12-19 13:22:08.494  6508  6556 I WebViewFactory: Loading com.google.android.webview version 74.0.3729.185 (code 373018568)
+12-19 13:22:08.532  6508  6556 I amapp.editvide: The ClassLoaderContext is a special shared library.
+12-19 13:22:08.674  6508  6556 I amapp.editvide: The ClassLoaderContext is a special shared library.
+12-19 13:22:09.047  6508  6556 I amapp.editvide: Waiting for a blocking GC ClassLinker
+12-19 13:22:09.452  6508  6519 I amapp.editvide: Background young concurrent copying GC freed 368344(21MB) AllocSpace objects, 4(144KB) LOS objects, 33% free, 11MB/17MB, paused 4.328ms total 800.792ms
+12-19 13:22:09.453  6508  6556 I amapp.editvide: WaitForGcToComplete blocked ClassLinker on AddRemoveAppImageSpace for 405.371ms
+12-19 13:22:09.488  6508  6556 I cr_LibraryLoader: Time to load native libraries: 2 ms (timestamps 9776-9778)
+12-19 13:22:09.543  6508  6508 I chromium: [INFO:library_loader_hooks.cc(50)] Chromium logging enabled: level = 0, default verbosity = 0
+12-19 13:22:09.543  6508  6508 I cr_LibraryLoader: Expected native library version number "74.0.3729.185", actual native library version number "74.0.3729.185"
+12-19 13:22:09.591  6508  6568 W cr_ChildProcLH: Create a new ChildConnectionAllocator with package name = com.google.android.webview, sandboxed = true
+12-19 13:22:09.598  6508  6508 I cr_BrowserStartup: Initializing chromium process, singleProcess=false
+12-19 13:22:09.717  6508  6508 E chromium: [ERROR:filesystem_posix.cc(89)] stat /data/user/0/vn.namapp.editvideo/cache/WebView/Crashpad: No such file or directory (2)
+12-19 13:22:09.717  6508  6508 E chromium: [ERROR:filesystem_posix.cc(62)] mkdir /data/user/0/vn.namapp.editvideo/cache/WebView/Crashpad: No such file or directory (2)
+12-19 13:22:10.214  6508  6556 D UserMessagingPlatform: Action[clear]: {"keys":["UMP_eids"]}
+12-19 13:22:10.215  6508  6556 D UserMessagingPlatform: Action[write]: {"UMP_consentModeValues":"4444","IABTCF_CmpSdkID":300,"IABTCF_gdprApplies":0}
+12-19 13:22:10.215  6508  6556 D UserMessagingPlatform: Writing to storage: [UMP_consentModeValues] 4444
+12-19 13:22:10.216  6508  6556 D UserMessagingPlatform: Writing to storage: [IABTCF_CmpSdkID] 300
+12-19 13:22:10.216  6508  6556 D UserMessagingPlatform: Writing to storage: [IABTCF_gdprApplies] 0
+12-19 13:22:10.218  6508  6556 D UserMessagingPlatform: Action[write]: {"UMP_cdd":"ChQtMzQ2NjI2ODk3NTM3NTk1Nzk0MxIMCIKKmtkGEODQvssB"}
+12-19 13:22:10.218  6508  6556 D UserMessagingPlatform: Writing to storage: [UMP_cdd] ChQtMzQ2NjI2ODk3NTM3NTk1Nzk0MxIMCIKKmtkGEODQvssB
+12-19 13:22:10.622  6508  6641 W GooglePlayServicesUtil: Google Play services out of date for vn.namapp.editvideo.  Requires 212800000 but found 202414023
+12-19 13:22:10.660  6508  6642 W GooglePlayServicesUtil: Google Play services out of date for vn.namapp.editvideo.  Requires 212800000 but found 202414023
+12-19 13:22:10.667  6508  6649 D HostConnection: HostConnection::get() New Host Connection established 0x7b059d8650e0, tid 6649
+12-19 13:22:10.671  6508  6649 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-19 13:22:10.675  6508  6649 D EGL_emulation: eglCreateContext: 0x7b059d865180: maj 3 min 0 rcv 3
+12-19 13:22:10.682  6508  6642 W GoogleApiManager: The service for com.google.android.gms.internal.appset.zzd is not available: ConnectionResult{statusCode=SERVICE_VERSION_UPDATE_REQUIRED, resolution=null, message=null}
+12-19 13:22:10.684  6508  6610 W cr_media: Requires BLUETOOTH permission
+12-19 13:22:10.687  6508  6649 D EGL_emulation: eglMakeCurrent: 0x7b059d865180: ver 3 0 (tinfo 0x7b059d665e60)
+12-19 13:22:10.739  6508  6649 I VideoCapabilities: Unsupported profile 4 for video/mp4v-es
+12-19 13:22:10.742  6508  6649 W cr_MediaCodecUtil: HW encoder for video/avc is not available on this device.
+12-19 13:22:11.106  6508  6649 D EGL_emulation: eglCreateContext: 0x7b059d8debc0: maj 3 min 0 rcv 3
+12-19 13:22:11.106  6508  6649 D EGL_emulation: eglMakeCurrent: 0x7b059d8debc0: ver 3 0 (tinfo 0x7b059d665e60)
+12-19 13:22:11.111  6508  6649 E eglCodecCommon: glUtilsParamSize: unknow param 0x000088ef
+12-19 13:22:11.161  6508  6649 I chatty  : uid=10146(vn.namapp.editvideo) Chrome_InProcGp identical 2 lines
+12-19 13:22:11.161  6508  6649 E eglCodecCommon: glUtilsParamSize: unknow param 0x000088ef
+12-19 13:22:11.594  6508  6508 I Ads     : JS: The jsLoaded GMSG has been sent (https://googleads.g.doubleclick.net/mads/static/sdk/native/sdk-core-v40.html:1123)
+12-19 13:22:11.594  6508  6508 I chromium: [INFO:CONSOLE(1123)] "The jsLoaded GMSG has been sent", source: https://googleads.g.doubleclick.net/mads/static/sdk/native/sdk-core-v40.html (1123)
+12-19 13:22:11.970  6508  6519 I amapp.editvide: Background concurrent copying GC freed 123106(5538KB) AllocSpace objects, 38(1752KB) LOS objects, 36% free, 10MB/16MB, paused 448us total 161.470ms
+12-19 13:22:12.359  6508  6672 D ProfileInstaller: Installing profile for vn.namapp.editvideo
+12-19 13:22:12.387  6508  6508 W unknown:BridgelessReact: ReactHost{0}.onUserLeaveHint(activity)
+12-19 13:22:12.387  6508  6508 W unknown:BridgelessReact: ReactHost{0}.onHostPause(activity)
+12-19 13:22:12.388  6508  6508 W unknown:BridgelessReact: ReactContext.onHostPause()
+12-19 13:22:13.107  6508  6532 D EGL_emulation: eglMakeCurrent: 0x7b05ef94fa00: ver 3 0 (tinfo 0x7b05ef7e89c0)
+12-19 13:25:00.898  8524  8524 W amapp.editvide: Unexpected CPU variant for X86 using defaults: x86_64
+12-19 13:25:00.989  8524  8524 D WM-WrkMgrInitializer: Initializing WorkManager with default configuration.
+12-19 13:25:00.998  8524  8524 W SoLoader: Initializing SoLoader: 0
+12-19 13:25:00.998  8524  8524 W SoLoader: Recording new base apk path: /data/app/vn.namapp.editvideo-Rj_pCm4NG_zTIliLz91NoQ==/base.apk
+12-19 13:25:00.998  8524  8524 W SoLoader: Previously recorded 0 base apk paths.
+12-19 13:25:00.999  8524  8524 I SoLoader: Preparing SO source: DirectorySoSource[root = /vendor/lib64 flags = 2]
+12-19 13:25:00.999  8524  8524 I SoLoader: Preparing SO source: DirectorySoSource[root = /system/lib64 flags = 2]
+12-19 13:25:00.999  8524  8524 I SoLoader: Preparing SO source: DirectApkSoSource[root = [/data/app/vn.namapp.editvideo-Rj_pCm4NG_zTIliLz91NoQ==/base.apk!/lib/x86_64]]
+12-19 13:25:01.003  8524  8524 I SoLoader: Preparing SO source: ApplicationSoSource[DirectorySoSource[root = /data/app/vn.namapp.editvideo-Rj_pCm4NG_zTIliLz91NoQ==/lib/x86_64 flags = 0]]
+12-19 13:25:01.003  8524  8524 I SoLoader: init finish: 4 SO sources prepared
+12-19 13:25:01.004  8524  8524 W SoLoader: SoLoader initialized: 8
+12-19 13:25:01.027  8524  8524 D jni_lib_merge: Entering merged library JNI_OnLoad.
+12-19 13:25:01.027  8524  8524 D jni_lib_merge: Preparing 12 pre-merged libs (including stub)
+12-19 13:25:01.027  8524  8524 D jni_lib_merge: Preparing to register libfabricjni_so.  onload_func: 0x7b05a2d71ba0
+12-19 13:25:01.027  8524  8524 D jni_lib_merge: Preparing to register libreact_devsupportjni_so.  onload_func: 0x7b05a2e4d530
+12-19 13:25:01.027  8524  8524 D jni_lib_merge: Preparing to register libreact_featureflagsjni_so.  onload_func: 0x7b05a2e600a0
+12-19 13:25:01.027  8524  8524 D jni_lib_merge: Preparing to register libreact_newarchdefaults_so.  onload_func: 0x7b05a2e86fa0
+12-19 13:25:01.027  8524  8524 D jni_lib_merge: Preparing to register libreactnativeblob_so.  onload_func: 0x7b05a2f2ea50
+12-19 13:25:01.027  8524  8524 D jni_lib_merge: Preparing to register libreactnativejni_so.  onload_func: 0x7b05a2f498c0
+12-19 13:25:01.027  8524  8524 D jni_lib_merge: Preparing to register libreactnativejni_common_so.  onload_func: 0x7b05a2f50150
+12-19 13:25:01.027  8524  8524 D jni_lib_merge: Preparing to register librninstance_so.  onload_func: 0x7b05a2f6e450
+12-19 13:25:01.027  8524  8524 D jni_lib_merge: Preparing to register libturbomodulejsijni_so.  onload_func: 0x7b05a3019b80
+12-19 13:25:01.027  8524  8524 D jni_lib_merge: Preparing to register libuimanagerjni_so.  onload_func: 0x7b05a3021ab0
+12-19 13:25:01.027  8524  8524 D jni_lib_merge: Preparing to register libyoga_so.  onload_func: 0x7b05a3029130
+12-19 13:25:01.027  8524  8524 D jni_lib_merge: About to register 11 actual methods.
+12-19 13:25:01.031  8524  8524 D jni_lib_merge: Entering merged library JNI_OnLoad.
+12-19 13:25:01.031  8524  8524 D jni_lib_merge: Preparing 12 pre-merged libs (including stub)
+12-19 13:25:01.031  8524  8524 D jni_lib_merge: Preparing to register libfabricjni_so.  onload_func: 0x7b05a2d71ba0
+12-19 13:25:01.031  8524  8524 D jni_lib_merge: Preparing to register libreact_devsupportjni_so.  onload_func: 0x7b05a2e4d530
+12-19 13:25:01.031  8524  8524 D jni_lib_merge: Preparing to register libreact_featureflagsjni_so.  onload_func: 0x7b05a2e600a0
+12-19 13:25:01.031  8524  8524 D jni_lib_merge: Preparing to register libreact_newarchdefaults_so.  onload_func: 0x7b05a2e86fa0
+12-19 13:25:01.031  8524  8524 D jni_lib_merge: Preparing to register libreactnativeblob_so.  onload_func: 0x7b05a2f2ea50
+12-19 13:25:01.031  8524  8524 D jni_lib_merge: Preparing to register libreactnativejni_so.  onload_func: 0x7b05a2f498c0
+12-19 13:25:01.031  8524  8524 D jni_lib_merge: Preparing to register libreactnativejni_common_so.  onload_func: 0x7b05a2f50150
+12-19 13:25:01.031  8524  8524 D jni_lib_merge: Preparing to register librninstance_so.  onload_func: 0x7b05a2f6e450
+12-19 13:25:01.031  8524  8524 D jni_lib_merge: Preparing to register libturbomodulejsijni_so.  onload_func: 0x7b05a3019b80
+12-19 13:25:01.031  8524  8524 D jni_lib_merge: Preparing to register libuimanagerjni_so.  onload_func: 0x7b05a3021ab0
+12-19 13:25:01.031  8524  8524 D jni_lib_merge: Preparing to register libyoga_so.  onload_func: 0x7b05a3029130
+12-19 13:25:01.031  8524  8524 D jni_lib_merge: About to register 11 actual methods.
+12-19 13:25:01.036  8524  8524 D jni_lib_merge: Entering merged library JNI_OnLoad.
+12-19 13:25:01.036  8524  8524 D jni_lib_merge: Preparing 12 pre-merged libs (including stub)
+12-19 13:25:01.036  8524  8524 D jni_lib_merge: Preparing to register libfabricjni_so.  onload_func: 0x7b05a2d71ba0
+12-19 13:25:01.036  8524  8524 D jni_lib_merge: Preparing to register libreact_devsupportjni_so.  onload_func: 0x7b05a2e4d530
+12-19 13:25:01.036  8524  8524 D jni_lib_merge: Preparing to register libreact_featureflagsjni_so.  onload_func: 0x7b05a2e600a0
+12-19 13:25:01.036  8524  8524 D jni_lib_merge: Preparing to register libreact_newarchdefaults_so.  onload_func: 0x7b05a2e86fa0
+12-19 13:25:01.037  8524  8524 D jni_lib_merge: Preparing to register libreactnativeblob_so.  onload_func: 0x7b05a2f2ea50
+12-19 13:25:01.037  8524  8524 D jni_lib_merge: Preparing to register libreactnativejni_so.  onload_func: 0x7b05a2f498c0
+12-19 13:25:01.037  8524  8524 D jni_lib_merge: Preparing to register libreactnativejni_common_so.  onload_func: 0x7b05a2f50150
+12-19 13:25:01.037  8524  8524 D jni_lib_merge: Preparing to register librninstance_so.  onload_func: 0x7b05a2f6e450
+12-19 13:25:01.037  8524  8524 D jni_lib_merge: Preparing to register libturbomodulejsijni_so.  onload_func: 0x7b05a3019b80
+12-19 13:25:01.037  8524  8524 D jni_lib_merge: Preparing to register libuimanagerjni_so.  onload_func: 0x7b05a3021ab0
+12-19 13:25:01.037  8524  8524 D jni_lib_merge: Preparing to register libyoga_so.  onload_func: 0x7b05a3029130
+12-19 13:25:01.037  8524  8524 D jni_lib_merge: About to register 11 actual methods.
+12-19 13:25:01.050  8524  8547 D libEGL  : Emulator has host GPU support, qemu.gles is set to 1.
+12-19 13:25:01.053  8524  8524 D AppCompatDelegate: Checking for metadata for AppLocalesMetadataHolderService : Service not found
+12-19 13:25:01.058  8524  8547 W libc    : Unable to set property "qemu.gles" to "1": connection failed; errno=13 (Permission denied)
+12-19 13:25:01.050  8524  8524 W RenderThread: type=1400 audit(0.0:71): avc: denied { write } for name="property_service" dev="tmpfs" ino=6844 scontext=u:r:untrusted_app:s0:c146,c256,c512,c768 tcontext=u:object_r:property_socket:s0 tclass=sock_file permissive=0 app=vn.namapp.editvideo
+12-19 13:25:01.081  8524  8547 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
+12-19 13:25:01.083  8524  8547 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+12-19 13:25:01.085  8524  8547 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
+12-19 13:25:01.098  8524  8524 W unknown:BridgelessReact: ReactHost{0}.startSurface(surfaceId = 0): Schedule
+12-19 13:25:01.098  8524  8524 W unknown:BridgelessReact: ReactHost{0}.attachSurface(surfaceId = 0)
+12-19 13:25:01.099  8524  8550 W unknown:BridgelessReact: ReactHost{0}.getOrCreateReactInstanceTask()
+12-19 13:25:01.099  8524  8550 W unknown:BridgelessReact: ReactHost{0}.getOrCreateReactInstanceTask(): Start
+12-19 13:25:01.099  8524  8550 W unknown:BridgelessReact: ReactHost{0}.getJSBundleLoader()
+12-19 13:25:01.099  8524  8550 W unknown:BridgelessReact: ReactHost{0}.getOrCreateReactContext(): Creating BridgelessReactContext
+12-19 13:25:01.100  8524  8550 W unknown:BridgelessReact: ReactHost{0}.getOrCreateReactInstanceTask(): Creating ReactInstance
+12-19 13:25:01.104  8524  8524 W unknown:BridgelessReact: ReactHost{0}.onHostResume(activity)
+12-19 13:25:01.105  8524  8524 W unknown:BridgelessReact: ReactContext.onHostResume()
+12-19 13:25:01.113  8524  8550 D jni_lib_merge: Entering merged library JNI_OnLoad.
+12-19 13:25:01.114  8524  8550 D jni_lib_merge: Preparing 4 pre-merged libs (including stub)
+12-19 13:25:01.114  8524  8550 D jni_lib_merge: Preparing to register libhermes_executor_so.  onload_func: 0x7b05a1ba8730
+12-19 13:25:01.114  8524  8550 D jni_lib_merge: Preparing to register libhermesinstancejni_so.  onload_func: 0x7b05a1bafdb0
+12-19 13:25:01.114  8524  8550 D jni_lib_merge: Preparing to register libjsijniprofiler_so.  onload_func: 0x7b05a1bb0540
+12-19 13:25:01.114  8524  8550 D jni_lib_merge: About to register 3 actual methods.
+12-19 13:25:01.120  8524  8545 D HostConnection: HostConnection::get() New Host Connection established 0x7b05ef94fbe0, tid 8545
+12-19 13:25:01.123  8524  8545 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-19 13:25:01.128  8524  8545 D EGL_emulation: eglCreateContext: 0x7b05ef951300: maj 3 min 0 rcv 3
+12-19 13:25:01.129  8524  8545 D EGL_emulation: eglMakeCurrent: 0x7b05ef951300: ver 3 0 (tinfo 0x7b05ef944bc0)
+12-19 13:25:01.140  8524  8545 W Gralloc3: mapper 3.x is not supported
+12-19 13:25:01.190  8524  8545 D HostConnection: createUnique: call
+12-19 13:25:01.191  8524  8545 D HostConnection: HostConnection::get() New Host Connection established 0x7b05ef951580, tid 8545
+12-19 13:25:01.191  8524  8545 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-19 13:25:01.191  8524  8545 D eglCodecCommon: allocate: Ask for block of size 0x1000
+12-19 13:25:01.191  8524  8545 D eglCodecCommon: allocate: ioctl allocate returned offset 0x3fff26000 size 0x2000
+12-19 13:25:01.231  8524  8550 I ExpoModulesCore: ✅ AppContext was initialized
+12-19 13:25:01.257  8524  8550 W unknown:BridgelessReact: ReactHost{0}.getOrCreateReactInstanceTask(): Loading JS Bundle
+12-19 13:25:01.258  8524  8550 W unknown:BridgelessReact: ReactHost{0}.getOrCreateReactInstanceTask(): Calling DevSupportManagerBase.onNewReactContextCreated(reactContext)
+12-19 13:25:01.258  8524  8550 W unknown:BridgelessReact: ReactHost{0}.startSurface(surfaceId = 0): Execute
+12-19 13:25:01.268  8524  8524 W unknown:BridgelessReact: ReactContext.onHostResume()
+12-19 13:25:01.268  8524  8524 W unknown:BridgelessReact: ReactHost{0}.getOrCreateReactInstanceTask(): Executing ReactInstanceEventListeners
+12-19 13:25:01.272  8524  8552 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-19 13:25:01.309  8524  8551 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.th3rdwave.safeareacontext.SafeAreaProviderManager
+12-19 13:25:01.311  8524  8551 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.facebook.react.uimanager.LayoutShadowNode
+12-19 13:25:01.312  8524  8551 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.swmansion.rnscreens.SearchBarManager
+12-19 13:25:01.312  8524  8551 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.swmansion.rnscreens.ScreenFooterManager
+12-19 13:25:01.313  8524  8551 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.swmansion.rnscreens.gamma.tabs.TabScreenViewManager
+12-19 13:25:01.314  8524  8551 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.swmansion.rnscreens.ScreenContainerViewManager
+12-19 13:25:01.316  8524  8551 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.swmansion.rnscreens.gamma.tabs.TabsHostViewManager
+12-19 13:25:01.321  8524  8551 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class io.invertase.googlemobileads.ReactNativeGoogleMobileAdsNativeAdViewManager
+12-19 13:25:01.321  8524  8551 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.swmansion.rnscreens.ModalScreenViewManager
+12-19 13:25:01.322  8524  8551 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class expo.modules.kotlin.views.GroupViewManagerWrapper
+12-19 13:25:01.323  8524  8551 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.swmansion.rnscreens.ScreenStackHeaderConfigViewManager
+12-19 13:25:01.324  8524  8551 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.swmansion.rnscreens.ScreenContentWrapperManager
+12-19 13:25:01.324  8524  8551 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class io.invertase.googlemobileads.ReactNativeGoogleMobileAdsMediaViewManager
+12-19 13:25:01.325  8524  8551 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class io.invertase.googlemobileads.ReactNativeGoogleMobileAdsBannerAdViewManager
+12-19 13:25:01.325  8524  8551 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.th3rdwave.safeareacontext.SafeAreaViewManager
+12-19 13:25:01.326  8524  8551 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.th3rdwave.safeareacontext.SafeAreaViewShadowNode
+12-19 13:25:01.326  8524  8551 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.swmansion.rnscreens.ScreenViewManager
+12-19 13:25:01.328  8524  8551 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.swmansion.rnscreens.ScreenStackHeaderSubviewManager
+12-19 13:25:01.328  8524  8551 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.swmansion.rnscreens.ScreenStackViewManager
+12-19 13:25:01.411  8524  8551 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.horcrux.svg.RenderableViewManager$DefsViewManager
+12-19 13:25:01.411  8524  8551 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.horcrux.svg.VirtualViewManager$RenderableShadowNode
+12-19 13:25:01.416  8524  8551 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.horcrux.svg.RenderableViewManager$FeMergeManager
+12-19 13:25:01.422  8524  8551 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.facebook.react.views.safeareaview.ReactSafeAreaViewManager
+12-19 13:25:01.423  8524  8551 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.facebook.react.views.safeareaview.ReactSafeAreaViewShadowNode
+12-19 13:25:01.428  8524  8551 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.horcrux.svg.RenderableViewManager$LinearGradientManager
+12-19 13:25:01.433  8524  8551 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.horcrux.svg.RenderableViewManager$FeGaussianBlurManager
+12-19 13:25:01.439  8524  8551 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.facebook.react.views.progressbar.ReactProgressBarViewManager
+12-19 13:25:01.439  8524  8551 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.facebook.react.views.progressbar.ProgressBarShadowNode
+12-19 13:25:01.443  8524  8551 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.facebook.react.views.scroll.ReactHorizontalScrollViewManager
+12-19 13:25:01.449  8524  8551 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.facebook.react.views.text.ReactTextViewManager
+12-19 13:25:01.450  8524  8551 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.facebook.react.views.text.ReactTextShadowNode
+12-19 13:25:01.456  8524  8551 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.horcrux.svg.RenderableViewManager$FeColorMatrixManager
+12-19 13:25:01.460  8524  8551 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.facebook.react.views.scroll.ReactHorizontalScrollContainerViewManager
+12-19 13:25:01.465  8524  8551 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.horcrux.svg.RenderableViewManager$ClipPathViewManager
+12-19 13:25:01.471  8524  8551 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.horcrux.svg.RenderableViewManager$SymbolManager
+12-19 13:25:01.476  8524  8551 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.horcrux.svg.RenderableViewManager$PatternManager
+12-19 13:25:01.481  8524  8551 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.horcrux.svg.RenderableViewManager$FeBlendManager
+12-19 13:25:01.486  8524  8551 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.facebook.react.views.view.ReactViewManager
+12-19 13:25:01.492  8524  8551 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.horcrux.svg.SvgViewManager
+12-19 13:25:01.497  8524  8551 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.facebook.react.views.switchview.ReactSwitchManager
+12-19 13:25:01.498  8524  8551 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.facebook.react.views.switchview.ReactSwitchShadowNode
+12-19 13:25:01.503  8524  8551 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.horcrux.svg.RenderableViewManager$UseViewManager
+12-19 13:25:01.507  8524  8551 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.horcrux.svg.RenderableViewManager$CircleViewManager
+12-19 13:25:01.513  8524  8551 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.horcrux.svg.RenderableViewManager$TSpanViewManager
+12-19 13:25:01.519  8524  8551 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.horcrux.svg.RenderableViewManager$FilterManager
+12-19 13:25:01.524  8524  8551 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.horcrux.svg.RenderableViewManager$MarkerManager
+12-19 13:25:01.530  8524  8551 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.facebook.react.views.modal.ReactModalHostManager
+12-19 13:25:01.535  8524  8551 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.horcrux.svg.RenderableViewManager$ForeignObjectManager
+12-19 13:25:01.541  8524  8551 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.horcrux.svg.RenderableViewManager$EllipseViewManager
+12-19 13:25:01.546  8524  8551 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.horcrux.svg.RenderableViewManager$LineViewManager
+12-19 13:25:01.552  8524  8551 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.facebook.react.views.text.frescosupport.FrescoBasedReactTextInlineImageViewManager
+12-19 13:25:01.552  8524  8551 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.facebook.react.views.text.frescosupport.FrescoBasedReactTextInlineImageShadowNode
+12-19 13:25:01.556  8524  8551 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.horcrux.svg.RenderableViewManager$FeFloodManager
+12-19 13:25:01.562  8524  8551 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.horcrux.svg.RenderableViewManager$GroupViewManager
+12-19 13:25:01.567  8524  8551 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.horcrux.svg.RenderableViewManager$TextViewManager
+12-19 13:25:01.574  8524  8551 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.horcrux.svg.RenderableViewManager$ImageViewManager
+12-19 13:25:01.579  8524  8551 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.horcrux.svg.RenderableViewManager$FeCompositeManager
+12-19 13:25:01.585  8524  8551 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.facebook.react.views.image.ReactImageManager
+12-19 13:25:01.590  8524  8551 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.horcrux.svg.RenderableViewManager$RadialGradientManager
+12-19 13:25:01.595  8524  8551 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.horcrux.svg.RenderableViewManager$MaskManager
+12-19 13:25:01.600  8524  8551 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.facebook.react.views.unimplementedview.ReactUnimplementedViewManager
+12-19 13:25:01.605  8524  8551 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.horcrux.svg.RenderableViewManager$RectViewManager
+12-19 13:25:01.611  8524  8551 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.horcrux.svg.RenderableViewManager$TextPathViewManager
+12-19 13:25:01.616  8524  8551 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.facebook.react.views.scroll.ReactScrollViewManager
+12-19 13:25:01.624  8524  8551 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.horcrux.svg.RenderableViewManager$FeOffsetManager
+12-19 13:25:01.628  8524  8551 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.horcrux.svg.RenderableViewManager$PathViewManager
+12-19 13:25:01.634  8524  8551 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.facebook.react.views.drawer.ReactDrawerLayoutManager
+12-19 13:25:01.639  8524  8551 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.facebook.react.views.text.ReactVirtualTextViewManager
+12-19 13:25:01.639  8524  8551 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.facebook.react.views.text.ReactVirtualTextShadowNode
+12-19 13:25:01.644  8524  8551 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.facebook.react.views.swiperefresh.SwipeRefreshLayoutManager
+12-19 13:25:01.648  8524  8551 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.facebook.react.views.text.ReactRawTextManager
+12-19 13:25:01.648  8524  8551 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.facebook.react.views.text.ReactRawTextShadowNode
+12-19 13:25:01.649  8524  8551 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.facebook.react.views.textinput.ReactTextInputManager
+12-19 13:25:01.651  8524  8551 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.facebook.react.views.textinput.ReactTextInputShadowNode
+12-19 13:25:01.659  8524  8551 W BridgelessReactContext: [WARNING] Bridgeless doesn't support CatalystInstance. Accessing an API that's not part of the new architecture is not encouraged usage.
+12-19 13:25:01.665  8524  8551 I ExpoModulesCore: ✅ JSI interop was installed
+12-19 13:25:01.671  8524  8551 I ExpoModulesCore: ✅ Constants were exported
+12-19 13:25:01.692  8524  8551 I ReactNativeJS: Running "main"
+12-19 13:25:01.999  8524  8552 W unknown:ReactNative: StatusBarModule: Ignored status bar change, current activity is edge-to-edge.
+12-19 13:25:02.000  8524  8552 W unknown:ReactNative: StatusBarModule: Ignored status bar change, current activity is edge-to-edge.
+12-19 13:25:02.003  8524  8524 W [RNScreens]: backTitleVisible prop is not available on Android
+12-19 13:25:02.004  8524  8524 W [RNScreens]: backTitleFontFamily prop is not available on Android
+12-19 13:25:02.004  8524  8524 W [RNScreens]: disableBackButtonMenu prop is not available on Android
+12-19 13:25:02.004  8524  8524 W [RNScreens]: largeTitleFontFamily prop is not available on Android
+12-19 13:25:02.004  8524  8524 W [RNScreens]: largeTitleFontWeight prop is not available on Android
+12-19 13:25:02.004  8524  8524 W [RNScreens]: largeTitleHideShadow prop is not available on Android
+12-19 13:25:02.016  8524  8545 D EGL_emulation: eglMakeCurrent: 0x7b05ef951300: ver 3 0 (tinfo 0x7b05ef944bc0)
+12-19 13:25:02.234  8524  8524 W [RNScreens]: backTitleVisible prop is not available on Android
+12-19 13:25:02.234  8524  8524 W [RNScreens]: backTitleFontFamily prop is not available on Android
+12-19 13:25:02.234  8524  8524 W [RNScreens]: disableBackButtonMenu prop is not available on Android
+12-19 13:25:02.234  8524  8524 W [RNScreens]: largeTitleFontFamily prop is not available on Android
+12-19 13:25:02.234  8524  8524 W [RNScreens]: largeTitleFontWeight prop is not available on Android
+12-19 13:25:02.234  8524  8524 W [RNScreens]: largeTitleHideShadow prop is not available on Android
+12-19 13:25:02.260  8524  8571 D UserMessagingPlatform: Stored info not exists: IDFA_freqCapNumViews
+12-19 13:25:02.260  8524  8571 D UserMessagingPlatform: Stored info not exists: UMP_CoMoAdStoragePurposeConsentStatus
+12-19 13:25:02.260  8524  8571 D UserMessagingPlatform: Stored info not exists: UMP_CoMoAnalyticsStoragePurposeConsentStatus
+12-19 13:25:02.260  8524  8571 D UserMessagingPlatform: Stored info not exists: UMP_aaos
+12-19 13:25:02.260  8524  8571 D UserMessagingPlatform: Stored info not exists: IABTCF_idfaFlowControl
+12-19 13:25:02.260  8524  8571 D UserMessagingPlatform: Stored info not exists: IABGPP_GppSID
+12-19 13:25:02.260  8524  8571 D UserMessagingPlatform: Stored info not exists: GppMetadata
+12-19 13:25:02.260  8524  8571 D UserMessagingPlatform: Stored info not exists: IABTCF_TCString
+12-19 13:25:02.260  8524  8571 D UserMessagingPlatform: Stored info not exists: UMP_CoMoAdPersonalizationPurposeConsentStatus
+12-19 13:25:02.260  8524  8571 D UserMessagingPlatform: Stored info not exists: UMP_CoMoAdUserDataPurposeConsentStatus
+12-19 13:25:02.260  8524  8571 D UserMessagingPlatform: Stored info not exists: IABTCF_AddtlConsent
+12-19 13:25:02.260  8524  8571 D UserMessagingPlatform: Stored info not exists: IABGPP_HDR_GppString
+12-19 13:25:02.273  8524  8571 I WebViewFactory: Loading com.google.android.webview version 74.0.3729.185 (code 373018568)
+12-19 13:25:02.301  8524  8571 I amapp.editvide: The ClassLoaderContext is a special shared library.
+12-19 13:25:02.347  8524  8571 I amapp.editvide: The ClassLoaderContext is a special shared library.
+12-19 13:25:02.500  8524  8571 I cr_LibraryLoader: Time to load native libraries: 18 ms (timestamps 2772-2790)
+12-19 13:25:02.847  8524  8524 I chromium: [INFO:library_loader_hooks.cc(50)] Chromium logging enabled: level = 0, default verbosity = 0
+12-19 13:25:02.847  8524  8524 I cr_LibraryLoader: Expected native library version number "74.0.3729.185", actual native library version number "74.0.3729.185"
+12-19 13:25:02.857  8524  8577 W cr_ChildProcLH: Create a new ChildConnectionAllocator with package name = com.google.android.webview, sandboxed = true
+12-19 13:25:02.864  8524  8524 I cr_BrowserStartup: Initializing chromium process, singleProcess=false
+12-19 13:25:03.273  8524  8571 D UserMessagingPlatform: Action[clear]: {"keys":["UMP_eids"]}
+12-19 13:25:03.273  8524  8571 D UserMessagingPlatform: Action[write]: {"UMP_consentModeValues":"4444","IABTCF_CmpSdkID":300,"IABTCF_gdprApplies":0}
+12-19 13:25:03.273  8524  8571 D UserMessagingPlatform: Writing to storage: [UMP_consentModeValues] 4444
+12-19 13:25:03.274  8524  8571 D UserMessagingPlatform: Writing to storage: [IABTCF_CmpSdkID] 300
+12-19 13:25:03.274  8524  8571 D UserMessagingPlatform: Writing to storage: [IABTCF_gdprApplies] 0
+12-19 13:25:03.275  8524  8535 I amapp.editvide: Background young concurrent copying GC freed 385316(17MB) AllocSpace objects, 11(220KB) LOS objects, 35% free, 10MB/16MB, paused 807us total 377.394ms
+12-19 13:25:03.528  8524  8629 W GooglePlayServicesUtil: Google Play services out of date for vn.namapp.editvideo.  Requires 212800000 but found 202414023
+12-19 13:25:03.544  8524  8630 W GooglePlayServicesUtil: Google Play services out of date for vn.namapp.editvideo.  Requires 212800000 but found 202414023
+12-19 13:25:03.544  8524  8630 W GoogleApiManager: The service for com.google.android.gms.internal.appset.zzd is not available: ConnectionResult{statusCode=SERVICE_VERSION_UPDATE_REQUIRED, resolution=null, message=null}
+12-19 13:25:03.578  8524  8600 W cr_media: Requires BLUETOOTH permission
+12-19 13:25:03.619  8524  8641 D HostConnection: HostConnection::get() New Host Connection established 0x7b059f94d1e0, tid 8641
+12-19 13:25:03.619  8524  8641 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-19 13:25:03.621  8524  8641 D EGL_emulation: eglCreateContext: 0x7b059f94d5a0: maj 3 min 0 rcv 3
+12-19 13:25:03.622  8524  8641 D EGL_emulation: eglMakeCurrent: 0x7b059f94d5a0: ver 3 0 (tinfo 0x7b059f938c80)
+12-19 13:25:03.655  8524  8641 I VideoCapabilities: Unsupported profile 4 for video/mp4v-es
+12-19 13:25:03.657  8524  8641 W cr_MediaCodecUtil: HW encoder for video/avc is not available on this device.
+12-19 13:25:03.772  8524  8641 D EGL_emulation: eglCreateContext: 0x7b059f55a660: maj 3 min 0 rcv 3
+12-19 13:25:03.773  8524  8641 D EGL_emulation: eglMakeCurrent: 0x7b059f55a660: ver 3 0 (tinfo 0x7b059f938c80)
+12-19 13:25:03.777  8524  8641 E eglCodecCommon: glUtilsParamSize: unknow param 0x000088ef
+12-19 13:25:03.777  8524  8641 E eglCodecCommon: glUtilsParamSize: unknow param 0x000088ef
+12-19 13:25:03.883  8524  8641 E eglCodecCommon: glUtilsParamSize: unknow param 0x000088ef
+12-19 13:25:03.883  8524  8641 E eglCodecCommon: glUtilsParamSize: unknow param 0x000088ef
+12-19 13:25:04.255  8524  8524 I Ads     : JS: The jsLoaded GMSG has been sent (https://googleads.g.doubleclick.net/mads/static/sdk/native/sdk-core-v40.html:1123)
+12-19 13:25:04.255  8524  8524 I chromium: [INFO:CONSOLE(1123)] "The jsLoaded GMSG has been sent", source: https://googleads.g.doubleclick.net/mads/static/sdk/native/sdk-core-v40.html (1123)
+12-19 13:25:05.844  8524  8535 I amapp.editvide: NativeAlloc concurrent copying GC freed 113230(4859KB) AllocSpace objects, 17(564KB) LOS objects, 35% free, 10MB/16MB, paused 603us total 108.492ms
+12-19 13:25:06.749  8524  8662 D ProfileInstaller: Skipping profile installation for vn.namapp.editvideo

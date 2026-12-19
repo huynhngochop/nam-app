@@ -1,0 +1,28 @@
+Running on test
+ > Flow 05-template
+Launch app "vn.namapp.editvideo"... COMPLETED
+Assert that "Dự án mới.*" is visible... COMPLETED
+Tap on "Mẫu"... COMPLETED
+Wait for animation to end within 4000 ms... COMPLETED
+Take screenshot 12-templates-tab... COMPLETED
+Tap on point (30%,45%)... COMPLETED
+Wait for animation to end within 4000 ms... COMPLETED
+Take screenshot 13-template-detail... COMPLETED
+Scrolling DOWN until "Dùng mẫu này" is visible with speed 40, visibility percentage 100%, timeout 20000 ms, with centering disabled... WARNED
+
+
+ Warning: No visible element found: "Dùng mẫu này"
+Tap on "Dùng mẫu này"... FAILED
+
+Element not found: Text matching regex: Dùng mẫu này
+
+Element with Text matching regex: Dùng mẫu này not found. Check the UI hierarchy in debug artifacts to verify if the element exists.
+
+Possible causes:
+- Element selector may be incorrect - check if there are similar elements with slightly different names/properties.
+- Element may be temporarily unavailable due to loading state.
+- This could be a real regression that needs to be addressed.
+
+==== Debug output (logs & screenshots) ====
+
+/home/runner/.maestro/tests/2026-12-19_132453

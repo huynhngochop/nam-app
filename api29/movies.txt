@@ -1,0 +1,10 @@
+
+-rw-rw---- 1 root sdcard_rw   57970 2026-12-19 13:22 /sdcard/Movies/clip-landscape.mp4
+-rw-rw---- 1 root sdcard_rw 6851450 2026-12-19 13:22 /sdcard/Movies/clip-portrait.mp4
+
+/sdcard/Movies:
+total 6776
+drwxrwx--x  2 root sdcard_rw    4096 2026-12-19 13:22 .
+drwxrwx--x 12 root sdcard_rw    4096 2026-12-19 13:21 ..
+-rw-rw----  1 root sdcard_rw   57970 2026-12-19 13:22 clip-landscape.mp4
+-rw-rw----  1 root sdcard_rw 6851450 2026-12-19 13:22 clip-portrait.mp4
