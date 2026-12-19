@@ -53,6 +53,10 @@ appId: vn.namapp.editvideo
     index: 5
     optional: true
 - tapOn:
+    text: '(?i)(photo|video|image).*'
+    index: 6
+    optional: true
+- tapOn:
     text: '(?i)(add|thêm|done|xong|select|chọn|open|mở)( \(\d+\))?'
     optional: true
 - waitForAnimationToEnd:

@@ -50,6 +50,9 @@ sleep 3
 shot 18-template-playing-3s
 sleep 3
 shot 18-template-playing-6s
+step 06-edit-tools.yaml
+sleep 4
+shot 22-after-edits-4s
 pid=$(adb shell pidof "$pkg" | tr -d '\r')
 # Ảnh takeScreenshot của Maestro (ghi theo thư mục làm việc của Maestro): gom hết về kết quả.
 find "$HOME/.maestro" "$root" -name '*.png' -newer "$out/install.txt" ! -path "$out/*" -exec cp {} "$out/" ';' 2>/dev/null || true
