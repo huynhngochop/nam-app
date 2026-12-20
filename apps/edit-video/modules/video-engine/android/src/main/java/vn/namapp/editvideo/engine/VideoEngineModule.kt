@@ -1,6 +1,7 @@
 package vn.namapp.editvideo.engine
 
 import android.content.Context
+import android.net.Uri
 import android.os.Handler
 import android.os.Looper
 import androidx.annotation.OptIn
@@ -34,7 +35,7 @@ class VideoEngineModule : Module() {
 
   override fun definition() = ModuleDefinition {
     Name("VideoEngine")
-    Events("onPlaybackStatus", "onPreviewError", "onExportProgress")
+    Events("onPlaybackStatus", "onPreviewError", "onExportProgress", "onReverseProgress")
 
     OnCreate {
       UriIO.app = context
@@ -57,7 +58,7 @@ class VideoEngineModule : Module() {
         "schemaVersion" to ProjectParser.SCHEMA_VERSION,
         "maxExportResolution" to if (lowEnd) "1080p" else Exporter.maxResolution(),
         "hevc" to Exporter.hasHevcEncoder(),
-        "reverse" to false,
+        "reverse" to true,
         "overlappingTransitions" to false,
         "transitions" to SUPPORTED_TRANSITIONS,
         "textAnimations" to TEXT_ANIMATIONS,
@@ -77,6 +78,16 @@ class VideoEngineModule : Module() {
         "captionWords" to true,
         "overlayLoops" to SUPPORTED_LOOPS,
       )
+    }
+
+    // Nướng sẵn bản đảo ngược của đoạn [inMs, outMs] (lần sau xem trước/xuất dùng lại ngay). Tiến độ qua onReverseProgress.
+    AsyncFunction("reversePrepare") { uri: String, inMs: Double, outMs: Double ->
+      guard {
+        val f = Reverser.ensure(context, uri, inMs.toLong(), outMs.toLong()) { p ->
+          send("onReverseProgress", mapOf("uri" to uri, "progress" to p.toDouble()))
+        }
+        mapOf("uri" to Uri.fromFile(f).toString(), "sizeBytes" to f.length().toDouble())
+      }
     }
 
     AsyncFunction("probe") { uri: String -> guard { Probe.run(context, uri) } }

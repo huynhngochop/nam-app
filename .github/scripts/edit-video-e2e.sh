@@ -57,6 +57,22 @@ shot 18-template-playing-6s
 step 06-edit-tools.yaml || { sleep 5; fail="${fail% 06-edit-tools.yaml}"; step 06-edit-tools.yaml; }
 sleep 4
 shot 22-after-edits-4s
+step 07-reverse.yaml
+sleep 2
+shot 31-after-reverse-export
+# Video xuất mới nhất trong thư viện: kéo về máy chạy CI để kiểm pixel bằng ffmpeg.
+newest=$(adb shell "ls -t /sdcard/Movies/*/*.mp4 2>/dev/null | head -1" | tr -d '\r')
+if [ -n "$newest" ]; then
+  adb pull "$newest" "$out/reversed.mp4" > /dev/null 2>&1 || true
+fi
+if [ -f "$out/reversed.mp4" ]; then
+  echo "::group::kiểm pixel video đảo ngược"
+  bash "$root/apps/edit-video/tools/qc/reverse-check.sh" "$out/reversed.mp4" "$flows/media" | tee "$out/reverse-check.txt"
+  [ "${PIPESTATUS[0]}" -eq 0 ] || fail="$fail reverse-pixel"
+  echo "::endgroup::"
+else
+  fail="$fail reverse-no-output"
+fi
 pid=$(adb shell pidof "$pkg" | tr -d '\r')
 # Ảnh takeScreenshot của Maestro (ghi theo thư mục làm việc của Maestro): gom hết về kết quả.
 find "$HOME/.maestro" "$root" -name '*.png' -newer "$out/install.txt" ! -path "$out/*" -exec cp {} "$out/" ';' 2>/dev/null || true

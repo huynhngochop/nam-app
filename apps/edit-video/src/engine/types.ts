@@ -351,7 +351,10 @@ export interface VideoClip extends MainClipBase {
   volume?: number;
   audioFadeInMs?: number;
   audioFadeOutMs?: number;
-  /** Phát ngược. Chưa hỗ trợ ở bản 1: xem capabilities().reverse. */
+  /**
+   * Phát ngược đoạn [trimInMs, trimOutMs] (cả hình và tiếng). Engine nướng đoạn ra file đảo trước (lần đầu mất vài
+   * giây, gọi `reversePrepare` để có tiến độ), sau đó phát như clip thường. Đoạn dài tối đa 3 phút. Xem capabilities().reverse.
+   */
   reverse?: boolean;
 }
 

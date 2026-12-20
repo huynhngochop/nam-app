@@ -175,11 +175,22 @@ object CompositionFactory {
         .build()
     }
     if (!UriIO.exists(context, c.uri)) throw java.io.FileNotFoundException(c.uri)
-    val clipping = MediaItem.ClippingConfiguration.Builder()
-      .setStartPositionMs(c.trimInMs)
-      .apply { if (c.trimOutMs > c.trimInMs) setEndPositionMs(c.trimOutMs) }
-      .build()
-    val item = MediaItem.Builder().setUri(UriIO.parse(c.uri)).setClippingConfiguration(clipping).build()
+    // Phát ngược: dùng file đã nướng sẵn (cache), phát trọn file, không cắt thêm.
+    val reversed = if (c.reverse && c.trimOutMs > c.trimInMs) {
+      Reverser.ensure(context, c.uri, c.trimInMs, c.trimOutMs)
+    } else {
+      null
+    }
+    val srcUri = if (reversed != null) Uri.fromFile(reversed).toString() else c.uri
+    val item = if (reversed != null) {
+      MediaItem.Builder().setUri(Uri.fromFile(reversed)).build()
+    } else {
+      val clipping = MediaItem.ClippingConfiguration.Builder()
+        .setStartPositionMs(c.trimInMs)
+        .apply { if (c.trimOutMs > c.trimInMs) setEndPositionMs(c.trimOutMs) }
+        .build()
+      MediaItem.Builder().setUri(UriIO.parse(c.uri)).setClippingConfiguration(clipping).build()
+    }
     val audio = ArrayList<AudioProcessor>()
     if (c.volume > 0f &&
       GainFadeProcessor.needed(c.volume, c.audioFadeInMs, c.audioFadeOutMs, p.fadeInMs, p.fadeOutMs)
@@ -194,7 +205,7 @@ object CompositionFactory {
     val b = EditedMediaItem.Builder(item)
       .setRemoveAudio(c.volume <= 0f)
       .setEffects(Effects(audio, video))
-    withDuration(context, b, c.uri)
+    withDuration(context, b, srcUri)
     if (c.speed != 1f) b.setSpeed(SpeedParameters(ConstantSpeed(c.speed), c.keepPitch))
     return b.build()
   }

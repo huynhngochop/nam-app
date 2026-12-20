@@ -27,6 +27,7 @@ import {
   setImageDuration,
   splitClip,
   trimVideoClip,
+  REVERSE_MAX_MS,
 } from '../engine/timeline';
 import type {
   AspectRatio,
@@ -143,6 +144,17 @@ export function setSpeed(p: Project, id: string, speed: number, now: number): Pr
 function mapClip(p: Project, id: string, f: (c: MainClip) => MainClip, now: number): Project {
   if (!has(p, id)) return p;
   return touch({ ...p, main: p.main.map((c) => (c.id === id ? f(c) : c)) }, now);
+}
+
+/**
+ * Bật/tắt phát ngược cho đoạn video. Không đảo được ảnh; đoạn dài hơn REVERSE_MAX_MS thì giữ nguyên (giao diện báo
+ * người dùng cắt ngắn). Đặt lại hoạt ảnh vào/ra: vào thành ra và ngược lại thì sai ý người dùng, nên giữ nguyên.
+ */
+export function setReverse(p: Project, id: string, on: boolean, now: number): Project {
+  const c = p.main.find((x) => x.id === id);
+  if (!c || c.type !== 'video' || !!c.reverse === on) return p;
+  if (on && c.trimOutMs - (c.trimInMs ?? 0) > REVERSE_MAX_MS) return p;
+  return mapClip(p, id, (x) => (x.type === 'video' ? { ...x, reverse: on || undefined } : x), now);
 }
 
 /** Âm lượng tiếng gốc của video, 0..2. */

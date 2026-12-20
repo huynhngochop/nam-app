@@ -37,6 +37,7 @@ import {
   setItemRange,
   splitAt,
   trimClip,
+  setReverse,
   type TrackKind,
 } from '../../src/editor/ops';
 import { overlayKind } from '../../src/editor/stickers';
@@ -46,7 +47,7 @@ import { PPS_MAX, PPS_MIN, Timeline } from '../../src/ui/Timeline';
 import { EditorToolbar, type Tool } from '../../src/ui/editor/Toolbar';
 import { grabFrame } from '../../src/ui/editor/freeze';
 import { pickMedia } from '../../src/ui/media';
-import { engineAvailable, probe } from '../../src/engine';
+import { REVERSE_MAX_MS, engineAvailable, probe, reversePrepare } from '../../src/engine';
 import { t } from '../../src/i18n';
 import { editor2 as e2 } from '../../src/i18n/editor2';
 import { ai } from '../../src/i18n/ai';
@@ -56,6 +57,9 @@ import { pickVideoLayer, useRound3Caps } from '../../src/ui/editor/round3';
 import { speechReady, ttsReady, visionReady } from '../../src/editor/round3-bridge';
 import { updateVideoLayer } from '../../src/editor/ops-round3';
 import { ensureProjectLooks } from '../../src/resources/lookAssets';
+
+/** Khoá (nguồn|vào|ra) của các bản đảo ngược đã nướng trong phiên này. */
+const reverseDone = new Set<string>();
 
 /** Thanh con khi chưa chọn gì. */
 type Menu = 'audio' | 'text' | null;
@@ -117,6 +121,8 @@ function Editor() {
   const [pps, setPps] = useState(60);
   const [area, setArea] = useState({ w: 0, h: 0 });
   const [busy, setBusy] = useState(false);
+  /** 0..1 khi đang nướng bản đảo ngược, null khi không. */
+  const [reversing, setReversing] = useState<number | null>(null);
   const playback = usePlayback(project);
   const caps = useRound3Caps();
 
@@ -254,6 +260,73 @@ function Editor() {
       setBusy(false);
     }
   }, [busy, apply, select, toast]);
+
+  const reverse = useCallback(
+    async (clipId: string) => {
+      const p = useEditor.getState().project;
+      const c = p?.main.find((x) => x.id === clipId);
+      if (!p || !c || c.type !== 'video' || busy) return;
+      if (c.reverse) {
+        apply((cur, now) => setReverse(cur, clipId, false, now));
+        toast(e2.toast.reverseOff);
+        return;
+      }
+      if (!engineAvailable) {
+        toast(e2.toast.reverseEngine);
+        return;
+      }
+      const inMs = c.trimInMs ?? 0;
+      if (c.trimOutMs - inMs > REVERSE_MAX_MS) {
+        toast(e2.toast.reverseTooLong, { tone: 'error' });
+        return;
+      }
+      setBusy(true);
+      setReversing(0);
+      try {
+        // Nướng trước để có tiến độ; xem trước và xuất dùng lại file này.
+        await reversePrepare(c.uri, inMs, c.trimOutMs, setReversing);
+        reverseDone.add(`${c.uri}|${inMs}|${c.trimOutMs}`);
+        apply((cur, now) => setReverse(cur, clipId, true, now));
+        toast(e2.toast.reverseDone);
+      } catch {
+        toast(e2.toast.reverseFail, { tone: 'error' });
+      } finally {
+        setReversing(null);
+        setBusy(false);
+      }
+    },
+    [busy, apply, toast],
+  );
+
+  // Cắt hoặc tách đoạn đã đảo ngược làm đổi đoạn nguồn: nướng lại ở nền (có tiến độ) để xem trước không phải chờ.
+  const reverseKeys = project
+    ? project.main
+        .filter((x) => x.type === 'video' && x.reverse)
+        .map((x) => (x.type === 'video' ? `${x.uri}|${x.trimInMs ?? 0}|${x.trimOutMs}` : ''))
+        .join(';;')
+    : '';
+  useEffect(() => {
+    if (!reverseKeys || !engineAvailable) return;
+    let alive = true;
+    const timer = setTimeout(async () => {
+      for (const key of reverseKeys.split(';;')) {
+        const [uri, a, b] = key.split('|');
+        if (!alive || reverseDone.has(key)) continue;
+        try {
+          setReversing(0);
+          await reversePrepare(uri, Number(a), Number(b), (f) => alive && setReversing(f));
+          reverseDone.add(key);
+        } catch {
+          // Lỗi sẽ hiện khi xem trước; không báo hai lần.
+        }
+      }
+      if (alive) setReversing(null);
+    }, 500);
+    return () => {
+      alive = false;
+      clearTimeout(timer);
+    };
+  }, [reverseKeys]);
 
   const replace = useCallback(
     async (clipId: string) => {
@@ -457,6 +530,14 @@ function Editor() {
         ...round3Clip(clip),
         { key: 'transform', icon: 'rotate-cw', label: e2.clip.transform, onPress: () => setSheet('transform') },
         { key: 'freeze', icon: 'pause-circle', label: e2.clip.freeze, onPress: () => void freeze() },
+        {
+          key: 'reverse',
+          icon: 'rewind',
+          label: e2.clip.reverse,
+          onPress: () => void reverse(clip.id),
+          disabled: !isVideo,
+          active: clip.type === 'video' && !!clip.reverse,
+        },
         {
           key: 'transition',
           icon: 'shuffle',
@@ -723,6 +804,7 @@ function Editor() {
   }, [
     project,
     clip,
+    reverse,
     overlay,
     text,
     effect,
@@ -803,6 +885,21 @@ function Editor() {
           </T>
         </Pressable>
       </View>
+
+      {reversing !== null ? (
+        <View
+          accessibilityRole="progressbar"
+          accessibilityLabel={e2.toast.reversing}
+          style={{ marginHorizontal: 12, marginBottom: 6, gap: 4 }}
+        >
+          <T v="caption" color={c.inkMuted}>
+            {e2.toast.reversing} {Math.round(reversing * 100)}%
+          </T>
+          <View style={{ height: 4, borderRadius: 2, backgroundColor: c.surface2, overflow: 'hidden' }}>
+            <View style={{ height: 4, width: `${Math.round(reversing * 100)}%`, backgroundColor: c.a }} />
+          </View>
+        </View>
+      ) : null}
 
       {/* Xem trước */}
       <View

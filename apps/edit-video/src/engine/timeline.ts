@@ -115,9 +115,14 @@ export function clipAt(
   return null;
 }
 
+/** Đoạn dài nhất đảo ngược được, ms (khớp Reverser.MAX_MS bên native). */
+export const REVERSE_MAX_MS = 180_000;
+
 /** Đổi vị trí trong clip (timeline) sang vị trí trong file gốc, ms. */
 export function sourceTimeMs(clip: MainClip, offsetMs: number): number {
   if (clip.type === 'image') return 0;
+  // Phát ngược: đi từ điểm ra về điểm vào.
+  if (clip.reverse) return round(clip.trimOutMs - offsetMs * clipSpeed(clip));
   return round((clip.trimInMs ?? 0) + offsetMs * clipSpeed(clip));
 }
 
@@ -174,14 +179,21 @@ export function splitClip(project: Project, clipId: string, atProjectMs: number,
     return replaceClip(project, i, a, b);
   }
   const srcCut = sourceTimeMs(clip, cut);
+  // Phát ngược: phần phát trước nằm ở cuối đoạn nguồn.
   const a: MainClip = {
     ...clip,
-    trimOutMs: srcCut,
+    ...(clip.reverse ? { trimInMs: srcCut } : { trimOutMs: srcCut }),
     motion: m1,
     transitionOut: undefined,
     audioFadeOutMs: undefined,
   };
-  const b: MainClip = { ...clip, id: newId, trimInMs: srcCut, motion: m2, audioFadeInMs: undefined };
+  const b: MainClip = {
+    ...clip,
+    id: newId,
+    ...(clip.reverse ? { trimOutMs: srcCut } : { trimInMs: srcCut }),
+    motion: m2,
+    audioFadeInMs: undefined,
+  };
   return replaceClip(project, i, a, b);
 }
 

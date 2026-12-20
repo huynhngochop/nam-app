@@ -104,6 +104,8 @@ class EClip(
   val cutout: ECutout? = null,
   val beauty: EBeauty? = null,
   val chroma: EChroma? = null,
+  /** Phát ngược: engine nướng đoạn [trimIn, trimOut] ra file đã đảo (Reverser) rồi phát như clip thường. */
+  val reverse: Boolean = false,
 ) {
   val isStatic: Boolean
     get() = keyframes.size <= 1
@@ -521,6 +523,7 @@ object ProjectParser {
       cutout = cutout(c.optJSONObject("cutout")),
       beauty = beauty(c.optJSONObject("beauty")),
       chroma = chroma(c.optJSONObject("chromaKey")),
+      reverse = !image && c.optBoolean("reverse", false),
     )
   }
 

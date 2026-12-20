@@ -96,16 +96,18 @@ const ClipTile = memo(function ClipTile({
   const inMs = clip.type === 'video' ? (clip.trimInMs ?? 0) : 0;
   const outMs = clip.type === 'video' ? clip.trimOutMs : clip.durationMs;
   const msPerPx = (1000 / pps) * speed;
+  // Phát ngược: mép trái của đoạn là điểm RA của nguồn, mép phải là điểm VÀO.
+  const rev = clip.type === 'video' && !!clip.reverse;
 
   const limits = useMemo(
     () => ({
       // Tay trái: không qua đầu file, không làm đoạn ngắn hơn MIN_CLIP_MS.
-      lMin: isImage ? -Infinity : -inMs / msPerPx,
+      lMin: isImage ? -Infinity : rev ? -(srcMs - outMs) / msPerPx : -inMs / msPerPx,
       lMax: (outMs - inMs - MIN_CLIP_MS * speed) / msPerPx,
       rMin: -(outMs - inMs - MIN_CLIP_MS * speed) / msPerPx,
-      rMax: isImage ? Infinity : (srcMs - outMs) / msPerPx,
+      rMax: isImage ? Infinity : rev ? inMs / msPerPx : (srcMs - outMs) / msPerPx,
     }),
-    [msPerPx, isImage, inMs, outMs, speed, srcMs],
+    [msPerPx, isImage, rev, inMs, outMs, speed, srcMs],
   );
 
   const makePan = (side: 'l' | 'r') =>
@@ -130,14 +132,16 @@ const ClipTile = memo(function ClipTile({
         if (Math.abs(v) < 1) return;
         if (side === 'l') {
           if (isImage) onTrim(clip.id, 0, outMs - v * msPerPx);
+          else if (rev) onTrim(clip.id, inMs, outMs - v * msPerPx);
           else onTrim(clip.id, inMs + v * msPerPx, outMs);
-        } else onTrim(clip.id, inMs, outMs + v * msPerPx);
+        } else if (rev) onTrim(clip.id, inMs - v * msPerPx, outMs);
+        else onTrim(clip.id, inMs, outMs + v * msPerPx);
       },
       onPanResponderTerminate: () => setDrag({ l: 0, r: 0 }),
     });
   // Tạo lại khi đoạn hoặc mức phóng đổi (giới hạn kéo đổi theo).
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const panL = useMemo(() => makePan('l'), [limits, clip, pps]);
+  const panL = useMemo(() => makePan('l'), [limits, clip, pps, rev]);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const panR = useMemo(() => makePan('r'), [limits, clip, pps]);
 
