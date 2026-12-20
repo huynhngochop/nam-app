@@ -1,41 +1,68 @@
 /**
- * Chế độ Ảnh AI (tuỳ chọn, cần mạng): gửi ảnh mặt đã cắt lên Cổng AI chung để tạo ảnh kiểu tóc như thật.
+ * Ảnh như thật (AI, cần mạng): gửi ảnh vuông quanh mặt lên Cổng AI chung (nam-cloud, tính năng "hair-try"), máy chủ
+ * nhờ Gemini sửa riêng phần tóc rồi trả ảnh về. Phần thử tóc trên máy (xem nhanh) vẫn chạy offline như cũ.
  *
- * Trạng thái hiện tại: CHƯA nối máy chủ. Nút chỉ hiện khi có cả hai cấu hình
- *   EXPO_PUBLIC_AI_GATEWAY_URL (Cổng AI chung của nam-app) và EXPO_PUBLIC_HAIR_AI=1.
- * Máy chủ mẫu ở server/hair-ai (chưa triển khai, chưa có khoá trả phí). App không bao giờ chứa khoá nhà cung cấp.
+ * Bật khi có EXPO_PUBLIC_AI_GATEWAY_URL (CI đặt sẵn); tắt hẳn bằng EXPO_PUBLIC_HAIR_AI=0.
+ * Mã máy chủ: server/nam-cloud (bản sao để đưa vào repo nam-cloud). App không bao giờ chứa khoá nhà cung cấp.
  *
- * Quy tắc riêng tư: hỏi đồng ý trước lần gửi đầu tiên (màn ai-consent), chỉ gửi ảnh đã cắt quanh mặt (1024 px),
- * không gửi ảnh gốc, không gửi mã định danh máy. Rút lại đồng ý trong Cài đặt.
- * Hạn mức: miễn phí AI_HAIR_DAILY_FREE lượt/ngày (thiết kế: xem quảng cáo có thưởng để mở, chưa làm),
- * Pro AI_HAIR_DAILY_PRO lượt/ngày (thiết kế: 30 lượt/tháng; máy chủ phải kiểm lại).
+ * Gửi đi: ảnh quanh mặt (≤ 1024 px), ảnh nhỏ của kiểu tóc (đầu mẫu 3D, có sẵn trong app), mô tả kiểu bằng tiếng Anh,
+ * màu tóc, và một mã ngẫu nhiên của lần cài app để máy chủ đếm lượt (không phải mã máy). Không gửi ảnh gốc.
+ * Hỏi đồng ý (màn ai-consent) trước lần gửi đầu; rút lại trong Cài đặt.
+ *
+ * Mỗi ảnh tốn tiền nên không tự gọi lại khi lỗi; máy chủ trả lại lượt khi tạo hỏng.
+ * Hạn mức trong app: AI_HAIR_DAILY_FREE / AI_HAIR_DAILY_PRO lượt mỗi ngày; máy chủ mới là chỗ chặn thật.
  */
+import { Asset } from 'expo-asset';
 import { AiQuotaError, AiUnavailableError, callAi, getConfig, getLimit, quotaLeft, track, uid } from '@nam/core';
+import { aiErrorMessage } from './lib/aiError';
 import { cropForAi } from './vision';
-import { saveBase64, toBase64, remove } from './files';
+import { keep, remove, saveBase64, toBase64 } from './files';
 import { styleById } from './data/styles';
 import { colorById } from './data/colors';
+import { HAIR3D } from './data/hair3d';
+import { stylePrompt } from './data/stylePrompts';
 import { useHair, type Look, type Portrait, type TryState } from './store';
 
 export function aiEnabled(): boolean {
-  return !!getConfig().aiGatewayUrl && process.env.EXPO_PUBLIC_HAIR_AI === '1';
+  return !!getConfig().aiGatewayUrl && process.env.EXPO_PUBLIC_HAIR_AI !== '0';
+}
+
+export const AI_FREE_DEFAULT = 3;
+export const AI_PRO_DEFAULT = 6;
+
+export function aiLimit(pro: boolean): number {
+  return pro ? getLimit('AI_HAIR_DAILY_PRO', AI_PRO_DEFAULT) : getLimit('AI_HAIR_DAILY_FREE', AI_FREE_DEFAULT);
 }
 
 export function aiLeft(): number {
   const s = useHair.getState();
-  const limit = s.pro ? getLimit('AI_HAIR_DAILY_PRO', 5) : getLimit('AI_HAIR_DAILY_FREE', 1);
-  return quotaLeft(s.aiQuota, limit);
+  return quotaLeft(s.aiQuota, aiLimit(s.pro));
 }
 
-export type AiResult = { ok: true; look: Look } | { ok: false; message: string };
+export type AiResult = { ok: true; look: Look } | { ok: false; message: string; quota?: boolean };
 
-type AiResponse = { image: string; format?: 'jpg' | 'png' };
+type AiResponse = { image?: string; format?: 'jpg' | 'png' | 'webp' };
+
+/** Ảnh nhỏ của kiểu (đầu mẫu đội tóc, 160 px) làm ảnh tham chiếu cho AI. Lỗi thì gửi không kèm ảnh. */
+async function refImage(styleId: string): Promise<{ mime: 'image/webp'; data: string } | null> {
+  const e = HAIR3D[styleId];
+  if (!e) return null;
+  try {
+    const a = Asset.fromModule(e.thumb);
+    if (!a.localUri) await a.downloadAsync();
+    if (!a.localUri) return null;
+    return { mime: 'image/webp', data: await toBase64(a.localUri) };
+  } catch {
+    return null;
+  }
+}
 
 export async function makeAiPhoto(p: Portrait, t: TryState): Promise<AiResult> {
-  if (!aiEnabled()) return { ok: false, message: 'Chế độ Ảnh AI chưa mở ở bản này.' };
+  if (!aiEnabled()) return { ok: false, message: 'Ảnh như thật chưa mở ở bản này.' };
   const s = useHair.getState();
   if (!s.aiConsent) return { ok: false, message: 'Cần bạn đồng ý gửi ảnh trước.' };
-  if (aiLeft() <= 0) return { ok: false, message: 'Hôm nay bạn đã dùng hết lượt Ảnh AI. Mai thử lại nhé.' };
+  if (aiLeft() <= 0)
+    return { ok: false, quota: true, message: 'Hôm nay bạn đã dùng hết lượt Ảnh như thật. Mai thử tiếp nhé.' };
   const style = styleById(t.styleId);
   const color = colorById(t.colorId);
   if (!style && !color) return { ok: false, message: 'Chọn một kiểu tóc hoặc màu tóc trước.' };
@@ -43,22 +70,28 @@ export async function makeAiPhoto(p: Portrait, t: TryState): Promise<AiResult> {
   try {
     const c = await cropForAi(p.photo, p.box);
     crop = c.uri;
-    const image = await toBase64(c.uri);
+    const [image, ref] = await Promise.all([toBase64(c.uri), style ? refImage(style.id) : Promise.resolve(null)]);
     const res = await callAi<AiResponse>(
       'hair-try',
       {
         image,
-        style: style ? { id: style.id, name: style.name, gender: style.gender, length: style.length } : null,
+        ref,
+        style: style
+          ? { id: style.id, desc: stylePrompt(style.id) ?? style.name, gender: style.gender, length: style.length }
+          : null,
         color: color ? { name: color.name, hex: color.hex, strength: t.strength } : null,
       },
-      { timeoutMs: 60000 },
+      { timeoutMs: 90000, retries: 0, userId: s.ensureAiId() },
     );
     if (!res?.image) return { ok: false, message: 'Máy chủ không trả ảnh. Thử lại sau.' };
     const uri = saveBase64(res.image, 'looks', res.format ?? 'jpg');
+    // Giữ ảnh gốc đã cắt để so trước/sau ở màn ảnh đã lưu.
+    const before = keep(c.uri, 'looks', 'jpg');
     s.consumeAi();
     const look: Look = {
       id: uid(),
       uri,
+      before,
       styleId: t.styleId,
       colorId: t.colorId,
       strength: t.strength,
@@ -69,10 +102,8 @@ export async function makeAiPhoto(p: Portrait, t: TryState): Promise<AiResult> {
     track('ai_photo', { style: t.styleId ?? '', color: t.colorId ?? '' });
     return { ok: true, look };
   } catch (e) {
-    if (e instanceof AiQuotaError) return { ok: false, message: 'Hôm nay đã hết lượt Ảnh AI.' };
-    if (e instanceof AiUnavailableError)
-      return { ok: false, message: 'Không kết nối được máy chủ AI. Kiểm tra mạng rồi thử lại.' };
-    return { ok: false, message: 'Tạo ảnh AI không thành công. Thử lại sau.' };
+    track('ai_photo_fail', { code: e instanceof AiUnavailableError ? e.status : e instanceof AiQuotaError ? 429 : -1 });
+    return { ok: false, ...aiErrorMessage(e) };
   } finally {
     remove(crop);
   }

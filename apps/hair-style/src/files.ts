@@ -52,7 +52,7 @@ export async function toBase64(uri: string): Promise<string> {
   return new File(uri).base64();
 }
 
-/** Ghi ảnh nhận về dạng base64 (chế độ Ảnh AI) vào thư mục của app. */
+/** Ghi ảnh nhận về dạng base64 (chế độ Ảnh như thật) vào thư mục của app. */
 export function saveBase64(data: string, kind: 'portrait' | 'looks', ext = 'jpg'): string {
   const target = new File(dir(kind), `${uid()}.${ext}`);
   target.write(data, { encoding: 'base64' });

@@ -28,6 +28,9 @@ import {
 } from '../apps/hair-style/src/lib/warp';
 import { NO_ADJUST } from '../apps/hair-style/src/lib/transform';
 import { templateFromFace } from '../apps/hair-style/src/lib/template';
+import { stylePrompt, stylePromptIds } from '../apps/hair-style/src/data/stylePrompts';
+import { aiErrorMessage } from '../apps/hair-style/src/lib/aiError';
+import { AiQuotaError, AiUnavailableError } from '@nam/core';
 
 /** Viền mặt giả: nửa bề rộng (so với gò má = 1) tại các mốc chiều cao 0..1, nối thẳng, đối xứng. */
 function face(profile: [number, number][], length: number, cx = 300, cy = 400, angle = 0): Pt[] {
@@ -404,4 +407,27 @@ test('hair-style: viền mặt đầu mẫu đo bằng ML Kit trên máy chỉ d
   );
   assert.equal(templateFromFace({ contour: flat(higher), leftEye: [320, 300], rightEye: [209, 242] }, base), null);
   assert.equal(templateFromFace(null, base), null);
+});
+
+test('Ảnh như thật: kiểu nào cũng có mô tả tiếng Anh gọn, máy chủ nhận được', () => {
+  for (const s of STYLES) {
+    const d = stylePrompt(s.id);
+    assert.ok(d, `${s.id}: thiếu mô tả`);
+    assert.ok(d.length >= 10 && d.length <= 240, `${s.id}: mô tả dài ${d.length}`);
+    // Máy chủ bỏ ký tự ngoài chữ, số và dấu câu thường: viết sẵn đúng bộ ký tự đó để mô tả không bị đổi.
+    assert.match(d, /^[A-Za-z0-9 ,.'()/&-]+$/, `${s.id}: ký tự lạ`);
+  }
+  assert.deepEqual(
+    stylePromptIds().filter((id) => !STYLES.some((s) => s.id === id)),
+    [],
+  );
+});
+
+test('Ảnh như thật: mã lỗi máy chủ thành câu dễ hiểu, hết lượt báo riêng', () => {
+  assert.equal(aiErrorMessage(new AiQuotaError()).quota, true);
+  assert.match(aiErrorMessage(new AiUnavailableError('AI 404', 404)).message, /chưa mở/);
+  assert.match(aiErrorMessage(new AiUnavailableError('AI 422', 422)).message, /không tạo được/);
+  assert.match(aiErrorMessage(new AiUnavailableError('AI 413', 413)).message, /không gửi được/);
+  assert.match(aiErrorMessage(new AiUnavailableError('timeout')).message, /mạng/);
+  assert.match(aiErrorMessage(new Error('x')).message, /không thành công/);
 });
