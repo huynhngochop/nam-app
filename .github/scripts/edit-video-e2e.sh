@@ -86,7 +86,8 @@ for f in 08-ai-style.yaml 09-ai-cartoon.yaml 10-ai-enhance.yaml 11-ai-remove-bg.
   step "$f"
 done
 echo "::group::log AI, đảo ngược và JS (mọi tiến trình)"
-grep -E "AiVision|tflite|TfLite|mlkit|AiFailure|Reverser|VideoEngine|ReactNativeJS.*(warn|error|Error|reverse)| E AndroidRuntime" "$out/logcat.txt" | cut -c1-500 | head -150
+grep -E "reverse failed|VideoEngineError|Caused by|Exception" "$out/logcat.txt" | grep -vE "chromium|GmsCore|ModuleSetMgr" | cut -c1-400 | head -40
+grep -E "AiVision|vn.namapp|AiFailure|Reverser|VideoEngine|ReactNativeJS.*(warn|error|Error|reverse)| E AndroidRuntime" "$out/logcat.txt" | cut -c1-500 | head -150
 echo "::endgroup::"
 pid=$(adb shell pidof "$pkg" | tr -d '\r')
 # Ảnh takeScreenshot của Maestro (ghi theo thư mục làm việc của Maestro): gom hết về kết quả.

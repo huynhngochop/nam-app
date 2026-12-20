@@ -13,10 +13,10 @@ appId: vn.namapp.editvideo
     timeout: 4000
 - runFlow:
     when:
-      visible: '(?i)photo-.*'
+      visible: '(?i)(photo taken|photo-).*'
     commands:
       - tapOn:
-          text: '(?i)photo-.*'
+          text: '(?i)(photo taken|photo-).*'
           index: 0
 - runFlow:
     when:

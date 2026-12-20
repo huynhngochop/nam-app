@@ -132,6 +132,8 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
           find . -name '*.json' -size +2M -delete
+          # GitHub từ chối file trên 100 MB: logcat lớn thì nén.
+          find . -name 'logcat.txt' -size +40M -exec gzip -9 {} ';'
           git add -A
           git commit -qm "e2e ${{ github.sha }} run ${{ github.run_id }}"
           git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" "HEAD:$BR"
