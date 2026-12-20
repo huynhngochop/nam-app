@@ -1,0 +1,10 @@
+# Công cụ AI: Hoạt hình hoá. Xem ai-tool.yaml.
+appId: vn.namapp.editvideo
+---
+- runFlow:
+    file: ai-tool.yaml
+    env:
+      TOOL: 'Hoạt hình hoá'
+      PHOTO: 'Ảnh cần biến thành tranh'
+      RUN: 'Biến thành tranh'
+      IDX: '0'

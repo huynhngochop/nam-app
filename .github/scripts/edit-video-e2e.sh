@@ -73,6 +73,14 @@ if [ -f "$out/reversed.mp4" ]; then
 else
   fail="$fail reverse-no-output"
 fi
+# Công cụ AI chạy thật trên máy ảo (ảnh thử không có người: Xoá phông và Ảnh 3D có thể báo "không thấy người"; khi
+# đó cây giao diện sau bước cho biết chữ lỗi). Mỗi công cụ một bước để biết đúng công cụ nào hỏng.
+for f in 08-ai-style.yaml 09-ai-cartoon.yaml 10-ai-enhance.yaml 11-ai-remove-bg.yaml 12-ai-photo-3d.yaml; do
+  step "$f"
+done
+echo "::group::log AI của app"
+grep -E "AiVision|tflite|TfLite|mlkit|AiFailure" "$out/logcat.txt" | cut -c1-500 | head -80
+echo "::endgroup::"
 pid=$(adb shell pidof "$pkg" | tr -d '\r')
 # Ảnh takeScreenshot của Maestro (ghi theo thư mục làm việc của Maestro): gom hết về kết quả.
 find "$HOME/.maestro" "$root" -name '*.png' -newer "$out/install.txt" ! -path "$out/*" -exec cp {} "$out/" ';' 2>/dev/null || true

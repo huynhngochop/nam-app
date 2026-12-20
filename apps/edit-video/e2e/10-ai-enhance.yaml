@@ -1,0 +1,10 @@
+# Công cụ AI: Làm nét ảnh. Xem ai-tool.yaml.
+appId: vn.namapp.editvideo
+---
+- runFlow:
+    file: ai-tool.yaml
+    env:
+      TOOL: 'Làm nét ảnh'
+      PHOTO: 'Ảnh mờ hoặc nhỏ'
+      RUN: 'Làm nét ảnh'
+      IDX: '1'

@@ -1,0 +1,10 @@
+# Công cụ AI: Ảnh động 3D. Xem ai-tool.yaml.
+appId: vn.namapp.editvideo
+---
+- runFlow:
+    file: ai-tool.yaml
+    env:
+      TOOL: 'Ảnh động 3D'
+      PHOTO: 'Ảnh có người hoặc vật nổi bật'
+      RUN: 'Tạo ảnh động 3D'
+      IDX: '0'

@@ -1,0 +1,10 @@
+# Công cụ AI: Xoá phông. Xem ai-tool.yaml.
+appId: vn.namapp.editvideo
+---
+- runFlow:
+    file: ai-tool.yaml
+    env:
+      TOOL: 'Xoá phông'
+      PHOTO: 'Ảnh cần xoá phông'
+      RUN: 'Xoá phông'
+      IDX: '1'

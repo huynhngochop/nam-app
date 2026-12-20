@@ -1,0 +1,10 @@
+# Công cụ AI: Phong cách tranh. Xem ai-tool.yaml.
+appId: vn.namapp.editvideo
+---
+- runFlow:
+    file: ai-tool.yaml
+    env:
+      TOOL: 'Phong cách tranh'
+      PHOTO: 'Ảnh cần vẽ lại'
+      RUN: 'Vẽ lại ảnh'
+      IDX: '0'
