@@ -16,13 +16,18 @@ adb logcat -c
 adb logcat -v threadtime > "$out/logcat.txt" 2>&1 &
 logpid=$!
 
-shot() { adb exec-out screencap -p > "$out/$1.png" 2>/dev/null || true; }
-dump() { maestro hierarchy > "$out/$1.json" 2>/dev/null || true; }
+shot() { timeout 30 adb exec-out screencap -p > "$out/$1.png" 2>/dev/null || true; }
+dump() { timeout 90 maestro hierarchy > "$out/$1.json" 2>/dev/null || true; }
 fail=""
 step() {
   local f="$1"
+  # Máy ảo chết giữa chừng thì dừng ngay, không để mỗi bước còn lại treo tới hết giờ.
+  if ! timeout 20 adb get-state > /dev/null 2>&1; then
+    echo "::error title=e2e $tag::máy ảo mất kết nối trước bước $f (lỗi hạ tầng CI, không phải lỗi app)"
+    exit 1
+  fi
   echo "::group::maestro $f"
-  (cd "$out" && maestro test --no-ansi "$flows/$f" > "$out/$f.log" 2>&1)
+  (cd "$out" && timeout 900 maestro test --no-ansi "$flows/$f" > "$out/$f.log" 2>&1)
   local rc=$?
   tail -40 "$out/$f.log"
   # takeScreenshot của Maestro ghi cạnh file luồng: chuyển về thư mục kết quả.
