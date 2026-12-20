@@ -53,6 +53,10 @@ import { editor2 as e2 } from '../../src/i18n/editor2';
 import { ai } from '../../src/i18n/ai';
 import { isLockedOverlay } from '../../src/ai/projects';
 import { editor3 as e3 } from '../../src/i18n/editor3';
+import { metaOf } from '../../src/editor/model';
+import { userTemplateFromProject } from '../../src/templates/user';
+import { useUserTemplates } from '../../src/store/userTemplates';
+import { BUILT_IN_MUSIC } from '../../src/resources/musicList';
 import { pickVideoLayer, useRound3Caps } from '../../src/ui/editor/round3';
 import { speechReady, ttsReady, visionReady } from '../../src/editor/round3-bridge';
 import { updateVideoLayer } from '../../src/editor/ops-round3';
@@ -793,6 +797,26 @@ function Editor() {
       },
       { key: 'aspect', icon: 'crop', label: e2.menu.aspect, onPress: () => setSheet('aspect') },
       { key: 'bg', icon: 'layers', label: e2.menu.background, onPress: () => setSheet('background') },
+      {
+        key: 'savetpl',
+        icon: 'layout',
+        label: e3.userTemplates.saveTool,
+        onPress: () => {
+          const music = (project.audio ?? []).find((a) => a.kind === 'music');
+          const title = music ? metaOf(project).audioTitles?.[music.id] : undefined;
+          const musicId = BUILT_IN_MUSIC.find((x) => x.name === title)?.id;
+          const tpl = userTemplateFromProject(project, {
+            id: uid(),
+            name: project.name ?? 'Mẫu của tôi',
+            now: Date.now(),
+            musicId,
+          });
+          if (!tpl) return toast(e3.userTemplates.saveFail);
+          useUserTemplates.getState().add(tpl);
+          toast(e3.userTemplates.saved);
+        },
+        disabled: empty,
+      },
       {
         key: 'transition',
         icon: 'shuffle',
