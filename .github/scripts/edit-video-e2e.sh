@@ -51,6 +51,7 @@ sleep 3
 shot 07-playing-5s
 step 04-export.yaml
 shot 11-final
+step 04b-home-grid.yaml
 step 05-template.yaml
 sleep 6
 shot 13-template-detail-live-6s
