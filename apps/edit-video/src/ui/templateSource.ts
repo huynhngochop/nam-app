@@ -26,7 +26,8 @@ import {
 } from '../templates';
 import { engineAvailable, probe } from '../engine';
 import { metaOf, type Project } from '../editor/model';
-import type { MediaInput } from '../editor/ops';
+import { setMusic, type MediaInput } from '../editor/ops';
+import { musicForMood, musicUri } from '../resources/music';
 import { prepareFonts } from '../templates-fonts';
 
 export type { TemplateCard, TemplateDef, TemplateQuery };
@@ -128,5 +129,18 @@ export async function projectFromTemplate(
   // Giữ độ dài file gốc để giới hạn khi kéo cắt trên timeline.
   const sources: Record<string, number> = { ...metaOf(p).sources };
   for (const r of refs) if (r.kind === 'video' && r.durationMs) sources[r.uri] = r.durationMs;
-  return { ...p, meta: { ...p.meta, templateId: tpl.id, sources } };
+  let out: Project = { ...p, meta: { ...p.meta, templateId: tpl.id, sources } };
+  // Nhạc nền đóng sẵn hợp tâm trạng của mẫu (như CapCut: mẫu luôn có nhạc). Người dùng đổi hay bỏ ở mục Âm thanh.
+  try {
+    const track = musicForMood(tpl.mood);
+    const uri = await musicUri(track);
+    out = setMusic(
+      out,
+      { id: `${opts.projectId}-music`, uri, title: track.name, durationMs: track.durationMs },
+      opts.now,
+    );
+  } catch {
+    // Không có nhạc thì video vẫn dựng được.
+  }
+  return out;
 }

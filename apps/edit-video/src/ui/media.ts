@@ -139,7 +139,8 @@ export function persistProjectMedia(p: Project): Project {
     if (!uri.startsWith(cache)) return uri;
     const done = moved.get(uri);
     if (done) return done;
-    const next = keep(uri);
+    // File expo-asset chép ra (nhạc, ảnh có sẵn) còn được dùng lại ở chỗ khác, nên chép chứ không chuyển.
+    const next = /\/ExponentAsset-[^/]*$/.test(uri) ? copyToMedia(uri) : keep(uri);
     moved.set(uri, next);
     return next;
   };

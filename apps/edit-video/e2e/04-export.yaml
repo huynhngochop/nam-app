@@ -1,0 +1,24 @@
+# Dừng phát, mở Xuất, chọn 720p, bấm Xuất video, chờ kết quả.
+appId: vn.namapp.editvideo
+---
+- tapOn:
+    text: 'Tạm dừng'
+    optional: true
+- tapOn: 'Xuất'
+- extendedWaitUntil:
+    visible: '720p'
+    timeout: 15000
+- tapOn: '720p'
+- scrollUntilVisible:
+    element:
+      text: 'Xuất video'
+      index: 1
+    direction: DOWN
+    optional: true
+- tapOn:
+    text: 'Xuất video'
+    index: 1
+- extendedWaitUntil:
+    visible: '(Đã xuất xong|Xuất video không thành công.*|.*[Ll]ỗi.*)'
+    timeout: 300000
+- assertVisible: 'Đã xuất xong'

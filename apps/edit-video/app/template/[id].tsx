@@ -5,7 +5,8 @@ import { AppBar, Badge, Button, EmptyState, IconButton, Screen, SectionHeader, T
 import { formatMs } from '../../src/editor/ops';
 import { useTemplatePrefs } from '../../src/store/projects';
 import { BottomAd } from '../../src/ui/adSlots';
-import { ASPECT_RATIO, TemplatePreview, TemplateTile } from '../../src/ui/components';
+import { ASPECT_RATIO, TemplateTile } from '../../src/ui/components';
+import { TemplateLivePreview } from '../../src/ui/TemplateLive';
 import { cardOf, cardsOf, searchPage, templateById, type TemplateCard } from '../../src/ui/templateSource';
 import { t } from '../../src/i18n';
 import { home2 } from '../../src/i18n/home2';
@@ -110,15 +111,7 @@ export default function TemplateDetail() {
           }
         />
         <View style={{ alignItems: 'center' }}>
-          <TemplatePreview
-            id={tpl.id}
-            colors={card.colors}
-            title={card.title}
-            width={pw}
-            height={ph}
-            live
-            radiusPx={18}
-          />
+          <TemplateLivePreview tpl={tpl} card={card} width={pw} height={ph} />
         </View>
 
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, justifyContent: 'center' }}>

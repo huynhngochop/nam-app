@@ -1,0 +1,12 @@
+# Màn chỉnh sửa: bấm Phát (script chờ và chụp màn giữa các bước).
+appId: vn.namapp.editvideo
+---
+- extendedWaitUntil:
+    visible: 'Xuất'
+    timeout: 20000
+- tapOn: 'Phát'
+# Đồng hồ phải chạy (trình phát thật sự phát). Máy ảo chậm: chờ tối đa 30 giây.
+- extendedWaitUntil:
+    notVisible: '0:00.0 / .*'
+    timeout: 30000
+- assertNotVisible: 'Không xem trước được.*'

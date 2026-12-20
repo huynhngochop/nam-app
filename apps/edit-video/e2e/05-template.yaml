@@ -1,0 +1,16 @@
+# Luồng mẫu: tab Mẫu, mở mẫu đầu tiên, Dùng mẫu này, chọn ảnh/video, Tạo video, xem trước và phát.
+appId: vn.namapp.editvideo
+---
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: 'Dự án mới.*'
+    timeout: 30000
+- tapOn: 'Mẫu'
+- waitForAnimationToEnd:
+    timeout: 4000
+- tapOn:
+    text: '.*Cần [0-9]+ ảnh hoặc video.*'
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 4000

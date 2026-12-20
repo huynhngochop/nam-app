@@ -15,6 +15,7 @@ import type { AspectRatio, MediaKind, Project } from '../editor/model';
 import { formatMs, projectMs } from '../editor/ops';
 import { engineAvailable, thumbnails } from '../engine';
 import { previewSpec, type PreviewScene, type PreviewSpec } from '../templates';
+import { DEMO_PHOTOS, demoPhotoFor, type DemoPhoto } from '../templates/demoMedia';
 import type { TemplateCard } from './templateSource';
 import { t } from '../i18n';
 import { home2 } from '../i18n/home2';
@@ -220,20 +221,6 @@ export function useLiveScope(scope: string) {
 type Colors = TemplateCard['colors'];
 type AnimStyle = Animated.WithAnimatedObject<ViewStyle>;
 
-/** Cặp màu nền, khung ảnh, mặt trời cho từng "tông" cảnh. */
-function toneColors(colors: Colors, tone: number): [string, string, string] {
-  switch (tone % 4) {
-    case 0:
-      return [colors.accent, 'rgba(255,255,255,0.24)', colors.fg];
-    case 1:
-      return [colors.bg, colors.accent, colors.fg];
-    case 2:
-      return [colors.stroke, colors.accent, colors.bg];
-    default:
-      return [colors.bg, 'rgba(255,255,255,0.18)', colors.accent];
-  }
-}
-
 function enterStyle(s: PreviewScene, v: Animated.Value, w: number, h: number): AnimStyle {
   const a = s.startMs;
   const d = Math.max(1, s.inMs);
@@ -345,112 +332,68 @@ function textStyle(spec: PreviewSpec, v: Animated.Value, w: number, h: number): 
   }
 }
 
-/** Một cảnh: nền màu, khung ảnh có mặt trời và đồi (gợi chỗ đặt ảnh), video có nút phát; phóng nhẹ trong cảnh. */
+/** Một cảnh: ảnh mẫu (tự vẽ, xem templates/demoMedia.ts) phóng nhẹ trong cảnh; ô video có nút phát nhỏ. */
 const Scene = memo(function Scene({
   scene,
-  colors,
+  photo,
   v,
   w,
   h,
   animated,
 }: {
   scene: PreviewScene;
-  colors: Colors;
+  photo: DemoPhoto;
   v: Animated.Value;
   w: number;
   h: number;
   animated: boolean;
 }) {
-  const [bg, frame, sun] = toneColors(colors, scene.tone);
   const kb = animated
     ? v.interpolate({
         inputRange: [scene.startMs, scene.endMs + 400],
-        outputRange: scene.zoom === 'in' ? [1, 1.1] : [1.1, 1],
+        outputRange: scene.zoom === 'in' ? [1, 1.12] : [1.12, 1],
         extrapolate: 'clamp',
       })
-    : 1;
+    : 1.04;
   const outer = animated ? enterStyle(scene, v, w, h) : {};
-  const sunD = Math.round(w * 0.2);
-  const hill = Math.round(w * 0.55);
   return (
-    <Animated.View style={[{ position: 'absolute', left: 0, top: 0, width: w, height: h, backgroundColor: bg }, outer]}>
-      <Animated.View style={{ flex: 1, transform: [{ scale: kb }] }}>
+    <Animated.View
+      style={[{ position: 'absolute', left: 0, top: 0, width: w, height: h, backgroundColor: '#000' }, outer]}
+    >
+      <Animated.Image
+        source={DEMO_PHOTOS[photo]}
+        resizeMode="cover"
+        fadeDuration={0}
+        style={{ width: w, height: h, transform: [{ scale: kb }] }}
+      />
+      {scene.kind === 'video' ? (
         <View
           style={{
             position: 'absolute',
-            left: w * 0.08,
-            right: w * 0.08,
-            top: h * 0.08,
-            bottom: h * 0.08,
-            borderRadius: Math.max(6, w * 0.05),
-            backgroundColor: frame,
-            overflow: 'hidden',
+            right: 8,
+            bottom: 8,
+            width: 20,
+            height: 20,
+            borderRadius: 10,
+            backgroundColor: 'rgba(0,0,0,0.45)',
+            alignItems: 'center',
+            justifyContent: 'center',
           }}
         >
-          <View
-            style={{
-              position: 'absolute',
-              right: w * 0.12,
-              top: h * 0.12,
-              width: sunD,
-              height: sunD,
-              borderRadius: sunD / 2,
-              backgroundColor: sun,
-              opacity: 0.9,
-            }}
-          />
-          <View
-            style={{
-              position: 'absolute',
-              left: -hill * 0.2,
-              bottom: -hill * 0.55,
-              width: hill,
-              height: hill,
-              backgroundColor: 'rgba(0,0,0,0.22)',
-              transform: [{ rotate: '45deg' }],
-            }}
-          />
-          <View
-            style={{
-              position: 'absolute',
-              right: -hill * 0.25,
-              bottom: -hill * 0.62,
-              width: hill,
-              height: hill,
-              backgroundColor: 'rgba(0,0,0,0.32)',
-              transform: [{ rotate: '45deg' }],
-            }}
-          />
-          {scene.kind === 'video' ? (
-            <View
-              style={{
-                position: 'absolute',
-                left: '50%',
-                top: '42%',
-                marginLeft: -12,
-                width: 24,
-                height: 24,
-                borderRadius: 12,
-                backgroundColor: 'rgba(0,0,0,0.45)',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
-              <Icon name="play" size={12} color="#ffffff" />
-            </View>
-          ) : null}
+          <Icon name="video" size={11} color="#ffffff" />
         </View>
-      </Animated.View>
+      ) : null}
     </Animated.View>
   );
 });
 
 /**
- * Xem trước động của một mẫu, vẽ bằng khối màu và chữ (không dựng video, không ảnh mẫu). Chạy bằng một giá trị
+ * Xem trước động của một mẫu: ảnh mẫu theo chủ đề, chuyển cảnh và chữ đúng kiểu của mẫu (không dựng video). Chạy bằng một giá trị
  * Animated trên luồng gốc (useNativeDriver), lặp lại theo vòng của mẫu. `live` = false: khung tĩnh, chỉ dựng cảnh đầu.
  */
 export const TemplatePreview = memo(function TemplatePreview({
   id,
+  theme,
   colors,
   title,
   width,
@@ -459,6 +402,8 @@ export const TemplatePreview = memo(function TemplatePreview({
   radiusPx = radius.md,
 }: {
   id: string;
+  /** Mã chủ đề: chọn nhóm ảnh mẫu hợp không khí. */
+  theme?: string;
   colors: Colors;
   title: string;
   width: number;
@@ -498,7 +443,7 @@ export const TemplatePreview = memo(function TemplatePreview({
   return (
     <View style={{ width, height, borderRadius: radiusPx, overflow: 'hidden', backgroundColor: colors.bg }}>
       {scenes.map((s, i) => (
-        <Scene key={i} scene={s} colors={colors} v={v} w={width} h={height} animated={live} />
+        <Scene key={i} scene={s} photo={demoPhotoFor(id, theme, i)} v={v} w={width} h={height} animated={live} />
       ))}
       {white ? (
         <Animated.View
@@ -624,7 +569,15 @@ export const TemplateTile = memo(function TemplateTile({
       style={({ pressed }) => ({ width, gap: 6, opacity: pressed ? 0.85 : 1 })}
     >
       <View style={{ width, height: h }}>
-        <TemplatePreview id={item.id} colors={item.colors} title={item.title} width={width} height={h} live={live} />
+        <TemplatePreview
+          id={item.id}
+          theme={item.theme}
+          colors={item.colors}
+          title={item.title}
+          width={width}
+          height={h}
+          live={live}
+        />
         <Pill style={{ right: 6, top: 6 }}>
           <T v="micro" color="#ffffff">
             {formatMs(item.durationMs)}
