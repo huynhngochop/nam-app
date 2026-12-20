@@ -292,7 +292,9 @@ function Editor() {
         reverseDone.add(`${c.uri}|${inMs}|${c.trimOutMs}`);
         apply((cur, now) => setReverse(cur, clipId, true, now));
         toast(e2.toast.reverseDone);
-      } catch {
+      } catch (e) {
+        // Ghi lý do vào logcat (ReactNativeJS) để e2e và báo lỗi có dấu vết.
+        console.warn('reverse failed', e);
         toast(e2.toast.reverseFail, { tone: 'error' });
       } finally {
         setReversing(null);

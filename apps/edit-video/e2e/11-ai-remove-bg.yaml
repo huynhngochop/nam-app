@@ -1,10 +1,51 @@
-# Công cụ AI: Xoá phông. Xem ai-tool.yaml.
+# Công cụ AI: Xoá phông. Chạy thật trên máy ảo với ảnh thử; bước đỏ thì cây giao diện sau bước cho biết chữ lỗi.
 appId: vn.namapp.editvideo
 ---
+- launchApp
+- extendedWaitUntil:
+    visible: 'AI'
+    timeout: 40000
+- tapOn: 'AI'
+- waitForAnimationToEnd:
+    timeout: 3000
+- scrollUntilVisible:
+    element: 'Xoá phông'
+    timeout: 10000
+- tapOn: 'Xoá phông'
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn: 'Ảnh cần xoá phông: Chọn ảnh'
+- waitForAnimationToEnd:
+    timeout: 4000
 - runFlow:
-    file: ai-tool.yaml
-    env:
-      TOOL: 'Xoá phông'
-      PHOTO: 'Ảnh cần xoá phông'
-      RUN: 'Xoá phông'
-      IDX: '1'
+    when:
+      visible: '(?i)photo-.*'
+    commands:
+      - tapOn:
+          text: '(?i)photo-.*'
+          index: 0
+- runFlow:
+    when:
+      notVisible: 'Ảnh cần xoá phông: Đổi ảnh'
+    commands:
+      - tapOn:
+          point: '20%,30%'
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: '(?i)(add|thêm|done|xong|select|chọn|open|mở)( \(\d+\))?'
+    optional: true
+- extendedWaitUntil:
+    visible: 'Ảnh cần xoá phông: Đổi ảnh'
+    timeout: 20000
+- scrollUntilVisible:
+    element: 'Xoá phông'
+    timeout: 8000
+    optional: true
+- tapOn:
+    text: 'Xoá phông'
+    index: 1
+- extendedWaitUntil:
+    visible: 'Mở trong trình sửa|Lưu ảnh|Tạo video'
+    timeout: 180000
+- takeScreenshot: ai-11-ai-remove-bg

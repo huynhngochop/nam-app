@@ -94,7 +94,7 @@ jobs:
           # Video dọc 1080x1920 có tiếng (giống quay bằng điện thoại), video ngang 1280x720, hai ảnh.
           ffmpeg -loglevel error -y -f lavfi -i testsrc2=size=1080x1920:rate=30:duration=8 -f lavfi -i sine=frequency=440:duration=8 \
             -c:v libx264 -pix_fmt yuv420p -profile:v high -c:a aac -b:a 128k -shortest "$m/clip-portrait.mp4"
-          ffmpeg -loglevel error -y -f lavfi -i smptebars=size=1280x720:rate=30:duration=5 -f lavfi -i sine=frequency=660:duration=5 \
+          ffmpeg -loglevel error -y -f lavfi -i testsrc2=size=1280x720:rate=30:duration=5 -f lavfi -i sine=frequency=660:duration=5 \
             -c:v libx264 -pix_fmt yuv420p -c:a aac -shortest "$m/clip-landscape.mp4"
           ffmpeg -loglevel error -y -f lavfi -i "gradients=size=1200x1600:duration=1" -frames:v 1 "$m/photo-1.jpg"
           ffmpeg -loglevel error -y -f lavfi -i "mandelbrot=size=1600x1200" -frames:v 1 "$m/photo-2.jpg"

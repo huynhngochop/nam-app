@@ -1,10 +1,51 @@
-# Công cụ AI: Phong cách tranh. Xem ai-tool.yaml.
+# Công cụ AI: Phong cách tranh. Chạy thật trên máy ảo với ảnh thử; bước đỏ thì cây giao diện sau bước cho biết chữ lỗi.
 appId: vn.namapp.editvideo
 ---
+- launchApp
+- extendedWaitUntil:
+    visible: 'AI'
+    timeout: 40000
+- tapOn: 'AI'
+- waitForAnimationToEnd:
+    timeout: 3000
+- scrollUntilVisible:
+    element: 'Phong cách tranh'
+    timeout: 10000
+- tapOn: 'Phong cách tranh'
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn: 'Ảnh cần vẽ lại: Chọn ảnh'
+- waitForAnimationToEnd:
+    timeout: 4000
 - runFlow:
-    file: ai-tool.yaml
-    env:
-      TOOL: 'Phong cách tranh'
-      PHOTO: 'Ảnh cần vẽ lại'
-      RUN: 'Vẽ lại ảnh'
-      IDX: '0'
+    when:
+      visible: '(?i)photo-.*'
+    commands:
+      - tapOn:
+          text: '(?i)photo-.*'
+          index: 0
+- runFlow:
+    when:
+      notVisible: 'Ảnh cần vẽ lại: Đổi ảnh'
+    commands:
+      - tapOn:
+          point: '20%,30%'
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: '(?i)(add|thêm|done|xong|select|chọn|open|mở)( \(\d+\))?'
+    optional: true
+- extendedWaitUntil:
+    visible: 'Ảnh cần vẽ lại: Đổi ảnh'
+    timeout: 20000
+- scrollUntilVisible:
+    element: 'Vẽ lại ảnh'
+    timeout: 8000
+    optional: true
+- tapOn:
+    text: 'Vẽ lại ảnh'
+    index: 0
+- extendedWaitUntil:
+    visible: 'Mở trong trình sửa|Lưu ảnh|Tạo video'
+    timeout: 180000
+- takeScreenshot: ai-08-ai-style

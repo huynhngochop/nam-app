@@ -30,6 +30,7 @@ object Reverser {
   /** Đổi khi thuật toán đổi, để bỏ bản cache cũ. */
   private const val VERSION = 1
   private const val TIMEOUT_US = 10_000L
+  private const val MAX_IDLE = 500
   private const val GOP_MEMORY_BYTES = 96L * 1024 * 1024
   private const val LOOKAHEAD_US = 250_000L
 
@@ -156,10 +157,13 @@ object Reverser {
       }
 
       fun drainEncoder(untilEos: Boolean) {
+        // Một số bộ mã hoá không trả khung EOS: chờ tối đa ~5 giây không có gì mới thì coi như xong.
+        var idle = 0
         while (true) {
           val idx = enc.dequeueOutputBuffer(encInfo, if (untilEos) TIMEOUT_US else 0)
+          if (idx == MediaCodec.INFO_TRY_AGAIN_LATER) idle++ else idle = 0
           when {
-            idx == MediaCodec.INFO_TRY_AGAIN_LATER -> if (!untilEos) return
+            idx == MediaCodec.INFO_TRY_AGAIN_LATER -> if (!untilEos || idle > MAX_IDLE) return
             idx == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED -> {
               videoTrack = mux.addTrack(enc.outputFormat)
               if (audio != null) audioTrack = mux.addTrack(audio.format)
@@ -247,6 +251,7 @@ object Reverser {
     var outputDone = false
     // Khung ra của bộ giải mã đã theo thứ tự hiển thị trong một GOP, nhưng gom rồi sắp lại cho chắc.
     val got = ArrayList<Pair<Long, ByteArray>>()
+    var idle = 0
     while (!outputDone) {
       if (!inputDone) {
         val ii = dec.dequeueInputBuffer(TIMEOUT_US)
@@ -264,7 +269,10 @@ object Reverser {
         }
       }
       val oi = dec.dequeueOutputBuffer(info, TIMEOUT_US)
+      // Bộ giải mã không trả EOS sau khi đã nạp hết: chờ ~5 giây không có khung mới thì dừng GOP này.
+      if (oi == MediaCodec.INFO_TRY_AGAIN_LATER && inputDone && ++idle > MAX_IDLE) break
       if (oi >= 0) {
+        idle = 0
         if (info.size > 0 && info.presentationTimeUs >= from && info.presentationTimeUs < limit) {
           val img = dec.getOutputImage(oi)
           if (img != null) {

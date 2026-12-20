@@ -21,9 +21,12 @@ appId: vn.namapp.editvideo
     timeout: 15000
     optional: true
 - tapOn: 'Đảo ngược'
+# Chờ nút Đảo ngược ở trạng thái bật (thông báo "Đã đảo ngược" chỉ hiện vài giây, máy ảo chậm có thể lỡ).
 - extendedWaitUntil:
-    visible: 'Đã đảo ngược'
-    timeout: 180000
+    visible:
+      text: 'Đảo ngược'
+      selected: true
+    timeout: 240000
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: 30-reversed

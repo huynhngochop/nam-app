@@ -83,8 +83,8 @@ fi
 for f in 08-ai-style.yaml 09-ai-cartoon.yaml 10-ai-enhance.yaml 11-ai-remove-bg.yaml 12-ai-photo-3d.yaml; do
   step "$f"
 done
-echo "::group::log AI của app"
-grep -E "AiVision|tflite|TfLite|mlkit|AiFailure" "$out/logcat.txt" | cut -c1-500 | head -80
+echo "::group::log AI, đảo ngược và JS (mọi tiến trình)"
+grep -E "AiVision|tflite|TfLite|mlkit|AiFailure|Reverser|VideoEngine|ReactNativeJS.*(warn|error|Error|reverse)| E AndroidRuntime" "$out/logcat.txt" | cut -c1-500 | head -150
 echo "::endgroup::"
 pid=$(adb shell pidof "$pkg" | tr -d '\r')
 # Ảnh takeScreenshot của Maestro (ghi theo thư mục làm việc của Maestro): gom hết về kết quả.
