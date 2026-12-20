@@ -188,7 +188,9 @@ object Reverser {
 
       var outIndex = 0L
       fun encodeFrame(yuv: ByteArray) {
+        var waits = 0
         while (true) {
+          if (++waits > MAX_IDLE) throw IllegalStateException("Bộ mã hoá không nhận khung")
           val ii = enc.dequeueInputBuffer(TIMEOUT_US)
           if (ii >= 0) {
             val img = enc.getInputImage(ii) ?: throw IllegalStateException("Bộ mã hoá không nhận khung YUV")
@@ -216,7 +218,13 @@ object Reverser {
       }
       if (outIndex == 0L) throw IllegalStateException("Không giải mã được khung nào")
 
-      val eos = enc.dequeueInputBuffer(-1)
+      var eos = -1
+      for (k in 0..MAX_IDLE) {
+        eos = enc.dequeueInputBuffer(TIMEOUT_US)
+        if (eos >= 0) break
+        drainEncoder(false)
+      }
+      if (eos < 0) throw IllegalStateException("Bộ mã hoá không nhận khung kết thúc")
       enc.queueInputBuffer(eos, 0, 0, outIndex * 1_000_000L / fps, MediaCodec.BUFFER_FLAG_END_OF_STREAM)
       drainEncoder(true)
       flushAudio(Long.MAX_VALUE)
@@ -415,7 +423,10 @@ object Reverser {
       val info = MediaCodec.BufferInfo()
       var inputDone = false
       var outputDone = false
+      // Bộ giải mã không trả EOS: ~5 giây không có gì mới thì bỏ tiếng (vẫn đảo hình), không treo (e2e 20/12/2026).
+      var idle = 0
       while (!outputDone) {
+        if (idle > MAX_IDLE) return null
         if (!inputDone) {
           val ii = d.dequeueInputBuffer(TIMEOUT_US)
           if (ii >= 0) {
@@ -431,6 +442,7 @@ object Reverser {
           }
         }
         val oi = d.dequeueOutputBuffer(info, TIMEOUT_US)
+        if (oi == MediaCodec.INFO_TRY_AGAIN_LATER) idle++ else idle = 0
         if (oi == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) {
           val of = d.outputFormat
           rate = of.getInteger(MediaFormat.KEY_SAMPLE_RATE)
@@ -507,12 +519,15 @@ object Reverser {
 
       var pos = 0
       var fed = 0L
+      var waits = 0
       while (pos < r.size) {
         val ii = e.dequeueInputBuffer(TIMEOUT_US)
         if (ii < 0) {
           drain(false)
+          if (++waits > MAX_IDLE) return null
           continue
         }
+        waits = 0
         val ib = e.getInputBuffer(ii)!!
         val n = min(ib.capacity() / bpf * bpf, r.size - pos)
         ib.clear()
@@ -522,9 +537,18 @@ object Reverser {
         fed += n / bpf
         drain(false)
       }
-      val eos = e.dequeueInputBuffer(-1)
+      var eos = -1
+      for (k in 0..MAX_IDLE) {
+        eos = e.dequeueInputBuffer(TIMEOUT_US)
+        if (eos >= 0) break
+        drain(false)
+      }
+      if (eos < 0) return null
       e.queueInputBuffer(eos, 0, 0, fed * 1_000_000L / rate, MediaCodec.BUFFER_FLAG_END_OF_STREAM)
-      while (!drain(true)) { /* đợi hết */ }
+      var tries = 0
+      while (!drain(true)) {
+        if (++tries > MAX_IDLE) break
+      }
       val f = outFormat ?: return null
       return AudioResult(f, samples)
     } finally {
