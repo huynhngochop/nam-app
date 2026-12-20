@@ -207,6 +207,11 @@ class EVideoLayer(
   val track: Int,
   /** Vị trí trong danh sách lớp JS đã xếp theo z: để lớp video và nhãn dán của lượt ghép xen đúng thứ tự. */
   val order: Int = 0,
+  /**
+   * "cover" / "contain": lớp tự vừa khung dự án như clip chính (width là hệ số nhân, thường 1). Rỗng: width là bề rộng cố định.
+   * Dùng cho phần chồng lên của chuyển cảnh chồng lớp.
+   */
+  val fit: String = "",
 ) : EPlaced
 
 class EAnimation(val type: String, val durationMs: Long)
@@ -452,6 +457,7 @@ object ProjectParser {
       radius = o.optDouble("radius", 0.0).toFloat().coerceIn(0f, 0.5f),
       track = o.optInt("track", -1),
       order = order,
+      fit = o.optString("fit", ""),
     )
   }
 

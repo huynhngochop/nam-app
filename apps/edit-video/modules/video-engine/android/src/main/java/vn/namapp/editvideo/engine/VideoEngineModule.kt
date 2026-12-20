@@ -59,7 +59,7 @@ class VideoEngineModule : Module() {
         "maxExportResolution" to if (lowEnd) "1080p" else Exporter.maxResolution(),
         "hevc" to Exporter.hasHevcEncoder(),
         "reverse" to true,
-        "overlappingTransitions" to false,
+        "overlappingTransitions" to true,
         "transitions" to SUPPORTED_TRANSITIONS,
         "textAnimations" to TEXT_ANIMATIONS,
         "lowEndDevice" to lowEnd,

@@ -54,7 +54,9 @@ import {
   type MainClip,
   type Motion,
   type Overlay,
+  type OverlayAnimation,
   type Project,
+  type TransitionType,
   type TimedEffect,
   type TransformKeyframe,
   type TransformState,
@@ -795,6 +797,95 @@ function resolveLayerFields(o: Overlay, track: number): ResolvedLayerFields {
   };
 }
 
+// ---------------------------------------------------------------------------------------------
+// Chuyển cảnh chồng lớp (mã `x-…`). Native không biết các mã này: ở đây đổi thành MỘT lớp video chồng lên đầu clip sau,
+// là phần đuôi của clip trước (chạy tiếp qua điểm cắt, hết hình thì đứng ở khung cuối) biến mất theo kiểu đã chọn. Lớp
+// tự vừa khung như clip chính (`fit`), nên hai hình khớp nhau. Độ dài timeline không đổi.
+
+export const isOverlapTransition = (type: string): boolean => type.startsWith('x-');
+
+/** Mã chuyển cảnh gửi cho bản native khi không dựng được lớp chồng (clip đảo ngược, hết rãnh): vẽ như mờ dần. */
+const overlapFallback = (type: string): TransitionType =>
+  isOverlapTransition(type) ? 'fade' : (type as TransitionType);
+
+const OVERLAP_TRAVEL = 1.6;
+
+interface OverlapLayer extends VideoOverlay {
+  fit: 'cover' | 'contain';
+}
+
+function overlapLayers(project: Project, starts: number[]): { layers: OverlapLayer[]; used: Set<number> } {
+  const layers: OverlapLayer[] = [];
+  const used = new Set<number>();
+  for (let i = 0; i < project.main.length - 1; i++) {
+    const a = project.main[i];
+    const type = a.transitionOut?.type;
+    if (!type || !isOverlapTransition(type)) continue;
+    const d = transitionDurationMs(project, i);
+    if (d <= 0 || (a.type === 'video' && a.reverse)) continue;
+    const cut = starts[i + 1];
+    const tr = clipTransformAt(a, clipDurationMs(a));
+    const speed = clipSpeed(a);
+    const motion = (kf: Partial<TransformKeyframe>[]): Motion => ({
+      keyframes: kf.map((k, n) => ({ atMs: n === 0 ? 0 : d, easing: 'ease-in' as Easing, ...k })),
+    });
+    let animationOut: OverlayAnimation = { type: 'none' };
+    let layerMotion: Motion | undefined;
+    switch (type) {
+      case 'x-dissolve':
+        animationOut = { type: 'fade', durationMs: d };
+        break;
+      case 'x-slide-left':
+        layerMotion = motion([{ x: 0 }, { x: -OVERLAP_TRAVEL }]);
+        break;
+      case 'x-slide-right':
+        layerMotion = motion([{ x: 0 }, { x: OVERLAP_TRAVEL }]);
+        break;
+      case 'x-slide-up':
+        layerMotion = motion([{ y: 0 }, { y: -OVERLAP_TRAVEL }]);
+        break;
+      case 'x-slide-down':
+        layerMotion = motion([{ y: 0 }, { y: OVERLAP_TRAVEL }]);
+        break;
+      case 'x-zoom':
+        animationOut = { type: 'fade', durationMs: d };
+        layerMotion = motion([{ scale: 1 }, { scale: 1.5 }]);
+        break;
+      case 'x-spin':
+        animationOut = { type: 'spin', durationMs: d };
+        break;
+    }
+    const isVideo = a.type === 'video';
+    layers.push({
+      id: `x-${a.id}`,
+      type: 'video',
+      uri: a.uri,
+      kind: isVideo ? 'video' : 'image',
+      startMs: cut,
+      endMs: cut + d,
+      // Phần nguồn ngay sau điểm ra; hết file thì engine giữ khung cuối.
+      trimInMs: isVideo ? a.trimOutMs : 0,
+      trimOutMs: isVideo ? a.trimOutMs + round(d * speed) : -1,
+      speed,
+      volume: 0,
+      width: 1,
+      fit: a.fit ?? 'cover',
+      position: { x: 0.5 + tr.x, y: 0.5 + tr.y },
+      scale: tr.scale,
+      rotation: tr.rotation,
+      flipH: !!a.flipH,
+      flipV: !!a.flipV,
+      filter: a.filter,
+      effects: a.effects,
+      animationOut,
+      motion: layerMotion,
+      z: -1,
+    });
+    used.add(i);
+  }
+  return { layers, used };
+}
+
 /**
  * Dạng dự án gửi xuống native: đã điền mặc định, đã tính sẵn thời điểm và độ dài, đã gộp bộ lọc.
  * Native không cần biết catalog hay quy tắc mặc định, nên hai bên không lệch nhau.
@@ -803,10 +894,12 @@ export function resolveForEngine(input: Project) {
   const project = normalizeProject(input);
   const starts = clipStartsMs(project);
   const durationMs = projectDurationMs(project);
+  const { layers: overlapExtra, used: overlapUsed } = overlapLayers(project, starts);
   const main = project.main.map((c, i) => {
     const dur = clipDurationMs(c);
-    const tOut = transitionDurationMs(project, i);
-    const tIn = i > 0 ? transitionDurationMs(project, i - 1) : 0;
+    // Chuyển cảnh chồng lớp đã thành lớp video riêng: clip chính không vẽ nửa vào/ra nữa.
+    const tOut = overlapUsed.has(i) ? 0 : transitionDurationMs(project, i);
+    const tIn = i > 0 && !overlapUsed.has(i - 1) ? transitionDurationMs(project, i - 1) : 0;
     const base = {
       id: c.id,
       type: c.type,
@@ -823,8 +916,9 @@ export function resolveForEngine(input: Project) {
           : [{ ...full(c.transform), atMs: 0, easing: 'linear' as Easing }],
       filter: c.filter ? resolveFilter(c.filter) : null,
       // Nửa sau của chuyển cảnh trước đó chạy trên đầu clip này, nửa đầu của chuyển cảnh ra chạy trên cuối.
-      transitionIn: tIn > 0 ? { type: project.main[i - 1].transitionOut!.type, durationMs: tIn } : null,
-      transitionOut: tOut > 0 ? { type: c.transitionOut!.type, durationMs: tOut } : null,
+      transitionIn:
+        tIn > 0 ? { type: overlapFallback(project.main[i - 1].transitionOut!.type), durationMs: tIn } : null,
+      transitionOut: tOut > 0 ? { type: overlapFallback(c.transitionOut!.type), durationMs: tOut } : null,
       background: c.background ?? project.canvas.background ?? { type: 'color' as const, color: '#000000' },
       flipH: !!c.flipH,
       flipV: !!c.flipV,
@@ -859,7 +953,7 @@ export function resolveForEngine(input: Project) {
       reverse: !!c.reverse,
     };
   });
-  const shown = (project.overlays ?? [])
+  const shown = [...(project.overlays ?? []), ...overlapExtra]
     .map((o, i) => ({ o, i }))
     .filter(({ o }) => o.startMs < durationMs && o.endMs > o.startMs);
   // Lớp video chia vào rãnh (bộ giải mã); lớp không còn rãnh thì bỏ (assignVideoTracks).
@@ -889,6 +983,7 @@ export function resolveForEngine(input: Project) {
       // Đợt 3: chuyển động lặp cho mọi lớp, và phần riêng theo loại lớp.
       loop: o.loop ?? null,
       ...resolveLayerFields(o as Overlay, trackOf.get(i) ?? -1),
+      ...('fit' in o ? { fit: (o as OverlapLayer).fit } : {}),
     }));
   const audio = (project.audio ?? [])
     .filter((a) => a.startMs < durationMs && a.trimOutMs > (a.trimInMs ?? 0))

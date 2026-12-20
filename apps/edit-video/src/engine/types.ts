@@ -129,12 +129,24 @@ export type TransitionType =
   /** Lướt nhanh có nhoè chuyển động. */
   | 'whip'
   /** Phóng nhẹ kèm mờ dần. */
-  | 'zoom-fade';
+  | 'zoom-fade'
+  /**
+   * Chuyển cảnh chồng lớp (mã bắt đầu bằng `x-`): đoạn trước chạy tiếp (hoặc đứng ở khung cuối nếu hết hình) và biến mất
+   * TRÊN đầu đoạn sau, nên hai hình cùng hiện, không qua màn nền. Tổng độ dài timeline không đổi. Cần
+   * capabilities().overlappingTransitions; bộ máy cũ vẽ như 'fade'.
+   */
+  | 'x-dissolve'
+  | 'x-slide-left'
+  | 'x-slide-right'
+  | 'x-slide-up'
+  | 'x-slide-down'
+  | 'x-zoom'
+  | 'x-spin';
 
 /**
  * Chuyển cảnh nằm ở cuối clip, nối sang clip kế tiếp.
  *
- * Bản 1 (schema 1): chuyển cảnh kiểu "ra rồi vào": nửa đầu chạy trên cuối clip trước, nửa sau trên đầu
+ * Kiểu "ra rồi vào" (mọi mã trừ `x-…`): nửa đầu chạy trên cuối clip trước, nửa sau trên đầu
  * clip sau, hai clip KHÔNG chồng lên nhau nên tổng độ dài timeline không đổi. Hoà tan chồng hình thật
  * (cross-dissolve) cần hai lớp video, để sau khi Media3 xem trước được nhiều lớp.
  */
@@ -688,7 +700,7 @@ export interface EngineCapabilities {
   maxExportResolution: ExportResolution;
   hevc: boolean;
   reverse: boolean;
-  /** Chuyển cảnh chồng hình (cross-dissolve) thật. Bản 1: false. */
+  /** Chuyển cảnh chồng hình thật (mã `x-…` của TransitionType). */
   overlappingTransitions: boolean;
   transitions: TransitionType[];
   textAnimations: TextAnimationType[];

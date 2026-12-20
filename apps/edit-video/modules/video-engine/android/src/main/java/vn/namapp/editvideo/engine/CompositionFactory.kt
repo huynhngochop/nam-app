@@ -88,7 +88,7 @@ object CompositionFactory {
         val l = t.layer
         items.add(
           CompositeItem(
-            l.order, l, l.width, l.blend, l.mask, l.radius, l.borderWidth, l.borderColor, t, null,
+            l.order, l, t.fitWidth, l.blend, l.mask, l.radius, l.borderWidth, l.borderColor, t, null,
           ),
         )
       }

@@ -44,6 +44,13 @@ export const TRANSITIONS: readonly CatalogItem<TransitionType>[] = [
   { id: 'dissolve', name: 'Hoà tan' },
   { id: 'whip', name: 'Lướt nhanh' },
   { id: 'zoom-fade', name: 'Phóng mờ' },
+  { id: 'x-dissolve', name: 'Hoà tan chồng' },
+  { id: 'x-slide-left', name: 'Đè trượt trái' },
+  { id: 'x-slide-right', name: 'Đè trượt phải' },
+  { id: 'x-slide-up', name: 'Đè trượt lên' },
+  { id: 'x-slide-down', name: 'Đè trượt xuống' },
+  { id: 'x-zoom', name: 'Đè phóng mờ' },
+  { id: 'x-spin', name: 'Đè xoay mờ' },
 ];
 
 /** Vị trí chữ hay dùng (tâm lớp chữ, tỉ lệ khung). */
