@@ -40,5 +40,6 @@ appId: vn.namapp.editvideo
     text: 'Vẽ lại ảnh'
     index: 0
 - extendedWaitUntil:
-    visible: 'Mở trong trình sửa|Lưu ảnh|Tạo video'
+    # Có kết quả: nút mở/lưu, hoặc khung so trước/sau (nút có thể nằm dưới màn).
+    visible: 'Kéo vạch để so trước và sau|Mở trong trình sửa|Lưu ảnh|Tạo video'
     timeout: 180000

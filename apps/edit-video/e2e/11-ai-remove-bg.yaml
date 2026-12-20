@@ -41,5 +41,6 @@ appId: vn.namapp.editvideo
     index: 1
 - extendedWaitUntil:
     # Ảnh thử không có người: "Không thấy người…" nghĩa là mô hình đã chạy (không phải lỗi "đang tải").
-    visible: 'Mở trong trình sửa|Lưu ảnh|Tạo video|Thêm vào dự án.*|Không thấy người hay vật nổi bật.*'
+    # Có kết quả: nút mở/lưu, hoặc khung so trước/sau (nút có thể nằm dưới màn).
+    visible: 'Kéo vạch để so trước và sau|Mở trong trình sửa|Lưu ảnh|Tạo video|Thêm vào dự án.*|Không thấy người hay vật nổi bật.*'
     timeout: 180000

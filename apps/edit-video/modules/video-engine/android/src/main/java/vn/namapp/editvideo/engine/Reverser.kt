@@ -202,7 +202,8 @@ object Reverser {
         }
       }
 
-      val frames = FrameStore(context, frameBytes, GOP_MEMORY_BYTES)
+      // Giữ trong RAM tối đa 1/4 bộ nhớ Java của app (và không quá 96 MB), còn lại tràn ra file tạm.
+      val frames = FrameStore(context, frameBytes, min(GOP_MEMORY_BYTES, Runtime.getRuntime().maxMemory() / 4))
       store = frames
       val info = MediaCodec.BufferInfo()
       for (g in syncs.indices.reversed()) {
@@ -249,8 +250,9 @@ object Reverser {
     val limit = min(to, outUs)
     var inputDone = false
     var outputDone = false
-    // Khung ra của bộ giải mã đã theo thứ tự hiển thị trong một GOP, nhưng gom rồi sắp lại cho chắc.
-    val got = ArrayList<Pair<Long, ByteArray>>()
+    // Khung ra của bộ giải mã theo thứ tự hiển thị: ghi thẳng vào kho (kho tự tràn ra file khi đầy). Trước đây gom cả
+    // GOP vào một danh sách rồi mới ghi, nên GOP dài (150 khung 720p ≈ 200 MB) làm hết bộ nhớ (e2e 20/12/2026).
+    var lastPts = Long.MIN_VALUE
     var idle = 0
     while (!outputDone) {
       if (!inputDone) {
@@ -276,7 +278,11 @@ object Reverser {
         if (info.size > 0 && info.presentationTimeUs >= from && info.presentationTimeUs < limit) {
           val img = dec.getOutputImage(oi)
           if (img != null) {
-            got.add(Pair(info.presentationTimeUs, readImage(img, w, h)))
+            // Khung lệch thứ tự (hiếm) thì bỏ, để video đảo không bị giật lùi.
+            if (info.presentationTimeUs > lastPts) {
+              frames.add(readImage(img, w, h))
+              lastPts = info.presentationTimeUs
+            }
             img.close()
           }
         }
@@ -284,8 +290,6 @@ object Reverser {
         if (info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM != 0) outputDone = true
       }
     }
-    got.sortBy { it.first }
-    for (g in got) frames.add(g.second)
   }
 
   /** Khung YUV420 phẳng (I420) từ Image của bộ giải mã. */
