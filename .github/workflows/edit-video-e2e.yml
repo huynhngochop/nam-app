@@ -55,6 +55,21 @@ jobs:
       # Chỉ bản thử: giữ tên lớp và số dòng để log lỗi đọc được (R8 vẫn rút gọn như bản phát hành).
       - name: Log lỗi đọc được
         run: printf '\n-dontobfuscate\n-keepattributes SourceFile,LineNumberTable\n' >> apps/edit-video/android/app/proguard-rules.pro
+      # Máy chạy CI hay bị Maven Central chặn 429. Thêm gương Google lên đầu danh sách kho (Gradle hỏi gương trước, thiếu
+      # thì mới hỏi Maven Central), chỉ trong job này; không đổi mã nguồn của app.
+      - name: Gương Maven Central
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cat > ~/.gradle/init.d/mirror.gradle <<'EOF'
+          def mirror = 'https://maven-central.storage-download.googleapis.com/maven2/'
+          gradle.beforeSettings { settings ->
+            settings.pluginManagement.repositories { maven { url mirror } }
+          }
+          gradle.allprojects { p ->
+            p.buildscript.repositories { maven { url mirror } }
+            p.repositories { maven { url mirror } }
+          }
+          EOF
       # Máy ảo x86_64: build bản release x86_64 (cùng mã, cùng R8, cùng Hermes với bản arm64 phát cho người dùng).
       - name: Gradle assembleRelease (x86_64)
         # Maven Central đôi khi trả 429: thử lại tối đa 3 lần; hết lượt thì đỏ ngay ở bước này, không để APK rỗng đến máy ảo.

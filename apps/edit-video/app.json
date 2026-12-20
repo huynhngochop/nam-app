@@ -52,6 +52,12 @@
         }
       ],
       [
+        "expo-audio",
+        {
+          "microphonePermission": false
+        }
+      ],
+      [
         "expo-splash-screen",
         {
           "backgroundColor": "#1a1530",
