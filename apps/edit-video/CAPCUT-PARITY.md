@@ -37,35 +37,35 @@ Trạng thái: ✅ đã đạt (có test hoặc e2e), 🟡 có nhưng chưa đ�
 
 ## B. Timeline và cắt ghép
 
-| #   | Mục                                                        | Tiêu chí đạt                                                | TT  |
-| --- | ---------------------------------------------------------- | ----------------------------------------------------------- | --- |
-| B1  | Tách, cắt đầu/cuối, xoá, nhân đôi, kéo đổi thứ tự          | Test `ops` + e2e                                            | ✅  |
-| B2  | Hoàn tác / làm lại nhiều bước                              | 50 bước, không lệch trạng thái                              | ✅  |
-| B3  | Phóng to/thu nhỏ timeline, ảnh thu nhỏ khung, sóng âm      | Cử chỉ chụm; thumbnail và waveform hiện đủ                  | 🟡  |
-| B4  | Dính (snap) vào đầu clip, vị trí kim, lớp khác             | Kéo gần ≤ 8 px thì dính, có rung nhẹ                        | ❌  |
-| B5  | Nhiều rãnh: video chồng (PiP), chữ, nhãn dán, hiệu ứng, âm | Mỗi loại thêm, kéo, đổi độ dài                              | ✅  |
-| B6  | Đóng băng khung hình                                       | Clip đóng băng 2 giây, đúng khung                           | ✅  |
-| B7  | Đổi tốc độ cố định 0,25–4×, giữ cao độ                     | Độ dài = nguồn / tốc độ (đo bằng ffprobe)                   | ✅  |
-| B8  | **Đảo ngược video**                                        | Xuất ra: khung đầu = khung cuối nguồn; tiếng đảo; xem trước | ❌  |
-| B9  | Đường cong tốc độ (chậm-nhanh trong một clip)              | Mẫu có sẵn (bullet, montage, …) + tự kéo điểm               | ❌  |
-| B10 | Tách tiếng khỏi video, thành rãnh riêng                    | Clip còn hình, rãnh âm có tiếng, xuất đúng                  | ❌  |
-| B11 | Thay clip, tắt tiếng clip, tắt tiếng cả dự án              | Test `ops`                                                  | ✅  |
-| B12 | Sao chép / dán clip và lớp                                 | Nhân đôi đúng thuộc tính                                    | 🟡  |
+| #   | Mục                                                        | Tiêu chí đạt                                                | TT                                |
+| --- | ---------------------------------------------------------- | ----------------------------------------------------------- | --------------------------------- |
+| B1  | Tách, cắt đầu/cuối, xoá, nhân đôi, kéo đổi thứ tự          | Test `ops` + e2e                                            | ✅                                |
+| B2  | Hoàn tác / làm lại nhiều bước                              | 50 bước, không lệch trạng thái                              | ✅                                |
+| B3  | Phóng to/thu nhỏ timeline, ảnh thu nhỏ khung, sóng âm      | Cử chỉ chụm; thumbnail và waveform hiện đủ                  | 🟡                                |
+| B4  | Dính (snap) vào đầu clip, vị trí kim, lớp khác             | Kéo gần ≤ 8 px thì dính, có rung nhẹ                        | ❌                                |
+| B5  | Nhiều rãnh: video chồng (PiP), chữ, nhãn dán, hiệu ứng, âm | Mỗi loại thêm, kéo, đổi độ dài                              | ✅                                |
+| B6  | Đóng băng khung hình                                       | Clip đóng băng 2 giây, đúng khung                           | ✅                                |
+| B7  | Đổi tốc độ cố định 0,25–4×, giữ cao độ                     | Độ dài = nguồn / tốc độ (đo bằng ffprobe)                   | ✅                                |
+| B8  | **Đảo ngược video**                                        | Xuất ra: khung đầu = khung cuối nguồn; tiếng đảo; xem trước | ✅ e2e 07 + PSNR 38/17 dB (20/12) |
+| B9  | Đường cong tốc độ (chậm-nhanh trong một clip)              | Mẫu có sẵn (bullet, montage, …) + tự kéo điểm               | ❌                                |
+| B10 | Tách tiếng khỏi video, thành rãnh riêng                    | Clip còn hình, rãnh âm có tiếng, xuất đúng                  | ❌                                |
+| B11 | Thay clip, tắt tiếng clip, tắt tiếng cả dự án              | Test `ops`                                                  | ✅                                |
+| B12 | Sao chép / dán clip và lớp                                 | Nhân đôi đúng thuộc tính                                    | 🟡                                |
 
 ## C. Hình ảnh
 
-| #   | Mục                                                   | Tiêu chí đạt                                                                         | TT  |
-| --- | ----------------------------------------------------- | ------------------------------------------------------------------------------------ | --- |
-| C1  | Xoay, lật, thu phóng, dịch, cắt khung                 | Thao tác bằng tay trên xem trước                                                     | 🟡  |
-| C2  | Keyframe (vị trí, phóng, xoay) với giao diện đặt điểm | Thêm/xoá/kéo điểm, xem trước và xuất khớp                                            | 🟡  |
-| C3  | Độ mờ (opacity) của lớp                               | Thanh 0–100%, xuất khớp                                                              | ❌  |
-| C4  | Bộ lọc (≥ 40), điều chỉnh màu (sáng, tương phản, …)   | Có thanh cường độ; LUT chạy cả xuất                                                  | ✅  |
-| C5  | Hiệu ứng hình (≥ 20), hoạt ảnh vào/ra                 | Áp trên clip và trên rãnh hiệu ứng                                                   | ✅  |
-| C6  | **Chuyển cảnh chồng lớp (hoà tan thật)**              | Hai clip cùng hiện trong lúc chuyển; độ dài timeline giảm đúng bằng thời gian chuyển | ❌  |
-| C7  | Chuyển cảnh kiểu "ra rồi vào" (≥ 20 loại)             | Hiện tại                                                                             | ✅  |
-| C8  | Chồng video (PiP), hoà trộn, mặt nạ hình, phông xanh  | Ghép đúng ở xem trước và xuất                                                        | 🟡  |
-| C9  | Tách người khỏi nền, làm đẹp mặt                      | Chạy offline (mô hình trong APK)                                                     | 🟡  |
-| C10 | Ổn định hình (chống rung)                             | Giảm rung đo được trên video thử                                                     | ❌  |
+| #   | Mục                                                   | Tiêu chí đạt                                                                         | TT                                 |
+| --- | ----------------------------------------------------- | ------------------------------------------------------------------------------------ | ---------------------------------- |
+| C1  | Xoay, lật, thu phóng, dịch, cắt khung                 | Thao tác bằng tay trên xem trước                                                     | 🟡                                 |
+| C2  | Keyframe (vị trí, phóng, xoay) với giao diện đặt điểm | Thêm/xoá/kéo điểm, xem trước và xuất khớp                                            | 🟡                                 |
+| C3  | Độ mờ (opacity) của lớp                               | Thanh 0–100%, xuất khớp                                                              | ❌                                 |
+| C4  | Bộ lọc (≥ 40), điều chỉnh màu (sáng, tương phản, …)   | Có thanh cường độ; LUT chạy cả xuất                                                  | ✅                                 |
+| C5  | Hiệu ứng hình (≥ 20), hoạt ảnh vào/ra                 | Áp trên clip và trên rãnh hiệu ứng                                                   | ✅                                 |
+| C6  | **Chuyển cảnh chồng lớp (hoà tan thật)**              | Hai clip cùng hiện trong lúc chuyển; độ dài timeline giảm đúng bằng thời gian chuyển | 🟡 code + test JS; chưa kiểm pixel |
+| C7  | Chuyển cảnh kiểu "ra rồi vào" (≥ 20 loại)             | Hiện tại                                                                             | ✅                                 |
+| C8  | Chồng video (PiP), hoà trộn, mặt nạ hình, phông xanh  | Ghép đúng ở xem trước và xuất                                                        | 🟡                                 |
+| C9  | Tách người khỏi nền, làm đẹp mặt                      | Chạy offline (mô hình trong APK)                                                     | 🟡                                 |
+| C10 | Ổn định hình (chống rung)                             | Giảm rung đo được trên video thử                                                     | ❌                                 |
 
 ## D. Chữ, nhãn dán, giọng nói
 
@@ -78,22 +78,22 @@ Trạng thái: ✅ đã đạt (có test hoặc e2e), 🟡 có nhưng chưa đ�
 
 ## E. Âm thanh
 
-| #   | Mục                                                         | Tiêu chí đạt                                                        | TT         |
-| --- | ----------------------------------------------------------- | ------------------------------------------------------------------- | ---------- |
-| E1  | **Thư viện nhạc lớn, có tìm kiếm, nghe thử, lọc tâm trạng** | ≥ 100 bài nhạc tự soạn/cho phép dùng, cuộn mượt, nghe thử không chờ | 🟡 (8 bài) |
-| E2  | Nhạc từ máy người dùng                                      | Chọn tệp âm thanh                                                   | ✅         |
-| E3  | Hiệu ứng âm thanh (SFX) ≥ 60                                | Thêm vào rãnh, kéo vị trí                                           | ❌         |
-| E4  | Thu giọng (voiceover) ngay trong app                        | Thu có đếm ngược, đặt vào rãnh                                      | ❌         |
-| E5  | Âm lượng, mờ vào/ra, tách rãnh, hoà theo nhịp               | Test + e2e                                                          | ✅         |
-| E6  | Đổi giọng (cao độ/hiệu ứng) và giảm ồn                      | Áp được trên rãnh                                                   | ❌         |
+| #   | Mục                                                         | Tiêu chí đạt                                                        | TT                                    |
+| --- | ----------------------------------------------------------- | ------------------------------------------------------------------- | ------------------------------------- |
+| E1  | **Thư viện nhạc lớn, có tìm kiếm, nghe thử, lọc tâm trạng** | ≥ 100 bài nhạc tự soạn/cho phép dùng, cuộn mượt, nghe thử không chờ | 🟡 100 bài, QC âm lượng đạt; chưa e2e |
+| E2  | Nhạc từ máy người dùng                                      | Chọn tệp âm thanh                                                   | ✅                                    |
+| E3  | Hiệu ứng âm thanh (SFX) ≥ 60                                | Thêm vào rãnh, kéo vị trí                                           | ❌                                    |
+| E4  | Thu giọng (voiceover) ngay trong app                        | Thu có đếm ngược, đặt vào rãnh                                      | ❌                                    |
+| E5  | Âm lượng, mờ vào/ra, tách rãnh, hoà theo nhịp               | Test + e2e                                                          | ✅                                    |
+| E6  | Đổi giọng (cao độ/hiệu ứng) và giảm ồn                      | Áp được trên rãnh                                                   | ❌                                    |
 
 ## F. Mẫu (template)
 
-| #   | Mục                                                                                    | Tiêu chí đạt                                                                                                | TT  |
-| --- | -------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | --- |
-| F1  | Duyệt, tìm, xem thử mẫu có ảnh và nhạc                                                 | Lưới 40 mã/trang, xem thử đúng mẫu                                                                          | ✅  |
-| F2  | Dùng mẫu: chọn ảnh/video vào ô, ra dự án sửa tiếp được                                 | e2e `05b`                                                                                                   | ✅  |
-| F3  | **Mẫu do người dùng làm**: lưu dự án thành mẫu, dùng lại, xuất/nhập tệp mẫu để chia sẻ | Lưu → thấy trong "Của tôi" → dùng với ảnh khác ra video đúng; tệp mẫu mở được trên máy khác, không cần mạng | ❌  |
+| #   | Mục                                                                                    | Tiêu chí đạt                                                                                                | TT                       |
+| --- | -------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | ------------------------ |
+| F1  | Duyệt, tìm, xem thử mẫu có ảnh và nhạc                                                 | Lưới 40 mã/trang, xem thử đúng mẫu                                                                          | ✅                       |
+| F2  | Dùng mẫu: chọn ảnh/video vào ô, ra dự án sửa tiếp được                                 | e2e `05b`                                                                                                   | ✅                       |
+| F3  | **Mẫu do người dùng làm**: lưu dự án thành mẫu, dùng lại, xuất/nhập tệp mẫu để chia sẻ | Lưu → thấy trong "Của tôi" → dùng với ảnh khác ra video đúng; tệp mẫu mở được trên máy khác, không cần mạng | 🟡 code + test; chưa e2e |
 
 ## G. Xuất và chia sẻ
 
@@ -106,12 +106,12 @@ Trạng thái: ✅ đã đạt (có test hoặc e2e), 🟡 có nhưng chưa đ�
 
 ## H. Chất lượng và hiệu năng
 
-| #   | Mục                                                         | Tiêu chí đạt                                           | TT  |
-| --- | ----------------------------------------------------------- | ------------------------------------------------------ | --- |
-| H1  | Mở app lạnh ≤ 2,5 giây trên máy ảo                          | Đo từ log `Displayed`                                  | 🟡  |
-| H2  | Xem trước mượt (không rớt quá 10% khung) với 5 clip + 3 lớp | Đo trên máy ảo                                         | 🟡  |
-| H3  | Không văng trong mọi luồng ở trên                           | logcat không có `FATAL`                                | ✅  |
-| H4  | Offline hoàn toàn                                           | Mọi luồng A–G đạt khi tắt mạng; không yêu cầu mạng nào | 🟡  |
+| #   | Mục                                                         | Tiêu chí đạt                                           | TT                                                      |
+| --- | ----------------------------------------------------------- | ------------------------------------------------------ | ------------------------------------------------------- |
+| H1  | Mở app lạnh ≤ 2,5 giây trên máy ảo                          | Đo từ log `Displayed`                                  | 🟡                                                      |
+| H2  | Xem trước mượt (không rớt quá 10% khung) với 5 clip + 3 lớp | Đo trên máy ảo                                         | 🟡                                                      |
+| H3  | Không văng trong mọi luồng ở trên                           | logcat không có `FATAL`                                | ✅                                                      |
+| H4  | Offline hoàn toàn                                           | Mọi luồng A–G đạt khi tắt mạng; không yêu cầu mạng nào | 🟡 AI chạy ở chế độ máy bay (e2e 08–12); luồng A–G chưa |
 
 ## Thứ tự làm
 
@@ -126,3 +126,11 @@ Trạng thái: ✅ đã đạt (có test hoặc e2e), 🟡 có nhưng chưa đ�
 - Dung lượng: app này không bị giới hạn 35 MB (ngân sách 100 MB, `docs/lean-app.md`), nhưng mỗi tài nguyên thêm vào
   vẫn ghi dung lượng trong PR (nhạc `.m4a` AAC mono 96 kbps ~ 0,35 MB/30 giây).
 - Nhạc: chỉ dùng bài tự soạn bằng `tools/music-gen.py` (không bản quyền, đăng mạng xã hội không bị tắt tiếng).
+
+### 20/12/2026: công cụ AI chạy offline
+
+- Bộ chạy AI lấy từ Google Play services không tải được (mô-đun `tflite_dynamite`), nên Phong cách tranh báo "Bộ nhận
+  diện đang tải" mãi. Đổi sang LiteRT 1.4.0 gộp trong APK; tách chủ thể lùi về `selfie_segmenter.tflite` khi ML Kit
+  chưa có mô-đun.
+- e2e 08–12 ở chế độ máy bay: Phong cách tranh, Hoạt hình hoá, Làm nét (AI thật, CPU) ra kết quả; Xoá phông và Ảnh 3D
+  chạy mô hình (ảnh thử không có người nên báo "Không thấy người"). Cần ảnh thử có người để kiểm hết.

@@ -1,6 +1,11 @@
 # Trong bộ chọn: chọn mục đầu tiên (Photo picker của Android 13+, hoặc DocumentsUI ở máy cũ), rồi bấm Thêm/Xong.
 appId: vn.namapp.editvideo
 ---
+# Máy vừa nhận file thử có thể chưa quét xong: bộ chọn báo trống, đợi nó tự hiện file.
+- extendedWaitUntil:
+    notVisible: 'No photos or videos'
+    timeout: 45000
+    optional: true
 # Android 9-10 (DocumentsUI): mục Gần đây trống, mở mục Videos trước.
 - runFlow:
     when:
