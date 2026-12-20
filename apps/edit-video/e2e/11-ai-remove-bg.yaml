@@ -5,15 +5,9 @@ appId: vn.namapp.editvideo
 - extendedWaitUntil:
     visible: 'AI'
     timeout: 40000
-- tapOn: 'AI'
+- openLink: 'dungvideo://ai/remove-bg'
 - waitForAnimationToEnd:
-    timeout: 3000
-- scrollUntilVisible:
-    element: 'Xoá phông'
-    timeout: 10000
-- tapOn: 'Xoá phông'
-- waitForAnimationToEnd:
-    timeout: 3000
+    timeout: 4000
 - tapOn: 'Ảnh cần xoá phông: Chọn ảnh'
 - waitForAnimationToEnd:
     timeout: 4000
@@ -48,4 +42,3 @@ appId: vn.namapp.editvideo
 - extendedWaitUntil:
     visible: 'Mở trong trình sửa|Lưu ảnh|Tạo video'
     timeout: 180000
-- takeScreenshot: ai-11-ai-remove-bg

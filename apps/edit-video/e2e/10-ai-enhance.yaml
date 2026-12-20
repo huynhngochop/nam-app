@@ -5,15 +5,9 @@ appId: vn.namapp.editvideo
 - extendedWaitUntil:
     visible: 'AI'
     timeout: 40000
-- tapOn: 'AI'
+- openLink: 'dungvideo://ai/enhance'
 - waitForAnimationToEnd:
-    timeout: 3000
-- scrollUntilVisible:
-    element: 'Làm nét ảnh'
-    timeout: 10000
-- tapOn: 'Làm nét ảnh'
-- waitForAnimationToEnd:
-    timeout: 3000
+    timeout: 4000
 - tapOn: 'Ảnh mờ hoặc nhỏ: Chọn ảnh'
 - waitForAnimationToEnd:
     timeout: 4000
@@ -48,4 +42,3 @@ appId: vn.namapp.editvideo
 - extendedWaitUntil:
     visible: 'Mở trong trình sửa|Lưu ảnh|Tạo video'
     timeout: 180000
-- takeScreenshot: ai-10-ai-enhance

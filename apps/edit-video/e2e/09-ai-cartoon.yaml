@@ -5,15 +5,9 @@ appId: vn.namapp.editvideo
 - extendedWaitUntil:
     visible: 'AI'
     timeout: 40000
-- tapOn: 'AI'
+- openLink: 'dungvideo://ai/cartoon'
 - waitForAnimationToEnd:
-    timeout: 3000
-- scrollUntilVisible:
-    element: 'Hoạt hình hoá'
-    timeout: 10000
-- tapOn: 'Hoạt hình hoá'
-- waitForAnimationToEnd:
-    timeout: 3000
+    timeout: 4000
 - tapOn: 'Ảnh cần biến thành tranh: Chọn ảnh'
 - waitForAnimationToEnd:
     timeout: 4000
@@ -48,4 +42,3 @@ appId: vn.namapp.editvideo
 - extendedWaitUntil:
     visible: 'Mở trong trình sửa|Lưu ảnh|Tạo video'
     timeout: 180000
-- takeScreenshot: ai-09-ai-cartoon

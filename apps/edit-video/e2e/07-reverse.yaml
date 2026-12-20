@@ -29,7 +29,6 @@ appId: vn.namapp.editvideo
     timeout: 240000
 - waitForAnimationToEnd:
     timeout: 3000
-- takeScreenshot: 30-reversed
 - tapOn: 'Phát'
 - assertNotVisible: 'Không xem trước được.*'
 - runFlow: 04-export.yaml

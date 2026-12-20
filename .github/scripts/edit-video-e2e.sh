@@ -62,6 +62,8 @@ shot 18-template-playing-6s
 step 06-edit-tools.yaml || { sleep 5; fail="${fail% 06-edit-tools.yaml}"; step 06-edit-tools.yaml; }
 sleep 4
 shot 22-after-edits-4s
+# Xoá video đã xuất ở các bước trước (thư mục con của Movies) để bước kiểm pixel chỉ đọc video của 07.
+adb shell 'rm -f /sdcard/Movies/*/*.mp4' > /dev/null 2>&1 || true
 step 07-reverse.yaml
 sleep 2
 shot 31-after-reverse-export

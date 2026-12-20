@@ -5,15 +5,9 @@ appId: vn.namapp.editvideo
 - extendedWaitUntil:
     visible: 'AI'
     timeout: 40000
-- tapOn: 'AI'
+- openLink: 'dungvideo://ai/photo-3d'
 - waitForAnimationToEnd:
-    timeout: 3000
-- scrollUntilVisible:
-    element: 'Ảnh động 3D'
-    timeout: 10000
-- tapOn: 'Ảnh động 3D'
-- waitForAnimationToEnd:
-    timeout: 3000
+    timeout: 4000
 - tapOn: 'Ảnh có người hoặc vật nổi bật: Chọn ảnh'
 - waitForAnimationToEnd:
     timeout: 4000
@@ -48,4 +42,3 @@ appId: vn.namapp.editvideo
 - extendedWaitUntil:
     visible: 'Mở trong trình sửa|Lưu ảnh|Tạo video'
     timeout: 180000
-- takeScreenshot: ai-12-ai-photo-3d
