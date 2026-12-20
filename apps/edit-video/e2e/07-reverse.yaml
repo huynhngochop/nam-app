@@ -19,6 +19,7 @@ appId: vn.namapp.editvideo
     element: 'Đảo ngược'
     direction: RIGHT
     timeout: 15000
+    optional: true
 - tapOn: 'Đảo ngược'
 - extendedWaitUntil:
     visible: 'Đã đảo ngược'

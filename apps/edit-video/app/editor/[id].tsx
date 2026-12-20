@@ -497,6 +497,14 @@ function Editor() {
           disabled: !isVideo,
         },
         {
+          key: 'reverse',
+          icon: 'rewind',
+          label: e2.clip.reverse,
+          onPress: () => void reverse(clip.id),
+          disabled: !isVideo,
+          active: clip.type === 'video' && !!clip.reverse,
+        },
+        {
           key: 'volume',
           icon: 'volume-2',
           label: t.editor.tools.volume,
@@ -534,14 +542,6 @@ function Editor() {
         ...round3Clip(clip),
         { key: 'transform', icon: 'rotate-cw', label: e2.clip.transform, onPress: () => setSheet('transform') },
         { key: 'freeze', icon: 'pause-circle', label: e2.clip.freeze, onPress: () => void freeze() },
-        {
-          key: 'reverse',
-          icon: 'rewind',
-          label: e2.clip.reverse,
-          onPress: () => void reverse(clip.id),
-          disabled: !isVideo,
-          active: clip.type === 'video' && !!clip.reverse,
-        },
         {
           key: 'transition',
           icon: 'shuffle',
