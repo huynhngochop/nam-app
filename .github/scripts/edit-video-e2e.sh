@@ -82,9 +82,13 @@ else
 fi
 # Công cụ AI chạy thật trên máy ảo (ảnh thử không có người: Xoá phông và Ảnh 3D có thể báo "không thấy người"; khi
 # đó cây giao diện sau bước cho biết chữ lỗi). Mỗi công cụ một bước để biết đúng công cụ nào hỏng.
+# Bật chế độ máy bay: công cụ AI phải chạy không cần mạng (yêu cầu offline của app).
+adb shell cmd connectivity airplane-mode enable > /dev/null 2>&1 || true
+sleep 3
 for f in 08-ai-style.yaml 09-ai-cartoon.yaml 10-ai-enhance.yaml 11-ai-remove-bg.yaml 12-ai-photo-3d.yaml; do
   step "$f"
 done
+adb shell cmd connectivity airplane-mode disable > /dev/null 2>&1 || true
 echo "::group::log AI, đảo ngược và JS (mọi tiến trình)"
 grep -E "reverse failed|VideoEngineError|Caused by|Exception" "$out/logcat.txt" | grep -vE "chromium|GmsCore|ModuleSetMgr" | cut -c1-400 | head -40
 grep -E "AiVision|vn.namapp|AiFailure|Reverser|VideoEngine|ReactNativeJS.*(warn|error|Error|reverse)| E AndroidRuntime" "$out/logcat.txt" | cut -c1-500 | head -150

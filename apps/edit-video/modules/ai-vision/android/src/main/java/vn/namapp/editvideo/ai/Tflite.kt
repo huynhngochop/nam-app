@@ -2,12 +2,9 @@ package vn.namapp.editvideo.ai
 
 import android.content.Context
 import android.util.Log
-import com.google.android.gms.tasks.Tasks
-import com.google.android.gms.tflite.client.TfLiteInitializationOptions
-import com.google.android.gms.tflite.gpu.support.TfLiteGpu
-import com.google.android.gms.tflite.java.TfLite
 import org.tensorflow.lite.InterpreterApi
 import org.tensorflow.lite.InterpreterApi.Options.TfLiteRuntime
+import org.tensorflow.lite.gpu.CompatibilityList
 import org.tensorflow.lite.gpu.GpuDelegateFactory
 import java.io.FileInputStream
 import java.io.IOException
@@ -15,15 +12,15 @@ import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.nio.MappedByteBuffer
 import java.nio.channels.FileChannel
-import java.util.concurrent.TimeUnit
 
 /**
- * Bộ chạy TensorFlow Lite lấy từ Google Play services (không gộp .so vào APK). Mô hình nằm trong
- * `assets/ai-vision/` của module này.
+ * Bộ chạy TensorFlow Lite (LiteRT) gộp sẵn trong APK, chạy được khi không có mạng và trên máy không có Google Play.
+ * Trước đây lấy bộ chạy từ Google Play services: máy chưa tải được mô-đun "tflite_dynamite" (không mạng, Play
+ * services tắt tải) thì Phong cách tranh, Làm nét, phân tích video đều báo "Bộ nhận diện đang tải" mãi (e2e
+ * 20/12/2026). Mô hình nằm trong `assets/ai-vision/` của module này.
  *
- * - [init] một lần cho cả app: hỏi Play services có GPU delegate không, rồi khởi động bộ chạy. Máy không có Play services
- *   (hoặc bộ chạy chưa tải được) thì ném MODEL_NOT_READY.
- * - [open] tạo bộ chạy cho một mô hình, ưu tiên GPU khi được hỏi và máy hỗ trợ; tạo GPU lỗi thì lùi về CPU 4 luồng.
+ * - [init]: hỏi máy có GPU hợp với bộ chạy GPU không (một lần).
+ * - [open] tạo bộ chạy cho một mô hình, ưu tiên GPU khi được hỏi và máy hỗ trợ; tạo GPU lỗi thì lùi về CPU (XNNPACK).
  */
 object Tflite {
   private const val TAG = "AiVision"
@@ -33,28 +30,21 @@ object Tflite {
   @Volatile private var gpu = false
   private val lock = Any()
 
-  /** Khởi động bộ chạy (chờ tối đa 60 giây lần đầu). Gọi trên luồng nền. */
-  fun init(context: Context) {
+  /** Kiểm GPU một lần. Gọi trên luồng nền. */
+  fun init(@Suppress("UNUSED_PARAMETER") context: Context) {
     if (ready) return
     synchronized(lock) {
       if (ready) return
       gpu = try {
-        Tasks.await(TfLiteGpu.isGpuDelegateAvailable(context), 20, TimeUnit.SECONDS)
-      } catch (_: Throwable) {
-        false
-      }
-      try {
-        val opts = TfLiteInitializationOptions.builder().setEnableGpuDelegateSupport(gpu).build()
-        Tasks.await(TfLite.initialize(context, opts), 60, TimeUnit.SECONDS)
-      } catch (t: Throwable) {
-        if (!gpu) throw AiFailure("MODEL_NOT_READY", "Bộ chạy AI của Google Play chưa sẵn sàng", t)
-        // GPU lỗi: thử lại chỉ CPU.
-        gpu = false
+        val list = CompatibilityList()
         try {
-          Tasks.await(TfLite.initialize(context), 60, TimeUnit.SECONDS)
-        } catch (t2: Throwable) {
-          throw AiFailure("MODEL_NOT_READY", "Bộ chạy AI của Google Play chưa sẵn sàng", t2)
+          list.isDelegateSupportedOnThisDevice
+        } finally {
+          list.close()
         }
+      } catch (t: Throwable) {
+        Log.w(TAG, "Không kiểm được GPU, chạy CPU", t)
+        false
       }
       ready = true
     }
@@ -95,7 +85,7 @@ object Tflite {
     if (preferGpu && gpu) {
       try {
         val o = InterpreterApi.Options()
-          .setRuntime(TfLiteRuntime.FROM_SYSTEM_ONLY)
+          .setRuntime(TfLiteRuntime.FROM_APPLICATION_ONLY)
           .addDelegateFactory(GpuDelegateFactory())
         return Runner(InterpreterApi.create(buf, o), true)
       } catch (t: Throwable) {
@@ -103,7 +93,7 @@ object Tflite {
       }
     }
     val o = InterpreterApi.Options()
-      .setRuntime(TfLiteRuntime.FROM_SYSTEM_ONLY)
+      .setRuntime(TfLiteRuntime.FROM_APPLICATION_ONLY)
       .setNumThreads(threads)
     return try {
       Runner(InterpreterApi.create(buf, o), false)
