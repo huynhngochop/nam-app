@@ -121,7 +121,9 @@ Từ 18/12/2026 chủ app ưu tiên chất lượng hơn giới hạn 35 MB: ng�
 
 ## Số đo APK
 
-| Ngày       | Bản       | Dung lượng (arm64) | Ghi chú                              |
-| ---------- | --------- | ------------------ | ------------------------------------ |
-| 18/12/2026 | 0.1.0 thử | 27,9 MB            | Bản ghép 4 phần đầu tiên             |
-| 18/12/2026 | đợt 2 thử | 28,3 MB            | Hiệu ứng, trình sửa mới, AI trên máy |
+| Ngày       | Bản       | Dung lượng (arm64) | Ghi chú                               |
+| ---------- | --------- | ------------------ | ------------------------------------- |
+| 18/12/2026 | 0.1.0 thử | 27,9 MB            | Bản ghép 4 phần đầu tiên              |
+| 18/12/2026 | đợt 2 thử | 28,3 MB            | Hiệu ứng, trình sửa mới, AI trên máy  |
+| 20/12/2026 | PR #43    | 40,2 MB            | Đợt 3, mẫu có ảnh, 8 bài nhạc         |
+| 20/12/2026 | PR #44    | 67,2 MB            | 100 bài nhạc (+20 MB), LiteRT gộp sẵn |
