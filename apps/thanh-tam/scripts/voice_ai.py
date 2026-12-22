@@ -19,8 +19,10 @@ import hashlib
 import json
 import math
 import os
+import shutil
 import subprocess
 import sys
+import tempfile
 import urllib.request
 import wave
 
@@ -250,8 +252,11 @@ def bundle(items, base, assets, ts_out, dl_dir):
     by_item = {}
     for j in man['jobs']:
         by_item.setdefault(j['item'], []).append(j)
+    # cache: chỉ WAV tải từ kho (CI giữ lại giữa các lượt chạy). Tệp dựng ra (.pcm, .m4a) để thư mục tạm riêng,
+    # không làm phình cache.
     cache = os.environ.get('VOICE_CACHE', '.voice-cache')
     os.makedirs(cache, exist_ok=True)
+    work = tempfile.mkdtemp(prefix='voice-work-')
     os.makedirs(assets, exist_ok=True)
     built = {}
     for it in items:
@@ -325,11 +330,11 @@ def bundle(items, base, assets, ts_out, dl_dir):
     entries, downloads, used = {}, {}, 0
     for iid in order:
         b = built[iid]
-        raw = os.path.join(cache, f'{iid}.pcm')
+        raw = os.path.join(work, f'{iid}.pcm')
         with open(raw, 'wb') as f:
             f.write(b['pcm'])
         name = f"{iid}-{hashlib.sha1(b['pcm']).hexdigest()[:6]}.m4a"
-        tmp = os.path.join(cache, name)
+        tmp = os.path.join(work, name)
         subprocess.run(
             ['ffmpeg', '-v', 'error', '-y', '-f', 's16le', '-ar', str(RATE), '-ac', '1', '-i', raw,
              '-af', (KINH_ECHO + ',' if b['kind'] == 'kinh' and not b.get('mixed') else '') + 'loudnorm=I=-18:TP=-2:LRA=11',
@@ -345,11 +350,11 @@ def bundle(items, base, assets, ts_out, dl_dir):
             entry['mixed'] = True  # đã có chuông mõ trong tệp: app không gõ thêm
         # Bài đã vượt phần bản cài thì các bài sau cũng để tải, giữ thứ tự ưu tiên dễ đoán.
         if not downloads and used + size <= BUNDLE_MB * 1048576:
-            os.replace(tmp, os.path.join(assets, name))
+            shutil.move(tmp, os.path.join(assets, name))
             entries[iid] = entry
             used += size
         else:
-            os.replace(tmp, os.path.join(dl_dir, name))
+            shutil.move(tmp, os.path.join(dl_dir, name))
             downloads[iid] = entry
     for f in os.listdir(assets):
         if f.endswith('.m4a') and f not in {e['file'] for e in entries.values()}:
