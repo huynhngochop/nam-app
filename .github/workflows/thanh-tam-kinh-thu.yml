@@ -1,10 +1,21 @@
 # Bản nghe thử kinh tụng có chuông mõ (Releases, thẻ thanh-tam-kinh-thu), tự chạy 3 giờ một lần trong lúc
 # máy chủ đọc dần kinh theo kiểu mới. Mã dựng lấy từ nhánh Thành Tâm (wip/thanh-tam-edge).
+#
+# Băng thông Supabase (gói Free: cached egress 5,5 GB/tháng). Mỗi lần dựng cần ~200 MB tệp WAV từ kho 'voice'
+# công khai; trước đây lượt chạy nào cũng tải lại đủ, ~20 GB/tháng. Nay:
+#   - lượt theo lịch chỉ dựng khi máy chủ có đoạn mới hoặc mã dựng đổi (so dấu với built-from.txt ở Releases);
+#     không có gì mới thì chỉ tải jobs.json (vài chục KB) rồi dừng;
+#   - tệp WAV đã tải nằm trong cache của Actions, lần sau chỉ tải tệp mới.
 name: Thành Tâm · nghe thử kinh tụng
 
 on:
   schedule: [{ cron: '17 */3 * * *' }]
   workflow_dispatch:
+    inputs:
+      force:
+        description: 'Dựng lại kể cả khi không có gì mới'
+        type: boolean
+        default: false
   push:
     branches: [wip/thanh-tam-edge]
     paths:
@@ -21,6 +32,22 @@ concurrency:
   group: thanh-tam-kinh-thu
   cancel-in-progress: true
 
+env:
+  JOBS_URL: https://zmyniorgbzpconhyxhtu.supabase.co/storage/v1/object/public/voice/thanh-tam/jobs.json
+  TAG: thanh-tam-kinh-thu
+  # Chỉ giữ trong .voice-cache những WAV jobs.json còn dùng (bỏ bản đọc cũ, .pcm, .m4a dựng ra), để cache nhỏ
+  # và bước nối "giọng gốc" không lẫn bản đọc cũ.
+  PRUNE: |
+    import json, os
+    keep = {p.rsplit('/', 1)[-1] for j in json.load(open('.jobs-now.json'))['jobs'] for p in (j['file'] or '').split(',') if p}
+    d = '.voice-cache'
+    os.makedirs(d, exist_ok=True)
+    gone = [f for f in os.listdir(d) if f not in keep]
+    for f in gone:
+        os.remove(os.path.join(d, f))
+    mb = sum(os.path.getsize(os.path.join(d, f)) for f in os.listdir(d)) / 1048576
+    print(f'.voice-cache: {len(os.listdir(d))} tệp, {mb:.0f} MB (bỏ {len(gone)})')
+
 jobs:
   preview:
     runs-on: ubuntu-24.04
@@ -29,10 +56,50 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: wip/thanh-tam-edge
+      - name: Có gì mới không (chỉ tải jobs.json)
+        id: sig
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          FORCE: ${{ inputs.force }}
+        run: |
+          curl -fsS --retry 3 "$JOBS_URL" -o .jobs-now.json
+          # Dấu = các đoạn máy chủ đã đọc xong (tên tệp) + mã dựng của nhánh. Bỏ 'updated', 'score': đổi mà không có tiếng mới.
+          sig=$( { jq -c '[.jobs[] | [.item, .part, .parts, .hash, .file]] | sort' .jobs-now.json; git rev-parse HEAD; } | sha256sum | cut -c1-16)
+          echo "sig=$sig" >>"$GITHUB_OUTPUT"
+          old=$(gh release download "$TAG" -p built-from.txt -O - 2>/dev/null || true)
+          if [ "$sig" = "$old" ] && [ "$FORCE" != true ] && [ "$GITHUB_EVENT_NAME" != push ]; then
+            echo "::notice::Không có đoạn mới, mã dựng không đổi: giữ bản nghe thử đang đăng, không tải WAV từ Supabase."
+            echo "skip=1" >>"$GITHUB_OUTPUT"
+          else
+            echo "skip=0" >>"$GITHUB_OUTPUT"
+          fi
+      - name: Tệp WAV đã tải lần trước
+        if: steps.sig.outputs.skip == '0'
+        uses: actions/cache@v4
+        with:
+          path: .voice-cache
+          key: tt-wav-${{ steps.sig.outputs.sig }}
+          restore-keys: |
+            tt-wav-
+            tt-voice-
+      - name: Dọn cache trước khi dựng
+        if: steps.sig.outputs.skip == '0'
+        run: python3 -c "$PRUNE"
       - uses: actions/setup-node@v4
+        if: steps.sig.outputs.skip == '0'
         with:
           node-version: 22
       - name: Dựng và đăng bản nghe thử
+        if: steps.sig.outputs.skip == '0'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: bash .github/scripts/tt-chant-preview.sh
+      - name: Ghi dấu đã dựng, dọn cache trước khi lưu
+        if: steps.sig.outputs.skip == '0'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SIG: ${{ steps.sig.outputs.sig }}
+        run: |
+          echo "$SIG" > built-from.txt
+          gh release upload "$TAG" built-from.txt --clobber
+          python3 -c "$PRUNE"

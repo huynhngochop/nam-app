@@ -185,12 +185,20 @@ jobs:
           distribution: temurin
           java-version: 17
       - run: npm ci --no-audit --no-fund
+      # Khóa cache theo danh sách WAV máy chủ đã đọc xong: chỉ tải từ Supabase tệp mới (gói Free 5,5 GB/tháng).
+      - name: Danh sách giọng AI hiện tại
+        id: vsig
+        run: bash .github/scripts/tt-voice-cache.sh sig
       - name: Giọng đọc AI đã tải lần trước
         uses: actions/cache@v4
         with:
           path: .voice-cache
-          key: tt-voice-${{ github.run_id }}-${{ github.job }}
-          restore-keys: tt-voice-
+          key: tt-wav-${{ steps.vsig.outputs.sig }}
+          restore-keys: |
+            tt-wav-
+            tt-voice-
+      - name: Dọn cache giọng (chỉ giữ WAV còn dùng)
+        run: bash .github/scripts/tt-voice-cache.sh prune
       - name: Đóng giọng đọc AI vào bản cài
         run: bash .github/scripts/tt-voice-bundle.sh
       - name: Prebuild
@@ -319,12 +327,20 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - name: Số phiên bản theo lượt chạy (để cài đè bản cũ được)
         run: node .github/scripts/tt-version.mjs "${{ github.run_number }}"
+      # Khóa cache theo danh sách WAV máy chủ đã đọc xong: chỉ tải từ Supabase tệp mới (gói Free 5,5 GB/tháng).
+      - name: Danh sách giọng AI hiện tại
+        id: vsig
+        run: bash .github/scripts/tt-voice-cache.sh sig
       - name: Giọng đọc AI đã tải lần trước
         uses: actions/cache@v4
         with:
           path: .voice-cache
-          key: tt-voice-${{ github.run_id }}-${{ github.job }}
-          restore-keys: tt-voice-
+          key: tt-wav-${{ steps.vsig.outputs.sig }}
+          restore-keys: |
+            tt-wav-
+            tt-voice-
+      - name: Dọn cache giọng (chỉ giữ WAV còn dùng)
+        run: bash .github/scripts/tt-voice-cache.sh prune
       - name: Đóng giọng đọc AI vào bản cài (bài vượt ngân sách đăng Releases để tải)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
