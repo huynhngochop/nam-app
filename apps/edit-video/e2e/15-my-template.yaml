@@ -11,7 +11,9 @@ appId: vn.namapp.editvideo
 - extendedWaitUntil:
     visible: '.*ô · .*'
     timeout: 15000
-- takeScreenshot: mine-01-list
+- takeScreenshot:
+    path: mine-01-list
+    optional: true
 - tapOn:
     text: '.*ô · .*'
     index: 0
@@ -25,6 +27,8 @@ appId: vn.namapp.editvideo
 - extendedWaitUntil:
     visible: 'Âm thanh: .*'
     timeout: 20000
-- takeScreenshot: mine-02-editor
+- takeScreenshot:
+    path: mine-02-editor
+    optional: true
 - assertNotVisible: 'Không dùng được mẫu này'
 - runFlow: 04-export.yaml

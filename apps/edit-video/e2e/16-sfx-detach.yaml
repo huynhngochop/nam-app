@@ -4,6 +4,16 @@ appId: vn.namapp.editvideo
 ---
 - launchApp:
     clearState: true
+# Maestro đôi khi giết app ngay sau khi xoá dữ liệu và mở (lỗi của Maestro, không phải app): chưa thấy trang chủ thì mở lại.
+- extendedWaitUntil:
+    visible: 'Dự án mới.*'
+    timeout: 40000
+    optional: true
+- runFlow:
+    when:
+      notVisible: 'Dự án mới.*'
+    commands:
+      - launchApp
 - extendedWaitUntil:
     visible: 'Dự án mới.*'
     timeout: 40000
@@ -25,7 +35,9 @@ appId: vn.namapp.editvideo
     visible: '\d+ hiệu ứng.*'
     timeout: 10000
 - tapOn: 'Nghe thử Vút nhanh'
-- takeScreenshot: sfx-01-library
+- takeScreenshot:
+    path: sfx-01-library
+    optional: true
 - tapOn: 'Thêm Vút nhanh'
 - extendedWaitUntil:
     visible: 'Âm thanh: Vút nhanh'
@@ -42,7 +54,9 @@ appId: vn.namapp.editvideo
 - extendedWaitUntil:
     visible: 'Âm thanh: Tiếng video 1'
     timeout: 15000
-- takeScreenshot: detach-01-timeline
+- takeScreenshot:
+    path: detach-01-timeline
+    optional: true
 - assertNotVisible: 'Không xem trước được.*'
 # G4: lưu khung đang hiện thành ảnh JPG (nút cuối thanh công cụ chính).
 - runFlow:

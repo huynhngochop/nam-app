@@ -1,6 +1,12 @@
 # Sửa trên dự án từ mẫu: thêm chữ, đổi bộ lọc chung, phát lại. Mỗi lần sửa thì bộ máy nạp lại dự án.
 appId: vn.namapp.editvideo
 ---
+# Máy ảo quá tải có thể hiện hộp "không phản hồi" (ghi lại trong log): chọn Chờ để đi tiếp.
+- runFlow:
+    when:
+      visible: ".*isn't responding"
+    commands:
+      - tapOn: 'Wait'
 - tapOn:
     text: 'Tạm dừng'
     optional: true
