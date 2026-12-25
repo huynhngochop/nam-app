@@ -18,6 +18,7 @@ import {
 } from 'expo-audio';
 import { Button, ListItem, T, Toggle, radius, useTheme } from '@nam/ui';
 import { uid } from '@nam/core';
+import { engineAvailable, probe } from '../../engine';
 import type { Project } from '../../engine/types';
 import { addVoiceAudio } from '../../editor/ops-round3';
 import { usePlayhead } from '../../editor/playhead';
@@ -132,7 +133,14 @@ export function VoiceOverBody({
     } else {
       const id = uid();
       const kept = keepFile(uri, 'voice.m4a');
-      const len = Math.min(dur, w?.maxMs ?? dur);
+      // Bộ thu báo cả độ trễ lúc bắt đầu: lấy độ dài thật của file để điểm cắt không vượt file.
+      const real = engineAvailable
+        ? await probe(kept).then(
+            (r) => r.durationMs,
+            () => 0,
+          )
+        : 0;
+      const len = Math.min(real > 0 ? Math.min(dur, real) : dur, w?.maxMs ?? dur);
       apply((p, now) =>
         addVoiceAudio(p, id, { uri: kept, durationMs: len, title: voiceTitle(p) }, w?.startMs ?? 0, now),
       );

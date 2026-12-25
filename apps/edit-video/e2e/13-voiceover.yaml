@@ -37,12 +37,19 @@ appId: vn.namapp.editvideo
     timeout: 15000
 - takeScreenshot: voice-02-recording
 - waitForAnimationToEnd:
-    timeout: 4000
-- tapOn: 'Dừng và thêm vào video'
+    timeout: 2000
+# Video thử có thể ngắn hơn lúc chờ: hết video thì bản thu tự dừng và tự thêm, nút Dừng không còn.
+- tapOn:
+    text: 'Dừng và thêm vào video'
+    optional: true
 - extendedWaitUntil:
     visible: 'Giọng thu 1'
     timeout: 15000
 - takeScreenshot: voice-03-added
 - assertNotVisible: 'Không mở được micro.*'
 - assertNotVisible: 'Bản thu quá ngắn.*'
+- tapOn: 'Phát'
+- waitForAnimationToEnd:
+    timeout: 2000
+- assertNotVisible: 'Không xem trước được.*'
 - runFlow: 04-export.yaml

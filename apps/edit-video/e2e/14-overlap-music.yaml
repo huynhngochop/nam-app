@@ -22,7 +22,11 @@ appId: vn.namapp.editvideo
 - tapOn:
     text: 'Tạm dừng'
     optional: true
-# Chỗ nối giữa hai đoạn trên timeline.
+# Chỗ nối giữa hai đoạn trên timeline: thu nhỏ timeline để chỗ nối lọt vào màn.
+- tapOn: 'Thu nhỏ timeline'
+- tapOn: 'Thu nhỏ timeline'
+- tapOn: 'Thu nhỏ timeline'
+- tapOn: 'Thu nhỏ timeline'
 - tapOn: 'Thêm chuyển cảnh'
 - scrollUntilVisible:
     element: 'Hoà tan chồng'

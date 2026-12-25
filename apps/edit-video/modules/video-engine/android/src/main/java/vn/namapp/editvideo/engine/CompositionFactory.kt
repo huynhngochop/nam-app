@@ -385,7 +385,11 @@ object CompositionFactory {
   }
 
   private fun audioSequence(context: Context, p: EProject, a: EAudio): EditedMediaItemSequence? {
-    val segment = a.trimOutMs - a.trimInMs
+    // Điểm cắt không được vượt độ dài thật của file (Media3 ném IllegalArgumentException ở getClippedDuration). Bản
+    // thu giọng hay file nhạc có thể ngắn hơn số JS ghi vài chục ms (bộ thu báo cả độ trễ, AAC có đệm đầu).
+    val fileMs = UriIO.durationUs(context, a.uri) / 1000
+    val trimOut = if (fileMs > 0) min(a.trimOutMs, fileMs) else a.trimOutMs
+    val segment = trimOut - a.trimInMs
     if (segment <= 0 || a.durationMs <= 0 || a.startMs >= p.durationMs) return null
     val seq = EditedMediaItemSequence.Builder(setOf(C.TRACK_TYPE_AUDIO))
     if (a.startMs > 0) seq.addGap(a.startMs * 1000)
