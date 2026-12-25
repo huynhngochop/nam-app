@@ -83,7 +83,7 @@ Trạng thái: ✅ đã đạt (có test hoặc e2e), 🟡 có nhưng chưa đ�
 | E1  | **Thư viện nhạc lớn, có tìm kiếm, nghe thử, lọc tâm trạng** | ≥ 100 bài nhạc tự soạn/cho phép dùng, cuộn mượt, nghe thử không chờ | 🟡 100 bài, QC âm lượng đạt; chưa e2e |
 | E2  | Nhạc từ máy người dùng                                      | Chọn tệp âm thanh                                                   | ✅                                    |
 | E3  | Hiệu ứng âm thanh (SFX) ≥ 60                                | Thêm vào rãnh, kéo vị trí                                           | ❌                                    |
-| E4  | Thu giọng (voiceover) ngay trong app                        | Thu có đếm ngược, đặt vào rãnh                                      | ❌                                    |
+| E4  | Thu giọng (voiceover) ngay trong app                        | Thu có đếm ngược, đặt vào rãnh                                      | 🟡 code + test, e2e 13 chờ CI         |
 | E5  | Âm lượng, mờ vào/ra, tách rãnh, hoà theo nhịp               | Test + e2e                                                          | ✅                                    |
 | E6  | Đổi giọng (cao độ/hiệu ứng) và giảm ồn                      | Áp được trên rãnh                                                   | ❌                                    |
 
@@ -134,3 +134,9 @@ Trạng thái: ✅ đã đạt (có test hoặc e2e), 🟡 có nhưng chưa đ�
   chưa có mô-đun.
 - e2e 08–12 ở chế độ máy bay: Phong cách tranh, Hoạt hình hoá, Làm nét (AI thật, CPU) ra kết quả; Xoá phông và Ảnh 3D
   chạy mô hình (ảnh thử không có người nên báo "Không thấy người"). Cần ảnh thử có người để kiểm hết.
+
+### 25/12/2026: Hợp chốt hai quyết định
+
+- Mở quyền micro `RECORD_AUDIO` cho app này để thu giọng lồng tiếng (E4). Chỉ xin lúc người dùng bấm Thu, màn thu
+  nói rõ để làm gì; bản thu ở lại trong máy. Camera vẫn cấm.
+- Giữ LiteRT gộp sẵn trong APK (~5 MB) để công cụ AI chạy offline, không phụ thuộc bộ chạy của Play services.

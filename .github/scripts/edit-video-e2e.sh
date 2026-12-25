@@ -86,7 +86,7 @@ fi
 # Bật chế độ máy bay: công cụ AI phải chạy không cần mạng (yêu cầu offline của app).
 adb shell cmd connectivity airplane-mode enable > /dev/null 2>&1 || true
 sleep 3
-for f in 08-ai-style.yaml 09-ai-cartoon.yaml 10-ai-enhance.yaml 11-ai-remove-bg.yaml 12-ai-photo-3d.yaml; do
+for f in 08-ai-style.yaml 09-ai-cartoon.yaml 10-ai-enhance.yaml 11-ai-remove-bg.yaml 12-ai-photo-3d.yaml 13-voiceover.yaml; do
   step "$f"
 done
 adb shell cmd connectivity airplane-mode disable > /dev/null 2>&1 || true

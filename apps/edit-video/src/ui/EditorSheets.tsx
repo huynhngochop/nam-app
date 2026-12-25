@@ -84,6 +84,7 @@ import {
   TtsBody,
   VectorStickerBody,
 } from './editor/round3';
+import { VoiceOverBody, type PlaybackControl } from './editor/VoiceOver';
 
 export type SheetKind =
   | 'text-new'
@@ -126,7 +127,9 @@ export type SheetKind =
   | 'beauty'
   | 'loop'
   | 'captions'
-  | 'tts';
+  | 'tts'
+  // Đợt 4
+  | 'voiceover';
 
 type Props = {
   kind: SheetKind | null;
@@ -146,6 +149,8 @@ type Props = {
   /** Mở bảng khác ngay sau bảng này (ví dụ thêm mẫu chữ xong mở bảng nhập chữ). */
   openSheet: (k: SheetKind) => void;
   toast: (s: string) => void;
+  /** Điều khiển xem trước, để bảng thu giọng phát video trong lúc thu. */
+  playback?: PlaybackControl;
 };
 
 const sec = (ms: number) => Math.round(ms / 100) / 10;
@@ -680,6 +685,7 @@ const TITLES: Record<SheetKind, string> = {
   loop: e3.sheet.loop,
   captions: e3.sheet.captions,
   tts: e3.sheet.tts,
+  voiceover: e3.sheet.voice,
 };
 
 /** Nhãn dán: biểu tượng cảm xúc (đợt 2) hoặc hình vẽ vector (đợt 3). */
@@ -716,7 +722,7 @@ function StickersTabs({
 
 export function EditorSheet(props: Props) {
   const { kind, project, clip, text, audio, overlay, effect, timeMs, apply, onClose, onTextAdded, toast } = props;
-  const { onSelect, openSheet } = props;
+  const { onSelect, openSheet, playback } = props;
   // Đợt 3: lớp chồng có hoà trộn/mặt nạ (lớp video, nhãn dán ảnh) và đích của phông xanh, tách nền, làm đẹp.
   const layer = overlay && (overlay.type === 'video' || overlay.type === 'sticker') ? overlay : null;
   const video = overlay && overlay.type === 'video' ? overlay : null;
@@ -911,6 +917,21 @@ export function EditorSheet(props: Props) {
           timeMs={timeMs}
           apply={apply}
           toast={toast}
+          onAdded={(aid) => {
+            onSelect({ kind: 'audio', id: aid });
+            onClose();
+          }}
+        />
+      );
+      break;
+    case 'voiceover':
+      body = (
+        <VoiceOverBody
+          project={project}
+          timeMs={timeMs}
+          apply={apply}
+          toast={toast}
+          playback={playback}
           onAdded={(aid) => {
             onSelect({ kind: 'audio', id: aid });
             onClose();

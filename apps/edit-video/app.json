@@ -32,7 +32,6 @@
         "android.permission.READ_MEDIA_VISUAL_USER_SELECTED",
         "android.permission.ACCESS_MEDIA_LOCATION",
         "android.permission.READ_EXTERNAL_STORAGE",
-        "android.permission.RECORD_AUDIO",
         "android.permission.CAMERA"
       ]
     },
@@ -48,13 +47,13 @@
         {
           "photosPermission": "Chọn ảnh và video để dựng thành video mới.",
           "cameraPermission": false,
-          "microphonePermission": false
+          "microphonePermission": "Thu giọng lồng tiếng cho video khi bạn bấm Thu. Bản thu nằm trong máy, không gửi đi đâu."
         }
       ],
       [
         "expo-audio",
         {
-          "microphonePermission": false
+          "microphonePermission": "Thu giọng lồng tiếng cho video khi bạn bấm Thu. Bản thu nằm trong máy, không gửi đi đâu."
         }
       ],
       [

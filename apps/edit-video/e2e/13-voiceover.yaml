@@ -1,0 +1,48 @@
+# Thu giọng lồng tiếng (E4), chạy ở chế độ máy bay: dự án mới từ một video, mở Âm thanh > Thu giọng, bấm Thu, đếm
+# ngược 3 giây, thu vài giây trong lúc video phát, dừng, kiểm rãnh "Giọng thu 1" trên timeline, rồi xuất 720p.
+# Quyền micro đã cấp sẵn khi cài (adb install -g), máy ảo có micro ảo.
+appId: vn.namapp.editvideo
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: 'Dự án mới.*'
+    timeout: 40000
+- tapOn: 'Dự án mới.*'
+- waitForAnimationToEnd:
+    timeout: 5000
+- runFlow: 02-pick.yaml
+- tapOn:
+    text: 'Tạm dừng'
+    optional: true
+- extendedWaitUntil:
+    visible: 'Xuất'
+    timeout: 30000
+- scrollUntilVisible:
+    element: 'Âm thanh'
+    direction: RIGHT
+    timeout: 10000
+    optional: true
+- tapOn: 'Âm thanh'
+- tapOn: 'Thu giọng'
+- extendedWaitUntil:
+    visible: 'App chỉ dùng micro khi bạn bấm Thu.*'
+    timeout: 10000
+- takeScreenshot: voice-01-sheet
+- tapOn:
+    text: 'Thu'
+    index: 0
+- extendedWaitUntil:
+    visible: 'Dừng và thêm vào video'
+    timeout: 15000
+- takeScreenshot: voice-02-recording
+- waitForAnimationToEnd:
+    timeout: 4000
+- tapOn: 'Dừng và thêm vào video'
+- extendedWaitUntil:
+    visible: 'Giọng thu 1'
+    timeout: 15000
+- takeScreenshot: voice-03-added
+- assertNotVisible: 'Không mở được micro.*'
+- assertNotVisible: 'Bản thu quá ngắn.*'
+- runFlow: 04-export.yaml

@@ -736,8 +736,17 @@ function Editor() {
           disabled: !project.main.some((x) => x.type === 'video'),
           active: muted,
         },
+        { key: 'voice', icon: 'mic', label: e3.menu.voice, onPress: () => setSheet('voiceover'), disabled: empty },
         ...(ttsReady()
-          ? [{ key: 'tts', icon: 'mic' as const, label: e3.menu.tts, onPress: () => setSheet('tts'), disabled: empty }]
+          ? [
+              {
+                key: 'tts',
+                icon: 'message-circle' as const,
+                label: e3.menu.tts,
+                onPress: () => setSheet('tts'),
+                disabled: empty,
+              },
+            ]
           : []),
       ];
     }
@@ -1003,6 +1012,7 @@ function Editor() {
         onSelect={onSelect}
         openSheet={setSheet}
         toast={(s) => toast(s)}
+        playback={playback}
       />
     </SafeAreaView>
   );

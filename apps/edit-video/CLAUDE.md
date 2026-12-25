@@ -53,6 +53,8 @@ Muốn phần khác đổi gì: ghi vào `REQUESTS.md` trong thư mục của ph
 - Không xin quyền đọc thư viện ảnh: chọn ảnh và video qua bộ chọn của hệ thống, lưu video bằng `saveToGallery` của
   bộ máy (MediaStore, thư mục Movies/<tên app>). Android 9 trở xuống mới cần quyền ghi. CI chặn quyền cấm theo
   `.github/permission-policy.json`.
+- Micro (`RECORD_AUDIO`, Hợp duyệt 25/12/2026): chỉ cho Thu giọng lồng tiếng (`src/ui/editor/VoiceOver.tsx`), xin
+  quyền lúc bấm Thu, bản thu `.m4a` mono 96 kbps ở `document/media`. Camera vẫn cấm.
 - Màn "Chính sách quyền riêng tư" (`app/privacy.tsx`) đọc `src/legal/privacy.ts`; bản để đăng web là
   `legal/privacy-policy.md`, tạo lại bằng `npx tsx apps/edit-video/tools/write-legal.ts`. Ghi chú khai báo Data safety
   ở `legal/data-safety.md`. Cài đặt có nút "Tuỳ chọn quyền riêng tư" (UMP) khi vùng của người dùng cần.
