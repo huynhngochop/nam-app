@@ -66,7 +66,7 @@ import {
 import { editor2 as e2 } from '../i18n/editor2';
 import { editor3 as e3 } from '../i18n/editor3';
 import type { LayerRef } from '../editor/ops-round3';
-import { updateCaptionText } from '../editor/ops-round3';
+import { setTextOpacity, updateCaptionText } from '../editor/ops-round3';
 import { lookIdOf } from '../resources/lookAssets';
 import {
   BeautyBody,
@@ -290,6 +290,16 @@ function TextStyleBody({ x, apply }: { x: TextOverlay; apply: Apply }) {
           />
         ))}
       </Chips>
+      {/* C3: độ rõ của chữ, như lớp video và nhãn dán (bộ máy đã nhân alpha cho mọi lớp). */}
+      <T v="caption" muted weight="semibold">
+        {e3.layer.opacity}: {Math.round((x.opacity ?? 1) * 100)}%
+      </T>
+      <Slider
+        label={`${e3.layer.opacity}: ${Math.round((x.opacity ?? 1) * 100)}%`}
+        step={0.01}
+        value={x.opacity ?? 1}
+        onChange={(f) => apply((p, now) => setTextOpacity(p, x.id, f, now), `t-op-${x.id}`)}
+      />
     </View>
   );
 }

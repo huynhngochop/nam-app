@@ -35,6 +35,7 @@ import {
   type TrackKind,
 } from '../editor/ops';
 import { usePlayhead } from '../editor/playhead';
+import { SNAP_PX, snapDelta, snapPoints, type SnapPoint } from '../editor/snap';
 import { MediaThumb } from './components';
 import { editor2 as e2 } from '../i18n/editor2';
 
@@ -305,18 +306,29 @@ const ItemBar = memo(function ItemBar({
   selected,
   onSelect,
   onRange,
+  getSnap,
 }: {
   item: TrackItem;
   pps: number;
   selected: boolean;
   onSelect: (item: TrackItem) => void;
   onRange: (kind: TrackKind, id: string, startMs: number, endMs: number, mode: Mode) => void;
+  /** B4: điểm dính (ranh giới đoạn, đầu phát, mép mục khác). */
+  getSnap?: () => SnapPoint[];
 }) {
   const { c } = useTheme();
   // Độ lệch đang kéo (px) của mép trái / phải; kéo thân thì cả hai cùng lệch.
   const [drag, setDrag] = useState({ l: 0, r: 0 });
-  const latest = useRef({ item, pps, onRange, onSelect });
-  latest.current = { item, pps, onRange, onSelect };
+  const latest = useRef({ item, pps, onRange, onSelect, getSnap });
+  latest.current = { item, pps, onRange, onSelect, getSnap };
+  // Độ dời đã dính (px) theo mép đang kéo; điểm dính tính một lần lúc bắt đầu kéo.
+  const points = useRef<SnapPoint[]>([]);
+  const snapped = (mode: Mode, dx: number): number => {
+    const { item: it, pps: k } = latest.current;
+    const edges = mode === 'move' ? [it.startMs, it.endMs] : mode === 'start' ? [it.startMs] : [it.endMs];
+    const r = snapDelta(edges, (dx / k) * 1000, points.current, (SNAP_PX / k) * 1000, it.id);
+    return (r.dMs / 1000) * k;
+  };
   const minPx = (MIN_CLIP_MS / 1000) * pps;
 
   const pans = useMemo(() => {
@@ -326,8 +338,12 @@ const ItemBar = memo(function ItemBar({
         onStartShouldSetPanResponder: () => true,
         onMoveShouldSetPanResponder: () => true,
         onPanResponderTerminationRequest: () => false,
-        onPanResponderMove: (_, g) => {
+        onPanResponderGrant: () => {
+          points.current = latest.current.getSnap?.() ?? [];
+        },
+        onPanResponderMove: (_, raw) => {
           const { item: it, pps: k } = latest.current;
+          const g = { dx: snapped(mode, raw.dx) };
           const w = ((it.endMs - it.startMs) / 1000) * k;
           const min = (MIN_CLIP_MS / 1000) * k;
           if (mode === 'move') {
@@ -337,13 +353,14 @@ const ItemBar = memo(function ItemBar({
             setDrag({ l: Math.max(-(it.startMs / 1000) * k, Math.min(w - min, g.dx)), r: 0 });
           } else setDrag({ l: 0, r: Math.max(min - w, g.dx) });
         },
-        onPanResponderRelease: (_, g) => {
+        onPanResponderRelease: (_, raw) => {
           const { item: it, pps: k, onRange: commit, onSelect: tap } = latest.current;
           setDrag({ l: 0, r: 0 });
-          if (Math.abs(g.dx) < 3) {
+          if (Math.abs(raw.dx) < 3) {
             if (mode === 'move') tap(it);
             return;
           }
+          const g = { dx: snapped(mode, raw.dx) };
           const dMs = (g.dx / k) * 1000;
           if (mode === 'move') commit(it.kind, it.id, it.startMs + dMs, it.endMs + dMs, 'move');
           else if (mode === 'start') commit(it.kind, it.id, it.startMs + dMs, it.endMs, 'start');
@@ -454,12 +471,14 @@ const Lane = memo(function Lane({
   selectedId,
   onSelect,
   onRange,
+  getSnap,
 }: {
   items: TrackItem[];
   pps: number;
   selectedId: string | null;
   onSelect: (item: TrackItem) => void;
   onRange: (kind: TrackKind, id: string, startMs: number, endMs: number, mode: Mode) => void;
+  getSnap?: () => SnapPoint[];
 }) {
   return (
     <View style={{ height: ROW_H }}>
@@ -471,6 +490,7 @@ const Lane = memo(function Lane({
           selected={selectedId === it.id}
           onSelect={onSelect}
           onRange={onRange}
+          getSnap={getSnap}
         />
       ))}
     </View>
@@ -562,6 +582,13 @@ export function Timeline({
     for (const k of LANE_ORDER) out.push(...packLanes(byKind[k]));
     return out;
   }, [project]);
+  // B4: điểm dính đọc lúc bắt đầu kéo (đầu phát lấy giá trị lúc đó, không vẽ lại timeline khi phát).
+  const snapSrc = useRef({ starts, totalMs, lanes });
+  snapSrc.current = { starts, totalMs, lanes };
+  const getSnap = useCallback(() => {
+    const { starts: st, totalMs: tot, lanes: ls } = snapSrc.current;
+    return snapPoints(st, tot, ls.flat(), usePlayhead.getState().timeMs);
+  }, []);
   const rowsH = lanes.length * ROW_H;
   const visibleRowsH = Math.min(lanes.length, MAX_VISIBLE_ROWS) * ROW_H;
   const selectedId = selected && selected.kind !== 'clip' ? selected.id : null;
@@ -627,6 +654,7 @@ export function Timeline({
                   selectedId={selectedId}
                   onSelect={selectItem}
                   onRange={onItemRange}
+                  getSnap={getSnap}
                 />
               ))}
             </ScrollView>

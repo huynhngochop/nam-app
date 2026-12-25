@@ -150,6 +150,11 @@ export const editor3 = {
     save: 'Lưu',
     noAudio: 'Video chưa có tiếng để nhận.',
   },
+  detach: {
+    tool: 'Tách tiếng',
+    done: 'Đã tách tiếng thành rãnh riêng. Đoạn video đã tắt tiếng.',
+    cannot: 'Chỉ tách được tiếng của đoạn video có tiếng, tốc độ 1x và không đảo ngược.',
+  },
   voice: {
     hint: 'Bấm Thu, đếm ngược 3 giây rồi nói. Giọng thu được đặt vào video từ chỗ bắt đầu thu.',
     privacy: 'App chỉ dùng micro khi bạn bấm Thu. Bản thu nằm trong máy, không gửi đi đâu.',

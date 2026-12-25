@@ -60,6 +60,7 @@ import { BUILT_IN_MUSIC } from '../../src/resources/musicList';
 import { pickVideoLayer, useRound3Caps } from '../../src/ui/editor/round3';
 import { speechReady, ttsReady, visionReady } from '../../src/editor/round3-bridge';
 import { updateVideoLayer } from '../../src/editor/ops-round3';
+import { canDetachAudio, detachAudio } from '../../src/editor/ops-round4';
 import { ensureProjectLooks } from '../../src/resources/lookAssets';
 
 /** Khoá (nguồn|vào|ra) của các bản đảo ngược đã nướng trong phiên này. */
@@ -511,6 +512,22 @@ function Editor() {
           icon: 'volume-2',
           label: t.editor.tools.volume,
           onPress: () => setSheet('volume'),
+          disabled: !isVideo,
+        },
+        {
+          key: 'detach',
+          icon: 'git-branch',
+          label: e3.detach.tool,
+          onPress: () => {
+            if (!canDetachAudio(project, clip.id)) {
+              toast(e3.detach.cannot);
+              return;
+            }
+            const aid = uid();
+            apply((p, now) => detachAudio(p, clip.id, aid, now));
+            select({ kind: 'audio', id: aid });
+            toast(e3.detach.done);
+          },
           disabled: !isVideo,
         },
         {
