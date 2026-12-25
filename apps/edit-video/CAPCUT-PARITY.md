@@ -37,35 +37,35 @@ Trạng thái: ✅ đã đạt (có test hoặc e2e), 🟡 có nhưng chưa đ�
 
 ## B. Timeline và cắt ghép
 
-| #   | Mục                                                        | Tiêu chí đạt                                                | TT                                |
-| --- | ---------------------------------------------------------- | ----------------------------------------------------------- | --------------------------------- |
-| B1  | Tách, cắt đầu/cuối, xoá, nhân đôi, kéo đổi thứ tự          | Test `ops` + e2e                                            | ✅                                |
-| B2  | Hoàn tác / làm lại nhiều bước                              | 50 bước, không lệch trạng thái                              | ✅                                |
-| B3  | Phóng to/thu nhỏ timeline, ảnh thu nhỏ khung, sóng âm      | Cử chỉ chụm; thumbnail và waveform hiện đủ                  | 🟡                                |
-| B4  | Dính (snap) vào đầu clip, vị trí kim, lớp khác             | Kéo gần ≤ 8 px thì dính, có rung nhẹ                        | ❌                                |
-| B5  | Nhiều rãnh: video chồng (PiP), chữ, nhãn dán, hiệu ứng, âm | Mỗi loại thêm, kéo, đổi độ dài                              | ✅                                |
-| B6  | Đóng băng khung hình                                       | Clip đóng băng 2 giây, đúng khung                           | ✅                                |
-| B7  | Đổi tốc độ cố định 0,25–4×, giữ cao độ                     | Độ dài = nguồn / tốc độ (đo bằng ffprobe)                   | ✅                                |
-| B8  | **Đảo ngược video**                                        | Xuất ra: khung đầu = khung cuối nguồn; tiếng đảo; xem trước | ✅ e2e 07 + PSNR 38/17 dB (20/12) |
-| B9  | Đường cong tốc độ (chậm-nhanh trong một clip)              | Mẫu có sẵn (bullet, montage, …) + tự kéo điểm               | ❌                                |
-| B10 | Tách tiếng khỏi video, thành rãnh riêng                    | Clip còn hình, rãnh âm có tiếng, xuất đúng                  | ❌                                |
-| B11 | Thay clip, tắt tiếng clip, tắt tiếng cả dự án              | Test `ops`                                                  | ✅                                |
-| B12 | Sao chép / dán clip và lớp                                 | Nhân đôi đúng thuộc tính                                    | 🟡                                |
+| #   | Mục                                                        | Tiêu chí đạt                                                | TT                                                 |
+| --- | ---------------------------------------------------------- | ----------------------------------------------------------- | -------------------------------------------------- |
+| B1  | Tách, cắt đầu/cuối, xoá, nhân đôi, kéo đổi thứ tự          | Test `ops` + e2e                                            | ✅                                                 |
+| B2  | Hoàn tác / làm lại nhiều bước                              | 50 bước, không lệch trạng thái                              | ✅                                                 |
+| B3  | Phóng to/thu nhỏ timeline, ảnh thu nhỏ khung, sóng âm      | Cử chỉ chụm; thumbnail và waveform hiện đủ                  | 🟡                                                 |
+| B4  | Dính (snap) vào đầu clip, vị trí kim, lớp khác             | Kéo gần ≤ 8 px thì dính, có rung nhẹ                        | 🟡 code + test (src/editor/snap.ts), chưa kiểm tay |
+| B5  | Nhiều rãnh: video chồng (PiP), chữ, nhãn dán, hiệu ứng, âm | Mỗi loại thêm, kéo, đổi độ dài                              | ✅                                                 |
+| B6  | Đóng băng khung hình                                       | Clip đóng băng 2 giây, đúng khung                           | ✅                                                 |
+| B7  | Đổi tốc độ cố định 0,25–4×, giữ cao độ                     | Độ dài = nguồn / tốc độ (đo bằng ffprobe)                   | ✅                                                 |
+| B8  | **Đảo ngược video**                                        | Xuất ra: khung đầu = khung cuối nguồn; tiếng đảo; xem trước | ✅ e2e 07 + PSNR 38/17 dB (20/12)                  |
+| B9  | Đường cong tốc độ (chậm-nhanh trong một clip)              | Mẫu có sẵn (bullet, montage, …) + tự kéo điểm               | ❌                                                 |
+| B10 | Tách tiếng khỏi video, thành rãnh riêng                    | Clip còn hình, rãnh âm có tiếng, xuất đúng                  | 🟡 code + test; e2e 16 tách được trên máy ảo       |
+| B11 | Thay clip, tắt tiếng clip, tắt tiếng cả dự án              | Test `ops`                                                  | ✅                                                 |
+| B12 | Sao chép / dán clip và lớp                                 | Nhân đôi đúng thuộc tính                                    | 🟡                                                 |
 
 ## C. Hình ảnh
 
-| #   | Mục                                                   | Tiêu chí đạt                                                                         | TT                                 |
-| --- | ----------------------------------------------------- | ------------------------------------------------------------------------------------ | ---------------------------------- |
-| C1  | Xoay, lật, thu phóng, dịch, cắt khung                 | Thao tác bằng tay trên xem trước                                                     | 🟡                                 |
-| C2  | Keyframe (vị trí, phóng, xoay) với giao diện đặt điểm | Thêm/xoá/kéo điểm, xem trước và xuất khớp                                            | 🟡                                 |
-| C3  | Độ mờ (opacity) của lớp                               | Thanh 0–100%, xuất khớp                                                              | ❌                                 |
-| C4  | Bộ lọc (≥ 40), điều chỉnh màu (sáng, tương phản, …)   | Có thanh cường độ; LUT chạy cả xuất                                                  | ✅                                 |
-| C5  | Hiệu ứng hình (≥ 20), hoạt ảnh vào/ra                 | Áp trên clip và trên rãnh hiệu ứng                                                   | ✅                                 |
-| C6  | **Chuyển cảnh chồng lớp (hoà tan thật)**              | Hai clip cùng hiện trong lúc chuyển; độ dài timeline giảm đúng bằng thời gian chuyển | 🟡 code + test JS; chưa kiểm pixel |
-| C7  | Chuyển cảnh kiểu "ra rồi vào" (≥ 20 loại)             | Hiện tại                                                                             | ✅                                 |
-| C8  | Chồng video (PiP), hoà trộn, mặt nạ hình, phông xanh  | Ghép đúng ở xem trước và xuất                                                        | 🟡                                 |
-| C9  | Tách người khỏi nền, làm đẹp mặt                      | Chạy offline (mô hình trong APK)                                                     | 🟡                                 |
-| C10 | Ổn định hình (chống rung)                             | Giảm rung đo được trên video thử                                                     | ❌                                 |
+| #   | Mục                                                   | Tiêu chí đạt                                                                         | TT                                         |
+| --- | ----------------------------------------------------- | ------------------------------------------------------------------------------------ | ------------------------------------------ |
+| C1  | Xoay, lật, thu phóng, dịch, cắt khung                 | Thao tác bằng tay trên xem trước                                                     | 🟡                                         |
+| C2  | Keyframe (vị trí, phóng, xoay) với giao diện đặt điểm | Thêm/xoá/kéo điểm, xem trước và xuất khớp                                            | 🟡                                         |
+| C3  | Độ mờ (opacity) của lớp                               | Thanh 0–100%, xuất khớp                                                              | 🟡 chữ, nhãn dán, lớp video có thanh độ rõ |
+| C4  | Bộ lọc (≥ 40), điều chỉnh màu (sáng, tương phản, …)   | Có thanh cường độ; LUT chạy cả xuất                                                  | ✅                                         |
+| C5  | Hiệu ứng hình (≥ 20), hoạt ảnh vào/ra                 | Áp trên clip và trên rãnh hiệu ứng                                                   | ✅                                         |
+| C6  | **Chuyển cảnh chồng lớp (hoà tan thật)**              | Hai clip cùng hiện trong lúc chuyển; độ dài timeline giảm đúng bằng thời gian chuyển | 🟡 code + test JS; chưa kiểm pixel         |
+| C7  | Chuyển cảnh kiểu "ra rồi vào" (≥ 20 loại)             | Hiện tại                                                                             | ✅                                         |
+| C8  | Chồng video (PiP), hoà trộn, mặt nạ hình, phông xanh  | Ghép đúng ở xem trước và xuất                                                        | 🟡                                         |
+| C9  | Tách người khỏi nền, làm đẹp mặt                      | Chạy offline (mô hình trong APK)                                                     | 🟡                                         |
+| C10 | Ổn định hình (chống rung)                             | Giảm rung đo được trên video thử                                                     | ❌                                         |
 
 ## D. Chữ, nhãn dán, giọng nói
 
@@ -78,14 +78,14 @@ Trạng thái: ✅ đã đạt (có test hoặc e2e), 🟡 có nhưng chưa đ�
 
 ## E. Âm thanh
 
-| #   | Mục                                                         | Tiêu chí đạt                                                        | TT                                    |
-| --- | ----------------------------------------------------------- | ------------------------------------------------------------------- | ------------------------------------- |
-| E1  | **Thư viện nhạc lớn, có tìm kiếm, nghe thử, lọc tâm trạng** | ≥ 100 bài nhạc tự soạn/cho phép dùng, cuộn mượt, nghe thử không chờ | 🟡 100 bài, QC âm lượng đạt; chưa e2e |
-| E2  | Nhạc từ máy người dùng                                      | Chọn tệp âm thanh                                                   | ✅                                    |
-| E3  | Hiệu ứng âm thanh (SFX) ≥ 60                                | Thêm vào rãnh, kéo vị trí                                           | ❌                                    |
-| E4  | Thu giọng (voiceover) ngay trong app                        | Thu có đếm ngược, đặt vào rãnh                                      | 🟡 code + test, e2e 13 chờ CI         |
-| E5  | Âm lượng, mờ vào/ra, tách rãnh, hoà theo nhịp               | Test + e2e                                                          | ✅                                    |
-| E6  | Đổi giọng (cao độ/hiệu ứng) và giảm ồn                      | Áp được trên rãnh                                                   | ❌                                    |
+| #   | Mục                                                         | Tiêu chí đạt                                                        | TT                                                   |
+| --- | ----------------------------------------------------------- | ------------------------------------------------------------------- | ---------------------------------------------------- |
+| E1  | **Thư viện nhạc lớn, có tìm kiếm, nghe thử, lọc tâm trạng** | ≥ 100 bài nhạc tự soạn/cho phép dùng, cuộn mượt, nghe thử không chờ | 🟡 100 bài, QC âm lượng đạt; chưa e2e                |
+| E2  | Nhạc từ máy người dùng                                      | Chọn tệp âm thanh                                                   | ✅                                                   |
+| E3  | Hiệu ứng âm thanh (SFX) ≥ 60                                | Thêm vào rãnh, kéo vị trí                                           | 🟡 64 tiếng, QC đạt; e2e 16 thêm được trên máy ảo    |
+| E4  | Thu giọng (voiceover) ngay trong app                        | Thu có đếm ngược, đặt vào rãnh                                      | 🟡 e2e 13 thu được; đã sửa lỗi xem trước sau khi thu |
+| E5  | Âm lượng, mờ vào/ra, tách rãnh, hoà theo nhịp               | Test + e2e                                                          | ✅                                                   |
+| E6  | Đổi giọng (cao độ/hiệu ứng) và giảm ồn                      | Áp được trên rãnh                                                   | ❌                                                   |
 
 ## F. Mẫu (template)
 
@@ -97,21 +97,21 @@ Trạng thái: ✅ đã đạt (có test hoặc e2e), 🟡 có nhưng chưa đ�
 
 ## G. Xuất và chia sẻ
 
-| #   | Mục                                                   | Tiêu chí đạt                | TT  |
-| --- | ----------------------------------------------------- | --------------------------- | --- |
-| G1  | 720p / 1080p / 2K, 24–60 fps, chất lượng, HEVC nếu có | ffprobe đúng thông số       | ✅  |
-| G2  | Tiến độ, huỷ, thông báo xong, lưu vào thư viện ảnh    | e2e `04`                    | ✅  |
-| G3  | Chia sẻ sang app khác                                 | Mở bảng chia sẻ hệ thống    | ✅  |
-| G4  | Xuất ảnh khung hình                                   | Lưu JPG đúng khung hiện tại | ❌  |
+| #   | Mục                                                   | Tiêu chí đạt                | TT                                                        |
+| --- | ----------------------------------------------------- | --------------------------- | --------------------------------------------------------- |
+| G1  | 720p / 1080p / 2K, 24–60 fps, chất lượng, HEVC nếu có | ffprobe đúng thông số       | ✅                                                        |
+| G2  | Tiến độ, huỷ, thông báo xong, lưu vào thư viện ảnh    | e2e `04`                    | ✅                                                        |
+| G3  | Chia sẻ sang app khác                                 | Mở bảng chia sẻ hệ thống    | ✅                                                        |
+| G4  | Xuất ảnh khung hình                                   | Lưu JPG đúng khung hiện tại | 🟡 code (PixelCopy), build xanh; e2e 16 chưa tới bước này |
 
 ## H. Chất lượng và hiệu năng
 
-| #   | Mục                                                         | Tiêu chí đạt                                           | TT                                                      |
-| --- | ----------------------------------------------------------- | ------------------------------------------------------ | ------------------------------------------------------- |
-| H1  | Mở app lạnh ≤ 2,5 giây trên máy ảo                          | Đo từ log `Displayed`                                  | 🟡                                                      |
-| H2  | Xem trước mượt (không rớt quá 10% khung) với 5 clip + 3 lớp | Đo trên máy ảo                                         | 🟡                                                      |
-| H3  | Không văng trong mọi luồng ở trên                           | logcat không có `FATAL`                                | ✅                                                      |
-| H4  | Offline hoàn toàn                                           | Mọi luồng A–G đạt khi tắt mạng; không yêu cầu mạng nào | 🟡 AI chạy ở chế độ máy bay (e2e 08–12); luồng A–G chưa |
+| #   | Mục                                                         | Tiêu chí đạt                                           | TT                                                           |
+| --- | ----------------------------------------------------------- | ------------------------------------------------------ | ------------------------------------------------------------ |
+| H1  | Mở app lạnh ≤ 2,5 giây trên máy ảo                          | Đo từ log `Displayed`                                  | 🟡                                                           |
+| H2  | Xem trước mượt (không rớt quá 10% khung) với 5 clip + 3 lớp | Đo trên máy ảo                                         | 🟡                                                           |
+| H3  | Không văng trong mọi luồng ở trên                           | logcat không có `FATAL`                                | ✅                                                           |
+| H4  | Offline hoàn toàn                                           | Mọi luồng A–G đạt khi tắt mạng; không yêu cầu mạng nào | 🟡 cả lượt e2e chạy ở chế độ máy bay; còn vấp do máy ảo treo |
 
 ## Thứ tự làm
 
