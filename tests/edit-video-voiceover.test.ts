@@ -164,3 +164,31 @@ test('B4: mép mục dính vào điểm gần nhất trong ngưỡng, bỏ chín
   // Mép cuối kéo tới gần cuối video.
   assert.deepEqual(snapDelta([2000], 3960, pts, 100, 'me'), { dMs: 4000, atMs: 6000 });
 });
+
+test('E3: ít nhất 60 hiệu ứng âm thanh, mỗi tiếng có file, tìm không dấu, chèn rãnh sfx tại đầu phát', async () => {
+  const { SFX_GROUPS, SFX_SOUNDS, sfxIn } = await import('../apps/edit-video/src/resources/sfxList');
+  const { addSfxAudio } = await import('../apps/edit-video/src/editor/ops-round4');
+  const { existsSync, readFileSync: read } = await import('node:fs');
+  assert.ok(SFX_SOUNDS.length >= 60);
+  assert.equal(new Set(SFX_SOUNDS.map((s) => s.id)).size, SFX_SOUNDS.length);
+  const groups = new Set(SFX_GROUPS.map((g) => g.id));
+  const files = read(join(__dirname, '../apps/edit-video/src/resources/sfxFiles.gen.ts'), 'utf8');
+  for (const s of SFX_SOUNDS) {
+    assert.ok(groups.has(s.group), s.id);
+    assert.ok(s.durationMs >= 100 && s.durationMs <= 4000, s.id);
+    assert.ok(existsSync(join(__dirname, `../apps/edit-video/assets/sfx/${s.id}.m4a`)), s.id);
+    assert.ok(files.includes(`'${s.id}': require('../../assets/sfx/${s.id}.m4a')`), s.id);
+  }
+  assert.ok(sfxIn(null, 'vut').some((s) => s.name === 'Vút nhanh'));
+  assert.ok(sfxIn('nature').every((s) => s.group === 'nature'));
+  const p = addSfxAudio(proj(), 'fx', { uri: 'asset:/sfx.m4a', durationMs: 450, title: 'Vút nhanh' }, 3200, 4);
+  assert.deepEqual(
+    { kind: p.audio![0]!.kind, startMs: p.audio![0]!.startMs, trimOutMs: p.audio![0]!.trimOutMs },
+    { kind: 'sfx', startMs: 3200, trimOutMs: 450 },
+  );
+  assert.deepEqual(validateProject(p), []);
+  assert.equal(
+    addSfxAudio({ ...proj(), main: [] }, 'fx', { uri: 'x', durationMs: 450, title: 'x' }, 0, 4).audio,
+    undefined,
+  );
+});

@@ -753,6 +753,7 @@ function Editor() {
           disabled: !project.main.some((x) => x.type === 'video'),
           active: muted,
         },
+        { key: 'sfx', icon: 'zap', label: e3.menu.sfx, onPress: () => setSheet('sfx'), disabled: empty },
         { key: 'voice', icon: 'mic', label: e3.menu.voice, onPress: () => setSheet('voiceover'), disabled: empty },
         ...(ttsReady()
           ? [

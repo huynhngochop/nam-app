@@ -1,10 +1,13 @@
 /**
  * Đợt 4 (thước đo CapCut, `CAPCUT-PARITY.md`): thao tác thuần, có test ở `tests/edit-video-voiceover.test.ts`.
  * - B10 tách tiếng: tiếng của một đoạn video thành rãnh âm thanh riêng, đoạn video tắt tiếng.
+ * - E3 hiệu ứng âm thanh: rãnh 'sfx' tại đầu phát.
  */
+import { MIN_CLIP_MS } from '../engine/catalog';
 import { clipStartsMs } from '../engine/timeline';
 import type { AudioClip, Project, VideoClip } from '../engine/types';
 import { metaOf } from './model';
+import { projectMs } from './ops';
 
 const touch = (p: Project, now: number): Project => ({ ...p, updatedAt: now });
 
@@ -56,4 +59,29 @@ export function detachAudio(p: Project, clipId: string, audioId: string, now: nu
   const meta = metaOf(p);
   const audioTitles = { ...meta.audioTitles, [audioId]: nextTitle(p) };
   return touch({ ...p, main, audio: [...(p.audio ?? []), a], meta: { ...meta, audioTitles } }, now);
+}
+
+/** E3: chèn một hiệu ứng âm thanh (rãnh 'sfx') tại đầu phát, ghi tên để hiện trên timeline. Dự án trống: giữ nguyên. */
+export function addSfxAudio(
+  p: Project,
+  id: string,
+  s: { uri: string; durationMs: number; title: string },
+  at: number,
+  now: number,
+): Project {
+  if (!s.uri || !p.main.length) return p;
+  const total = projectMs(p);
+  const len = Math.max(MIN_CLIP_MS, Math.round(s.durationMs));
+  const a: AudioClip = {
+    id,
+    uri: s.uri,
+    kind: 'sfx',
+    startMs: Math.round(Math.min(Math.max(0, at), Math.max(0, total - MIN_CLIP_MS))),
+    trimInMs: 0,
+    trimOutMs: len,
+    volume: 1,
+  };
+  const meta = metaOf(p);
+  const audioTitles = { ...meta.audioTitles, [id]: s.title.slice(0, 80) };
+  return touch({ ...p, audio: [...(p.audio ?? []), a], meta: { ...meta, audioTitles } }, now);
 }

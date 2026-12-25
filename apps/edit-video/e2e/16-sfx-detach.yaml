@@ -1,0 +1,47 @@
+# Hiệu ứng âm thanh (E3) và tách tiếng (B10), chạy ở chế độ máy bay: dự án mới từ một video, thêm "Vút nhanh" từ thư
+# viện hiệu ứng, tách tiếng đoạn video thành rãnh riêng, xuất 720p (video xuất phải còn tiếng: rãnh tách + hiệu ứng).
+appId: vn.namapp.editvideo
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: 'Dự án mới.*'
+    timeout: 40000
+- tapOn: 'Dự án mới.*'
+- waitForAnimationToEnd:
+    timeout: 5000
+- runFlow: 02-pick.yaml
+- tapOn:
+    text: 'Tạm dừng'
+    optional: true
+- scrollUntilVisible:
+    element: 'Âm thanh'
+    direction: RIGHT
+    timeout: 10000
+    optional: true
+- tapOn: 'Âm thanh'
+- tapOn: 'Hiệu ứng âm thanh'
+- extendedWaitUntil:
+    visible: '\d+ hiệu ứng.*'
+    timeout: 10000
+- tapOn: 'Nghe thử Vút nhanh'
+- takeScreenshot: sfx-01-library
+- tapOn: 'Thêm Vút nhanh'
+- extendedWaitUntil:
+    visible: 'Âm thanh: Vút nhanh'
+    timeout: 15000
+- tapOn:
+    text: 'Quay lại thanh chính|Bỏ chọn'
+    optional: true
+- tapOn: 'Đoạn video.*'
+- scrollUntilVisible:
+    element: 'Tách tiếng'
+    direction: RIGHT
+    timeout: 15000
+- tapOn: 'Tách tiếng'
+- extendedWaitUntil:
+    visible: 'Âm thanh: Tiếng video 1'
+    timeout: 15000
+- takeScreenshot: detach-01-timeline
+- assertNotVisible: 'Không xem trước được.*'
+- runFlow: 04-export.yaml

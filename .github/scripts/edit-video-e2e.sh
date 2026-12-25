@@ -109,6 +109,7 @@ else
   fail="$fail overlap-no-output"
 fi
 step 15-my-template.yaml
+step 16-sfx-detach.yaml
 adb shell cmd connectivity airplane-mode disable > /dev/null 2>&1 || true
 echo "::group::log AI, đảo ngược và JS (mọi tiến trình)"
 grep -E "reverse failed|VideoEngineError|Caused by|Exception" "$out/logcat.txt" | grep -vE "chromium|GmsCore|ModuleSetMgr" | cut -c1-400 | head -40

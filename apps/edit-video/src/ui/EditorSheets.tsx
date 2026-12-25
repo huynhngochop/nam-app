@@ -85,6 +85,7 @@ import {
   VectorStickerBody,
 } from './editor/round3';
 import { VoiceOverBody, type PlaybackControl } from './editor/VoiceOver';
+import { SfxBody } from './editor/SfxLibrary';
 
 export type SheetKind =
   | 'text-new'
@@ -129,7 +130,8 @@ export type SheetKind =
   | 'captions'
   | 'tts'
   // Đợt 4
-  | 'voiceover';
+  | 'voiceover'
+  | 'sfx';
 
 type Props = {
   kind: SheetKind | null;
@@ -696,6 +698,7 @@ const TITLES: Record<SheetKind, string> = {
   captions: e3.sheet.captions,
   tts: e3.sheet.tts,
   voiceover: e3.sheet.voice,
+  sfx: e3.sheet.sfx,
 };
 
 /** Nhãn dán: biểu tượng cảm xúc (đợt 2) hoặc hình vẽ vector (đợt 3). */
@@ -923,6 +926,20 @@ export function EditorSheet(props: Props) {
     case 'tts':
       body = (
         <TtsBody
+          project={project}
+          timeMs={timeMs}
+          apply={apply}
+          toast={toast}
+          onAdded={(aid) => {
+            onSelect({ kind: 'audio', id: aid });
+            onClose();
+          }}
+        />
+      );
+      break;
+    case 'sfx':
+      body = (
+        <SfxBody
           project={project}
           timeMs={timeMs}
           apply={apply}

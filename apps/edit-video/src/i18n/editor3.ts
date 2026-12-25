@@ -5,6 +5,7 @@ export const editor3 = {
     captions: 'Phụ đề tự động',
     tts: 'Đọc chữ',
     voice: 'Thu giọng',
+    sfx: 'Hiệu ứng âm thanh',
   },
   tools: {
     blend: 'Hoà trộn',
@@ -32,6 +33,7 @@ export const editor3 = {
     captions: 'Phụ đề tự động',
     tts: 'Đọc chữ thành giọng',
     voice: 'Thu giọng lồng tiếng',
+    sfx: 'Hiệu ứng âm thanh',
     layerFlip: 'Lật lớp video',
   },
   layer: {
@@ -149,6 +151,15 @@ export const editor3 = {
     clear: 'Xoá phụ đề tự động',
     save: 'Lưu',
     noAudio: 'Video chưa có tiếng để nhận.',
+  },
+  sfx: {
+    search: 'Tìm hiệu ứng: vút, lò xo, ting…',
+    all: 'Tất cả',
+    count: (n: number) => `${n} hiệu ứng, chạm nút tròn để nghe thử`,
+    listen: 'Nghe thử',
+    add: 'Thêm',
+    added: (name: string) => `Đã thêm "${name}" tại đầu phát`,
+    fail: 'Không thêm được hiệu ứng này',
   },
   detach: {
     tool: 'Tách tiếng',
