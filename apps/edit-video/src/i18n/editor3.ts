@@ -161,6 +161,11 @@ export const editor3 = {
     added: (name: string) => `Đã thêm "${name}" tại đầu phát`,
     fail: 'Không thêm được hiệu ứng này',
   },
+  frame: {
+    tool: 'Lưu khung hình',
+    saved: 'Đã lưu khung hình vào thư viện ảnh',
+    fail: 'Không lưu được khung hình. Hãy thử lại.',
+  },
   detach: {
     tool: 'Tách tiếng',
     done: 'Đã tách tiếng thành rãnh riêng. Đoạn video đã tắt tiếng.',

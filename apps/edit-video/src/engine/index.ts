@@ -43,6 +43,8 @@ interface NativeVideoEngine {
   previewSetScrubbing(on: boolean): Promise<void>;
   previewStatus(): Promise<PlaybackStatus>;
   previewRelease(): Promise<void>;
+  /** G4: ảnh JPEG (file://) của khung đang hiện trên khung xem trước. Bản native cũ không có hàm này. */
+  previewSnapshot?(): Promise<string>;
   exportStart(jobId: string, projectJson: string, optionsJson: string): Promise<ExportResult>;
   exportCancel(jobId: string): Promise<void>;
   clearCache(): Promise<void>;
@@ -221,6 +223,13 @@ export const preview = {
   status: () => call((n) => n.previewStatus()),
   /** Giải phóng bộ giải mã và bộ nhớ. Gọi khi rời màn hình chỉnh sửa. */
   release: () => (native ? call((n) => n.previewRelease()) : Promise.resolve()),
+  /** G4: chụp khung đang hiện (đã ghép chữ, bộ lọc, hiệu ứng) thành ảnh JPEG trong bộ nhớ đệm. */
+  snapshotAvailable: () => !!native?.previewSnapshot,
+  snapshot: () =>
+    call((n) => {
+      if (!n.previewSnapshot) throw new VideoEngineError('UNAVAILABLE', 'Bản bộ máy này chưa chụp được khung hình');
+      return n.previewSnapshot();
+    }),
   /** Trạng thái phát và vị trí (khoảng 10 lần mỗi giây khi đang phát). */
   onStatus(cb: (s: PlaybackStatus) => void): Subscription {
     return native ? native.addListener('onPlaybackStatus', cb as (p: never) => void) : { remove() {} };

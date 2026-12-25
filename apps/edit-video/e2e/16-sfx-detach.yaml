@@ -44,4 +44,20 @@ appId: vn.namapp.editvideo
     timeout: 15000
 - takeScreenshot: detach-01-timeline
 - assertNotVisible: 'Không xem trước được.*'
+# G4: lưu khung đang hiện thành ảnh JPG (nút cuối thanh công cụ chính).
+- runFlow:
+    when:
+      notVisible: 'Lưu khung hình'
+    commands:
+      - tapOn:
+          text: 'Quay lại thanh chính|Bỏ chọn'
+          optional: true
+- scrollUntilVisible:
+    element: 'Lưu khung hình'
+    direction: RIGHT
+    timeout: 15000
+- tapOn: 'Lưu khung hình'
+- extendedWaitUntil:
+    visible: 'Đã lưu khung hình vào thư viện ảnh'
+    timeout: 15000
 - runFlow: 04-export.yaml

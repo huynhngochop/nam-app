@@ -109,7 +109,14 @@ else
   fail="$fail overlap-no-output"
 fi
 step 15-my-template.yaml
+adb shell 'rm -f /sdcard/Pictures/*/*.jpg' > /dev/null 2>&1 || true
 step 16-sfx-detach.yaml
+# G4: ảnh khung hình phải nằm trong Pictures/<tên app>; kéo về để xem.
+frame=$(adb shell "ls -t /sdcard/Pictures/*/*.jpg 2>/dev/null | head -1" | tr -d '\r')
+if [ -n "$frame" ]; then
+  adb pull "$frame" "$out/frame.jpg" > /dev/null 2>&1 || true
+fi
+[ -f "$out/frame.jpg" ] || fail="$fail frame-no-output"
 adb shell cmd connectivity airplane-mode disable > /dev/null 2>&1 || true
 echo "::group::log AI, đảo ngược và JS (mọi tiến trình)"
 grep -E "reverse failed|VideoEngineError|Caused by|Exception" "$out/logcat.txt" | grep -vE "chromium|GmsCore|ModuleSetMgr" | cut -c1-400 | head -40

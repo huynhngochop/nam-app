@@ -139,6 +139,37 @@ class PreviewController(
 
   fun pause() = player?.pause()
 
+  /**
+   * G4 xuất ảnh khung hình: chép khung đang hiện trên khung xem trước (đã ghép chữ, nhãn dán, bộ lọc, hiệu ứng) ra
+   * file JPEG trong bộ nhớ đệm. PixelCopy đọc thẳng từ SurfaceView (Android 7+), không cần quyền.
+   */
+  fun snapshot(done: (Result<String>) -> Unit) {
+    val s = surface
+    if (s == null || s.width <= 0 || s.height <= 0 || !s.holder.surface.isValid) {
+      done(Result.failure(EngineFailure("NOT_READY", "Khung xem trước chưa sẵn sàng")))
+      return
+    }
+    val bmp = android.graphics.Bitmap.createBitmap(s.width, s.height, android.graphics.Bitmap.Config.ARGB_8888)
+    android.view.PixelCopy.request(s, bmp, { code ->
+      if (code != android.view.PixelCopy.SUCCESS) {
+        bmp.recycle()
+        done(Result.failure(EngineFailure("UNKNOWN", "Không chép được khung hình ($code)")))
+        return@request
+      }
+      Thread {
+        try {
+          val f = java.io.File(UriIO.cacheDir(context, "frames"), "frame-${System.currentTimeMillis()}.jpg")
+          f.outputStream().use { bmp.compress(android.graphics.Bitmap.CompressFormat.JPEG, 92, it) }
+          done(Result.success(android.net.Uri.fromFile(f).toString()))
+        } catch (t: Throwable) {
+          done(Result.failure(t))
+        } finally {
+          bmp.recycle()
+        }
+      }.start()
+    }, main)
+  }
+
   /** Tua. Chưa sẵn sàng thì nhớ lại, tua khi trình phát báo READY (tua sớm làm Media3 lỗi). */
   fun seek(ms: Long) {
     val p = player ?: return

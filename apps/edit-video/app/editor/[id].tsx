@@ -47,7 +47,8 @@ import { PPS_MAX, PPS_MIN, Timeline } from '../../src/ui/Timeline';
 import { EditorToolbar, type Tool } from '../../src/ui/editor/Toolbar';
 import { grabFrame } from '../../src/ui/editor/freeze';
 import { pickMedia } from '../../src/ui/media';
-import { REVERSE_MAX_MS, engineAvailable, probe, reversePrepare } from '../../src/engine';
+import { REVERSE_MAX_MS, engineAvailable, preview, probe, reversePrepare } from '../../src/engine';
+import { saveAiImage } from '../../src/ai/files';
 import { t } from '../../src/i18n';
 import { editor2 as e2 } from '../../src/i18n/editor2';
 import { ai } from '../../src/i18n/ai';
@@ -241,6 +242,27 @@ function Editor() {
     [apply],
   );
   const onSelect = useCallback((s: Selection) => select(s), [select]);
+
+  /** G4: lưu khung đang hiện trên khung xem trước (đã ghép chữ, bộ lọc, hiệu ứng) thành ảnh JPG trong thư viện. */
+  const saveFrame = useCallback(async () => {
+    if (busy) return;
+    playback.pause();
+    setBusy(true);
+    try {
+      // Chờ khung đứng yên sau khi dừng phát rồi mới chụp.
+      await new Promise((r) => setTimeout(r, 250));
+      const uri = await preview.snapshot();
+      const name = `${project?.name ?? 'Khung hình'} ${formatMs(usePlayhead.getState().timeMs, true)}`.replace(
+        /[:.,]/g,
+        '-',
+      );
+      toast((await saveAiImage(uri, name)) ? e3.frame.saved : e3.frame.fail);
+    } catch {
+      toast(e3.frame.fail, { tone: 'error' });
+    } finally {
+      setBusy(false);
+    }
+  }, [busy, playback, project?.name, toast]);
 
   /** Dừng hình tại đầu phát: lấy khung hình (bộ máy), tách đoạn, chèn ảnh 2 giây. */
   const freeze = useCallback(async () => {
@@ -853,6 +875,16 @@ function Editor() {
         onPress: () => setSheet('transition-all'),
         disabled: project.main.length < 2,
       },
+      ...(preview.snapshotAvailable()
+        ? [
+            {
+              key: 'frame',
+              icon: 'image' as const,
+              label: e3.frame.tool,
+              onPress: needClip(() => void saveFrame()),
+            },
+          ]
+        : []),
     ];
   }, [
     project,
@@ -869,6 +901,7 @@ function Editor() {
     select,
     toast,
     freeze,
+    saveFrame,
     replace,
     caps,
     addLayer,

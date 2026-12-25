@@ -126,6 +126,15 @@ class VideoEngineModule : Module() {
     AsyncFunction("previewSetScrubbing") { on: Boolean -> preview?.setScrubbing(on); Unit }.runOnQueue(Queues.MAIN)
     AsyncFunction("previewStatus") { preview?.status() ?: emptyMap<String, Any?>() }.runOnQueue(Queues.MAIN)
     AsyncFunction("previewRelease") { preview?.release(); Unit }.runOnQueue(Queues.MAIN)
+    // G4: ảnh JPEG của khung đang hiện trên khung xem trước.
+    AsyncFunction("previewSnapshot") { promise: Promise ->
+      val p = preview
+      if (p == null) {
+        promise.reject(CodedException("ERR_NOT_READY", "Khung xem trước chưa sẵn sàng", null))
+        return@AsyncFunction
+      }
+      p.snapshot { r -> r.onSuccess { promise.resolve(it) }.onFailure { promise.reject(toCoded(it)) } }
+    }.runOnQueue(Queues.MAIN)
 
     AsyncFunction("exportStart") { jobId: String, json: String, optionsJson: String, promise: Promise ->
       val ex = exporter
