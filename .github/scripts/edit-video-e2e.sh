@@ -39,6 +39,11 @@ step() {
   return $rc
 }
 
+# H4 offline: cả lượt chạy ở chế độ máy bay (nhập, xem trước, xuất, mẫu, AI, thu giọng, nhạc, Mẫu của tôi). App không
+# được đòi mạng ở luồng nào; chỉ quảng cáo cần mạng và nó tự ẩn khi không tải được.
+adb shell cmd connectivity airplane-mode enable > /dev/null 2>&1 || true
+sleep 3
+adb shell settings get global airplane_mode_on > "$out/airplane.txt" 2>&1 || true
 step 01-import.yaml
 dump picker
 step 02-pick.yaml || shot 03-pick-failed
@@ -83,12 +88,27 @@ else
 fi
 # Công cụ AI chạy thật trên máy ảo (ảnh thử không có người: Xoá phông và Ảnh 3D có thể báo "không thấy người"; khi
 # đó cây giao diện sau bước cho biết chữ lỗi). Mỗi công cụ một bước để biết đúng công cụ nào hỏng.
-# Bật chế độ máy bay: công cụ AI phải chạy không cần mạng (yêu cầu offline của app).
-adb shell cmd connectivity airplane-mode enable > /dev/null 2>&1 || true
-sleep 3
+# Máy vẫn ở chế độ máy bay: công cụ AI phải chạy không cần mạng (yêu cầu offline của app).
 for f in 08-ai-style.yaml 09-ai-cartoon.yaml 10-ai-enhance.yaml 11-ai-remove-bg.yaml 12-ai-photo-3d.yaml 13-voiceover.yaml; do
   step "$f"
 done
+# Chuyển cảnh chồng lớp + thư viện nhạc + lưu làm mẫu, rồi kiểm pixel chỗ nối của video xuất.
+adb shell 'rm -f /sdcard/Movies/*/*.mp4' > /dev/null 2>&1 || true
+step 14-overlap-music.yaml
+sleep 2
+newest=$(adb shell "ls -t /sdcard/Movies/*/*.mp4 2>/dev/null | head -1" | tr -d '\r')
+if [ -n "$newest" ]; then
+  adb pull "$newest" "$out/overlap.mp4" > /dev/null 2>&1 || true
+fi
+if [ -f "$out/overlap.mp4" ]; then
+  echo "::group::kiểm pixel chuyển cảnh chồng lớp"
+  bash "$root/apps/edit-video/tools/qc/overlap-check.sh" "$out/overlap.mp4" "$flows/media" | tee "$out/overlap-check.txt"
+  [ "${PIPESTATUS[0]}" -eq 0 ] || fail="$fail overlap-pixel"
+  echo "::endgroup::"
+else
+  fail="$fail overlap-no-output"
+fi
+step 15-my-template.yaml
 adb shell cmd connectivity airplane-mode disable > /dev/null 2>&1 || true
 echo "::group::log AI, đảo ngược và JS (mọi tiến trình)"
 grep -E "reverse failed|VideoEngineError|Caused by|Exception" "$out/logcat.txt" | grep -vE "chromium|GmsCore|ModuleSetMgr" | cut -c1-400 | head -40
@@ -124,4 +144,4 @@ if [ -n "$fail" ] || [ -n "$fatal" ] || [ -z "$pid" ]; then
   echo "::error title=e2e $tag::bước lỗi:${fail:- không} · app chạy: ${pid:-không} · ${fatal} ${js}"
   exit 1
 fi
-echo "::notice title=e2e $tag::nhập, xem trước, phát, xuất 720p đều xong${js:+ · log JS: $js}"
+echo "::notice title=e2e $tag::chế độ máy bay: nhập, xem trước, xuất, mẫu, AI, thu giọng, chuyển cảnh chồng, nhạc, Mẫu của tôi đều xong${js:+ · log JS: $js}"

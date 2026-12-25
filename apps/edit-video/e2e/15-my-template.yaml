@@ -1,0 +1,30 @@
+# Mẫu của tôi (F3), chạy ở chế độ máy bay: mở mẫu vừa lưu ở bước 14, dùng mẫu với một video, trình sửa mở ra
+# với nhạc của mẫu, xuất 720p.
+appId: vn.namapp.editvideo
+---
+- launchApp
+- extendedWaitUntil:
+    visible: 'Mẫu'
+    timeout: 40000
+- tapOn: 'Mẫu'
+- tapOn: 'Mẫu của tôi'
+- extendedWaitUntil:
+    visible: '.*ô · .*'
+    timeout: 15000
+- takeScreenshot: mine-01-list
+- tapOn:
+    text: '.*ô · .*'
+    index: 0
+- tapOn: 'Dùng mẫu này'
+- waitForAnimationToEnd:
+    timeout: 5000
+- runFlow: 02-pick.yaml
+- tapOn:
+    text: 'Tạm dừng'
+    optional: true
+- extendedWaitUntil:
+    visible: 'Âm thanh: .*'
+    timeout: 20000
+- takeScreenshot: mine-02-editor
+- assertNotVisible: 'Không dùng được mẫu này'
+- runFlow: 04-export.yaml

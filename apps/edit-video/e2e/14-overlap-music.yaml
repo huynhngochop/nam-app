@@ -1,0 +1,87 @@
+# Chuyển cảnh chồng lớp (C6) + thư viện nhạc (E1) + lưu làm mẫu (F3), chạy ở chế độ máy bay.
+# Dự án mới: cùng một video hai lần, chuyển cảnh "Hoà tan chồng" ở chỗ nối, nhạc từ thư viện có sẵn, lưu làm mẫu, xuất
+# 720p. Video xuất được kiểm pixel ở tools/qc/overlap-check.sh (khung giữa chỗ nối phải là hai hình chồng nhau).
+appId: vn.namapp.editvideo
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: 'Dự án mới.*'
+    timeout: 40000
+- tapOn: 'Dự án mới.*'
+- waitForAnimationToEnd:
+    timeout: 5000
+- runFlow: 02-pick.yaml
+- tapOn:
+    text: 'Tạm dừng'
+    optional: true
+- tapOn: 'Thêm video hoặc ảnh'
+- waitForAnimationToEnd:
+    timeout: 5000
+- runFlow: 02-pick.yaml
+- tapOn:
+    text: 'Tạm dừng'
+    optional: true
+# Chỗ nối giữa hai đoạn trên timeline.
+- tapOn: 'Thêm chuyển cảnh'
+- scrollUntilVisible:
+    element: 'Hoà tan chồng'
+    direction: RIGHT
+    timeout: 15000
+- tapOn: 'Hoà tan chồng'
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: overlap-01-sheet
+- pressKey: back
+- assertVisible: 'Sửa chuyển cảnh'
+# Nhạc có sẵn: nghe thử bài đầu, rồi dùng nó.
+- runFlow:
+    when:
+      notVisible: 'Âm thanh'
+    commands:
+      - pressKey: back
+- scrollUntilVisible:
+    element: 'Âm thanh'
+    direction: RIGHT
+    timeout: 10000
+    optional: true
+- tapOn: 'Âm thanh'
+- tapOn: 'Nhạc'
+- extendedWaitUntil:
+    visible: '\d+ bài'
+    timeout: 15000
+- tapOn:
+    text: 'Nghe thử .*'
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: music-01-library
+- tapOn:
+    text: 'Dùng bài .*'
+    index: 0
+- extendedWaitUntil:
+    visible: 'Âm thanh: .*'
+    timeout: 20000
+- assertNotVisible: 'Không xem trước được.*'
+# Lưu làm mẫu (nút cuối thanh công cụ chính).
+- runFlow:
+    when:
+      notVisible: 'Lưu làm mẫu'
+    commands:
+      - tapOn:
+          text: 'Quay lại thanh chính|Bỏ chọn'
+          optional: true
+- scrollUntilVisible:
+    element: 'Lưu làm mẫu'
+    direction: RIGHT
+    timeout: 15000
+- tapOn: 'Lưu làm mẫu'
+- extendedWaitUntil:
+    visible: 'Đã lưu vào Mẫu của tôi'
+    timeout: 10000
+- tapOn: 'Phát'
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: overlap-02-playing
+- assertNotVisible: 'Không xem trước được.*'
+- runFlow: 04-export.yaml
