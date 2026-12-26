@@ -47,12 +47,15 @@ appId: vn.namapp.editvideo
 - waitForAnimationToEnd:
     timeout: 2000
 # Video thử có thể ngắn hơn lúc chờ: hết video thì bản thu tự dừng và tự thêm, nút Dừng không còn.
-- tapOn:
-    text: 'Dừng và thêm vào video'
-    optional: true
+# Chỉ bấm khi nút còn trên màn: bấm "optional" lúc bảng đã tự đóng sẽ trúng thanh công cụ bên dưới.
+- runFlow:
+    when:
+      visible: 'Dừng và thêm vào video'
+    commands:
+      - tapOn: 'Dừng và thêm vào video'
 - extendedWaitUntil:
-    visible: 'Giọng thu 1'
-    timeout: 15000
+    visible: '.*Giọng thu 1.*'
+    timeout: 30000
 - assertNotVisible: 'Không mở được micro.*'
 - assertNotVisible: 'Bản thu quá ngắn.*'
 - tapOn: 'Phát'

@@ -4,9 +4,19 @@ appId: vn.namapp.editvideo
 ---
 - launchApp:
     clearState: true
+# Mở app lần đầu sau khi xoá dữ liệu có lúc quá 40 giây trên máy ảo (hoặc Maestro giết app): chưa thấy trang chủ thì mở lại.
 - extendedWaitUntil:
     visible: 'Dự án mới.*'
-    timeout: 40000
+    timeout: 60000
+    optional: true
+- runFlow:
+    when:
+      notVisible: 'Dự án mới.*'
+    commands:
+      - launchApp
+- extendedWaitUntil:
+    visible: 'Dự án mới.*'
+    timeout: 60000
 - tapOn: 'Dự án mới.*'
 - waitForAnimationToEnd:
     timeout: 5000

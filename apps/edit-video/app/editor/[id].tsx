@@ -32,6 +32,7 @@ import {
   muteAll,
   projectMs,
   removeOverlay,
+  removeAudio,
   removeTimedEffect,
   replaceClipMedia,
   setItemRange,
@@ -774,7 +775,19 @@ function Editor() {
     if (audio) {
       return [
         { key: 'audio', icon: 'sliders', label: t.editor.tools.volume, onPress: () => setSheet('audio') },
-        { key: 'music', icon: 'repeat', label: 'Đổi nhạc', onPress: () => setSheet('music') },
+        // "Đổi nhạc" chỉ cho rãnh nhạc nền: với giọng thu hay hiệu ứng âm thanh nó mở thư viện nhạc, sai chỗ.
+        ...(audio.kind === 'music' || !audio.kind
+          ? [{ key: 'music', icon: 'repeat' as const, label: 'Đổi nhạc', onPress: () => setSheet('music') }]
+          : []),
+        {
+          key: 'del',
+          icon: 'trash-2',
+          label: t.editor.tools.delete,
+          onPress: () => {
+            apply((p, now) => removeAudio(p, audio.id, now));
+            select(null);
+          },
+        },
       ];
     }
     if (menu === 'audio') {
