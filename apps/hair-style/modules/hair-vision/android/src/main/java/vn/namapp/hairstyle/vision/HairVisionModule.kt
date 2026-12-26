@@ -34,6 +34,10 @@ class HairVisionModule : Module() {
       guard { Render.run(context, opts) }
     }
 
+    AsyncFunction("templateFace") {
+      guard { analyzer().templateFace() }
+    }
+
     AsyncFunction("cropForAi") { uri: String, box: List<Double>? ->
       guard { analyzer().cropForAi(uri, box) }
     }

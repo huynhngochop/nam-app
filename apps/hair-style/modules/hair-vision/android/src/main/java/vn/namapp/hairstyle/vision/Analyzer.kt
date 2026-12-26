@@ -2,6 +2,7 @@ package vn.namapp.hairstyle.vision
 
 import android.content.Context
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.graphics.PointF
 import com.google.android.gms.tasks.Tasks
 import com.google.mlkit.common.MlKitException
@@ -219,6 +220,31 @@ class Analyzer(private val context: Context) {
       y--
     }
     return null
+  }
+
+  private var template: Map<String, Any?>? = null
+
+  /**
+   * Viền mặt và hai mắt của đầu mẫu (assets/template_head.jpg, cùng khung với mọi ảnh tóc mặt trước), đo bằng chính
+   * ML Kit như ảnh người dùng, để hai bên theo cùng một quy ước. Đo một lần rồi nhớ. Không thấy mặt thì trả null (TS
+   * dùng số đo sẵn trong FRONT_META).
+   */
+  @Synchronized
+  fun templateFace(): Map<String, Any?>? {
+    template?.let { return it }
+    val bmp = context.assets.open("template_head.jpg").use { BitmapFactory.decodeStream(it) } ?: return null
+    val found = try {
+      Tasks.await(faces().process(InputImage.fromBitmap(bmp, 0)), 20, TimeUnit.SECONDS)
+    } catch (_: Throwable) {
+      null
+    }
+    val w = bmp.width
+    val h = bmp.height
+    bmp.recycle()
+    val face = found?.maxByOrNull { it.boundingBox.width() * it.boundingBox.height() } ?: return null
+    val out = faceMap(face) + mapOf("width" to w, "height" to h)
+    template = out
+    return out
   }
 
   /** Cắt vùng đầu vuông, cạnh 1024, cho chế độ AI (không gửi cả ảnh, không EXIF). */
