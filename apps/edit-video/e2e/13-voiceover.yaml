@@ -44,8 +44,12 @@ appId: vn.namapp.editvideo
 - extendedWaitUntil:
     visible: 'Dừng và thêm vào video'
     timeout: 15000
-# Bấm Dừng ngay khi nút hiện. Hết video thì bản thu tự dừng và tự thêm, bảng tự đóng: nút có thể biến mất ngay trước cú
-# bấm, nên cú bấm là optional (không thấy nút thì không bấm gì).
+# Thu khoảng 3 giây (dưới 0,1 giây app bỏ vì quá ngắn: lượt 26b7081 bấm ngay nên không có rãnh). Hết khoảng thu (tới
+# cuối video) thì bản thu tự dừng, tự thêm và bảng tự đóng, nên cú bấm Dừng là optional: không thấy nút thì không bấm.
+- extendedWaitUntil:
+    visible: 'Bản thu quá ngắn.*|Không mở được micro.*'
+    timeout: 3000
+    optional: true
 - tapOn:
     text: 'Dừng và thêm vào video'
     optional: true
