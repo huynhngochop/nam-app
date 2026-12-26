@@ -113,6 +113,9 @@ appId: vn.namapp.editvideo
     visible: 'Âm thanh: .*'
     timeout: 20000
 - assertNotVisible: 'Không xem trước được.*'
+# Chờ app vẽ xong rãnh nhạc mới (sóng âm, ảnh đoạn) rồi mới vuốt: GPU giả lập chậm, chạm lúc đang vẽ thì app ANR.
+- waitForAnimationToEnd:
+    timeout: 8000
 # Lưu làm mẫu (nút cuối thanh công cụ chính).
 - runFlow:
     when:
