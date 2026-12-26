@@ -38,18 +38,12 @@ appId: vn.namapp.editvideo
 - extendedWaitUntil:
     visible: 'App chỉ dùng micro khi bạn bấm Thu.*'
     timeout: 10000
-- takeScreenshot:
-    path: voice-01-sheet
-    optional: true
 - tapOn:
     text: 'Thu'
     index: 0
 - extendedWaitUntil:
     visible: 'Dừng và thêm vào video'
     timeout: 15000
-- takeScreenshot:
-    path: voice-02-recording
-    optional: true
 - waitForAnimationToEnd:
     timeout: 2000
 # Video thử có thể ngắn hơn lúc chờ: hết video thì bản thu tự dừng và tự thêm, nút Dừng không còn.
@@ -59,9 +53,6 @@ appId: vn.namapp.editvideo
 - extendedWaitUntil:
     visible: 'Giọng thu 1'
     timeout: 15000
-- takeScreenshot:
-    path: voice-03-added
-    optional: true
 - assertNotVisible: 'Không mở được micro.*'
 - assertNotVisible: 'Bản thu quá ngắn.*'
 - tapOn: 'Phát'

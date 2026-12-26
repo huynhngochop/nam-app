@@ -38,16 +38,25 @@ appId: vn.namapp.editvideo
 - tapOn: 'Thu nhỏ timeline'
 - tapOn: 'Thu nhỏ timeline'
 - tapOn: 'Thêm chuyển cảnh'
-- scrollUntilVisible:
-    element: 'Hoà tan chồng'
-    direction: RIGHT
-    timeout: 15000
+# Vuốt ngay trên hàng chuyển cảnh: scrollUntilVisible vuốt giữa màn hình, trúng nền mờ và đóng bảng.
+- extendedWaitUntil:
+    visible: 'Mờ dần'
+    timeout: 30000
+- repeat:
+    times: 8
+    while:
+      notVisible: 'Hoà tan chồng'
+    commands:
+      - swipe:
+          from:
+            text: '(Không|Mờ dần|Qua màn đen|Qua màn trắng|Loé sáng|Phóng vào|Thu ra|Trượt .*|Lau .*|Mở tròn|Nhoè|Xoay|Ô vuông|Nhiễu sóng|Hoà tan|Lướt nhanh|Phóng mờ)'
+            index: 0
+          direction: LEFT
+      - waitForAnimationToEnd:
+          timeout: 1500
 - tapOn: 'Hoà tan chồng'
 - waitForAnimationToEnd:
     timeout: 3000
-- takeScreenshot:
-    path: overlap-01-sheet
-    optional: true
 - pressKey: back
 - assertVisible: 'Sửa chuyển cảnh'
 # Nhạc có sẵn: nghe thử bài đầu, rồi dùng nó.
@@ -71,9 +80,6 @@ appId: vn.namapp.editvideo
     index: 0
 - waitForAnimationToEnd:
     timeout: 3000
-- takeScreenshot:
-    path: music-01-library
-    optional: true
 - tapOn:
     text: 'Dùng bài .*'
     index: 0
@@ -100,8 +106,5 @@ appId: vn.namapp.editvideo
 - tapOn: 'Phát'
 - waitForAnimationToEnd:
     timeout: 3000
-- takeScreenshot:
-    path: overlap-02-playing
-    optional: true
 - assertNotVisible: 'Không xem trước được.*'
 - runFlow: 04-export.yaml

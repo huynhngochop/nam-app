@@ -35,9 +35,6 @@ appId: vn.namapp.editvideo
     visible: '\d+ hiệu ứng.*'
     timeout: 10000
 - tapOn: 'Nghe thử Vút nhanh'
-- takeScreenshot:
-    path: sfx-01-library
-    optional: true
 - tapOn: 'Thêm Vút nhanh'
 - extendedWaitUntil:
     visible: 'Âm thanh: Vút nhanh'
@@ -54,9 +51,6 @@ appId: vn.namapp.editvideo
 - extendedWaitUntil:
     visible: 'Âm thanh: Tiếng video 1'
     timeout: 15000
-- takeScreenshot:
-    path: detach-01-timeline
-    optional: true
 - assertNotVisible: 'Không xem trước được.*'
 # G4: lưu khung đang hiện thành ảnh JPG (nút cuối thanh công cụ chính).
 - runFlow:
