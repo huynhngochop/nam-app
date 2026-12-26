@@ -110,9 +110,11 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      # GPU: swiftshader_indirect làm cả hệ thống (System UI lẫn app) đứng 20–60 giây ở bước SwapBuffers khi phát
-      # video, rồi QEMU treo và mất kết nối. swangle_indirect còn tệ hơn (Media3 báo "Error processing video frames"),
-      # nên giữ swiftshader_indirect và chạy các luồng tính năng mới trước, khi máy ảo còn nhẹ.
+      # GPU: giữ swiftshader_indirect (swangle_indirect làm Media3 báo "Error processing video frames").
+      # Bộ giải mã: tắt HardwareDecoder. Mặc định máy ảo giải mã H.264 trên máy chủ CI (c2.goldfish.h264.decoder,
+      # hwcodec.avcdec=2); hai bộ giải mã cùng lúc (dự án có hai video khác nhau, bước 14) làm "QEMU2 main loop" treo
+      # rồi máy ảo chết. Tắt đi thì Android dùng bộ giải mã phần mềm c2.android.avc.decoder; điện thoại thật dùng chip
+      # giải mã của máy, không đi đường này.
       - name: Chạy luồng trên máy ảo
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -121,7 +123,7 @@ jobs:
           target: google_apis
           ram-size: 4096M
           disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -no-boot-anim -no-snapshot
+          emulator-options: -no-window -gpu swiftshader_indirect -no-boot-anim -no-snapshot -feature -HardwareDecoder
           script: bash .github/scripts/edit-video-e2e.sh "${{ env.APK }}" "api${{ matrix.api }}"
       # Ảnh chụp và log lên nhánh e2e-results/<nhánh>/api<N> (xem thẳng trên GitHub, không cần tải artifact).
       - name: Đẩy kết quả lên nhánh e2e-results

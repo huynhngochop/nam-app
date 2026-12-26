@@ -11,6 +11,9 @@ mkdir -p "$out"
 flows="$root/apps/edit-video/e2e"
 adb wait-for-device
 adb shell getprop ro.build.version.release > "$out/android-version.txt"
+# Bộ giải mã H.264 máy ảo dùng (trống hoặc 0 = phần mềm trong máy ảo, 2 = giải mã trên máy chủ CI).
+adb shell getprop ro.boot.qemu.hwcodec.avcdec >> "$out/android-version.txt" 2>&1 || true
+echo "Android, hwcodec.avcdec:" && paste -sd' ' "$out/android-version.txt"
 adb install -r -g "$apk" > "$out/install.txt" 2>&1 || { echo "::error title=e2e $tag::cài APK lỗi: $(tr '\n' ' ' < "$out/install.txt")"; exit 1; }
 # Máy ảo nghẽn GPU làm Launcher của hệ thống báo "không phản hồi" (ngăn xếp ANR đều là com.google.android.apps.
 # nexuslauncher, không phải app); hộp thoại đó che app và làm mọi bước sau hỏng. Ẩn hộp thoại lỗi, vẫn ghi /data/anr.
