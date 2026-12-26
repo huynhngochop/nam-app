@@ -44,6 +44,33 @@ step() {
 adb shell cmd connectivity airplane-mode enable > /dev/null 2>&1 || true
 sleep 3
 adb shell settings get global airplane_mode_on > "$out/airplane.txt" 2>&1 || true
+step 00-media.yaml
+# Các tính năng mới chạy trước, khi máy ảo còn nhẹ: GPU giả lập (SwiftShader) nghẽn dần sau vài lần xuất và phát.
+# Chuyển cảnh chồng lớp + thư viện nhạc + lưu làm mẫu, rồi kiểm pixel chỗ nối của video xuất.
+adb shell 'rm -f /sdcard/Movies/*/*.mp4' > /dev/null 2>&1 || true
+step 14-overlap-music.yaml
+sleep 2
+newest=$(adb shell "ls -t /sdcard/Movies/*/*.mp4 2>/dev/null | head -1" | tr -d '\r')
+if [ -n "$newest" ]; then
+  adb pull "$newest" "$out/overlap.mp4" > /dev/null 2>&1 || true
+fi
+if [ -f "$out/overlap.mp4" ]; then
+  echo "::group::kiểm pixel chuyển cảnh chồng lớp"
+  bash "$root/apps/edit-video/tools/qc/overlap-check.sh" "$out/overlap.mp4" "$flows/media" | tee "$out/overlap-check.txt"
+  [ "${PIPESTATUS[0]}" -eq 0 ] || fail="$fail overlap-pixel"
+  echo "::endgroup::"
+else
+  fail="$fail overlap-no-output"
+fi
+step 15-my-template.yaml
+adb shell 'rm -f /sdcard/Pictures/*/*.jpg' > /dev/null 2>&1 || true
+step 16-sfx-detach.yaml
+# G4: ảnh khung hình phải nằm trong Pictures/<tên app>; kéo về để xem.
+frame=$(adb shell "ls -t /sdcard/Pictures/*/*.jpg 2>/dev/null | head -1" | tr -d '\r')
+if [ -n "$frame" ]; then
+  adb pull "$frame" "$out/frame.jpg" > /dev/null 2>&1 || true
+fi
+[ -f "$out/frame.jpg" ] || fail="$fail frame-no-output"
 step 01-import.yaml
 dump picker
 step 02-pick.yaml || shot 03-pick-failed
@@ -92,31 +119,6 @@ fi
 for f in 08-ai-style.yaml 09-ai-cartoon.yaml 10-ai-enhance.yaml 11-ai-remove-bg.yaml 12-ai-photo-3d.yaml 13-voiceover.yaml; do
   step "$f"
 done
-# Chuyển cảnh chồng lớp + thư viện nhạc + lưu làm mẫu, rồi kiểm pixel chỗ nối của video xuất.
-adb shell 'rm -f /sdcard/Movies/*/*.mp4' > /dev/null 2>&1 || true
-step 14-overlap-music.yaml
-sleep 2
-newest=$(adb shell "ls -t /sdcard/Movies/*/*.mp4 2>/dev/null | head -1" | tr -d '\r')
-if [ -n "$newest" ]; then
-  adb pull "$newest" "$out/overlap.mp4" > /dev/null 2>&1 || true
-fi
-if [ -f "$out/overlap.mp4" ]; then
-  echo "::group::kiểm pixel chuyển cảnh chồng lớp"
-  bash "$root/apps/edit-video/tools/qc/overlap-check.sh" "$out/overlap.mp4" "$flows/media" | tee "$out/overlap-check.txt"
-  [ "${PIPESTATUS[0]}" -eq 0 ] || fail="$fail overlap-pixel"
-  echo "::endgroup::"
-else
-  fail="$fail overlap-no-output"
-fi
-step 15-my-template.yaml
-adb shell 'rm -f /sdcard/Pictures/*/*.jpg' > /dev/null 2>&1 || true
-step 16-sfx-detach.yaml
-# G4: ảnh khung hình phải nằm trong Pictures/<tên app>; kéo về để xem.
-frame=$(adb shell "ls -t /sdcard/Pictures/*/*.jpg 2>/dev/null | head -1" | tr -d '\r')
-if [ -n "$frame" ]; then
-  adb pull "$frame" "$out/frame.jpg" > /dev/null 2>&1 || true
-fi
-[ -f "$out/frame.jpg" ] || fail="$fail frame-no-output"
 adb shell cmd connectivity airplane-mode disable > /dev/null 2>&1 || true
 echo "::group::log AI, đảo ngược và JS (mọi tiến trình)"
 grep -E "reverse failed|VideoEngineError|Caused by|Exception" "$out/logcat.txt" | grep -vE "chromium|GmsCore|ModuleSetMgr" | cut -c1-400 | head -40

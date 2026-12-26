@@ -1,14 +1,6 @@
-# Mở app, thêm media thử vào thư viện máy, bấm Dự án mới, chọn video dọc trong bộ chọn của hệ thống.
+# Mở app (media thử đã thêm ở 00-media), bấm Dự án mới, chọn video dọc trong bộ chọn của hệ thống.
 appId: vn.namapp.editvideo
 ---
-- addMedia:
-    - media/clip-portrait.mp4
-    - media/clip-landscape.mp4
-    - media/photo-1.jpg
-    - media/photo-2.jpg
-    - media/photo-3.jpg
-    - media/photo-4.jpg
-    - media/photo-5.jpg
 - launchApp:
     clearState: true
 - extendedWaitUntil:
