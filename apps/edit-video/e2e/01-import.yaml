@@ -3,6 +3,16 @@ appId: vn.namapp.editvideo
 ---
 - launchApp:
     clearState: true
+# Maestro đôi khi giết app ngay sau khi xoá dữ liệu và mở (lỗi của Maestro, không phải app): chưa thấy trang chủ thì mở lại.
+- extendedWaitUntil:
+    visible: 'Dự án mới.*'
+    timeout: 40000
+    optional: true
+- runFlow:
+    when:
+      notVisible: 'Dự án mới.*'
+    commands:
+      - launchApp
 - extendedWaitUntil:
     visible: 'Dự án mới.*'
     timeout: 40000

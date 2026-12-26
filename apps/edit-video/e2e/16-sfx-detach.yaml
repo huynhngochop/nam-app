@@ -24,10 +24,20 @@ appId: vn.namapp.editvideo
 - tapOn:
     text: 'Tạm dừng'
     optional: true
-- scrollUntilVisible:
-    element: 'Âm thanh'
-    direction: RIGHT
-    timeout: 10000
+# Vuốt trên thanh công cụ (đáy màn hình): scrollUntilVisible vuốt giữa màn hình, không cuộn thanh công cụ.
+- repeat:
+    times: 8
+    commands:
+      - runFlow:
+          when:
+            notVisible: 'Âm thanh'
+          commands:
+            - swipe:
+                start: "85%, 95%"
+                end: "15%, 95%"
+                duration: 600
+            - waitForAnimationToEnd:
+                timeout: 1500
     optional: true
 - tapOn: 'Âm thanh'
 - tapOn: 'Hiệu ứng âm thanh'
@@ -43,10 +53,20 @@ appId: vn.namapp.editvideo
     text: 'Quay lại thanh chính|Bỏ chọn'
     optional: true
 - tapOn: 'Đoạn video.*'
-- scrollUntilVisible:
-    element: 'Tách tiếng'
-    direction: RIGHT
-    timeout: 15000
+# Vuốt trên thanh công cụ (đáy màn hình): scrollUntilVisible vuốt giữa màn hình, không cuộn thanh công cụ.
+- repeat:
+    times: 8
+    commands:
+      - runFlow:
+          when:
+            notVisible: 'Tách tiếng'
+          commands:
+            - swipe:
+                start: "85%, 95%"
+                end: "15%, 95%"
+                duration: 600
+            - waitForAnimationToEnd:
+                timeout: 1500
 - tapOn: 'Tách tiếng'
 - extendedWaitUntil:
     visible: 'Âm thanh: Tiếng video 1'
@@ -60,10 +80,20 @@ appId: vn.namapp.editvideo
       - tapOn:
           text: 'Quay lại thanh chính|Bỏ chọn'
           optional: true
-- scrollUntilVisible:
-    element: 'Lưu khung hình'
-    direction: RIGHT
-    timeout: 15000
+# Vuốt trên thanh công cụ (đáy màn hình): scrollUntilVisible vuốt giữa màn hình, không cuộn thanh công cụ.
+- repeat:
+    times: 8
+    commands:
+      - runFlow:
+          when:
+            notVisible: 'Lưu khung hình'
+          commands:
+            - swipe:
+                start: "85%, 95%"
+                end: "15%, 95%"
+                duration: 600
+            - waitForAnimationToEnd:
+                timeout: 1500
 - tapOn: 'Lưu khung hình'
 - extendedWaitUntil:
     visible: 'Đã lưu khung hình vào thư viện ảnh'

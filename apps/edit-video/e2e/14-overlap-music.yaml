@@ -38,22 +38,23 @@ appId: vn.namapp.editvideo
 - tapOn: 'Thu nhỏ timeline'
 - tapOn: 'Thu nhỏ timeline'
 - tapOn: 'Thêm chuyển cảnh'
-# Vuốt ngay trên hàng chuyển cảnh: scrollUntilVisible vuốt giữa màn hình, trúng nền mờ và đóng bảng.
 - extendedWaitUntil:
     visible: 'Mờ dần'
     timeout: 30000
+# Vuốt trên hàng chuyển cảnh của bảng: vuốt giữa màn hình trúng nền mờ và đóng bảng.
 - repeat:
     times: 8
-    while:
-      notVisible: 'Hoà tan chồng'
     commands:
-      - swipe:
-          from:
-            text: '(Không|Mờ dần|Qua màn đen|Qua màn trắng|Loé sáng|Phóng vào|Thu ra|Trượt .*|Lau .*|Mở tròn|Nhoè|Xoay|Ô vuông|Nhiễu sóng|Hoà tan|Lướt nhanh|Phóng mờ)'
-            index: 0
-          direction: LEFT
-      - waitForAnimationToEnd:
-          timeout: 1500
+      - runFlow:
+          when:
+            notVisible: 'Hoà tan chồng'
+          commands:
+            - swipe:
+                start: "85%, 89%"
+                end: "15%, 89%"
+                duration: 600
+            - waitForAnimationToEnd:
+                timeout: 1500
 - tapOn: 'Hoà tan chồng'
 - waitForAnimationToEnd:
     timeout: 3000
@@ -65,10 +66,20 @@ appId: vn.namapp.editvideo
       notVisible: 'Âm thanh'
     commands:
       - pressKey: back
-- scrollUntilVisible:
-    element: 'Âm thanh'
-    direction: RIGHT
-    timeout: 10000
+# Vuốt trên thanh công cụ (đáy màn hình): scrollUntilVisible vuốt giữa màn hình, không cuộn thanh công cụ.
+- repeat:
+    times: 8
+    commands:
+      - runFlow:
+          when:
+            notVisible: 'Âm thanh'
+          commands:
+            - swipe:
+                start: "85%, 95%"
+                end: "15%, 95%"
+                duration: 600
+            - waitForAnimationToEnd:
+                timeout: 1500
     optional: true
 - tapOn: 'Âm thanh'
 - tapOn: 'Nhạc'
@@ -95,10 +106,20 @@ appId: vn.namapp.editvideo
       - tapOn:
           text: 'Quay lại thanh chính|Bỏ chọn'
           optional: true
-- scrollUntilVisible:
-    element: 'Lưu làm mẫu'
-    direction: RIGHT
-    timeout: 15000
+# Vuốt trên thanh công cụ (đáy màn hình): scrollUntilVisible vuốt giữa màn hình, không cuộn thanh công cụ.
+- repeat:
+    times: 8
+    commands:
+      - runFlow:
+          when:
+            notVisible: 'Lưu làm mẫu'
+          commands:
+            - swipe:
+                start: "85%, 95%"
+                end: "15%, 95%"
+                duration: 600
+            - waitForAnimationToEnd:
+                timeout: 1500
 - tapOn: 'Lưu làm mẫu'
 - extendedWaitUntil:
     visible: 'Đã lưu vào Mẫu của tôi'
