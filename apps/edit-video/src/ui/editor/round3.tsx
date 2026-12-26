@@ -129,6 +129,8 @@ export type Round3Caps = {
   cutout: boolean;
   beauty: boolean;
   loops: boolean;
+  /** C10 chống rung (Android 9+). */
+  stabilize: boolean;
 };
 
 const ALL_ON: Round3Caps = {
@@ -139,6 +141,7 @@ const ALL_ON: Round3Caps = {
   cutout: true,
   beauty: true,
   loops: true,
+  stabilize: true,
 };
 
 let capsCache: Round3Caps | null = null;
@@ -153,6 +156,7 @@ function capsFrom(c: EngineCapabilities): Round3Caps {
     cutout: !!c.cutout,
     beauty: !!c.beauty,
     loops: !!c.overlayLoops?.length,
+    stabilize: !!c.stabilize,
   };
 }
 

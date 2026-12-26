@@ -28,6 +28,7 @@ export const editor2 = {
     transform: 'Xoay/Lật',
     freeze: 'Dừng hình',
     reverse: 'Đảo ngược',
+    stabilize: 'Chống rung',
     replace: 'Thay thế',
   },
   item: {
@@ -93,6 +94,10 @@ export const editor2 = {
     reverseFail: 'Không đảo ngược được đoạn này',
     reverseDone: 'Đã đảo ngược',
     reverseOff: 'Đã bỏ đảo ngược',
+    stabilizeOn: 'Đã bật chống rung (khung phóng to một chút để giấu viền)',
+    stabilizeOff: 'Đã tắt chống rung',
+    stabilizeEngine: 'Chống rung cần Android 9 trở lên',
+    stabilizeCurve: 'Chống rung chưa dùng được cùng đường cong tốc độ',
     reversing: 'Đang đảo ngược…',
     replaceFail: 'Không thay được file này',
     addMediaFirst: 'Thêm video hoặc ảnh trước',

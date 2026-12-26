@@ -108,6 +108,8 @@ class EClip(
   val reverse: Boolean = false,
   /** B9 đường cong tốc độ: các bậc chia đều đoạn nguồn [trimIn, trimOut]; rỗng = dùng `speed`. */
   val speedSteps: FloatArray = FloatArray(0),
+  /** C10 chống rung: 0 tắt, 1..3 mạnh dần (phóng to hơn để giấu viền). Bỏ qua khi có đường cong tốc độ. */
+  val stabilize: Int = 0,
 ) {
   val isStatic: Boolean
     get() = keyframes.size <= 1
@@ -541,6 +543,7 @@ object ProjectParser {
           FloatArray(minOf(a.length(), 64)) { i -> a.optDouble(i, 1.0).toFloat().coerceIn(0.25f, 4f) }
         } ?: FloatArray(0)
       },
+      stabilize = if (image) 0 else c.optInt("stabilize", 0).coerceIn(0, 3),
     )
   }
 

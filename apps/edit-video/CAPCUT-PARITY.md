@@ -65,7 +65,7 @@ Trạng thái: ✅ đã đạt (có test hoặc e2e), 🟡 có nhưng chưa đ�
 | C7  | Chuyển cảnh kiểu "ra rồi vào" (≥ 20 loại)             | Hiện tại                                                                             | ✅                                         |
 | C8  | Chồng video (PiP), hoà trộn, mặt nạ hình, phông xanh  | Ghép đúng ở xem trước và xuất                                                        | 🟡                                         |
 | C9  | Tách người khỏi nền, làm đẹp mặt                      | Chạy offline (mô hình trong APK)                                                     | 🟡                                         |
-| C10 | Ổn định hình (chống rung)                             | Giảm rung đo được trên video thử                                                     | ❌                                         |
+| C10 | Ổn định hình (chống rung)                             | Giảm rung đo được trên video thử                                                     | 🟡 dịch ngang/dọc; chưa đo trên video rung |
 
 ## D. Chữ, nhãn dán, giọng nói
 

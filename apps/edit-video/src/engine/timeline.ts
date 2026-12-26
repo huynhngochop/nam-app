@@ -1062,6 +1062,8 @@ export function resolveForEngine(input: Project) {
       audioFadeInMs: Math.max(0, c.audioFadeInMs ?? 0),
       audioFadeOutMs: Math.max(0, c.audioFadeOutMs ?? 0),
       reverse: !!c.reverse,
+      // C10: engine bỏ qua khi có đường cong tốc độ (speedSteps).
+      stabilize: c.stabilize ?? 0,
     };
   });
   const shown = [...(project.overlays ?? []), ...overlapExtra]

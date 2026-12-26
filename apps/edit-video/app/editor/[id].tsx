@@ -38,6 +38,7 @@ import {
   splitAt,
   trimClip,
   setReverse,
+  setStabilize,
   type TrackKind,
 } from '../../src/editor/ops';
 import { overlayKind } from '../../src/editor/stickers';
@@ -528,6 +529,27 @@ function Editor() {
           onPress: () => void reverse(clip.id),
           disabled: !isVideo,
           active: clip.type === 'video' && !!clip.reverse,
+        },
+        {
+          key: 'stabilize',
+          icon: 'crosshair',
+          label: e2.clip.stabilize,
+          onPress: () => {
+            if (clip.type !== 'video') return;
+            if (clip.stabilize) {
+              apply((cur, now) => setStabilize(cur, clip.id, 0, now));
+              toast(e2.toast.stabilizeOff);
+            } else if (!engineAvailable || !caps.stabilize) {
+              toast(e2.toast.stabilizeEngine);
+            } else if (clip.speedCurve && clip.speedCurve.length >= 2) {
+              toast(e2.toast.stabilizeCurve, { tone: 'error' });
+            } else {
+              apply((cur, now) => setStabilize(cur, clip.id, 2, now));
+              toast(e2.toast.stabilizeOn);
+            }
+          },
+          disabled: !isVideo,
+          active: clip.type === 'video' && !!clip.stabilize,
         },
         {
           key: 'volume',

@@ -374,6 +374,11 @@ export interface VideoClip extends MainClipBase {
    * giây, gọi `reversePrepare` để có tiến độ), sau đó phát như clip thường. Đoạn dài tối đa 3 phút. Xem capabilities().reverse.
    */
   reverse?: boolean;
+  /**
+   * C10 chống rung: 0/không có = tắt, 1..3 mạnh dần (khung phóng to 6/10/16% để giấu viền). Engine đo rung một lần (lưu
+   * cache) rồi dịch bù từng khung. Bỏ qua khi có `speedCurve`. Xem capabilities().stabilize.
+   */
+  stabilize?: 0 | 1 | 2 | 3;
 }
 
 export interface ImageClip extends MainClipBase {
@@ -710,6 +715,8 @@ export interface EngineCapabilities {
   maxExportResolution: ExportResolution;
   hevc: boolean;
   reverse: boolean;
+  /** C10 chống rung (bản engine 0.3 trên Android 9+). Bản cũ: không có. */
+  stabilize?: boolean;
   /** Chuyển cảnh chồng hình thật (mã `x-…` của TransitionType). */
   overlappingTransitions: boolean;
   transitions: TransitionType[];

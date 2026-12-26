@@ -209,9 +209,17 @@ object CompositionFactory {
         ),
       )
     }
+    // C10 chống rung: đo quỹ đạo của đúng đoạn đang phát (file đảo thì cả file), dịch bù trước các hiệu ứng của clip.
+    val stab = if (c.stabilize > 0 && c.speedSteps.isEmpty()) {
+      val (sIn, sOut) = if (reversed != null) 0L to (c.trimOutMs - c.trimInMs) else c.trimInMs to c.trimOutMs
+      Stabilizer.track(context, srcUri, sIn, sOut)?.takeIf { !it.isEmpty }
+        ?.let { Stabilizer.effect(it, c.stabilize, c.startMs, c.durationMs, c.speed) }
+    } else {
+      null
+    }
     val b = EditedMediaItem.Builder(item)
       .setRemoveAudio(c.volume <= 0f)
-      .setEffects(Effects(audio, video))
+      .setEffects(Effects(audio, if (stab != null) listOf<Effect>(stab) + video else video))
     withDuration(context, b, srcUri)
     if (c.speedSteps.isNotEmpty()) {
       val srcUs = max(1L, (c.trimOutMs - c.trimInMs) * 1000)

@@ -167,6 +167,16 @@ export function setReverse(p: Project, id: string, on: boolean, now: number): Pr
   return mapClip(p, id, (x) => (x.type === 'video' ? { ...x, reverse: on || undefined } : x), now);
 }
 
+/**
+ * C10 chống rung cho đoạn video: 0 tắt, 1..3 mạnh dần. Không áp cho ảnh; đoạn có đường cong tốc độ thì engine bỏ qua
+ * (giao diện báo người dùng).
+ */
+export function setStabilize(p: Project, id: string, level: 0 | 1 | 2 | 3, now: number): Project {
+  const c = p.main.find((x) => x.id === id);
+  if (!c || c.type !== 'video' || (c.stabilize ?? 0) === level) return p;
+  return mapClip(p, id, (x) => (x.type === 'video' ? { ...x, stabilize: level || undefined } : x), now);
+}
+
 /** Âm lượng tiếng gốc của video, 0..2. */
 export function setVolume(p: Project, id: string, volume: number, now: number): Project {
   const v = Math.min(2, Math.max(0, volume));
