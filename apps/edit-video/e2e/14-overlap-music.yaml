@@ -66,10 +66,11 @@ appId: vn.namapp.editvideo
 - waitForAnimationToEnd:
     timeout: 3000
 - pressKey: back
-# Đóng bảng xong, timeline vẽ lại chỗ nối (nút đổi từ "Thêm chuyển cảnh" sang "Sửa chuyển cảnh") có khi mất vài giây.
+# Đóng bảng xong, timeline vẽ lại chỗ nối (nút đổi từ "Thêm chuyển cảnh" sang "Sửa chuyển cảnh"). Lượt b71d57e: nút đã
+# trên màn (ảnh chụp lúc hỏng) mà 20 giây Maestro vẫn chưa đọc được, cửa sổ bảng còn đóng dở vì GPU giả lập chậm: chờ 60 giây.
 - extendedWaitUntil:
     visible: 'Sửa chuyển cảnh'
-    timeout: 20000
+    timeout: 60000
 # Nhạc có sẵn: nghe thử bài đầu, rồi dùng nó.
 # Đoạn còn đang chọn thì thanh công cụ là của đoạn: bấm "Bỏ chọn" của app (phím Quay lại lúc không có gì để đóng thì
 # thoát khỏi trình sửa, lượt 2a318af ra tới màn hình chính của Android).
