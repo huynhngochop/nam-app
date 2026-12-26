@@ -357,6 +357,12 @@ export interface VideoClip extends MainClipBase {
   trimOutMs: number;
   /** 0.25..4. Mặc định 1. Độ dài trên timeline = (trimOut − trimIn) / speed. */
   speed?: number;
+  /**
+   * B9 đường cong tốc độ: thay cho `speed` khi có. Các điểm theo vị trí trong đoạn nguồn (`at` 0..1, tăng dần, điểm đầu
+   * 0 và cuối 1), tốc độ 0.25..4, nội suy tuyến tính. Bỏ qua khi `reverse`. Bộ máy nhận dạng bậc thang
+   * (`speedSteps`, tính sẵn ở resolveForEngine) nên JS và native cùng một độ dài.
+   */
+  speedCurve?: SpeedPoint[];
   /** Giữ cao độ giọng khi đổi tốc độ. Mặc định true. */
   keepPitch?: boolean;
   /** 0..2 (1 = giữ nguyên, 0 = tắt tiếng). Mặc định 1. */
@@ -722,4 +728,10 @@ export interface EngineCapabilities {
   beauty?: boolean;
   captionWords?: boolean;
   overlayLoops?: OverlayLoopType[];
+}
+
+/** Một điểm của đường cong tốc độ (B9): `at` là vị trí trong đoạn nguồn 0..1, `speed` 0.25..4. */
+export interface SpeedPoint {
+  at: number;
+  speed: number;
 }

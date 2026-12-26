@@ -24,6 +24,7 @@ import {
   projectDurationMs,
   removeClip,
   setClipSpeed,
+  setClipSpeedCurve,
   setImageDuration,
   splitClip,
   trimVideoClip,
@@ -40,6 +41,7 @@ import type {
   MainClip,
   Overlay,
   Project,
+  SpeedPoint,
   TextAnimationType,
   TextOverlay,
   TextStyle,
@@ -137,8 +139,16 @@ export function moveClip(p: Project, from: number, to: number, now: number): Pro
 
 export function setSpeed(p: Project, id: string, speed: number, now: number): Project {
   const c = p.main.find((x) => x.id === id);
-  if (!c || c.type !== 'video' || (c.speed ?? 1) === speed) return p;
+  if (!c || c.type !== 'video' || ((c.speed ?? 1) === speed && !c.speedCurve)) return p;
   return touch(setClipSpeed(p, id, speed), now);
+}
+
+/** B9: đặt hoặc bỏ (null) đường cong tốc độ cho đoạn video. */
+export function setSpeedCurve(p: Project, id: string, points: SpeedPoint[] | null, now: number): Project {
+  const c = p.main.find((x) => x.id === id);
+  if (!c || c.type !== 'video') return p;
+  if (!points && !c.speedCurve) return p;
+  return touch(setClipSpeedCurve(p, id, points), now);
 }
 
 function mapClip(p: Project, id: string, f: (c: MainClip) => MainClip, now: number): Project {

@@ -33,6 +33,7 @@ import {
   setFilter,
   setMusic,
   setSpeed,
+  setSpeedCurve,
   setTransition,
   setTransitionAll,
   setVolume,
@@ -86,6 +87,7 @@ import {
 } from './editor/round3';
 import { VoiceOverBody, type PlaybackControl } from './editor/VoiceOver';
 import { SfxBody } from './editor/SfxLibrary';
+import { SPEED_CURVE_PRESETS, presetOf } from '../editor/speedCurves';
 
 export type SheetKind =
   | 'text-new'
@@ -442,18 +444,48 @@ function AudioBody({
 
 function SpeedBody({ clip, apply }: { clip: MainClip; apply: Apply }) {
   if (clip.type !== 'video') return <T muted>Ảnh không đổi tốc độ. Kéo hai đầu đoạn để đổi thời gian hiện ảnh.</T>;
-  const cur = clip.speed ?? 1;
+  const cur = clip.speedCurve ? null : (clip.speed ?? 1);
+  const curve = presetOf(clip.speedCurve);
   return (
-    <Chips>
-      {SPEED_PRESETS.map((s) => (
-        <Chip
-          key={s}
-          label={`${s.toLocaleString('vi-VN')}x`}
-          selected={cur === s}
-          onPress={() => apply((p, now) => setSpeed(p, clip.id, s, now))}
-        />
-      ))}
-    </Chips>
+    <View style={{ gap: 12 }}>
+      <T v="caption" muted weight="semibold">
+        Tốc độ đều
+      </T>
+      <Chips>
+        {SPEED_PRESETS.map((s) => (
+          <Chip
+            key={s}
+            label={`${s.toLocaleString('vi-VN')}x`}
+            selected={cur === s}
+            onPress={() => apply((p, now) => setSpeed(p, clip.id, s, now))}
+          />
+        ))}
+      </Chips>
+      <T v="caption" muted weight="semibold">
+        Đường cong tốc độ (chậm nhanh trong một đoạn)
+      </T>
+      {clip.reverse ? (
+        <T v="caption" muted>
+          Đoạn đang đảo ngược chỉ dùng tốc độ đều.
+        </T>
+      ) : (
+        <Chips>
+          <Chip
+            label="Không"
+            selected={!clip.speedCurve}
+            onPress={() => apply((p, now) => setSpeedCurve(p, clip.id, null, now))}
+          />
+          {SPEED_CURVE_PRESETS.map((c) => (
+            <Chip
+              key={c.id}
+              label={c.name}
+              selected={curve === c.id}
+              onPress={() => apply((p, now) => setSpeedCurve(p, clip.id, c.points, now))}
+            />
+          ))}
+        </Chips>
+      )}
+    </View>
   );
 }
 

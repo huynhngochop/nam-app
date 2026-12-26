@@ -206,7 +206,12 @@ object CompositionFactory {
       .setRemoveAudio(c.volume <= 0f)
       .setEffects(Effects(audio, video))
     withDuration(context, b, srcUri)
-    if (c.speed != 1f) b.setSpeed(SpeedParameters(ConstantSpeed(c.speed), c.keepPitch))
+    if (c.speedSteps.isNotEmpty()) {
+      val srcUs = max(1L, (c.trimOutMs - c.trimInMs) * 1000)
+      b.setSpeed(SpeedParameters(StepSpeed(c.speedSteps, srcUs), c.keepPitch))
+    } else if (c.speed != 1f) {
+      b.setSpeed(SpeedParameters(ConstantSpeed(c.speed), c.keepPitch))
+    }
     return b.build()
   }
 
@@ -435,6 +440,23 @@ object CompositionFactory {
 
   /** Cạnh ngắn của khung xem trước: nhẹ hơn khung xuất nhiều mà trên màn điện thoại vẫn nét. */
   fun previewShortSide(lowEnd: Boolean) = if (lowEnd) 540 else 720
+}
+
+/**
+ * B9 đường cong tốc độ dạng bậc thang. Media3 tính thời điểm của SpeedProvider từ đầu đoạn đã cắt (0..srcUs), giống
+ * SpeedProviderUtil.getDurationAfterSpeedProviderApplied, nên chia đều [0, srcUs] thành steps.size bậc.
+ */
+private class StepSpeed(private val steps: FloatArray, private val srcUs: Long) : SpeedProvider {
+  private val stepUs = max(1L, srcUs / steps.size)
+
+  private fun index(timeUs: Long): Int = (max(0L, timeUs) / stepUs).toInt().coerceIn(0, steps.size - 1)
+
+  override fun getSpeed(timeUs: Long): Float = steps[index(timeUs)]
+
+  override fun getNextSpeedChangeTimeUs(timeUs: Long): Long {
+    val i = index(timeUs)
+    return if (i >= steps.size - 1) C.TIME_UNSET else (i + 1) * stepUs
+  }
 }
 
 private class ConstantSpeed(private val speed: Float) : SpeedProvider {

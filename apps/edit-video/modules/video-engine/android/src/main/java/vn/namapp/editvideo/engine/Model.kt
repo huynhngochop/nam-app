@@ -106,6 +106,8 @@ class EClip(
   val chroma: EChroma? = null,
   /** Phát ngược: engine nướng đoạn [trimIn, trimOut] ra file đã đảo (Reverser) rồi phát như clip thường. */
   val reverse: Boolean = false,
+  /** B9 đường cong tốc độ: các bậc chia đều đoạn nguồn [trimIn, trimOut]; rỗng = dùng `speed`. */
+  val speedSteps: FloatArray = FloatArray(0),
 ) {
   val isStatic: Boolean
     get() = keyframes.size <= 1
@@ -530,6 +532,13 @@ object ProjectParser {
       beauty = beauty(c.optJSONObject("beauty")),
       chroma = chroma(c.optJSONObject("chromaKey")),
       reverse = !image && c.optBoolean("reverse", false),
+      speedSteps = if (image || c.optBoolean("reverse", false)) {
+        FloatArray(0)
+      } else {
+        c.optJSONArray("speedSteps")?.let { a ->
+          FloatArray(minOf(a.length(), 64)) { i -> a.optDouble(i, 1.0).toFloat().coerceIn(0.25f, 4f) }
+        } ?: FloatArray(0)
+      },
     )
   }
 
