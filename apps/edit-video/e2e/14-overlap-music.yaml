@@ -59,7 +59,10 @@ appId: vn.namapp.editvideo
 - waitForAnimationToEnd:
     timeout: 3000
 - pressKey: back
-- assertVisible: 'Sửa chuyển cảnh'
+# Đóng bảng xong, timeline vẽ lại chỗ nối (nút đổi từ "Thêm chuyển cảnh" sang "Sửa chuyển cảnh") có khi mất vài giây.
+- extendedWaitUntil:
+    visible: 'Sửa chuyển cảnh'
+    timeout: 20000
 # Nhạc có sẵn: nghe thử bài đầu, rồi dùng nó.
 - runFlow:
     when:
