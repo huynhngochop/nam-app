@@ -12,6 +12,9 @@ flows="$root/apps/edit-video/e2e"
 adb wait-for-device
 adb shell getprop ro.build.version.release > "$out/android-version.txt"
 adb install -r -g "$apk" > "$out/install.txt" 2>&1 || { echo "::error title=e2e $tag::cài APK lỗi: $(tr '\n' ' ' < "$out/install.txt")"; exit 1; }
+# Máy ảo nghẽn GPU làm Launcher của hệ thống báo "không phản hồi" (ngăn xếp ANR đều là com.google.android.apps.
+# nexuslauncher, không phải app); hộp thoại đó che app và làm mọi bước sau hỏng. Ẩn hộp thoại lỗi, vẫn ghi /data/anr.
+adb shell settings put global hide_error_dialogs 1 > /dev/null 2>&1 || true
 adb logcat -c
 adb logcat -v threadtime > "$out/logcat.txt" 2>&1 &
 logpid=$!
