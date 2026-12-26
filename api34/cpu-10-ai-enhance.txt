@@ -1,0 +1,13 @@
+Tasks: 281 total,   1 running, 280 sleeping,   0 stopped,   0 zombie
+  Mem:  4016524K total,  3175816K used,   840708K free,    29524K buffers
+ Swap:  3012388K total,    80384K used,  2932004K free,  1744460K cached
+200%cpu   0%user   0%nice   4%sys 196%idle   0%iow   0%irq   0%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+  401 system       -3  -8  11G  40M  24M S  3.8   1.0   0:28.33 surfaceflinger
+19397 shell        20   0  10G 5.1M 4.2M R  0.0   0.1   0:00.02 top -b -n 1 -m 8
+19354 artd         20   0  10G 8.6M 7.3M S  0.0   0.2   0:00.01 artd
+19169 root          0 -20    0    0    0 I  0.0   0.0   0:00.00 [kworker/u5:0-fscrypt_read_queue]
+19144 root          0 -20    0    0    0 I  0.0   0.0   0:00.04 [kworker/1:2H-kblockd]
+19143 root          0 -20    0    0    0 I  0.0   0.0   0:00.00 [kworker/1:0H-kverityd]
+18974 u0_a192      10 -10  33G 342M 189M S  0.0   8.7   0:10.24 vn.namapp.editvideo
+17418 u0_a188      20   0  13G 100M  54M S  0.0   2.5   0:00.01 com.google.android.cellbroadcastreceiver

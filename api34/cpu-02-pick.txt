@@ -1,0 +1,13 @@
+Tasks: 323 total,   1 running, 322 sleeping,   0 stopped,   0 zombie
+  Mem:  4016524K total,  3761880K used,   254644K free,    57388K buffers
+ Swap:  3012388K total,   262144K used,  2750244K free,  2001456K cached
+200%cpu  48%user  41%nice  78%sys  30%idle   0%iow   0%irq   4%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 6048 u0_a131      20   0  13G 261M 169M S 48.1   6.6   0:24.17 com.google.android.gms.persistent
+  522 system       18  -2  15G 428M 307M S 44.4  10.9   1:11.19 system_server
+ 1496 u0_a121      20   0  14G 297M 229M S 22.2   7.5   0:03.74 com.google.android.apps.wellbeing
+  421 shell        20   0  10G  14M 5.1M S 18.5   0.3   0:05.41 adbd --root_seclabel=u:r:su:s0
+ 1634 u0_a124      20   0  14G 236M 165M S 11.1   6.0   0:04.34 com.google.android.as
+  452 logd         30  10  10G 3.9M 3.1M S 11.1   0.1   0:06.59 logcat -f /dev/hvc1 *:V
+  132 logd         30  10  10G 7.1M 4.4M S  7.4   0.1   0:03.06 logd
+   39 root         20   0    0    0    0 I  7.4   0.0   0:03.85 [kworker/1:1-virtio_vsock]

@@ -1,0 +1,15 @@
+
+-rwxrwx--- 1 u0_a187 media_rw 1935957 2026-12-26 18:52 /sdcard/Movies/clip-landscape.mp4
+-rwxrwx--- 1 u0_a187 media_rw 6853261 2026-12-26 18:52 /sdcard/Movies/clip-portrait.mp4
+
+/sdcard/Movies:
+total 8612
+drwxrws--- 2 u0_a187 media_rw    4096 2026-12-26 19:35 .thumbnails
+drwxrws--- 2 u0_a187 media_rw    4096 2026-12-26 19:40 Dựng Video
+-rwxrwx--- 1 u0_a187 media_rw 1935957 2026-12-26 18:52 clip-landscape.mp4
+-rwxrwx--- 1 u0_a187 media_rw 6853261 2026-12-26 18:52 clip-portrait.mp4
+
+/sdcard/Movies/Dựng Video:
+total 4416
+-rwxrwx--- 1 u0_a187 media_rw 2257843 2026-12-26 19:31 Dự án 26 12 19 24.mp4
+-rwxrwx--- 1 u0_a187 media_rw 2252316 2026-12-26 19:40 Dự án 26 12 19 35.mp4

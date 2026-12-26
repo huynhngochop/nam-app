@@ -1,0 +1,34 @@
+Running on test
+ > Flow 06-edit-tools
+Run flow when ".*isn't responding" is visible...
+Run flow when ".*isn't responding" is visible... SKIPPED
+Tap on (Optional) "Tạm dừng"... COMPLETED
+Assert that "Xuất" is visible... COMPLETED
+Tap on "Chữ"... COMPLETED
+Assert that "Thêm chữ" is visible... COMPLETED
+Tap on "Thêm chữ"... COMPLETED
+Input text Xin chao... COMPLETED
+Hide Keyboard... COMPLETED
+Tap on "Xong"... COMPLETED
+Wait for animation to end within 3000 ms... COMPLETED
+Scrolling RIGHT until "Bộ lọc" is visible with speed 40, visibility percentage 100%, timeout 10000 ms, with centering disabled... WARNED
+
+
+ Warning: No visible element found: "Bộ lọc"
+Tap on (Optional) "Bộ lọc"... WARNED
+
+
+ Warning: Element not found: Text matching regex: Bộ lọc
+Wait for animation to end within 3000 ms... COMPLETED
+Tap on (Optional) "(?i)(phim|ấm|lạnh|film|vintage|trong).*", Index: 0... WARNED
+
+
+ Warning: Element not found: Text matching regex: (?i)(phim|ấm|lạnh|film|vintage|trong).*, Index: 0
+Tap on (Optional) "Xong|Đóng"... WARNED
+
+
+ Warning: Element not found: Text matching regex: Xong|Đóng
+Run flow when "Phát" is not visible...
+Run flow when "Phát" is not visible... SKIPPED
+Tap on "Phát"... COMPLETED
+Assert that "Không xem trước được.*" is not visible... COMPLETED

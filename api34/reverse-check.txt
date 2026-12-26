@@ -1,0 +1,5 @@
+video xuất: dài 5.000000s
+nguồn khớp: /home/runner/work/nam-app/nam-app/apps/edit-video/e2e/media/clip-landscape.mp4 (5.000000s)
+PSNR khung đầu xuất ~ khung cuối nguồn: 38.351647 dB; ~ khung đầu nguồn: 17.232883 dB
+PSNR khung cuối xuất ~ khung đầu nguồn: 36.621554 dB; ~ khung cuối nguồn: 17.271285 dB
+PASS: video đã đảo ngược

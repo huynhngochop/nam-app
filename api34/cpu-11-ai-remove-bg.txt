@@ -1,0 +1,13 @@
+Tasks: 281 total,   1 running, 280 sleeping,   0 stopped,   0 zombie
+  Mem:  4016524K total,  3208772K used,   807752K free,    32596K buffers
+ Swap:  3012388K total,    82432K used,  2929956K free,  1771612K cached
+200%cpu   0%user   4%nice   8%sys 188%idle   0%iow   0%irq   0%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+20062 shell        20   0  10G 5.0M 4.1M R  3.8   0.1   0:00.02 top -b -n 1 -m 8
+17415 root         20   0    0    0    0 I  3.8   0.0   0:00.65 [kworker/1:2-virtio_vsock]
+12174 u0_a121      20   0  14G 303M 240M S  3.8   7.7   0:05.84 com.google.android.apps.wellbeing
+20020 artd         20   0  10G 8.5M 7.2M S  0.0   0.2   0:00.01 artd
+19618 u0_a192      10 -10  33G 334M 189M S  0.0   8.5   0:06.84 vn.namapp.editvideo
+19169 root          0 -20    0    0    0 I  0.0   0.0   0:00.00 [kworker/u5:0-blk_crypto_wq]
+19144 root          0 -20    0    0    0 I  0.0   0.0   0:00.07 [kworker/1:2H-kblockd]
+19143 root          0 -20    0    0    0 I  0.0   0.0   0:00.00 [kworker/1:0H-kverityd]

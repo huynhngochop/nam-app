@@ -1,0 +1,25 @@
+Running on test
+ > Flow 05b-template-use
+Scrolling DOWN until "Dùng mẫu.*" is visible with speed 40, visibility percentage 100%, timeout 20000 ms, with centering disabled... COMPLETED
+Tap on "Dùng mẫu.*"... COMPLETED
+Assert that "Chọn từ thư viện|Chọn thêm.*" is visible... COMPLETED
+Tap on "Chọn từ thư viện|Chọn thêm.*"... COMPLETED
+Assert that (Optional) "(?i)(photo|video|image).*" is visible... COMPLETED
+Run flow when "Chọn từ thư viện|Chọn thêm.*" is visible...
+Run flow when "Chọn từ thư viện|Chọn thêm.*" is visible... SKIPPED
+Wait for animation to end within 4000 ms... COMPLETED
+Tap on (Optional) "(?i)(photo|video|image).*", Index: 0... COMPLETED
+Tap on (Optional) "(?i)(photo|video|image).*", Index: 1... COMPLETED
+Tap on (Optional) "(?i)(photo|video|image).*", Index: 2... COMPLETED
+Tap on (Optional) "(?i)(photo|video|image).*", Index: 3... COMPLETED
+Tap on (Optional) "(?i)(photo|video|image).*", Index: 4... COMPLETED
+Tap on (Optional) "(?i)(photo|video|image).*", Index: 5... COMPLETED
+Tap on (Optional) "(?i)(photo|video|image).*", Index: 6... COMPLETED
+Tap on (Optional) "(?i)(add|thêm|done|xong|select|chọn|open|mở)( \(\d+\))?"... COMPLETED
+Wait for animation to end within 4000 ms... COMPLETED
+Assert that "Tạo video" is visible... COMPLETED
+Wait for animation to end within 3000 ms... COMPLETED
+Tap on "Tạo video"... COMPLETED
+Assert that "Xuất" is visible... COMPLETED
+Assert that "Không xem trước được.*" is not visible... COMPLETED
+Tap on "Phát"... COMPLETED

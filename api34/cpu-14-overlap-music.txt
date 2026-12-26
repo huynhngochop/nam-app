@@ -1,0 +1,13 @@
+Tasks: 279 total,   1 running, 278 sleeping,   0 stopped,   0 zombie
+  Mem:  4016524K total,  3359864K used,   656660K free,    54692K buffers
+ Swap:  3012388K total,    72192K used,  2940196K free,  1971448K cached
+200%cpu   0%user   0%nice   8%sys 192%idle   0%iow   0%irq   0%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+15349 shell        20   0  10G 5.0M 4.2M R  3.8   0.1   0:00.01 top -b -n 1 -m 8
+  522 system       18  -2  15G 433M 312M S  3.8  11.0   2:03.47 system_server
+  190 root         20   0    0    0    0 S  3.8   0.0   0:02.48 [jbd2/dm-40-8]
+15304 artd         20   0  10G 8.6M 7.3M S  0.0   0.2   0:00.00 artd
+15155 u0_a155      20   0  13G 126M  73M S  0.0   3.2   0:00.18 com.google.android.contacts
+15131 u0_a85       20   0  13G 111M  60M S  0.0   2.8   0:00.08 android.process.acore
+15020 u0_a131      20   0  13G 182M 113M S  0.0   4.6   0:00.66 com.google.android.gms
+14538 root         20   0    0    0    0 I  0.0   0.0   0:00.05 [kworker/0:1-cgroup_destroy]

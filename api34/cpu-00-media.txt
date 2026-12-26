@@ -1,0 +1,13 @@
+Tasks: 318 total,   1 running, 317 sleeping,   0 stopped,   0 zombie
+  Mem:  4016524K total,  3727724K used,   288800K free,    47892K buffers
+ Swap:  3012388K total,    88064K used,  2924324K free,  2092144K cached
+200%cpu  63%user  52%nice  67%sys  15%idle   0%iow   0%irq   4%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+  522 system       18  -2  15G 434M 306M S 70.3  11.0   0:36.38 system_server
+ 1422 u0_a131      20   0  14G 281M 186M S 29.6   7.1   0:07.56 com.google.android.gms.persistent
+ 1634 u0_a124      20   0  14G 232M 162M S 18.5   5.9   0:02.12 com.google.android.as
+ 1496 u0_a121      20   0  13G 144M  81M S 18.5   3.6   0:01.43 com.google.android.apps.wellbeing
+ 4037 u0_a118      20   0  13G 223M 150M S  7.4   5.6   0:01.14 com.google.android.settings.intelligence
+ 5060 shell        20   0  10G 5.2M 4.4M R  3.7   0.1   0:00.02 top -b -n 1 -m 8
+ 4779 u0_a129      20   0  13G 148M  91M S  3.7   3.7   0:00.18 com.google.android.apps.messaging:rcs
+ 1938 system       20   0  13G  99M  51M S  3.7   2.5   0:00.04 com.android.keychain

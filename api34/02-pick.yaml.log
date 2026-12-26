@@ -1,0 +1,13 @@
+Running on test
+ > Flow 02-pick
+Assert that (Optional) "No photos or videos" is not visible... COMPLETED
+Run flow when "No items|No matches in Recent" is visible...
+Run flow when "No items|No matches in Recent" is visible... SKIPPED
+Run flow when "(?i)(video|clip-portrait).*" is visible...
+  Tap on "(?i)(video|clip-portrait).*", Index: 0... COMPLETED
+Run flow when "(?i)(video|clip-portrait).*" is visible... COMPLETED
+Run flow when "(?i)(video|clip-portrait).*" is not visible...
+Run flow when "(?i)(video|clip-portrait).*" is not visible... SKIPPED
+Wait for animation to end within 3000 ms... COMPLETED
+Tap on (Optional) "(?i)(add|thêm|done|xong|select|chọn|open|mở)( \(\d+\))?"... COMPLETED
+Assert that "Xuất" is visible... COMPLETED

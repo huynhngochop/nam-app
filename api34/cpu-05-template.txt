@@ -1,0 +1,13 @@
+Tasks: 321 total,  31 running, 281 sleeping,   0 stopped,   9 zombie
+  Mem:  4016524K total,  3738672K used,   277852K free,    66400K buffers
+ Swap:  3012388K total,   278784K used,  2733604K free,  2044168K cached
+200%cpu   0%user   0%nice 180%sys  20%idle   0%iow   0%irq   0%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+  385 system       -3  -8  11G  29M  15M S 93.3   0.7   2:51.34 android.hardware.graphics.composer3-service.ranchu
+  849 u0_a169      20   0  13G 247M 142M S 30.0   6.2   0:43.84 com.android.systemui
+  349 system       20   0  10G  15M 9.2M S 30.0   0.3   0:23.05 android.hardware.graphics.allocator@3.0-service.ranchu
+ 9953 u0_a192      10 -10  33G 357M 193M S 26.6   9.0   1:11.66 vn.namapp.editvideo
+10543 shell        20   0  10G 5.2M 4.2M R  3.3   0.1   0:00.01 top -b -n 1 -m 8
+ 3822 u0_a130      20   0  13G  99M  52M R  3.3   2.5   0:00.24 com.google.android.configupdater
+  401 system       -3  -8  11G  39M  24M S  3.3   1.0   0:14.12 surfaceflinger
+10539 shell        20   0  11G  33M  28M S  0.0   0.8   0:00.09 screencap -p

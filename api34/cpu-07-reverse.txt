@@ -1,0 +1,13 @@
+Tasks: 281 total,   1 running, 280 sleeping,   0 stopped,   0 zombie
+  Mem:  4016524K total,  3488148K used,   528376K free,    51296K buffers
+ Swap:  3012388K total,    86784K used,  2925604K free,  1965736K cached
+200%cpu  12%user   8%nice  19%sys 162%idle   0%iow   0%irq   0%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+12174 u0_a121      20   0  13G 134M  77M S 19.2   3.4   0:01.37 com.google.android.apps.wellbeing
+  522 system       18  -2  15G 421M 301M S 11.5  10.7   1:53.73 system_server
+13914 shell        20   0  10G 5.0M 4.2M R  3.8   0.1   0:00.02 top -b -n 1 -m 8
+12603 u0_a192      10 -10  33G 367M 198M S  3.8   9.3   2:30.30 vn.namapp.editvideo
+  401 system       -3  -8  11G  39M  24M S  3.8   1.0   0:19.75 surfaceflinger
+13869 artd         20   0  10G 8.5M 7.2M S  0.0   0.2   0:00.00 artd
+13712 u0_a84       20   0  13G  91M  44M S  0.0   2.3   0:00.01 com.android.externalstorage
+13647 root          0 -20    0    0    0 I  0.0   0.0   0:00.00 [kworker/u5:1-fscrypt_read_queue]

@@ -1,0 +1,22 @@
+Running on test
+ > Flow 10-ai-enhance
+Launch app "vn.namapp.editvideo"... COMPLETED
+Assert that "AI" is visible... COMPLETED
+Open dungvideo://ai/enhance... COMPLETED
+Wait for animation to end within 4000 ms... COMPLETED
+Tap on "Ảnh mờ hoặc nhỏ: Chọn ảnh"... COMPLETED
+Wait for animation to end within 4000 ms... COMPLETED
+Run flow when "(?i)(photo taken|photo-).*" is visible...
+  Tap on "(?i)(photo taken|photo-).*", Index: 0... COMPLETED
+Run flow when "(?i)(photo taken|photo-).*" is visible... COMPLETED
+Run flow when "Ảnh mờ hoặc nhỏ: Đổi ảnh" is not visible...
+Run flow when "Ảnh mờ hoặc nhỏ: Đổi ảnh" is not visible... SKIPPED
+Wait for animation to end within 3000 ms... COMPLETED
+Tap on (Optional) "(?i)(add|thêm|done|xong|select|chọn|open|mở)( \(\d+\))?"... WARNED
+
+
+ Warning: Element not found: Text matching regex: (?i)(add|thêm|done|xong|select|chọn|open|mở)( \(\d+\))?
+Assert that "Ảnh mờ hoặc nhỏ: Đổi ảnh" is visible... COMPLETED
+Scrolling DOWN until "Làm nét ảnh" is visible with speed 40, visibility percentage 100%, timeout 8000 ms, with centering disabled... COMPLETED
+Tap on "Làm nét ảnh", Index: 1... COMPLETED
+Assert that "Kéo vạch để so trước và sau|Mở trong trình sửa|Lưu ảnh|Tạo video" is visible... COMPLETED

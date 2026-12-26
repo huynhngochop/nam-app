@@ -1,0 +1,13 @@
+Tasks: 316 total,   1 running, 315 sleeping,   0 stopped,   0 zombie
+  Mem:  4016524K total,  3742236K used,   274288K free,    62500K buffers
+ Swap:  3012388K total,   289280K used,  2723108K free,  2009592K cached
+200%cpu   8%user   0%nice   8%sys 185%idle   0%iow   0%irq   0%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+  522 system       18  -2  15G 431M 308M S  7.6  10.9   1:21.62 system_server
+ 9052 shell        20   0  10G 5.0M 4.2M R  3.8   0.1   0:00.02 top -b -n 1 -m 8
+  862 u0_a178      20   0  13G 143M  93M S  3.8   3.6   0:05.43 com.google.android.permissioncontroller
+  385 system       -3  -8  11G  29M  15M S  3.8   0.7   1:12.16 android.hardware.graphics.composer3-service.ranchu
+ 8497 root         20   0    0    0    0 I  0.0   0.0   0:00.14 [kworker/0:0-cgroup_destroy]
+ 6347 u0_a131      20   0  13G 137M  89M S  0.0   3.4   0:00.10 com.google.android.gms.ui
+ 6077 u0_a131      20   0  13G 228M 157M S  0.0   5.8   0:05.88 com.google.android.gms
+ 6048 u0_a131      20   0  13G 247M 162M S  0.0   6.3   0:26.19 com.google.android.gms.persistent

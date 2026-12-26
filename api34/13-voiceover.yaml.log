@@ -1,0 +1,63 @@
+Running on test
+ > Flow 13-voiceover
+Launch app "vn.namapp.editvideo" with clear state... COMPLETED
+Assert that (Optional) "Dự án mới.*" is visible... COMPLETED
+Run flow when "Dự án mới.*" is not visible...
+Run flow when "Dự án mới.*" is not visible... SKIPPED
+Assert that "Dự án mới.*" is visible... COMPLETED
+Tap on "Dự án mới.*"... COMPLETED
+Wait for animation to end within 5000 ms... COMPLETED
+Run 02-pick.yaml...
+  Assert that (Optional) "No photos or videos" is not visible... COMPLETED
+  Run flow when "No items|No matches in Recent" is visible...
+  Run flow when "No items|No matches in Recent" is visible... SKIPPED
+  Run flow when "(?i)(video|clip-portrait).*" is visible...
+    Tap on "(?i)(video|clip-portrait).*", Index: 0... COMPLETED
+  Run flow when "(?i)(video|clip-portrait).*" is visible... COMPLETED
+  Run flow when "(?i)(video|clip-portrait).*" is not visible...
+  Run flow when "(?i)(video|clip-portrait).*" is not visible... SKIPPED
+  Wait for animation to end within 3000 ms... COMPLETED
+  Tap on (Optional) "(?i)(add|thêm|done|xong|select|chọn|open|mở)( \(\d+\))?"... COMPLETED
+  Assert that "Xuất" is visible... COMPLETED
+Run 02-pick.yaml... COMPLETED
+Tap on (Optional) "Tạm dừng"... WARNED
+
+
+ Warning: Element not found: Text matching regex: Tạm dừng
+Assert that "Xuất" is visible... COMPLETED
+Scrolling RIGHT until "Âm thanh" is visible with speed 40, visibility percentage 100%, timeout 10000 ms, with centering disabled... COMPLETED
+Tap on "Âm thanh"... COMPLETED
+Tap on "Thu giọng"... COMPLETED
+Assert that "App chỉ dùng micro khi bạn bấm Thu.*" is visible... COMPLETED
+Tap on "Thu", Index: 0... COMPLETED
+Assert that "Dừng và thêm vào video" is visible... COMPLETED
+Assert that (Optional) "Bản thu quá ngắn.*|Không mở được micro.*" is visible... WARNED
+
+
+ Warning: Assertion is false: "Bản thu quá ngắn.*|Không mở được micro.*" is visible
+Tap on (Optional) "Dừng và thêm vào video"... WARNED
+
+
+ Warning: Element not found: Text matching regex: Dừng và thêm vào video
+Wait for animation to end within 2000 ms... COMPLETED
+Run flow when "Hiệu ứng giọng" is visible...
+Run flow when "Hiệu ứng giọng" is visible... SKIPPED
+Assert that ".*Giọng thu 1.*" is visible... COMPLETED
+Assert that "Không mở được micro.*" is not visible... COMPLETED
+Assert that "Bản thu quá ngắn.*" is not visible... COMPLETED
+Tap on "Phát"... COMPLETED
+Wait for animation to end within 2000 ms... COMPLETED
+Assert that "Không xem trước được.*" is not visible... COMPLETED
+Run 04-export.yaml...
+  Tap on (Optional) "Tạm dừng"... COMPLETED
+
+
+  Warning:  Element not found: Text matching regex: Tạm dừng
+  Tap on "Xuất"... COMPLETED
+  Assert that "720p" is visible... COMPLETED
+  Tap on "720p"... COMPLETED
+  Scrolling DOWN until "Xuất video", Index: 1 is visible with speed 40, visibility percentage 100%, timeout 20000 ms, with centering disabled... COMPLETED
+  Tap on "Xuất video", Index: 1... COMPLETED
+  Assert that "(Đã xuất xong|Xuất video không thành công.*|.*[Ll]ỗi.*)" is visible... COMPLETED
+  Assert that "Đã xuất xong" is visible... COMPLETED
+Run 04-export.yaml... COMPLETED

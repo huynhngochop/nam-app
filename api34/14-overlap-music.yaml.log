@@ -1,0 +1,100 @@
+Running on test
+ > Flow 14-overlap-music
+Launch app "vn.namapp.editvideo" with clear state... COMPLETED
+Assert that (Optional) "Dự án mới.*" is visible... COMPLETED
+Run flow when "Dự án mới.*" is not visible...
+Run flow when "Dự án mới.*" is not visible... SKIPPED
+Assert that "Dự án mới.*" is visible... COMPLETED
+Tap on "Dự án mới.*"... COMPLETED
+Wait for animation to end within 5000 ms... COMPLETED
+Run 02-pick.yaml...
+  Assert that (Optional) "No photos or videos" is not visible... COMPLETED
+  Run flow when "No items|No matches in Recent" is visible...
+  Run flow when "No items|No matches in Recent" is visible... SKIPPED
+  Run flow when "(?i)(video|clip-portrait).*" is visible...
+    Tap on "(?i)(video|clip-portrait).*", Index: 0... COMPLETED
+  Run flow when "(?i)(video|clip-portrait).*" is visible... COMPLETED
+  Run flow when "(?i)(video|clip-portrait).*" is not visible...
+  Run flow when "(?i)(video|clip-portrait).*" is not visible... SKIPPED
+  Wait for animation to end within 3000 ms... COMPLETED
+  Tap on (Optional) "(?i)(add|thêm|done|xong|select|chọn|open|mở)( \(\d+\))?"... COMPLETED
+  Assert that "Xuất" is visible... COMPLETED
+Run 02-pick.yaml... COMPLETED
+Tap on (Optional) "Tạm dừng"... WARNED
+
+
+ Warning: Element not found: Text matching regex: Tạm dừng
+Tap on "Thêm video hoặc ảnh"... COMPLETED
+Wait for animation to end within 5000 ms... COMPLETED
+Run 02-pick.yaml...
+  Assert that (Optional) "No photos or videos" is not visible... COMPLETED
+  Run flow when "No items|No matches in Recent" is visible...
+  Run flow when "No items|No matches in Recent" is visible... SKIPPED
+  Run flow when "(?i)(video|clip-portrait).*" is visible...
+    Tap on "(?i)(video|clip-portrait).*", Index: 0... COMPLETED
+  Run flow when "(?i)(video|clip-portrait).*" is visible... COMPLETED
+  Run flow when "(?i)(video|clip-portrait).*" is not visible...
+  Run flow when "(?i)(video|clip-portrait).*" is not visible... SKIPPED
+  Wait for animation to end within 3000 ms... COMPLETED
+  Tap on (Optional) "(?i)(add|thêm|done|xong|select|chọn|open|mở)( \(\d+\))?"... COMPLETED
+  Assert that "Xuất" is visible... COMPLETED
+Run 02-pick.yaml... COMPLETED
+Tap on (Optional) "Tạm dừng"... WARNED
+
+
+ Warning: Element not found: Text matching regex: Tạm dừng
+Repeat 4 times...
+  Assert that "Thu nhỏ timeline" is visible... COMPLETED
+  Tap on "Thu nhỏ timeline"... COMPLETED
+  Wait for animation to end within 2000 ms... COMPLETED
+Repeat 4 times... COMPLETED
+Tap on "Thêm chuyển cảnh"... COMPLETED
+Assert that "Mờ dần" is visible... COMPLETED
+Repeat 8 times...
+  Run flow when "Hoà tan chồng" is not visible...
+    Swipe from (85%, 89%) to (15%, 89%) in 600 ms... COMPLETED
+    Wait for animation to end within 1500 ms... COMPLETED
+  Run flow when "Hoà tan chồng" is not visible... COMPLETED
+Repeat 8 times... COMPLETED
+Tap on "Hoà tan chồng"... COMPLETED
+Wait for animation to end within 3000 ms... COMPLETED
+Press Back key... COMPLETED
+Assert that "Sửa chuyển cảnh" is visible... COMPLETED
+Run flow when "Âm thanh" is not visible...
+  Tap on (Optional) "Quay lại thanh chính|Bỏ chọn"... COMPLETED
+Run flow when "Âm thanh" is not visible... COMPLETED
+Repeat 8 times...
+  Run flow when "Âm thanh" is not visible...
+  Run flow when "Âm thanh" is not visible... SKIPPED
+Repeat 8 times... COMPLETED
+Tap on "Âm thanh"... COMPLETED
+Tap on "Nhạc"... COMPLETED
+Assert that "\d+ bài" is visible... COMPLETED
+Tap on "Nghe thử .*", Index: 0... COMPLETED
+Wait for animation to end within 3000 ms... COMPLETED
+Tap on "Dùng bài .*", Index: 0... COMPLETED
+Assert that "Âm thanh: .*" is visible... COMPLETED
+Assert that "Không xem trước được.*" is not visible... COMPLETED
+Run flow when "Lưu làm mẫu" is not visible...
+  Tap on (Optional) "Quay lại thanh chính|Bỏ chọn"... COMPLETED
+Run flow when "Lưu làm mẫu" is not visible... COMPLETED
+Repeat 8 times...
+  Run flow when "Lưu làm mẫu" is not visible...
+    Swipe from (85%, 92%) to (15%, 92%) in 600 ms... COMPLETED
+    Wait for animation to end within 1500 ms... COMPLETED
+  Run flow when "Lưu làm mẫu" is not visible... COMPLETED
+Repeat 8 times... COMPLETED
+Tap on "Lưu làm mẫu"... FAILED
+
+Element not found: Text matching regex: Lưu làm mẫu
+
+Element with Text matching regex: Lưu làm mẫu not found. Check the UI hierarchy in debug artifacts to verify if the element exists.
+
+Possible causes:
+- Element selector may be incorrect - check if there are similar elements with slightly different names/properties.
+- Element may be temporarily unavailable due to loading state.
+- This could be a real regression that needs to be addressed.
+
+==== Debug output (logs & screenshots) ====
+
+/home/runner/.maestro/tests/2026-12-26_191719
