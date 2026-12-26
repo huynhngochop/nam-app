@@ -103,7 +103,8 @@ Phân việc, hợp đồng và ghi chú từng luồng: `ROUND3.md`. Tóm tắt
 - Bộ máy 0.3.0: lớp video chồng (tối đa 4 lớp cùng lúc), hoà trộn, mặt nạ hình, phông xanh, tách nền theo `.evmask`,
   làm đẹp (mịn, sáng da; thon mặt, to mắt theo `.evface`), làm nét/giảm nhiễu, phụ đề sáng từng chữ, nhãn dán lặp.
 - Thị giác AI: `analyzeVideo` ra `.evmask`/`.evface` (lưu ở `files/ai-tracks`), phong cách tranh và làm nét ảnh 4 lần.
-  Mô hình gộp ~3,2 MB; bộ chạy TFLite lấy từ Google Play services. `.tflite` không nén (`plugins/with-nocompress-models`).
+  Mô hình gộp ~3,2 MB; bộ chạy LiteRT 1.4.0 gộp sẵn trong APK (~4,2 MB, Hợp duyệt 26/12/2026) vì bản qua Google Play
+  services phải tải khi dùng lần đầu và hỏng khi không có mạng. `.tflite` không nén (`plugins/with-nocompress-models`).
 - Giọng nói (`modules/speech`): whisper.cpp 1.9.1 tự dịch máy; mô hình phụ đề ~57 MB tải khi dùng lần đầu (chưa có
   sha256, điền sau khi tải thật). Đọc chữ bằng TextToSpeech của máy.
 - Tài nguyên: 40 phông (28 mới, đã cắt còn Latin + Việt), 40 màu phim LUT, 120 nhãn dán vector. Giao diện gọi V và S
@@ -112,8 +113,6 @@ Phân việc, hợp đồng và ghi chú từng luồng: `ROUND3.md`. Tóm tắt
 ## Còn dở
 
 - Bộ máy gốc (phần B): khi chưa có, xem trước hiện khung tĩnh và màn xuất báo chưa sẵn sàng.
-- Nhạc có sẵn: kho chưa có bài nào có giấy phép đóng gói, nên mục "Nhạc có sẵn" đang ẩn; người dùng chọn nhạc trong
-  máy.
 - Tên app, biểu tượng thật, giá gói bỏ quảng cáo (`PRICE_*` để trống).
 
 ## Dung lượng
