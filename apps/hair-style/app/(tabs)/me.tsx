@@ -10,7 +10,7 @@ import { STYLES } from '../../src/data/styles';
 import { COLORS } from '../../src/data/colors';
 import { clearHair3D, downloadedBytes } from '../../src/hair3d';
 
-/** Cài đặt: giao diện, gói Pro, gói kiểu tải thêm, Ảnh AI, quyền riêng tư, xoá ảnh. */
+/** Cài đặt: giao diện, gói Pro, gói kiểu tải thêm, Ảnh như thật, quyền riêng tư, xoá ảnh. */
 export default function Me() {
   const theme = useHair((s) => s.theme);
   const setTheme = useHair((s) => s.setTheme);
@@ -43,7 +43,7 @@ export default function Me() {
           <PricePlaceholder priceKey="PRICE_HAIR_PRO" price={getPrice('PRICE_HAIR_PRO')} />
         </Row>
         <T v="caption" muted>
-          Bỏ quảng cáo, bỏ chữ trên ảnh lưu, thêm lượt Ảnh AI. Chưa mở bán.
+          Bỏ quảng cáo, bỏ chữ trên ảnh lưu, thêm lượt Ảnh như thật. Chưa mở bán.
         </T>
       </Card>
       <ListItem
@@ -77,7 +77,7 @@ export default function Me() {
         <Card>
           <Row between>
             <View style={{ flex: 1 }}>
-              <T v="headline">Cho phép gửi ảnh để tạo Ảnh AI</T>
+              <T v="headline">Cho phép gửi ảnh để tạo Ảnh như thật</T>
               <T v="caption" muted>
                 Tắt thì app không gửi ảnh nào đi, mọi tính năng khác vẫn chạy trên máy.
               </T>
@@ -85,7 +85,7 @@ export default function Me() {
             <Toggle
               value={!!aiConsent}
               onChange={(on) => (on ? router.push('/ai-consent') : setAiConsent(false))}
-              label="Cho phép gửi ảnh để tạo Ảnh AI"
+              label="Cho phép gửi ảnh để tạo Ảnh như thật"
             />
           </Row>
         </Card>
@@ -103,7 +103,7 @@ export default function Me() {
         onPress={() => setAsk(true)}
       />
       <T v="caption" muted center>
-        Tóc Hợp · ảnh minh hoạ kiểu tóc là hình tạm, sẽ thay bằng ảnh thật
+        Tóc Hợp · mẫu tóc 3D của cộng đồng MakeHuman và Năm App
       </T>
       <Dialog
         visible={ask}

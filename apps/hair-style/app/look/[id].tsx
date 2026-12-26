@@ -1,10 +1,9 @@
 import React, { useState } from 'react';
-import { Image, Share, View } from 'react-native';
+import { Image, Pressable, Share, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import * as Sharing from 'expo-sharing';
 import { AppBar, Badge, Button, Card, Dialog, EmptyState, Row, Screen, T, useTheme } from '@nam/ui';
 import { useHair } from '../../src/store';
-import { remove } from '../../src/files';
 import { salonCard } from '../../src/salon';
 import { ActionBar } from '../../src/components/ActionBar';
 import { BottomAd } from '../../src/adSlots';
@@ -19,6 +18,7 @@ export default function LookDetail() {
   const setTry = useHair((s) => s.setTry);
   const portrait = useHair((s) => s.portrait);
   const [ask, setAsk] = useState(false);
+  const [holding, setHolding] = useState(false);
 
   if (!look) {
     return (
@@ -43,15 +43,27 @@ export default function LookDetail() {
     <View style={{ flex: 1, backgroundColor: c.bg }}>
       <Screen scroll>
         <AppBar onBack={goBack} title="Ảnh đã lưu" />
-        <Image
-          source={{ uri: look.uri }}
-          style={{ width: '100%', aspectRatio: 0.8, borderRadius: 20 }}
-          resizeMode="contain"
-        />
+        <Pressable
+          disabled={!look.before}
+          onPressIn={() => setHolding(true)}
+          onPressOut={() => setHolding(false)}
+          accessibilityLabel={look.before ? 'Giữ để xem ảnh gốc' : 'Ảnh đã lưu'}
+        >
+          <Image
+            source={{ uri: holding && look.before ? look.before : look.uri }}
+            style={{ width: '100%', aspectRatio: look.ratio ?? (look.before ? 1 : 0.8), borderRadius: 20 }}
+            resizeMode="contain"
+          />
+          {look.before ? (
+            <View style={{ position: 'absolute', top: 10, left: 10 }}>
+              <Badge label={holding ? 'Ảnh gốc' : 'Giữ để so với ảnh gốc'} />
+            </View>
+          ) : null}
+        </Pressable>
         <Card variant="tint">
           <Row between>
             <T v="headline">Thẻ đưa thợ</T>
-            {look.ai ? <Badge label="Ảnh AI" tone="accent" /> : null}
+            {look.ai ? <Badge label="Ảnh như thật (AI)" tone="accent" /> : null}
           </Row>
           {card.map((x) => (
             <T key={x} v="body">
@@ -111,7 +123,6 @@ export default function LookDetail() {
         cancel="Giữ lại"
         destructive
         onConfirm={() => {
-          remove(look.uri);
           removeLooks([look.id]);
           setAsk(false);
           goBack('/(tabs)/saved');

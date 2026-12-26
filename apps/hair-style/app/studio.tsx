@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Image, Pressable, ScrollView, View } from 'react-native';
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { FlashList } from '@shopify/flash-list';
 import * as Sharing from 'expo-sharing';
 import {
@@ -80,7 +80,7 @@ const StyleCell = React.memo(function StyleCell({
   );
 });
 
-/** Thử trên ảnh: 3 thẻ Kiểu, Màu, Chỉnh. Giữ ảnh để xem ảnh gốc. Lưu, chia sẻ, tạo Ảnh AI (khi được bật). */
+/** Thử trên ảnh: 3 thẻ Kiểu, Màu, Chỉnh. Giữ ảnh để xem ảnh gốc. Lưu, chia sẻ, tạo Ảnh như thật (khi được bật). */
 export default function Studio() {
   const { c } = useTheme();
   const toast = useToast();
@@ -91,7 +91,8 @@ export default function Studio() {
   const length = useHair((s) => s.length);
   const texture = useHair((s) => s.texture);
   const pro = useHair((s) => s.pro);
-  const aiConsent = useHair((s) => s.aiConsent);
+  // Đọc để vẽ lại số lượt còn lại sau mỗi lần tạo Ảnh như thật.
+  useHair((s) => s.aiQuota);
   const tryState = useHair((s) => s.tryState);
   const setTry = useHair((s) => s.setTry);
   const addLook = useHair((s) => s.addLook);
@@ -102,6 +103,10 @@ export default function Studio() {
   const [busy, setBusy] = useState<'save' | 'share' | 'ai' | null>(null);
   const [error, setError] = useState<string | null>(null);
   const seq = useRef(0);
+  // Bấm Ảnh như thật lần đầu: sang màn đồng ý; đồng ý xong quay lại thì tự tạo ảnh luôn.
+  const wantAi = useRef(false);
+  const focused = useRef(true);
+  const aiRef = useRef<() => Promise<void>>(async () => {});
 
   const styles = useMemo(() => {
     const list = STYLES.filter((s) => gender === 'all' || s.gender === gender);
@@ -192,17 +197,38 @@ export default function Studio() {
   };
 
   const ai = async () => {
-    if (!portrait) return;
-    if (!aiConsent) {
+    if (!portrait || busy) return;
+    if (!tryState.styleId && !tryState.colorId) {
+      toast('Chọn một kiểu tóc hoặc màu tóc trước.', { tone: 'info' });
+      return;
+    }
+    if (!useHair.getState().aiConsent) {
+      wantAi.current = true;
       router.push('/ai-consent');
       return;
     }
     setBusy('ai');
     const r = await makeAiPhoto(portrait, tryState);
     setBusy(null);
-    if (r.ok) router.push({ pathname: '/look/[id]', params: { id: r.look.id } });
-    else toast(r.message, { tone: 'error' });
+    if (!r.ok) toast(r.message, { tone: r.quota ? 'info' : 'error' });
+    // Đã rời màn này trong lúc chờ thì chỉ báo, không tự chuyển màn.
+    else if (focused.current) router.push({ pathname: '/look/[id]', params: { id: r.look.id } });
+    else toast('Ảnh như thật đã xong, xem ở tab Đã lưu.', { tone: 'success' });
   };
+  aiRef.current = ai;
+
+  useFocusEffect(
+    useCallback(() => {
+      focused.current = true;
+      if (wantAi.current) {
+        wantAi.current = false;
+        if (useHair.getState().aiConsent) void aiRef.current();
+      }
+      return () => {
+        focused.current = false;
+      };
+    }, []),
+  );
 
   const nudge = (p: Partial<Adjust>) => {
     const a = tryState.adjust;
@@ -238,6 +264,8 @@ export default function Studio() {
   const color = colorById(tryState.colorId);
   const colorAdvice = color ? colors.find((a) => a.color.id === color.id) : undefined;
   const shown = holding || !preview ? portrait.photo : preview;
+  const aiOn = aiEnabled();
+  const left = aiOn ? aiLeft() : 0;
 
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
@@ -275,8 +303,30 @@ export default function Studio() {
         >
           <Image source={{ uri: shown }} style={{ flex: 1 }} resizeMode="contain" />
           <View style={{ position: 'absolute', top: 10, left: 10 }}>
-            <Badge label={holding ? 'Ảnh gốc' : 'Giữ để so với ảnh gốc'} />
+            <Badge label={holding ? 'Ảnh gốc' : preview ? 'Xem nhanh · giữ để so ảnh gốc' : 'Ảnh gốc'} />
           </View>
+          {busy === 'ai' ? (
+            <View
+              style={{
+                position: 'absolute',
+                inset: 0,
+                backgroundColor: 'rgba(0,0,0,0.55)',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: 10,
+                padding: 24,
+              }}
+              accessibilityLiveRegion="polite"
+            >
+              <ActivityIndicator color="#fff" size="large" />
+              <T v="headline" center style={{ color: '#fff' }}>
+                Đang làm tóc như thật
+              </T>
+              <T v="caption" center style={{ color: '#fff' }}>
+                Thường mất 10 đến 30 giây. Giữ app mở nhé.
+              </T>
+            </View>
+          ) : null}
           {rendering ? (
             <View style={{ position: 'absolute', top: 10, right: 10 }}>
               <ActivityIndicator color={c.a} />
@@ -411,17 +461,31 @@ export default function Studio() {
         </View>
       </Screen>
       <ActionBar>
+        {aiOn ? (
+          <T v="micro" muted center>
+            Xem nhanh ghép tóc 3D ngay trên máy. Muốn ảnh giống ảnh chụp thật, bấm Ảnh như thật (còn {left} lượt hôm
+            nay).
+          </T>
+        ) : null}
         <Row gap={8}>
-          <View style={{ flex: 1 }}>
-            <Button title="Lưu ảnh" icon="download" full loading={busy === 'save'} onPress={() => void save()} />
+          <View style={{ flex: aiOn ? 0.8 : 1 }}>
+            <Button
+              title="Lưu"
+              icon="download"
+              variant={aiOn ? 'secondary' : 'primary'}
+              full
+              disabled={busy === 'ai'}
+              loading={busy === 'save'}
+              onPress={() => void save()}
+            />
           </View>
-          {aiEnabled() ? (
-            <View style={{ flex: 1 }}>
+          {aiOn ? (
+            <View style={{ flex: 1.4 }}>
               <Button
-                title={`Ảnh AI (còn ${aiLeft()})`}
+                title="Ảnh như thật"
                 icon="zap"
-                variant="secondary"
                 full
+                disabled={left <= 0 || (busy != null && busy !== 'ai')}
                 loading={busy === 'ai'}
                 onPress={() => void ai()}
               />

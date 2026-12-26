@@ -4,7 +4,6 @@ import { router } from 'expo-router';
 import { FlashList } from '@shopify/flash-list';
 import { Button, Dialog, EmptyState, Icon, Row, Screen, T, useLayout, useTheme } from '@nam/ui';
 import { useHair, type Look } from '../../src/store';
-import { remove } from '../../src/files';
 
 const Cell = React.memo(function Cell({
   look,
@@ -90,7 +89,6 @@ export default function Saved() {
   );
 
   const del = () => {
-    looks.filter((l) => sel.includes(l.id)).forEach((l) => remove(l.uri));
     removeLooks(sel);
     setSel([]);
     setAsk(false);
@@ -131,7 +129,7 @@ export default function Saved() {
         <EmptyState
           icon="image"
           title="Chưa có ảnh nào"
-          body="Thử một kiểu tóc rồi bấm Lưu ảnh."
+          body="Thử một kiểu tóc rồi bấm Lưu hoặc Ảnh như thật."
           action="Thử tóc ngay"
           onAction={() => router.push('/(tabs)/try')}
         />

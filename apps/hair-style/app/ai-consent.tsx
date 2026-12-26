@@ -4,14 +4,24 @@ import { AppBar, Button, Card, Icon, Row, Screen, T, useTheme } from '@nam/ui';
 import { useHair } from '../src/store';
 import { goBack } from '../src/nav';
 
-const POINTS: { icon: 'crop' | 'send' | 'clock' | 'toggle-left'; text: string }[] = [
-  { icon: 'crop', text: 'Chỉ gửi phần ảnh quanh khuôn mặt (1024 điểm ảnh), không gửi ảnh gốc hay thông tin máy.' },
-  { icon: 'send', text: 'Ảnh đi qua máy chủ của Tóc Hợp tới dịch vụ tạo ảnh AI, có thể đặt ở nước ngoài.' },
-  { icon: 'clock', text: 'Máy chủ chỉ giữ ảnh trong lúc tạo, xong thì xoá; ảnh kết quả chỉ lưu trên máy bạn.' },
+const POINTS: { icon: 'crop' | 'send' | 'clock' | 'hash' | 'toggle-left'; text: string }[] = [
+  {
+    icon: 'crop',
+    text: 'Chỉ gửi phần ảnh quanh khuôn mặt (tối đa 1024 điểm ảnh) cùng kiểu và màu bạn chọn, không gửi ảnh gốc.',
+  },
+  {
+    icon: 'send',
+    text: 'Ảnh đi qua máy chủ của Tóc Hợp (Singapore) tới dịch vụ tạo ảnh Google Gemini, có thể xử lý ở nước ngoài.',
+  },
+  { icon: 'clock', text: 'Máy chủ không lưu ảnh: tạo xong là bỏ. Ảnh kết quả chỉ lưu trên máy bạn.' },
+  {
+    icon: 'hash',
+    text: 'Kèm một mã ngẫu nhiên của lần cài app để đếm lượt mỗi ngày, không phải mã máy hay tài khoản.',
+  },
   { icon: 'toggle-left', text: 'Bạn rút lại đồng ý bất cứ lúc nào trong Cài đặt.' },
 ];
 
-/** Hỏi đồng ý trước lần gửi ảnh đầu tiên cho chế độ Ảnh AI. Không đặt quảng cáo ở màn này. */
+/** Hỏi đồng ý trước lần gửi ảnh đầu tiên cho chế độ Ảnh như thật. Không đặt quảng cáo ở màn này. */
 export default function AiConsent() {
   const { c } = useTheme();
   const setAiConsent = useHair((s) => s.setAiConsent);
@@ -32,12 +42,13 @@ export default function AiConsent() {
         </View>
       }
     >
-      <AppBar onBack={goBack} backIcon="x" title="Ảnh AI" />
+      <AppBar onBack={goBack} backIcon="x" title="Ảnh như thật" />
       <T v="display" accessibilityRole="header">
         Gửi ảnh để tạo ảnh như thật?
       </T>
       <T v="body" muted>
-        Thử tóc thường chạy hoàn toàn trên máy. Ảnh AI cho kết quả giống thật hơn nhưng cần gửi ảnh lên mạng.
+        Xem nhanh chạy hoàn toàn trên máy nhưng chỉ ghép tóc 3D lên ảnh. Ảnh như thật dùng AI vẽ lại phần tóc cho giống
+        ảnh chụp, cần mạng và gửi ảnh lên máy chủ.
       </T>
       <Card>
         {POINTS.map((p) => (

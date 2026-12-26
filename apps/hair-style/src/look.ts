@@ -6,18 +6,20 @@
  * tóc mới mang màu tóc thật của người trong ảnh.
  */
 import { colorById } from './data/colors';
-import { FRONT_META, HAIR3D } from './data/hair3d';
+import { HAIR3D } from './data/hair3d';
 import { ensureHairFile } from './hair3d';
+import { templateMeta } from './template';
 import { hairMesh, lightGains, type HairMeta } from './lib/warp';
 import { faceBox, toPoints } from './lib/face';
 import { rgbToHex } from './lib/color';
 import type { Portrait, TryState } from './store';
-import type { LookLayer, RenderOptions } from './vision';
+import { templateFace, type LookLayer, type RenderOptions } from './vision';
 
-function realHair(id: string): { meta: HairMeta; file: () => Promise<string> } | null {
+async function realHair(id: string): Promise<{ meta: HairMeta; file: () => Promise<string> } | null> {
   const e = HAIR3D[id];
-  if (e) return { meta: { ...FRONT_META, hairLum: e.hairLum }, file: () => ensureHairFile(id, 'front') };
-  return null;
+  if (!e) return null;
+  const base = await templateMeta(templateFace);
+  return { meta: { ...base, hairLum: e.hairLum }, file: () => ensureHairFile(id, 'front') };
 }
 
 /** Ảnh phân tích bằng bản cũ thiếu mắt: cần phân tích lại mới khớp được tóc thật. */
@@ -30,7 +32,7 @@ export async function lookOptions(
 ): Promise<RenderOptions> {
   const color = colorById(t.colorId);
   const layers: LookLayer[] = [];
-  const real = t.styleId ? realHair(t.styleId) : null;
+  const real = t.styleId ? await realHair(t.styleId) : null;
   if (real && p.eyes && canFitRealHair(p)) {
     const mesh = hairMesh(real.meta, toPoints(p.contour), p.eyes, t.adjust);
     if (mesh)
@@ -52,6 +54,7 @@ export async function lookOptions(
     fallbackHex: p.hairRgb ? rgbToHex(p.hairRgb) : '#2a211b',
     layers,
     faceBox: faceBox(p.contour),
+    faceOval: p.contour,
     hideHair: layers.length > 0,
     watermark: o.watermark,
     out: o.out,

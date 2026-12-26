@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { kvStorage, quotaUse, type DailyQuota } from '@nam/core';
+import { kvStorage, quotaUse, uid, type DailyQuota } from '@nam/core';
+import { remove } from './files';
 import type { ThemePref } from '@nam/ui';
 import type { FaceShape, Pt } from './lib/face';
 import type { SkinDepth, Undertone } from './lib/skin';
@@ -43,6 +44,10 @@ export type Look = {
   strength: number;
   at: number;
   ai?: boolean;
+  /** Ảnh Ảnh như thật: ảnh gốc đã cắt (cùng khung) để giữ xem trước/sau. */
+  before?: string;
+  /** Rộng / cao của ảnh (ảnh Ảnh như thật vuông hoặc 3:4). Thiếu thì 0,8. */
+  ratio?: number;
 };
 
 export type TryState = { styleId: string | null; colorId: string | null; strength: number; adjust: Adjust };
@@ -61,9 +66,11 @@ type State = {
   skin: SkinInfo | null;
   tryState: TryState;
   looks: Look[];
-  /** Đồng ý gửi ảnh cho chế độ Ảnh AI (thời điểm). Rút lại được trong Cài đặt. */
+  /** Đồng ý gửi ảnh cho chế độ Ảnh như thật (thời điểm). Rút lại được trong Cài đặt. */
   aiConsent: number | null;
   aiQuota?: DailyQuota;
+  /** Mã ngẫu nhiên của lần cài app, chỉ để máy chủ AI đếm lượt (không phải mã máy). Xoá dữ liệu là đổi mã. */
+  aiId: string | null;
   /** Gói Pro (chưa bán: giá PRICE_* để trống). */
   pro: boolean;
   setTheme: (t: ThemePref) => void;
@@ -77,6 +84,7 @@ type State = {
   removeLooks: (ids: string[]) => void;
   setAiConsent: (on: boolean) => void;
   consumeAi: () => void;
+  ensureAiId: () => string;
   wipe: () => void;
 };
 
@@ -95,12 +103,18 @@ const DEFAULTS = {
   looks: [] as Look[],
   aiConsent: null,
   aiQuota: undefined,
+  aiId: null as string | null,
   pro: false,
 };
 
+function dropFiles(l: Look) {
+  remove(l.uri);
+  remove(l.before);
+}
+
 export const useHair = create<State>()(
   persist(
-    (set) => ({
+    (set, get) => ({
       hydrated: false,
       ...DEFAULTS,
       setTheme: (theme) => set({ theme }),
@@ -115,11 +129,33 @@ export const useHair = create<State>()(
         })),
       setFace: (face) => set({ face }),
       setSkin: (skin) => set({ skin }),
-      setTry: (t) => set((s) => ({ tryState: { ...s.tryState, ...t } })),
-      addLook: (l) => set((s) => ({ looks: [l, ...s.looks].slice(0, 300) })),
-      removeLooks: (ids) => set((s) => ({ looks: s.looks.filter((l) => !ids.includes(l.id)) })),
+      // Đổi kiểu thì bỏ phần chỉnh tay của kiểu cũ (dời, phóng, xoay), trừ khi truyền adjust mới.
+      setTry: (t) =>
+        set((s) => {
+          const changed = t.styleId !== undefined && t.styleId !== s.tryState.styleId && !t.adjust;
+          return { tryState: { ...s.tryState, ...t, ...(changed ? { adjust: NO_ADJUST } : {}) } };
+        }),
+      addLook: (l) =>
+        set((s) => {
+          const all = [l, ...s.looks];
+          // Giữ 300 ảnh mới nhất; ảnh cũ hơn xoá cả tệp khỏi máy.
+          all.slice(300).forEach(dropFiles);
+          return { looks: all.slice(0, 300) };
+        }),
+      removeLooks: (ids) =>
+        set((s) => {
+          s.looks.filter((l) => ids.includes(l.id)).forEach(dropFiles);
+          return { looks: s.looks.filter((l) => !ids.includes(l.id)) };
+        }),
       setAiConsent: (on) => set({ aiConsent: on ? Date.now() : null }),
       consumeAi: () => set((s) => ({ aiQuota: quotaUse(s.aiQuota) })),
+      ensureAiId: () => {
+        const have = get().aiId;
+        if (have) return have;
+        const id = `hs-${uid()}`;
+        set({ aiId: id });
+        return id;
+      },
       wipe: () => set((s) => ({ ...DEFAULTS, onboarded: s.onboarded, theme: s.theme, gender: s.gender })),
     }),
     {

@@ -33,7 +33,8 @@ khoảng 3 lần và đọc thẳng vào bộ đệm OpenGL không cần thư vi
 
 ```
 python build_head.py <base.obj của MakeHuman>       # đầu mẫu CC0 -> modules/hair-vision/.../assets/head.h3d
-python build_front.py head                          # viền mặt, mắt, màu da của đầu mẫu -> front_meta.json
+python build_front.py head                          # đo viền mặt, mắt, màu da đầu mẫu bằng MediaPipe -> front_meta.json,
+                                                    # template_head.jpg (cần thêm gói mediapipe, chỉ máy dev)
 python extract_packs.py <thư mục zip> <nguồn>       # chỉ lấy thư mục tóc, in tác giả và giấy phép từng kiểu
 python fetch_community.py --new                     # tải tệp gốc mẫu cộng đồng, kiểm SHA-256
 python gen_hair.py --list                           # các kiểu tự dựng
@@ -52,6 +53,11 @@ kiểu đã phát hành thì tăng `VERSION` trong `pack3d.py` (thư mục mới
 Giới hạn mỗi kiểu (CI chặn qua `check.mjs`): hình khối ≤ 300 KB, texture ≤ 100 KB, ảnh mặt trước ≤ 90 KB, ảnh nhỏ
 ≤ 16 KB; tổng ảnh nhỏ trong app ≤ 160 KB; tổng tải mọi kiểu ≤ 14 MB (người dùng chỉ tải kiểu mình mở). Kiểu nào trong
 `styles.ts` cũng phải có mẫu 3D. Mẫu quá nặng được bớt lọn tới khoảng 240 KB; mẫu không bớt được thì bỏ.
+
+Viền mặt mẫu phải theo đúng quy ước của máy dò mặt: đỉnh viền ở giữa trán, không phải chân tóc, và hai mắt theo
+thứ tự trái rồi phải trên ảnh. Vì vậy `front_meta.json` được đo bằng MediaPipe trên chính ảnh đầu mẫu, còn app đo lại
+`template_head.jpg` bằng ML Kit trên máy (`src/template.ts`). Đổi khung hình hay đầu mẫu thì chạy lại `build_front.py head`
+rồi cập nhật `FRONT_META` (pack3d.py ghi).
 
 ## Giới hạn hiện tại
 
