@@ -110,6 +110,8 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
+      # GPU: swiftshader_indirect làm cả hệ thống (System UI lẫn app) đứng 20–60 giây ở bước SwapBuffers khi phát
+      # video, rồi QEMU treo và mất kết nối. Thử swangle_indirect (ANGLE trên SwiftShader Vulkan) cho đỡ nghẽn.
       - name: Chạy luồng trên máy ảo
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -118,7 +120,7 @@ jobs:
           target: google_apis
           ram-size: 4096M
           disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -no-boot-anim -no-snapshot
+          emulator-options: -no-window -gpu swangle_indirect -no-boot-anim -no-snapshot
           script: bash .github/scripts/edit-video-e2e.sh "${{ env.APK }}" "api${{ matrix.api }}"
       # Ảnh chụp và log lên nhánh e2e-results/<nhánh>/api<N> (xem thẳng trên GitHub, không cần tải artifact).
       - name: Đẩy kết quả lên nhánh e2e-results

@@ -12,8 +12,11 @@ appId: vn.namapp.editvideo
     optional: true
 - extendedWaitUntil:
     visible: 'Xuất'
-    timeout: 30000
+    timeout: 60000
 - tapOn: 'Chữ'
+- extendedWaitUntil:
+    visible: 'Thêm chữ'
+    timeout: 60000
 - tapOn: 'Thêm chữ'
 - inputText: 'Xin chao'
 - hideKeyboard
