@@ -413,6 +413,8 @@ object CompositionFactory {
       val fadeIn = if (first) a.fadeInMs else 0L
       val fadeOut = if (last) a.fadeOutMs else 0L
       val procs = ArrayList<AudioProcessor>()
+      // E6: hiệu ứng giọng trước, rồi mới âm lượng và mờ âm.
+      procs.addAll(VoiceFxProcessor.processorsFor(a.voiceFx))
       if (GainFadeProcessor.needed(a.volume, fadeIn, fadeOut, p.fadeInMs, p.fadeOutMs)) {
         procs.add(
           GainFadeProcessor(a.volume, fadeIn, fadeOut, take, a.startMs + placed, p.fadeInMs, p.fadeOutMs, p.durationMs),

@@ -286,6 +286,8 @@ class EAudio(
   val fadeInMs: Long,
   val fadeOutMs: Long,
   val loop: Boolean,
+  /** E6 hiệu ứng giọng (VoiceFxProcessor.TYPES), null = giữ nguyên. */
+  val voiceFx: String? = null,
 )
 
 class InvalidProjectException(message: String) : Exception(message)
@@ -643,6 +645,7 @@ object ProjectParser {
     fadeInMs = a.optLong("fadeInMs", 0),
     fadeOutMs = a.optLong("fadeOutMs", 0),
     loop = a.optBoolean("loop", false),
+    voiceFx = a.optString("voiceEffect", "").takeIf { it in VoiceFxProcessor.TYPES },
   )
 
   private fun JSONArray?.objects(): List<JSONObject> {

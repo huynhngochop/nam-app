@@ -835,6 +835,7 @@ export function validateProject(project: Project): ValidationIssue[] {
     if (!a.uri) add(`audio[${i}].uri`, 'Thiếu uri');
     if (!(a.trimOutMs > (a.trimInMs ?? 0))) add(`audio[${i}].trimOutMs`, 'Điểm cuối phải sau điểm đầu');
     if (a.startMs < 0) add(`audio[${i}].startMs`, 'Không được âm');
+    if (a.voiceEffect && !VOICE_FX.has(a.voiceEffect)) add(`audio[${i}].voiceEffect`, 'Hiệu ứng giọng lạ');
   });
   return issues;
 }
@@ -1160,3 +1161,6 @@ export function setClipSpeedCurve(project: Project, clipId: string, points: Spee
   pts[pts.length - 1] = { ...pts[pts.length - 1], at: 1 };
   return replaceClip(project, i, { ...clip, speed: undefined, speedCurve: pts });
 }
+
+/** E6: mã hiệu ứng giọng bộ máy nhận (khớp VoiceFxProcessor.TYPES). */
+const VOICE_FX = new Set(['chipmunk', 'deep', 'robot', 'echo', 'radio', 'denoise']);

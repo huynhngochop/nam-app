@@ -564,7 +564,11 @@ export interface AudioClip {
   fadeOutMs?: number;
   /** Lặp lại cho tới hết video. Mặc định false. */
   loop?: boolean;
+  /** E6 hiệu ứng giọng. Mặc định không. Đổi cao độ giữ nguyên độ dài. */
+  voiceEffect?: VoiceEffect;
 }
+
+export type VoiceEffect = 'chipmunk' | 'deep' | 'robot' | 'echo' | 'radio' | 'denoise';
 
 // ---------------------------------------------------------------------------------------------
 // Dự án

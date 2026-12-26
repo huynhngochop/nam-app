@@ -88,6 +88,7 @@ import {
 import { VoiceOverBody, type PlaybackControl } from './editor/VoiceOver';
 import { SfxBody } from './editor/SfxLibrary';
 import { SPEED_CURVE_PRESETS, presetOf } from '../editor/speedCurves';
+import { VOICE_EFFECTS } from '../editor/voiceEffects';
 
 export type SheetKind =
   | 'text-new'
@@ -427,6 +428,20 @@ function AudioBody({
         onChange={(on) => set({ fadeOutMs: on ? 1000 : 0 })}
       />
       <Toggle label="Lặp lại tới hết video" value={!!a.loop} onChange={(loop) => set({ loop })} />
+      <T v="caption" muted weight="semibold">
+        Hiệu ứng giọng
+      </T>
+      <Chips>
+        <Chip label="Không" selected={!a.voiceEffect} onPress={() => set({ voiceEffect: undefined })} />
+        {VOICE_EFFECTS.map((v) => (
+          <Chip
+            key={v.id}
+            label={v.name}
+            selected={a.voiceEffect === v.id}
+            onPress={() => set({ voiceEffect: v.id })}
+          />
+        ))}
+      </Chips>
       <Button
         title={t.editor.musicRemove}
         variant="danger"
