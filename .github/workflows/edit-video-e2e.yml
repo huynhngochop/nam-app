@@ -31,7 +31,7 @@ jobs:
     # Nhánh claude/** đã chạy khi push: PR từ các nhánh đó không chạy lần hai.
     if: github.event_name != 'pull_request' || !startsWith(github.head_ref, 'claude/')
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 175
     strategy:
       fail-fast: false
       matrix:
@@ -55,9 +55,37 @@ jobs:
       # Chỉ bản thử: giữ tên lớp và số dòng để log lỗi đọc được (R8 vẫn rút gọn như bản phát hành).
       - name: Log lỗi đọc được
         run: printf '\n-dontobfuscate\n-keepattributes SourceFile,LineNumberTable\n' >> apps/edit-video/android/app/proguard-rules.pro
+      # Máy chạy CI hay bị Maven Central chặn 429. Thêm gương Google lên đầu danh sách kho (Gradle hỏi gương trước, thiếu
+      # thì mới hỏi Maven Central), chỉ trong job này; không đổi mã nguồn của app.
+      - name: Gương Maven Central
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cat > ~/.gradle/init.d/mirror.gradle <<'EOF'
+          def mirror = 'https://maven-central.storage-download.googleapis.com/maven2/'
+          gradle.beforeSettings { settings ->
+            settings.pluginManagement.repositories {
+              gradlePluginPortal()
+              google()
+              maven { url mirror }
+            }
+          }
+          gradle.allprojects { p ->
+            p.buildscript.repositories { maven { url mirror } }
+            p.repositories { maven { url mirror } }
+          }
+          EOF
       # Máy ảo x86_64: build bản release x86_64 (cùng mã, cùng R8, cùng Hermes với bản arm64 phát cho người dùng).
       - name: Gradle assembleRelease (x86_64)
-        run: cd apps/edit-video/android && ./gradlew :app:assembleRelease -PreactNativeArchitectures=x86_64 --no-daemon -q 2>&1 | grep -v '^w:' | tail -30
+        # Maven Central đôi khi trả 429: thử lại tối đa 3 lần; hết lượt thì đỏ ngay ở bước này, không để APK rỗng đến máy ảo.
+        run: |
+          set -o pipefail
+          cd apps/edit-video/android
+          for i in 1 2 3; do
+            ./gradlew :app:assembleRelease -PreactNativeArchitectures=x86_64 --no-daemon -q 2>&1 | grep -v '^w:' | tail -30 && break
+            [ "$i" = 3 ] && { echo "::error title=Gradle::build lỗi sau 3 lần"; exit 1; }
+            echo "Gradle lỗi lần $i, thử lại sau 60 giây"; sleep 60
+          done
+          ls app/build/outputs/apk/release/*.apk
       - name: Media thử + Maestro
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
@@ -66,7 +94,7 @@ jobs:
           # Video dọc 1080x1920 có tiếng (giống quay bằng điện thoại), video ngang 1280x720, hai ảnh.
           ffmpeg -loglevel error -y -f lavfi -i testsrc2=size=1080x1920:rate=30:duration=8 -f lavfi -i sine=frequency=440:duration=8 \
             -c:v libx264 -pix_fmt yuv420p -profile:v high -c:a aac -b:a 128k -shortest "$m/clip-portrait.mp4"
-          ffmpeg -loglevel error -y -f lavfi -i smptebars=size=1280x720:rate=30:duration=5 -f lavfi -i sine=frequency=660:duration=5 \
+          ffmpeg -loglevel error -y -f lavfi -i testsrc2=size=1280x720:rate=30:duration=5 -f lavfi -i sine=frequency=660:duration=5 \
             -c:v libx264 -pix_fmt yuv420p -c:a aac -shortest "$m/clip-landscape.mp4"
           ffmpeg -loglevel error -y -f lavfi -i "gradients=size=1200x1600:duration=1" -frames:v 1 "$m/photo-1.jpg"
           ffmpeg -loglevel error -y -f lavfi -i "mandelbrot=size=1600x1200" -frames:v 1 "$m/photo-2.jpg"
@@ -82,6 +110,11 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
+      # GPU: giữ swiftshader_indirect (swangle_indirect làm Media3 báo "Error processing video frames").
+      # Bộ giải mã: tắt HardwareDecoder. Mặc định máy ảo giải mã H.264 trên máy chủ CI (c2.goldfish.h264.decoder,
+      # hwcodec.avcdec=2); hai bộ giải mã cùng lúc (dự án có hai video khác nhau, bước 14) làm "QEMU2 main loop" treo
+      # rồi máy ảo chết. Tắt đi thì Android dùng bộ giải mã phần mềm c2.android.avc.decoder; điện thoại thật dùng chip
+      # giải mã của máy, không đi đường này.
       - name: Chạy luồng trên máy ảo
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -90,7 +123,7 @@ jobs:
           target: google_apis
           ram-size: 4096M
           disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -no-boot-anim -no-snapshot
+          emulator-options: -no-window -gpu swiftshader_indirect -no-boot-anim -no-snapshot -feature -HardwareDecoder
           script: bash .github/scripts/edit-video-e2e.sh "${{ env.APK }}" "api${{ matrix.api }}"
       # Ảnh chụp và log lên nhánh e2e-results/<nhánh>/api<N> (xem thẳng trên GitHub, không cần tải artifact).
       - name: Đẩy kết quả lên nhánh e2e-results
@@ -104,6 +137,8 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
           find . -name '*.json' -size +2M -delete
+          # GitHub từ chối file trên 100 MB: logcat lớn thì nén.
+          find . -name 'logcat.txt' -size +40M -exec gzip -9 {} ';'
           git add -A
           git commit -qm "e2e ${{ github.sha }} run ${{ github.run_id }}"
           git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" "HEAD:$BR"

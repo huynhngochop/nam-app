@@ -25,13 +25,16 @@ Nếu sau này thêm máy chủ, thống kê hay báo lỗi (Firebase, Sentry…
 | Hoạt động trong app: tương tác với quảng cáo       | Có       | Có      | Quảng cáo hoặc tiếp thị, Phân tích                 | Bắt buộc              |
 | Thông tin và hiệu năng app: nhật ký lỗi, chẩn đoán | Có       | Có      | Phân tích, Chống gian lận                          | Bắt buộc              |
 
-Không khai: ảnh và video, file âm thanh, tên, email, danh bạ, vị trí chính xác, tin nhắn. Ảnh, video và nhạc người dùng
-chọn chỉ được xử lý trên máy, không rời khỏi máy (Google định nghĩa "thu thập" là truyền ra khỏi máy).
+Không khai: ảnh và video, file âm thanh, bản ghi giọng nói, tên, email, danh bạ, vị trí chính xác, tin nhắn. Ảnh, video,
+nhạc người dùng chọn và giọng thu lồng tiếng chỉ được xử lý trên máy, không rời khỏi máy (Google định nghĩa "thu thập"
+là truyền ra khỏi máy).
 
 ## Các mục khác trong Play Console
 
 - **Quyền ảnh và video:** APK không còn READ_MEDIA_IMAGES / READ_MEDIA_VIDEO (CI kiểm ở mọi PR), nên không phải điền
   form khai báo quyền ảnh và video.
+- **Micro (RECORD_AUDIO):** chỉ xin lúc người dùng bấm Thu ở mục Thu giọng lồng tiếng (từ 25/12/2026). Bản thu ở
+  lại trên máy nên không khai trong Data safety; chính sách quyền riêng tư đã ghi rõ.
 - **Advertising ID:** chọn "Có, app dùng Advertising ID", mục đích "Quảng cáo hoặc tiếp thị" và "Phân tích". SDK AdMob tự
   thêm quyền `com.google.android.gms.permission.AD_ID`.
 - **Đối tượng và nội dung:** độ tuổi mục tiêu 13 tuổi trở lên, không tham gia chương trình Gia đình (Families). App đặt

@@ -2,7 +2,19 @@ import React, { useCallback, useDeferredValue, useEffect, useMemo, useRef, useSt
 import { ActivityIndicator, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { FlashList } from '@shopify/flash-list';
-import { AppBar, Chip, Chips, EmptyState, Screen, SearchField, Segmented, T, useLayout, useToast } from '@nam/ui';
+import {
+  AppBar,
+  IconButton,
+  Chip,
+  Chips,
+  EmptyState,
+  Screen,
+  SearchField,
+  Segmented,
+  T,
+  useLayout,
+  useToast,
+} from '@nam/ui';
 import { ASPECTS } from '../../src/editor/model';
 import {
   cardOf,
@@ -17,6 +29,7 @@ import { TemplateTile, useLiveScope } from '../../src/ui/components';
 import { useTemplatePrefs } from '../../src/store/projects';
 import { t } from '../../src/i18n';
 import { home2 } from '../../src/i18n/home2';
+import { editor3 as e3 } from '../../src/i18n/editor3';
 
 const GAP = 12;
 type Aspect = NonNullable<TemplateQuery['aspect']>;
@@ -159,7 +172,11 @@ export default function Templates() {
 
   return (
     <Screen>
-      <AppBar title={t.templates.title} large />
+      <AppBar
+        title={t.templates.title}
+        large
+        right={<IconButton icon="layout" label={e3.userTemplates.mine} onPress={() => router.push('/template/mine')} />}
+      />
       <SearchField value={text} onChangeText={setText} placeholder={t.templates.search} />
       <Segmented
         options={TABS.map((x) => ({

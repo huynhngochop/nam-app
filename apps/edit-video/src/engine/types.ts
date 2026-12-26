@@ -129,12 +129,24 @@ export type TransitionType =
   /** Lướt nhanh có nhoè chuyển động. */
   | 'whip'
   /** Phóng nhẹ kèm mờ dần. */
-  | 'zoom-fade';
+  | 'zoom-fade'
+  /**
+   * Chuyển cảnh chồng lớp (mã bắt đầu bằng `x-`): đoạn trước chạy tiếp (hoặc đứng ở khung cuối nếu hết hình) và biến mất
+   * TRÊN đầu đoạn sau, nên hai hình cùng hiện, không qua màn nền. Tổng độ dài timeline không đổi. Cần
+   * capabilities().overlappingTransitions; bộ máy cũ vẽ như 'fade'.
+   */
+  | 'x-dissolve'
+  | 'x-slide-left'
+  | 'x-slide-right'
+  | 'x-slide-up'
+  | 'x-slide-down'
+  | 'x-zoom'
+  | 'x-spin';
 
 /**
  * Chuyển cảnh nằm ở cuối clip, nối sang clip kế tiếp.
  *
- * Bản 1 (schema 1): chuyển cảnh kiểu "ra rồi vào": nửa đầu chạy trên cuối clip trước, nửa sau trên đầu
+ * Kiểu "ra rồi vào" (mọi mã trừ `x-…`): nửa đầu chạy trên cuối clip trước, nửa sau trên đầu
  * clip sau, hai clip KHÔNG chồng lên nhau nên tổng độ dài timeline không đổi. Hoà tan chồng hình thật
  * (cross-dissolve) cần hai lớp video, để sau khi Media3 xem trước được nhiều lớp.
  */
@@ -345,14 +357,28 @@ export interface VideoClip extends MainClipBase {
   trimOutMs: number;
   /** 0.25..4. Mặc định 1. Độ dài trên timeline = (trimOut − trimIn) / speed. */
   speed?: number;
+  /**
+   * B9 đường cong tốc độ: thay cho `speed` khi có. Các điểm theo vị trí trong đoạn nguồn (`at` 0..1, tăng dần, điểm đầu
+   * 0 và cuối 1), tốc độ 0.25..4, nội suy tuyến tính. Bỏ qua khi `reverse`. Bộ máy nhận dạng bậc thang
+   * (`speedSteps`, tính sẵn ở resolveForEngine) nên JS và native cùng một độ dài.
+   */
+  speedCurve?: SpeedPoint[];
   /** Giữ cao độ giọng khi đổi tốc độ. Mặc định true. */
   keepPitch?: boolean;
   /** 0..2 (1 = giữ nguyên, 0 = tắt tiếng). Mặc định 1. */
   volume?: number;
   audioFadeInMs?: number;
   audioFadeOutMs?: number;
-  /** Phát ngược. Chưa hỗ trợ ở bản 1: xem capabilities().reverse. */
+  /**
+   * Phát ngược đoạn [trimInMs, trimOutMs] (cả hình và tiếng). Engine nướng đoạn ra file đảo trước (lần đầu mất vài
+   * giây, gọi `reversePrepare` để có tiến độ), sau đó phát như clip thường. Đoạn dài tối đa 3 phút. Xem capabilities().reverse.
+   */
   reverse?: boolean;
+  /**
+   * C10 chống rung: 0/không có = tắt, 1..3 mạnh dần (khung phóng to 6/10/16% để giấu viền). Engine đo rung một lần (lưu
+   * cache) rồi dịch bù từng khung. Bỏ qua khi có `speedCurve`. Xem capabilities().stabilize.
+   */
+  stabilize?: 0 | 1 | 2 | 3;
 }
 
 export interface ImageClip extends MainClipBase {
@@ -543,7 +569,11 @@ export interface AudioClip {
   fadeOutMs?: number;
   /** Lặp lại cho tới hết video. Mặc định false. */
   loop?: boolean;
+  /** E6 hiệu ứng giọng. Mặc định không. Đổi cao độ giữ nguyên độ dài. */
+  voiceEffect?: VoiceEffect;
 }
+
+export type VoiceEffect = 'chipmunk' | 'deep' | 'robot' | 'echo' | 'radio' | 'denoise';
 
 // ---------------------------------------------------------------------------------------------
 // Dự án
@@ -685,7 +715,9 @@ export interface EngineCapabilities {
   maxExportResolution: ExportResolution;
   hevc: boolean;
   reverse: boolean;
-  /** Chuyển cảnh chồng hình (cross-dissolve) thật. Bản 1: false. */
+  /** C10 chống rung (bản engine 0.3 trên Android 9+). Bản cũ: không có. */
+  stabilize?: boolean;
+  /** Chuyển cảnh chồng hình thật (mã `x-…` của TransitionType). */
   overlappingTransitions: boolean;
   transitions: TransitionType[];
   textAnimations: TextAnimationType[];
@@ -707,4 +739,10 @@ export interface EngineCapabilities {
   beauty?: boolean;
   captionWords?: boolean;
   overlayLoops?: OverlayLoopType[];
+}
+
+/** Một điểm của đường cong tốc độ (B9): `at` là vị trí trong đoạn nguồn 0..1, `speed` 0.25..4. */
+export interface SpeedPoint {
+  at: number;
+  speed: number;
 }

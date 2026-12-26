@@ -53,6 +53,8 @@ Muốn phần khác đổi gì: ghi vào `REQUESTS.md` trong thư mục của ph
 - Không xin quyền đọc thư viện ảnh: chọn ảnh và video qua bộ chọn của hệ thống, lưu video bằng `saveToGallery` của
   bộ máy (MediaStore, thư mục Movies/<tên app>). Android 9 trở xuống mới cần quyền ghi. CI chặn quyền cấm theo
   `.github/permission-policy.json`.
+- Micro (`RECORD_AUDIO`, Hợp duyệt 25/12/2026): chỉ cho Thu giọng lồng tiếng (`src/ui/editor/VoiceOver.tsx`), xin
+  quyền lúc bấm Thu, bản thu `.m4a` mono 96 kbps ở `document/media`. Camera vẫn cấm.
 - Màn "Chính sách quyền riêng tư" (`app/privacy.tsx`) đọc `src/legal/privacy.ts`; bản để đăng web là
   `legal/privacy-policy.md`, tạo lại bằng `npx tsx apps/edit-video/tools/write-legal.ts`. Ghi chú khai báo Data safety
   ở `legal/data-safety.md`. Cài đặt có nút "Tuỳ chọn quyền riêng tư" (UMP) khi vùng của người dùng cần.
@@ -101,7 +103,8 @@ Phân việc, hợp đồng và ghi chú từng luồng: `ROUND3.md`. Tóm tắt
 - Bộ máy 0.3.0: lớp video chồng (tối đa 4 lớp cùng lúc), hoà trộn, mặt nạ hình, phông xanh, tách nền theo `.evmask`,
   làm đẹp (mịn, sáng da; thon mặt, to mắt theo `.evface`), làm nét/giảm nhiễu, phụ đề sáng từng chữ, nhãn dán lặp.
 - Thị giác AI: `analyzeVideo` ra `.evmask`/`.evface` (lưu ở `files/ai-tracks`), phong cách tranh và làm nét ảnh 4 lần.
-  Mô hình gộp ~3,2 MB; bộ chạy TFLite lấy từ Google Play services. `.tflite` không nén (`plugins/with-nocompress-models`).
+  Mô hình gộp ~3,2 MB; bộ chạy LiteRT 1.4.0 gộp sẵn trong APK (~4,2 MB, Hợp duyệt 26/12/2026) vì bản qua Google Play
+  services phải tải khi dùng lần đầu và hỏng khi không có mạng. `.tflite` không nén (`plugins/with-nocompress-models`).
 - Giọng nói (`modules/speech`): whisper.cpp 1.9.1 tự dịch máy; mô hình phụ đề ~57 MB tải khi dùng lần đầu (chưa có
   sha256, điền sau khi tải thật). Đọc chữ bằng TextToSpeech của máy.
 - Tài nguyên: 40 phông (28 mới, đã cắt còn Latin + Việt), 40 màu phim LUT, 120 nhãn dán vector. Giao diện gọi V và S
@@ -110,8 +113,6 @@ Phân việc, hợp đồng và ghi chú từng luồng: `ROUND3.md`. Tóm tắt
 ## Còn dở
 
 - Bộ máy gốc (phần B): khi chưa có, xem trước hiện khung tĩnh và màn xuất báo chưa sẵn sàng.
-- Nhạc có sẵn: kho chưa có bài nào có giấy phép đóng gói, nên mục "Nhạc có sẵn" đang ẩn; người dùng chọn nhạc trong
-  máy.
 - Tên app, biểu tượng thật, giá gói bỏ quảng cáo (`PRICE_*` để trống).
 
 ## Dung lượng
@@ -121,7 +122,9 @@ Từ 18/12/2026 chủ app ưu tiên chất lượng hơn giới hạn 35 MB: ng�
 
 ## Số đo APK
 
-| Ngày       | Bản       | Dung lượng (arm64) | Ghi chú                              |
-| ---------- | --------- | ------------------ | ------------------------------------ |
-| 18/12/2026 | 0.1.0 thử | 27,9 MB            | Bản ghép 4 phần đầu tiên             |
-| 18/12/2026 | đợt 2 thử | 28,3 MB            | Hiệu ứng, trình sửa mới, AI trên máy |
+| Ngày       | Bản       | Dung lượng (arm64) | Ghi chú                               |
+| ---------- | --------- | ------------------ | ------------------------------------- |
+| 18/12/2026 | 0.1.0 thử | 27,9 MB            | Bản ghép 4 phần đầu tiên              |
+| 18/12/2026 | đợt 2 thử | 28,3 MB            | Hiệu ứng, trình sửa mới, AI trên máy  |
+| 20/12/2026 | PR #43    | 40,2 MB            | Đợt 3, mẫu có ảnh, 8 bài nhạc         |
+| 20/12/2026 | PR #44    | 67,2 MB            | 100 bài nhạc (+20 MB), LiteRT gộp sẵn |

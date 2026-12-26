@@ -1,0 +1,150 @@
+# Chuyển cảnh chồng lớp (C6) + thư viện nhạc (E1) + lưu làm mẫu (F3), chạy ở chế độ máy bay.
+# Dự án mới: cùng một video hai lần, chuyển cảnh "Hoà tan chồng" ở chỗ nối, nhạc từ thư viện có sẵn, lưu làm mẫu, xuất
+# 720p. Video xuất được kiểm pixel ở tools/qc/overlap-check.sh (khung giữa chỗ nối phải là hai hình chồng nhau).
+appId: vn.namapp.editvideo
+---
+- launchApp:
+    clearState: true
+# Maestro đôi khi giết app ngay sau khi xoá dữ liệu và mở (lỗi của Maestro, không phải app): chưa thấy trang chủ thì mở lại.
+- extendedWaitUntil:
+    visible: 'Dự án mới.*'
+    timeout: 40000
+    optional: true
+- runFlow:
+    when:
+      notVisible: 'Dự án mới.*'
+    commands:
+      - launchApp
+- extendedWaitUntil:
+    visible: 'Dự án mới.*'
+    timeout: 40000
+- tapOn: 'Dự án mới.*'
+- waitForAnimationToEnd:
+    timeout: 5000
+- runFlow: 02-pick.yaml
+- tapOn:
+    text: 'Tạm dừng'
+    optional: true
+- tapOn: 'Thêm video hoặc ảnh'
+- waitForAnimationToEnd:
+    timeout: 5000
+- runFlow: 02-pick.yaml
+- tapOn:
+    text: 'Tạm dừng'
+    optional: true
+# Chỗ nối giữa hai đoạn trên timeline: thu nhỏ timeline để chỗ nối lọt vào màn.
+# Chờ nút trước mỗi lần bấm: sau mỗi lần thu nhỏ app vẽ lại timeline (giải mã ảnh đoạn bằng phần mềm), cây giao diện có
+# lúc chưa sẵn và cú bấm thứ hai không thấy nút (lượt 5f1ff85).
+- repeat:
+    times: 4
+    commands:
+      - extendedWaitUntil:
+          visible: 'Thu nhỏ timeline'
+          timeout: 20000
+      - tapOn: 'Thu nhỏ timeline'
+      - waitForAnimationToEnd:
+          timeout: 2000
+- tapOn: 'Thêm chuyển cảnh'
+- extendedWaitUntil:
+    visible: 'Mờ dần'
+    timeout: 30000
+# Vuốt trên hàng chuyển cảnh của bảng: vuốt giữa màn hình trúng nền mờ và đóng bảng.
+- repeat:
+    times: 8
+    commands:
+      - runFlow:
+          when:
+            notVisible: 'Hoà tan chồng'
+          commands:
+            - swipe:
+                start: "85%, 89%"
+                end: "15%, 89%"
+                duration: 600
+            - waitForAnimationToEnd:
+                timeout: 1500
+- tapOn: 'Hoà tan chồng'
+- waitForAnimationToEnd:
+    timeout: 3000
+- pressKey: back
+# Đóng bảng xong, timeline vẽ lại chỗ nối (nút đổi từ "Thêm chuyển cảnh" sang "Sửa chuyển cảnh") có khi mất vài giây.
+- extendedWaitUntil:
+    visible: 'Sửa chuyển cảnh'
+    timeout: 20000
+# Nhạc có sẵn: nghe thử bài đầu, rồi dùng nó.
+# Đoạn còn đang chọn thì thanh công cụ là của đoạn: bấm "Bỏ chọn" của app (phím Quay lại lúc không có gì để đóng thì
+# thoát khỏi trình sửa, lượt 2a318af ra tới màn hình chính của Android).
+- runFlow:
+    when:
+      notVisible: 'Âm thanh'
+    commands:
+      - tapOn:
+          text: 'Quay lại thanh chính|Bỏ chọn'
+          optional: true
+# Vuốt trên thanh công cụ (y 580–640 của 640, vuốt ở 92%): scrollUntilVisible vuốt giữa màn hình, không cuộn thanh.
+# Script bật điều hướng 3 nút để cú vuốt sát đáy không bị Launcher bắt làm cử chỉ hệ thống (lượt bfec007).
+- repeat:
+    times: 8
+    commands:
+      - runFlow:
+          when:
+            notVisible: 'Âm thanh'
+          commands:
+            - swipe:
+                start: "85%, 92%"
+                end: "15%, 92%"
+                duration: 600
+            - waitForAnimationToEnd:
+                timeout: 1500
+    optional: true
+- tapOn: 'Âm thanh'
+- tapOn: 'Nhạc'
+- extendedWaitUntil:
+    visible: '\d+ bài'
+    timeout: 15000
+- tapOn:
+    text: 'Nghe thử .*'
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: 'Dùng bài .*'
+    index: 0
+- extendedWaitUntil:
+    visible: 'Âm thanh: .*'
+    timeout: 20000
+- assertNotVisible: 'Không xem trước được.*'
+# Chờ app vẽ xong rãnh nhạc mới (sóng âm, ảnh đoạn) rồi mới vuốt: GPU giả lập chậm, chạm lúc đang vẽ thì app ANR.
+- waitForAnimationToEnd:
+    timeout: 8000
+# Lưu làm mẫu (nút cuối thanh công cụ chính).
+- runFlow:
+    when:
+      notVisible: 'Lưu làm mẫu'
+    commands:
+      - tapOn:
+          text: 'Quay lại thanh chính|Bỏ chọn'
+          optional: true
+# Vuốt trên thanh công cụ (y 580–640 của 640, vuốt ở 92%): scrollUntilVisible vuốt giữa màn hình, không cuộn thanh.
+# Script bật điều hướng 3 nút để cú vuốt sát đáy không bị Launcher bắt làm cử chỉ hệ thống (lượt bfec007).
+- repeat:
+    times: 8
+    commands:
+      - runFlow:
+          when:
+            notVisible: 'Lưu làm mẫu'
+          commands:
+            - swipe:
+                start: "85%, 92%"
+                end: "15%, 92%"
+                duration: 600
+            - waitForAnimationToEnd:
+                timeout: 1500
+- tapOn: 'Lưu làm mẫu'
+- extendedWaitUntil:
+    visible: 'Đã lưu vào Mẫu của tôi'
+    timeout: 10000
+- tapOn: 'Phát'
+- waitForAnimationToEnd:
+    timeout: 3000
+- assertNotVisible: 'Không xem trước được.*'
+- runFlow: 04-export.yaml

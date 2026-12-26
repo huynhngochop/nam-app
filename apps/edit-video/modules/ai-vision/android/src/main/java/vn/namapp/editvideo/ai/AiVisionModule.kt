@@ -107,7 +107,10 @@ class AiVisionModule : Module() {
     }
 
     AsyncFunction("modelStatus") { models: List<String>, promise: Promise ->
-      background(promise) { Models.status(context, clients(models)) }
+      background(promise) {
+        // Tách chủ thể có mô hình dự phòng trong APK: không bắt người dùng tải mô-đun ML Kit mới dùng được.
+        Models.status(context, clients(models)).mapValues { (k, v) -> if (k == "segment" && v == "missing") "ready" else v }
+      }
     }
 
     AsyncFunction("ensureModels") { models: List<String>, promise: Promise ->

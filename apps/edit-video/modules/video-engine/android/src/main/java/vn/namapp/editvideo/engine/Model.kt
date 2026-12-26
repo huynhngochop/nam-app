@@ -104,6 +104,12 @@ class EClip(
   val cutout: ECutout? = null,
   val beauty: EBeauty? = null,
   val chroma: EChroma? = null,
+  /** Phát ngược: engine nướng đoạn [trimIn, trimOut] ra file đã đảo (Reverser) rồi phát như clip thường. */
+  val reverse: Boolean = false,
+  /** B9 đường cong tốc độ: các bậc chia đều đoạn nguồn [trimIn, trimOut]; rỗng = dùng `speed`. */
+  val speedSteps: FloatArray = FloatArray(0),
+  /** C10 chống rung: 0 tắt, 1..3 mạnh dần (phóng to hơn để giấu viền). Bỏ qua khi có đường cong tốc độ. */
+  val stabilize: Int = 0,
 ) {
   val isStatic: Boolean
     get() = keyframes.size <= 1
@@ -205,6 +211,11 @@ class EVideoLayer(
   val track: Int,
   /** Vị trí trong danh sách lớp JS đã xếp theo z: để lớp video và nhãn dán của lượt ghép xen đúng thứ tự. */
   val order: Int = 0,
+  /**
+   * "cover" / "contain": lớp tự vừa khung dự án như clip chính (width là hệ số nhân, thường 1). Rỗng: width là bề rộng cố định.
+   * Dùng cho phần chồng lên của chuyển cảnh chồng lớp.
+   */
+  val fit: String = "",
 ) : EPlaced
 
 class EAnimation(val type: String, val durationMs: Long)
@@ -277,6 +288,8 @@ class EAudio(
   val fadeInMs: Long,
   val fadeOutMs: Long,
   val loop: Boolean,
+  /** E6 hiệu ứng giọng (VoiceFxProcessor.TYPES), null = giữ nguyên. */
+  val voiceFx: String? = null,
 )
 
 class InvalidProjectException(message: String) : Exception(message)
@@ -450,6 +463,7 @@ object ProjectParser {
       radius = o.optDouble("radius", 0.0).toFloat().coerceIn(0f, 0.5f),
       track = o.optInt("track", -1),
       order = order,
+      fit = o.optString("fit", ""),
     )
   }
 
@@ -521,6 +535,15 @@ object ProjectParser {
       cutout = cutout(c.optJSONObject("cutout")),
       beauty = beauty(c.optJSONObject("beauty")),
       chroma = chroma(c.optJSONObject("chromaKey")),
+      reverse = !image && c.optBoolean("reverse", false),
+      speedSteps = if (image || c.optBoolean("reverse", false)) {
+        FloatArray(0)
+      } else {
+        c.optJSONArray("speedSteps")?.let { a ->
+          FloatArray(minOf(a.length(), 64)) { i -> a.optDouble(i, 1.0).toFloat().coerceIn(0.25f, 4f) }
+        } ?: FloatArray(0)
+      },
+      stabilize = if (image) 0 else c.optInt("stabilize", 0).coerceIn(0, 3),
     )
   }
 
@@ -625,6 +648,7 @@ object ProjectParser {
     fadeInMs = a.optLong("fadeInMs", 0),
     fadeOutMs = a.optLong("fadeOutMs", 0),
     loop = a.optBoolean("loop", false),
+    voiceFx = a.optString("voiceEffect", "").takeIf { it in VoiceFxProcessor.TYPES },
   )
 
   private fun JSONArray?.objects(): List<JSONObject> {

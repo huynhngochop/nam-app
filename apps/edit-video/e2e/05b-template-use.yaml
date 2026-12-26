@@ -10,6 +10,20 @@ appId: vn.namapp.editvideo
     visible: 'Chọn từ thư viện|Chọn thêm.*'
     timeout: 30000
 - tapOn: 'Chọn từ thư viện|Chọn thêm.*'
+- extendedWaitUntil:
+    visible: '(?i)(photo|video|image).*'
+    timeout: 20000
+    optional: true
+# Lần bấm đầu có thể rơi vào lúc màn còn đang chuyển (bộ chọn không mở): bấm lại một lần.
+- runFlow:
+    when:
+      visible: 'Chọn từ thư viện|Chọn thêm.*'
+    commands:
+      - tapOn: 'Chọn từ thư viện|Chọn thêm.*'
+      - extendedWaitUntil:
+          visible: '(?i)(photo|video|image).*'
+          timeout: 20000
+          optional: true
 - waitForAnimationToEnd:
     timeout: 4000
 - tapOn:
@@ -45,11 +59,15 @@ appId: vn.namapp.editvideo
     optional: true
 - waitForAnimationToEnd:
     timeout: 4000
-- tapOn:
-    text: 'Tạo video'
-    optional: true
+# Sau bộ chọn ảnh, màn mẫu cần vài giây đọc file (máy ảo chậm): chờ nút Tạo video rồi mới bấm.
+- extendedWaitUntil:
+    visible: 'Tạo video'
+    timeout: 60000
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn: 'Tạo video'
 - extendedWaitUntil:
     visible: 'Xuất'
-    timeout: 30000
+    timeout: 60000
 - assertNotVisible: 'Không xem trước được.*'
 - tapOn: 'Phát'

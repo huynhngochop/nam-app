@@ -33,6 +33,7 @@ import {
   setFilter,
   setMusic,
   setSpeed,
+  setSpeedCurve,
   setTransition,
   setTransitionAll,
   setVolume,
@@ -42,7 +43,8 @@ import {
 import { BG_COLORS, FILTERS, SPEED_PRESETS, TEXT_ANIM_CHOICES, TEXT_COLORS, TRANSITION_CHOICES } from './catalog';
 import { EffectChoice } from './components';
 import { pickAudio } from './media';
-import { BUILT_IN_MUSIC, musicUri } from '../resources/music';
+import { musicUri } from '../resources/music';
+import { MusicLibrary } from './editor/MusicLibrary';
 import { t } from '../i18n';
 import { isPremiumFont } from '../monetize';
 import { fontIdOf, prepareFonts } from '../templates-fonts';
@@ -65,7 +67,7 @@ import {
 import { editor2 as e2 } from '../i18n/editor2';
 import { editor3 as e3 } from '../i18n/editor3';
 import type { LayerRef } from '../editor/ops-round3';
-import { updateCaptionText } from '../editor/ops-round3';
+import { setTextOpacity, updateCaptionText } from '../editor/ops-round3';
 import { lookIdOf } from '../resources/lookAssets';
 import {
   BeautyBody,
@@ -83,6 +85,10 @@ import {
   TtsBody,
   VectorStickerBody,
 } from './editor/round3';
+import { VoiceOverBody, type PlaybackControl } from './editor/VoiceOver';
+import { SfxBody } from './editor/SfxLibrary';
+import { SPEED_CURVE_PRESETS, presetOf } from '../editor/speedCurves';
+import { VOICE_EFFECTS } from '../editor/voiceEffects';
 
 export type SheetKind =
   | 'text-new'
@@ -125,7 +131,10 @@ export type SheetKind =
   | 'beauty'
   | 'loop'
   | 'captions'
-  | 'tts';
+  | 'tts'
+  // Đợt 4
+  | 'voiceover'
+  | 'sfx';
 
 type Props = {
   kind: SheetKind | null;
@@ -145,6 +154,8 @@ type Props = {
   /** Mở bảng khác ngay sau bảng này (ví dụ thêm mẫu chữ xong mở bảng nhập chữ). */
   openSheet: (k: SheetKind) => void;
   toast: (s: string) => void;
+  /** Điều khiển xem trước, để bảng thu giọng phát video trong lúc thu. */
+  playback?: PlaybackControl;
 };
 
 const sec = (ms: number) => Math.round(ms / 100) / 10;
@@ -284,6 +295,16 @@ function TextStyleBody({ x, apply }: { x: TextOverlay; apply: Apply }) {
           />
         ))}
       </Chips>
+      {/* C3: độ rõ của chữ, như lớp video và nhãn dán (bộ máy đã nhân alpha cho mọi lớp). */}
+      <T v="caption" muted weight="semibold">
+        {e3.layer.opacity}: {Math.round((x.opacity ?? 1) * 100)}%
+      </T>
+      <Slider
+        label={`${e3.layer.opacity}: ${Math.round((x.opacity ?? 1) * 100)}%`}
+        step={0.01}
+        value={x.opacity ?? 1}
+        onChange={(f) => apply((p, now) => setTextOpacity(p, x.id, f, now), `t-op-${x.id}`)}
+      />
     </View>
   );
 }
@@ -326,17 +347,6 @@ function TextDurationBody({ x, total, apply }: { x: TextOverlay; total: number; 
 
 /* ------------------------------------------------------------------ Nhạc */
 
-const MOOD_LABEL: Record<string, string> = {
-  'vui-tuoi': 'vui tươi',
-  'lang-man': 'lãng mạn',
-  'nang-dong': 'sôi động',
-  'binh-yen': 'nhẹ nhàng',
-  'dien-anh': 'điện ảnh',
-  'hoai-niem': 'lofi',
-  'hai-huoc': 'hài hước',
-  'sang-trong': 'sang trọng',
-};
-
 function MusicBody({ project, apply, toast, onClose }: Pick<Props, 'project' | 'apply' | 'toast' | 'onClose'>) {
   const [busy, setBusy] = useState(false);
   const current = (project.audio ?? []).find((a) => a.kind === 'music');
@@ -364,30 +374,24 @@ function MusicBody({ project, apply, toast, onClose }: Pick<Props, 'project' | '
         </T>
       ) : null}
       <T v="caption" muted weight="semibold">
-        Nhạc có sẵn (dùng thoải mái trên mạng xã hội)
+        Nhạc có sẵn, không cần mạng (dùng thoải mái trên mạng xã hội)
       </T>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-        {BUILT_IN_MUSIC.map((m) => (
-          <Chip
-            key={m.id}
-            label={`${m.name} · ${MOOD_LABEL[m.moods[0]] ?? ''}`}
-            selected={current ? audioTitle(project, current) === m.name : false}
-            onPress={async () => {
-              if (busy) return;
-              setBusy(true);
-              try {
-                const uri = await musicUri(m);
-                apply((p, now) => setMusic(p, { id: uid(), uri, title: m.name, durationMs: m.durationMs }, now));
-                onClose();
-              } catch {
-                toast(t.editor.importFail);
-              } finally {
-                setBusy(false);
-              }
-            }}
-          />
-        ))}
-      </View>
+      <MusicLibrary
+        currentTitle={current ? audioTitle(project, current) : undefined}
+        onUse={async (m) => {
+          if (busy) return;
+          setBusy(true);
+          try {
+            const uri = await musicUri(m);
+            apply((p, now) => setMusic(p, { id: uid(), uri, title: m.name, durationMs: m.durationMs }, now));
+            onClose();
+          } catch {
+            toast(t.editor.importFail);
+          } finally {
+            setBusy(false);
+          }
+        }}
+      />
       <Button title={t.editor.musicPick} icon="folder" variant="secondary" onPress={choose} loading={busy} />
       <T v="caption" muted>
         {t.editor.musicNote}
@@ -424,6 +428,20 @@ function AudioBody({
         onChange={(on) => set({ fadeOutMs: on ? 1000 : 0 })}
       />
       <Toggle label="Lặp lại tới hết video" value={!!a.loop} onChange={(loop) => set({ loop })} />
+      <T v="caption" muted weight="semibold">
+        Hiệu ứng giọng
+      </T>
+      <Chips>
+        <Chip label="Không" selected={!a.voiceEffect} onPress={() => set({ voiceEffect: undefined })} />
+        {VOICE_EFFECTS.map((v) => (
+          <Chip
+            key={v.id}
+            label={v.name}
+            selected={a.voiceEffect === v.id}
+            onPress={() => set({ voiceEffect: v.id })}
+          />
+        ))}
+      </Chips>
       <Button
         title={t.editor.musicRemove}
         variant="danger"
@@ -441,18 +459,48 @@ function AudioBody({
 
 function SpeedBody({ clip, apply }: { clip: MainClip; apply: Apply }) {
   if (clip.type !== 'video') return <T muted>Ảnh không đổi tốc độ. Kéo hai đầu đoạn để đổi thời gian hiện ảnh.</T>;
-  const cur = clip.speed ?? 1;
+  const cur = clip.speedCurve ? null : (clip.speed ?? 1);
+  const curve = presetOf(clip.speedCurve);
   return (
-    <Chips>
-      {SPEED_PRESETS.map((s) => (
-        <Chip
-          key={s}
-          label={`${s.toLocaleString('vi-VN')}x`}
-          selected={cur === s}
-          onPress={() => apply((p, now) => setSpeed(p, clip.id, s, now))}
-        />
-      ))}
-    </Chips>
+    <View style={{ gap: 12 }}>
+      <T v="caption" muted weight="semibold">
+        Tốc độ đều
+      </T>
+      <Chips>
+        {SPEED_PRESETS.map((s) => (
+          <Chip
+            key={s}
+            label={`${s.toLocaleString('vi-VN')}x`}
+            selected={cur === s}
+            onPress={() => apply((p, now) => setSpeed(p, clip.id, s, now))}
+          />
+        ))}
+      </Chips>
+      <T v="caption" muted weight="semibold">
+        Đường cong tốc độ (chậm nhanh trong một đoạn)
+      </T>
+      {clip.reverse ? (
+        <T v="caption" muted>
+          Đoạn đang đảo ngược chỉ dùng tốc độ đều.
+        </T>
+      ) : (
+        <Chips>
+          <Chip
+            label="Không"
+            selected={!clip.speedCurve}
+            onPress={() => apply((p, now) => setSpeedCurve(p, clip.id, null, now))}
+          />
+          {SPEED_CURVE_PRESETS.map((c) => (
+            <Chip
+              key={c.id}
+              label={c.name}
+              selected={curve === c.id}
+              onPress={() => apply((p, now) => setSpeedCurve(p, clip.id, c.points, now))}
+            />
+          ))}
+        </Chips>
+      )}
+    </View>
   );
 }
 
@@ -696,6 +744,8 @@ const TITLES: Record<SheetKind, string> = {
   loop: e3.sheet.loop,
   captions: e3.sheet.captions,
   tts: e3.sheet.tts,
+  voiceover: e3.sheet.voice,
+  sfx: e3.sheet.sfx,
 };
 
 /** Nhãn dán: biểu tượng cảm xúc (đợt 2) hoặc hình vẽ vector (đợt 3). */
@@ -732,7 +782,7 @@ function StickersTabs({
 
 export function EditorSheet(props: Props) {
   const { kind, project, clip, text, audio, overlay, effect, timeMs, apply, onClose, onTextAdded, toast } = props;
-  const { onSelect, openSheet } = props;
+  const { onSelect, openSheet, playback } = props;
   // Đợt 3: lớp chồng có hoà trộn/mặt nạ (lớp video, nhãn dán ảnh) và đích của phông xanh, tách nền, làm đẹp.
   const layer = overlay && (overlay.type === 'video' || overlay.type === 'sticker') ? overlay : null;
   const video = overlay && overlay.type === 'video' ? overlay : null;
@@ -927,6 +977,35 @@ export function EditorSheet(props: Props) {
           timeMs={timeMs}
           apply={apply}
           toast={toast}
+          onAdded={(aid) => {
+            onSelect({ kind: 'audio', id: aid });
+            onClose();
+          }}
+        />
+      );
+      break;
+    case 'sfx':
+      body = (
+        <SfxBody
+          project={project}
+          timeMs={timeMs}
+          apply={apply}
+          toast={toast}
+          onAdded={(aid) => {
+            onSelect({ kind: 'audio', id: aid });
+            onClose();
+          }}
+        />
+      );
+      break;
+    case 'voiceover':
+      body = (
+        <VoiceOverBody
+          project={project}
+          timeMs={timeMs}
+          apply={apply}
+          toast={toast}
+          playback={playback}
           onAdded={(aid) => {
             onSelect({ kind: 'audio', id: aid });
             onClose();

@@ -1,16 +1,18 @@
-# Mở app, thêm media thử vào thư viện máy, bấm Dự án mới, chọn video dọc trong bộ chọn của hệ thống.
+# Mở app (media thử đã thêm ở 00-media), bấm Dự án mới, chọn video dọc trong bộ chọn của hệ thống.
 appId: vn.namapp.editvideo
 ---
-- addMedia:
-    - media/clip-portrait.mp4
-    - media/clip-landscape.mp4
-    - media/photo-1.jpg
-    - media/photo-2.jpg
-    - media/photo-3.jpg
-    - media/photo-4.jpg
-    - media/photo-5.jpg
 - launchApp:
     clearState: true
+# Maestro đôi khi giết app ngay sau khi xoá dữ liệu và mở (lỗi của Maestro, không phải app): chưa thấy trang chủ thì mở lại.
+- extendedWaitUntil:
+    visible: 'Dự án mới.*'
+    timeout: 40000
+    optional: true
+- runFlow:
+    when:
+      notVisible: 'Dự án mới.*'
+    commands:
+      - launchApp
 - extendedWaitUntil:
     visible: 'Dự án mới.*'
     timeout: 40000

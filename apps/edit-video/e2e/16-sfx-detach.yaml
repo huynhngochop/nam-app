@@ -1,0 +1,107 @@
+# Hiệu ứng âm thanh (E3) và tách tiếng (B10), chạy ở chế độ máy bay: dự án mới từ một video, thêm "Vút nhanh" từ thư
+# viện hiệu ứng, tách tiếng đoạn video thành rãnh riêng, xuất 720p (video xuất phải còn tiếng: rãnh tách + hiệu ứng).
+appId: vn.namapp.editvideo
+---
+- launchApp:
+    clearState: true
+# Maestro đôi khi giết app ngay sau khi xoá dữ liệu và mở (lỗi của Maestro, không phải app): chưa thấy trang chủ thì mở lại.
+- extendedWaitUntil:
+    visible: 'Dự án mới.*'
+    timeout: 40000
+    optional: true
+- runFlow:
+    when:
+      notVisible: 'Dự án mới.*'
+    commands:
+      - launchApp
+- extendedWaitUntil:
+    visible: 'Dự án mới.*'
+    timeout: 40000
+- tapOn: 'Dự án mới.*'
+- waitForAnimationToEnd:
+    timeout: 5000
+- runFlow: 02-pick.yaml
+- tapOn:
+    text: 'Tạm dừng'
+    optional: true
+# Vuốt trên thanh công cụ (y 580–640 của 640, vuốt ở 92%): scrollUntilVisible vuốt giữa màn hình, không cuộn thanh.
+# Script bật điều hướng 3 nút để cú vuốt sát đáy không bị Launcher bắt làm cử chỉ hệ thống (lượt bfec007).
+- repeat:
+    times: 8
+    commands:
+      - runFlow:
+          when:
+            notVisible: 'Âm thanh'
+          commands:
+            - swipe:
+                start: "85%, 92%"
+                end: "15%, 92%"
+                duration: 600
+            - waitForAnimationToEnd:
+                timeout: 1500
+    optional: true
+- tapOn: 'Âm thanh'
+- tapOn: 'Hiệu ứng âm thanh'
+- extendedWaitUntil:
+    visible: '\d+ hiệu ứng.*'
+    timeout: 10000
+- tapOn: 'Nghe thử Vút nhanh'
+- tapOn: 'Thêm Vút nhanh'
+- extendedWaitUntil:
+    visible: 'Âm thanh: Vút nhanh'
+    timeout: 15000
+- tapOn:
+    text: 'Quay lại thanh chính|Bỏ chọn'
+    optional: true
+- extendedWaitUntil:
+    visible: 'Đoạn video.*'
+    timeout: 30000
+- tapOn: 'Đoạn video.*'
+# Vuốt trên thanh công cụ (y 580–640 của 640, vuốt ở 92%): scrollUntilVisible vuốt giữa màn hình, không cuộn thanh.
+# Script bật điều hướng 3 nút để cú vuốt sát đáy không bị Launcher bắt làm cử chỉ hệ thống (lượt bfec007).
+- repeat:
+    times: 8
+    commands:
+      - runFlow:
+          when:
+            notVisible: 'Tách tiếng'
+          commands:
+            - swipe:
+                start: "85%, 92%"
+                end: "15%, 92%"
+                duration: 600
+            - waitForAnimationToEnd:
+                timeout: 1500
+- tapOn: 'Tách tiếng'
+- extendedWaitUntil:
+    visible: 'Âm thanh: Tiếng video 1'
+    timeout: 15000
+- assertNotVisible: 'Không xem trước được.*'
+# G4: lưu khung đang hiện thành ảnh JPG (nút cuối thanh công cụ chính).
+- runFlow:
+    when:
+      notVisible: 'Lưu khung hình'
+    commands:
+      - tapOn:
+          text: 'Quay lại thanh chính|Bỏ chọn'
+          optional: true
+# Vuốt trên thanh công cụ (y 580–640 của 640, vuốt ở 92%): scrollUntilVisible vuốt giữa màn hình, không cuộn thanh.
+# Script bật điều hướng 3 nút để cú vuốt sát đáy không bị Launcher bắt làm cử chỉ hệ thống (lượt bfec007).
+- repeat:
+    times: 8
+    commands:
+      - runFlow:
+          when:
+            notVisible: 'Lưu khung hình'
+          commands:
+            - swipe:
+                start: "85%, 92%"
+                end: "15%, 92%"
+                duration: 600
+            - waitForAnimationToEnd:
+                timeout: 1500
+- tapOn: 'Lưu khung hình'
+- extendedWaitUntil:
+    visible: 'Đã lưu khung hình vào thư viện ảnh'
+    timeout: 15000
+- runFlow: 04-export.yaml

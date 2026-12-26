@@ -389,7 +389,6 @@ export default function Home() {
                   onLongPress={fav}
                   scope="home-trending"
                   fav={favSet.has(x.id)}
-                  maxHeightRatio={1.4}
                 />
               ))}
             </View>

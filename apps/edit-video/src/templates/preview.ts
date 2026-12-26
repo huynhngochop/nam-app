@@ -88,6 +88,13 @@ const ENTER_OF: Record<TransitionType, PreviewEnter> = {
   'wipe-down': 'slide-down',
   spin: 'spin',
   glitch: 'glitch',
+  'x-dissolve': 'fade',
+  'x-slide-left': 'slide-left',
+  'x-slide-right': 'slide-right',
+  'x-slide-up': 'slide-up',
+  'x-slide-down': 'slide-down',
+  'x-zoom': 'zoom-in',
+  'x-spin': 'spin',
 };
 
 const TEXT_OF: Record<TextAnimationType, PreviewTextAnim> = {

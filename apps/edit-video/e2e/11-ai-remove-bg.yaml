@@ -1,0 +1,46 @@
+# Công cụ AI: Xoá phông. Chạy thật trên máy ảo với ảnh thử; bước đỏ thì cây giao diện sau bước cho biết chữ lỗi.
+appId: vn.namapp.editvideo
+---
+- launchApp
+- extendedWaitUntil:
+    visible: 'AI'
+    timeout: 40000
+- openLink: 'dungvideo://ai/remove-bg'
+- waitForAnimationToEnd:
+    timeout: 4000
+- tapOn: 'Ảnh cần xoá phông: Chọn ảnh'
+- waitForAnimationToEnd:
+    timeout: 4000
+- runFlow:
+    when:
+      visible: '(?i)(photo taken|photo-).*'
+    commands:
+      - tapOn:
+          text: '(?i)(photo taken|photo-).*'
+          index: 0
+- runFlow:
+    when:
+      notVisible: 'Ảnh cần xoá phông: Đổi ảnh'
+    commands:
+      - tapOn:
+          point: '20%,30%'
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: '(?i)(add|thêm|done|xong|select|chọn|open|mở)( \(\d+\))?'
+    optional: true
+- extendedWaitUntil:
+    visible: 'Ảnh cần xoá phông: Đổi ảnh'
+    timeout: 20000
+- scrollUntilVisible:
+    element: 'Xoá phông'
+    timeout: 8000
+    optional: true
+- tapOn:
+    text: 'Xoá phông'
+    index: 1
+- extendedWaitUntil:
+    # Ảnh thử không có người: "Không thấy người…" nghĩa là mô hình đã chạy (không phải lỗi "đang tải").
+    # Có kết quả: nút mở/lưu, hoặc khung so trước/sau (nút có thể nằm dưới màn).
+    visible: 'Kéo vạch để so trước và sau|Mở trong trình sửa|Lưu ảnh|Tạo video|Thêm vào dự án.*|Không thấy người hay vật nổi bật.*'
+    timeout: 180000
