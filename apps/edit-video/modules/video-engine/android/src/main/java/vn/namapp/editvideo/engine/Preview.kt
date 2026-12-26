@@ -112,6 +112,7 @@ class PreviewController(
   fun load(built: BuiltComposition, startMs: Long) {
     val wasPlaying = player?.playWhenReady == true
     releasePlayer()
+    suspendedAt = -1L
     // Mặc định CompositionPlayer dùng đồ thị một đầu vào, không chạy được bộ ghép (lỗi "SingleInputVideoGraph does not
     // use VideoCompositor"): dự án có lớp video chồng (gồm cả chuyển cảnh chồng hình) cần đồ thị nhiều đầu vào.
     val b = CompositionPlayer.Builder(context)
@@ -210,7 +211,25 @@ class PreviewController(
 
   fun release() {
     releasePlayer()
+    suspendedAt = -1L
     durationMs = 0
+  }
+
+  /** Vị trí lúc app ra nền (đã trả bộ giải mã); -1 khi không tạm cất. */
+  private var suspendedAt = -1L
+
+  /** App ra nền: nhớ vị trí rồi trả trình phát (và bộ giải mã của nó) cho hệ thống. */
+  fun suspend() {
+    val p = player ?: return
+    suspendedAt = if (ready) p.currentPosition else max(0L, pendingSeek)
+    releasePlayer()
+  }
+
+  /** App về lại: vị trí cần dựng lại xem trước, hoặc null nếu không có gì tạm cất. Gọi một lần. */
+  fun takeSuspendedPosition(): Long? {
+    val at = suspendedAt
+    suspendedAt = -1L
+    return if (at >= 0) at else null
   }
 
   private fun releasePlayer() {

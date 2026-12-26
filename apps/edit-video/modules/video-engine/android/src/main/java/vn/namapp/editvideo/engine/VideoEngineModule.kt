@@ -102,10 +102,13 @@ class VideoEngineModule : Module() {
 
     // Dựng composition ở luồng nền (giải mã, thu nhỏ ảnh), giao cho trình phát ở luồng chính.
     AsyncFunction("previewLoad") { json: String, startMs: Double, promise: Promise ->
+      val gen = synchronized(this@VideoEngineModule) {
+        loadGen++
+        lastJson = json
+        loadGen
+      }
       val built = try {
-        val p = ProjectParser.parse(json)
-        val (w, h) = canvasSize(p.aspect, CompositionFactory.previewShortSide(DeviceInfo.isLowEnd(context)))
-        CompositionFactory.build(context, p, w, h, preview = true)
+        buildPreview(json)
       } catch (t: Throwable) {
         promise.reject(toCoded(t))
         return@AsyncFunction
@@ -120,12 +123,49 @@ class VideoEngineModule : Module() {
       }
     }
 
+    // App ra nền (mở thư viện ảnh, bấm Home, có cuộc gọi): trả bộ giải mã cho hệ thống. Trình phát đang tạm dừng vẫn
+    // giữ bộ giải mã video; app khác (trình chọn ảnh giải mã ảnh thu nhỏ của video) cần chúng, máy yếu và máy ảo có ít.
+    // Về lại app thì dựng lại xem trước đúng chỗ đang đứng, ở trạng thái tạm dừng.
+    OnActivityEntersBackground {
+      main.post { preview?.suspend() }
+    }
+
+    OnActivityEntersForeground {
+      main.post {
+        val pv = preview ?: return@post
+        val at = pv.takeSuspendedPosition() ?: return@post
+        val (json, gen) = synchronized(this@VideoEngineModule) { lastJson to loadGen }
+        if (json == null) return@post
+        Thread {
+          val built = try {
+            buildPreview(json)
+          } catch (t: Throwable) {
+            android.util.Log.w("VideoEngine", "preview resume failed", t)
+            return@Thread
+          }
+          main.post {
+            // JS đã nạp dự án mới trong lúc dựng lại (vd. vừa thêm đoạn từ thư viện ảnh): bản đó mới hơn, bỏ bản này.
+            val stale = synchronized(this@VideoEngineModule) { gen != loadGen }
+            if (stale || preview !== pv) return@post
+            runCatching { pv.load(built, at) }.onFailure { android.util.Log.w("VideoEngine", "preview resume failed", it) }
+          }
+        }.start()
+      }
+    }
+
     AsyncFunction("previewPlay") { preview?.play(); Unit }.runOnQueue(Queues.MAIN)
     AsyncFunction("previewPause") { preview?.pause(); Unit }.runOnQueue(Queues.MAIN)
     AsyncFunction("previewSeek") { ms: Double -> preview?.seek(ms.toLong()); Unit }.runOnQueue(Queues.MAIN)
     AsyncFunction("previewSetScrubbing") { on: Boolean -> preview?.setScrubbing(on); Unit }.runOnQueue(Queues.MAIN)
     AsyncFunction("previewStatus") { preview?.status() ?: emptyMap<String, Any?>() }.runOnQueue(Queues.MAIN)
-    AsyncFunction("previewRelease") { preview?.release(); Unit }.runOnQueue(Queues.MAIN)
+    AsyncFunction("previewRelease") {
+      synchronized(this@VideoEngineModule) {
+        loadGen++
+        lastJson = null
+      }
+      preview?.release()
+      Unit
+    }.runOnQueue(Queues.MAIN)
     // G4: ảnh JPEG của khung đang hiện trên khung xem trước.
     AsyncFunction("previewSnapshot") { promise: Promise ->
       val p = preview
@@ -179,6 +219,16 @@ class VideoEngineModule : Module() {
     View(VideoEngineView::class) {
       OnViewDestroys { v -> preview?.detach(v) }
     }
+  }
+
+  // Dự án xem trước gần nhất (để dựng lại khi app về từ nền) và số lần nạp (để bỏ bản dựng lại đã cũ).
+  private var lastJson: String? = null
+  private var loadGen = 0L
+
+  private fun buildPreview(json: String): BuiltComposition {
+    val p = ProjectParser.parse(json)
+    val (w, h) = canvasSize(p.aspect, CompositionFactory.previewShortSide(DeviceInfo.isLowEnd(context)))
+    return CompositionFactory.build(context, p, w, h, preview = true)
   }
 
   private inline fun <T> guard(block: () -> T): T = try {
