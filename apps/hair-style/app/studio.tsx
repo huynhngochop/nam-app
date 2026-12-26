@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Image, Pressable, ScrollView, View } from 'react-native';
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { FlashList } from '@shopify/flash-list';
 import * as Sharing from 'expo-sharing';
 import {
@@ -93,7 +93,6 @@ export default function Studio() {
   const pro = useHair((s) => s.pro);
   // Đọc để vẽ lại số lượt còn lại sau mỗi lần tạo Ảnh như thật.
   useHair((s) => s.aiQuota);
-  const aiConsent = useHair((s) => s.aiConsent);
   const tryState = useHair((s) => s.tryState);
   const setTry = useHair((s) => s.setTry);
   const addLook = useHair((s) => s.addLook);
@@ -104,6 +103,10 @@ export default function Studio() {
   const [busy, setBusy] = useState<'save' | 'share' | 'ai' | null>(null);
   const [error, setError] = useState<string | null>(null);
   const seq = useRef(0);
+  // Bấm Ảnh như thật lần đầu: sang màn đồng ý; đồng ý xong quay lại thì tự tạo ảnh luôn.
+  const wantAi = useRef(false);
+  const focused = useRef(true);
+  const aiRef = useRef<() => Promise<void>>(async () => {});
 
   const styles = useMemo(() => {
     const list = STYLES.filter((s) => gender === 'all' || s.gender === gender);
@@ -199,16 +202,33 @@ export default function Studio() {
       toast('Chọn một kiểu tóc hoặc màu tóc trước.', { tone: 'info' });
       return;
     }
-    if (!aiConsent) {
+    if (!useHair.getState().aiConsent) {
+      wantAi.current = true;
       router.push('/ai-consent');
       return;
     }
     setBusy('ai');
     const r = await makeAiPhoto(portrait, tryState);
     setBusy(null);
-    if (r.ok) router.push({ pathname: '/look/[id]', params: { id: r.look.id } });
-    else toast(r.message, { tone: r.quota ? 'info' : 'error' });
+    if (!r.ok) toast(r.message, { tone: r.quota ? 'info' : 'error' });
+    // Đã rời màn này trong lúc chờ thì chỉ báo, không tự chuyển màn.
+    else if (focused.current) router.push({ pathname: '/look/[id]', params: { id: r.look.id } });
+    else toast('Ảnh như thật đã xong, xem ở tab Đã lưu.', { tone: 'success' });
   };
+  aiRef.current = ai;
+
+  useFocusEffect(
+    useCallback(() => {
+      focused.current = true;
+      if (wantAi.current) {
+        wantAi.current = false;
+        if (useHair.getState().aiConsent) void aiRef.current();
+      }
+      return () => {
+        focused.current = false;
+      };
+    }, []),
+  );
 
   const nudge = (p: Partial<Adjust>) => {
     const a = tryState.adjust;

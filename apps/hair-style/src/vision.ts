@@ -67,7 +67,11 @@ export type RenderOptions = {
 type Native = {
   analyzePhoto(uri: string, maxSide: number): Promise<AnalyzeRaw>;
   renderLook(opts: RenderOptions): Promise<{ uri: string; width: number; height: number }>;
-  cropForAi(uri: string, box: number[] | null): Promise<{ uri: string; left: number; top: number; size: number }>;
+  cropForAi(
+    uri: string,
+    box: number[] | null,
+    tall: boolean,
+  ): Promise<{ uri: string; left: number; top: number; size: number; width?: number; height?: number }>;
   /** ML Kit trên ảnh đầu mẫu (assets/template_head.jpg); null nếu không thấy mặt. */
   templateFace?(): Promise<(FaceRaw & { width: number; height: number }) | null>;
 };
@@ -99,7 +103,8 @@ export function renderLook(opts: RenderOptions, stale?: () => boolean) {
   renderQueue = run.catch(() => undefined);
   return run;
 }
-export const cropForAi = (uri: string, box: number[] | null) => need().cropForAi(uri, box);
+/** tall: khung dọc 3:4 (kiểu tóc vừa và dài), không thì vuông. */
+export const cropForAi = (uri: string, box: number[] | null, tall = false) => need().cropForAi(uri, box, tall);
 /** Bản app cũ chưa có hàm này thì trả null (dùng số đo sẵn). */
 export const templateFace = async () => (native?.templateFace ? native.templateFace() : null);
 

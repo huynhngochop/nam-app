@@ -51,7 +51,7 @@ export default function LookDetail() {
         >
           <Image
             source={{ uri: holding && look.before ? look.before : look.uri }}
-            style={{ width: '100%', aspectRatio: look.before ? 1 : 0.8, borderRadius: 20 }}
+            style={{ width: '100%', aspectRatio: look.ratio ?? (look.before ? 1 : 0.8), borderRadius: 20 }}
             resizeMode="contain"
           />
           {look.before ? (

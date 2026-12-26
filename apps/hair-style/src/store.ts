@@ -46,6 +46,8 @@ export type Look = {
   ai?: boolean;
   /** Ảnh Ảnh như thật: ảnh gốc đã cắt (cùng khung) để giữ xem trước/sau. */
   before?: string;
+  /** Rộng / cao của ảnh (ảnh Ảnh như thật vuông hoặc 3:4). Thiếu thì 0,8. */
+  ratio?: number;
 };
 
 export type TryState = { styleId: string | null; colorId: string | null; strength: number; adjust: Adjust };

@@ -38,8 +38,8 @@ class HairVisionModule : Module() {
       guard { analyzer().templateFace() }
     }
 
-    AsyncFunction("cropForAi") { uri: String, box: List<Double>? ->
-      guard { analyzer().cropForAi(uri, box) }
+    AsyncFunction("cropForAi") { uri: String, box: List<Double>?, tall: Boolean ->
+      guard { analyzer().cropForAi(uri, box, tall) }
     }
 
     View(HairCameraView::class) {

@@ -13,7 +13,17 @@
  * Hạn mức trong app: AI_HAIR_DAILY_FREE / AI_HAIR_DAILY_PRO lượt mỗi ngày; máy chủ mới là chỗ chặn thật.
  */
 import { Asset } from 'expo-asset';
-import { AiQuotaError, AiUnavailableError, callAi, getConfig, getLimit, quotaLeft, track, uid } from '@nam/core';
+import {
+  AiQuotaError,
+  AiUnavailableError,
+  callAi,
+  getConfig,
+  getLimit,
+  isOnline,
+  quotaLeft,
+  track,
+  uid,
+} from '@nam/core';
 import { aiErrorMessage } from './lib/aiError';
 import { cropForAi } from './vision';
 import { keep, remove, saveBase64, toBase64 } from './files';
@@ -66,10 +76,16 @@ export async function makeAiPhoto(p: Portrait, t: TryState): Promise<AiResult> {
   const style = styleById(t.styleId);
   const color = colorById(t.colorId);
   if (!style && !color) return { ok: false, message: 'Chọn một kiểu tóc hoặc màu tóc trước.' };
+  // Báo ngay khi mất mạng, khỏi cắt ảnh rồi chờ hết giờ.
+  if (!(await isOnline().catch(() => true)))
+    return { ok: false, message: 'Cần mạng để tạo Ảnh như thật. Bật Wi-Fi hoặc dữ liệu di động rồi thử lại.' };
   let crop: string | null = null;
   try {
-    const c = await cropForAi(p.photo, p.box);
+    // Kiểu tóc vừa và dài cần khung dọc để AI có chỗ vẽ phần tóc dưới vai.
+    const tall = !!style && style.length !== 'n';
+    const c = await cropForAi(p.photo, p.box, tall);
     crop = c.uri;
+    const ratio = c.width && c.height ? c.width / c.height : tall ? 0.75 : 1;
     const [image, ref] = await Promise.all([toBase64(c.uri), style ? refImage(style.id) : Promise.resolve(null)]);
     const res = await callAi<AiResponse>(
       'hair-try',
@@ -80,6 +96,7 @@ export async function makeAiPhoto(p: Portrait, t: TryState): Promise<AiResult> {
           ? { id: style.id, desc: stylePrompt(style.id) ?? style.name, gender: style.gender, length: style.length }
           : null,
         color: color ? { name: color.name, hex: color.hex, strength: t.strength } : null,
+        aspect: ratio < 0.9 ? '3:4' : '1:1',
       },
       { timeoutMs: 90000, retries: 0, userId: s.ensureAiId() },
     );
@@ -92,6 +109,7 @@ export async function makeAiPhoto(p: Portrait, t: TryState): Promise<AiResult> {
       id: uid(),
       uri,
       before,
+      ratio,
       styleId: t.styleId,
       colorId: t.colorId,
       strength: t.strength,
