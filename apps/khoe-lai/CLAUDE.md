@@ -24,14 +24,14 @@ Quy tắc chung ở `/CLAUDE.md`. Thiết kế: canvas "Khỏe Lại – app bà
 - Banner cố định ngay trên thanh menu (`TabBarWithAd`); màn không có menu dùng `BottomAd` ở đáy.
 - Không có quảng cáo ở màn Đồng ý, Điều khoản, Kiểm tra an toàn. Màn Đang tập: cách nút điều khiển 28 pt. Nội dung quảng cáo mức G.
 - Chỉ khởi tạo AdMob sau khi người dùng đồng ý điều khoản.
-- Mã thật: biến `ADMOB_KHOE_LAI_ANDROID_APP_ID`, `EXPO_PUBLIC_ADMOB_KHOE_LAI_ANDROID_BANNER`; chưa đặt thì bản phát hành không hiện quảng cáo.
+- Mã thật (26/12/2026) ghi sẵn: App ID Android trong `app.config.js`, banner Android trong `src/ads.ts`. Biến `ADMOB_KHOE_LAI_ANDROID_APP_ID`, `EXPO_PUBLIC_ADMOB_KHOE_LAI_ANDROID_BANNER` nếu đặt sẽ ghi đè. iOS, native chưa có mã nên không hiện.
 
 ## Còn dở (ẩn hoặc chưa làm, trước khi phát hành)
 
 - Điền ngày hiệu lực điều khoản; đăng `store/chinh-sach-rieng-tu.md` lên URL công khai.
 - Chuyên gia duyệt nội dung và mức bằng chứng; luật sư xem câu chữ trách nhiệm.
 - Video YouTube nhúng theo từng bài (cần chọn video và kênh đồng ý), quảng cáo xen kẽ sau buổi tập.
-- Tạo app trên AdMob và Google Play (khai báo app sức khỏe).
+- Google Play (khai báo app sức khỏe); sau khi lên Play: liên kết app AdMob với trang Play, đăng app-ads.txt.
 
 ## Giữ chân người dùng (vòng review 17/12)
 
