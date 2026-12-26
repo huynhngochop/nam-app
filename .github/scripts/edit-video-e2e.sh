@@ -126,6 +126,23 @@ pid=$(adb shell pidof "$pkg" | tr -d '\r')
 # Ảnh takeScreenshot của Maestro (ghi theo thư mục làm việc của Maestro): gom hết về kết quả.
 find "$HOME/.maestro" "$root" -name '*.png' -newer "$out/install.txt" ! -path "$out/*" -exec cp {} "$out/" ';' 2>/dev/null || true
 adb shell ls -la /sdcard/Movies /sdcard/Movies/* > "$out/movies.txt" 2>&1 || true
+# Lỗi treo khi phát: ngăn xếp mọi luồng lúc ANR (/data/anr cần adb root, ảnh google_apis cho phép) và thống kê khung
+# hình (RenderThread chờ GPU phần mềm hay luồng chính bận việc của app).
+adb shell dumpsys gfxinfo "$pkg" > "$out/gfxinfo.txt" 2>&1 || true
+if timeout 30 adb root > /dev/null 2>&1; then
+  sleep 3
+  adb wait-for-device
+  mkdir -p "$out/anr"
+  timeout 60 adb pull /data/anr "$out/anr" > /dev/null 2>&1 || true
+  echo "::group::ANR: luồng chính và RenderThread"
+  for t in "$out"/anr/anr/anr_* "$out"/anr/anr_*; do
+    [ -f "$t" ] || continue
+    echo "== $(basename "$t")"
+    awk '/^"main"/,/^$/' "$t" | head -40
+    awk '/^"RenderThread"/,/^$/' "$t" | head -25
+  done
+  echo "::endgroup::"
+fi
 sleep 1
 kill $logpid 2>/dev/null || true
 
