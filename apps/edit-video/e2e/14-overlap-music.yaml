@@ -66,7 +66,8 @@ appId: vn.namapp.editvideo
       notVisible: 'Âm thanh'
     commands:
       - pressKey: back
-# Vuốt trên thanh công cụ (đáy màn hình): scrollUntilVisible vuốt giữa màn hình, không cuộn thanh công cụ.
+# Vuốt trên thanh công cụ (đáy màn hình, y 92%): scrollUntilVisible vuốt giữa màn hình, không cuộn thanh công cụ; y 95%
+# có lẽ nằm trong vùng cử chỉ điều hướng của hệ thống: lượt 26/12 vuốt 8 lần mà thanh không cuộn.
 - repeat:
     times: 8
     commands:
@@ -75,8 +76,8 @@ appId: vn.namapp.editvideo
             notVisible: 'Âm thanh'
           commands:
             - swipe:
-                start: "85%, 95%"
-                end: "15%, 95%"
+                start: "85%, 92%"
+                end: "15%, 92%"
                 duration: 600
             - waitForAnimationToEnd:
                 timeout: 1500
@@ -106,7 +107,8 @@ appId: vn.namapp.editvideo
       - tapOn:
           text: 'Quay lại thanh chính|Bỏ chọn'
           optional: true
-# Vuốt trên thanh công cụ (đáy màn hình): scrollUntilVisible vuốt giữa màn hình, không cuộn thanh công cụ.
+# Vuốt trên thanh công cụ (đáy màn hình, y 92%): scrollUntilVisible vuốt giữa màn hình, không cuộn thanh công cụ; y 95%
+# có lẽ nằm trong vùng cử chỉ điều hướng của hệ thống: lượt 26/12 vuốt 8 lần mà thanh không cuộn.
 - repeat:
     times: 8
     commands:
@@ -115,8 +117,8 @@ appId: vn.namapp.editvideo
             notVisible: 'Lưu làm mẫu'
           commands:
             - swipe:
-                start: "85%, 95%"
-                end: "15%, 95%"
+                start: "85%, 92%"
+                end: "15%, 92%"
                 duration: 600
             - waitForAnimationToEnd:
                 timeout: 1500
