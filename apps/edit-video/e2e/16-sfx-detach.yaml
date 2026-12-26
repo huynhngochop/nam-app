@@ -52,6 +52,9 @@ appId: vn.namapp.editvideo
 - tapOn:
     text: 'Quay lại thanh chính|Bỏ chọn'
     optional: true
+- extendedWaitUntil:
+    visible: 'Đoạn video.*'
+    timeout: 30000
 - tapOn: 'Đoạn video.*'
 # Vuốt trên thanh công cụ (đáy màn hình): scrollUntilVisible vuốt giữa màn hình, không cuộn thanh công cụ.
 - repeat:

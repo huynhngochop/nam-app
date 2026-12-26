@@ -10,6 +10,7 @@ import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.util.ExperimentalApi
 import androidx.media3.common.util.UnstableApi
+import androidx.media3.effect.MultipleInputVideoGraph
 import androidx.media3.transformer.CompositionPlayer
 import expo.modules.kotlin.AppContext
 import expo.modules.kotlin.views.ExpoView
@@ -111,7 +112,11 @@ class PreviewController(
   fun load(built: BuiltComposition, startMs: Long) {
     val wasPlaying = player?.playWhenReady == true
     releasePlayer()
-    val p = CompositionPlayer.Builder(context).build()
+    // Mặc định CompositionPlayer dùng đồ thị một đầu vào, không chạy được bộ ghép (lỗi "SingleInputVideoGraph does not
+    // use VideoCompositor"): dự án có lớp video chồng (gồm cả chuyển cảnh chồng hình) cần đồ thị nhiều đầu vào.
+    val b = CompositionPlayer.Builder(context)
+    if (built.multiVideo) b.setVideoGraphFactory(MultipleInputVideoGraph.Factory())
+    val p = b.build()
     p.addListener(listener)
     player = p
     ready = false

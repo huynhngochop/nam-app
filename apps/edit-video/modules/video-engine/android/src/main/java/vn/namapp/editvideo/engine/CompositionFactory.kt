@@ -28,7 +28,14 @@ import kotlin.math.min
 import kotlin.math.roundToInt
 
 /** Một bản dựng sẵn để xem trước hoặc xuất. */
-class BuiltComposition(val composition: Composition, val width: Int, val height: Int, val durationMs: Long)
+/** multiVideo: có lớp video chồng (nhiều chuỗi hình qua bộ ghép), xem trước phải dùng đồ thị video nhiều đầu vào. */
+class BuiltComposition(
+  val composition: Composition,
+  val width: Int,
+  val height: Int,
+  val durationMs: Long,
+  val multiVideo: Boolean = false,
+)
 
 /**
  * Dựng Composition của Media3 từ dự án. Dùng chung cho xem trước (CompositionPlayer) và xuất
@@ -138,7 +145,7 @@ object CompositionFactory {
       .setHdrMode(Composition.HDR_MODE_TONE_MAP_HDR_TO_SDR_USING_OPEN_GL)
     if (plan != null) builder.setVideoCompositorSettings(AtlasCompositorSettings(plan))
     val composition = builder.build()
-    return BuiltComposition(composition, width, height, p.durationMs)
+    return BuiltComposition(composition, width, height, p.durationMs, multiVideo = plan != null)
   }
 
   private fun mainItem(
