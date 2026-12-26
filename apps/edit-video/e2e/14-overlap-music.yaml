@@ -33,10 +33,17 @@ appId: vn.namapp.editvideo
     text: 'Tạm dừng'
     optional: true
 # Chỗ nối giữa hai đoạn trên timeline: thu nhỏ timeline để chỗ nối lọt vào màn.
-- tapOn: 'Thu nhỏ timeline'
-- tapOn: 'Thu nhỏ timeline'
-- tapOn: 'Thu nhỏ timeline'
-- tapOn: 'Thu nhỏ timeline'
+# Chờ nút trước mỗi lần bấm: sau mỗi lần thu nhỏ app vẽ lại timeline (giải mã ảnh đoạn bằng phần mềm), cây giao diện có
+# lúc chưa sẵn và cú bấm thứ hai không thấy nút (lượt 5f1ff85).
+- repeat:
+    times: 4
+    commands:
+      - extendedWaitUntil:
+          visible: 'Thu nhỏ timeline'
+          timeout: 20000
+      - tapOn: 'Thu nhỏ timeline'
+      - waitForAnimationToEnd:
+          timeout: 2000
 - tapOn: 'Thêm chuyển cảnh'
 - extendedWaitUntil:
     visible: 'Mờ dần'
