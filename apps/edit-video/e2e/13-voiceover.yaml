@@ -44,15 +44,19 @@ appId: vn.namapp.editvideo
 - extendedWaitUntil:
     visible: 'Dừng và thêm vào video'
     timeout: 15000
+# Bấm Dừng ngay khi nút hiện. Hết video thì bản thu tự dừng và tự thêm, bảng tự đóng: nút có thể biến mất ngay trước cú
+# bấm, nên cú bấm là optional (không thấy nút thì không bấm gì).
+- tapOn:
+    text: 'Dừng và thêm vào video'
+    optional: true
 - waitForAnimationToEnd:
     timeout: 2000
-# Video thử có thể ngắn hơn lúc chờ: hết video thì bản thu tự dừng và tự thêm, nút Dừng không còn.
-# Chỉ bấm khi nút còn trên màn: bấm "optional" lúc bảng đã tự đóng sẽ trúng thanh công cụ bên dưới.
+# Cú bấm lỡ rơi vào thanh công cụ của rãnh giọng (Âm lượng) thì đóng bảng đó.
 - runFlow:
     when:
-      visible: 'Dừng và thêm vào video'
+      visible: 'Hiệu ứng giọng'
     commands:
-      - tapOn: 'Dừng và thêm vào video'
+      - pressKey: back
 - extendedWaitUntil:
     visible: '.*Giọng thu 1.*'
     timeout: 30000

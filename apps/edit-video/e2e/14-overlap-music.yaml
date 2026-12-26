@@ -64,11 +64,15 @@ appId: vn.namapp.editvideo
     visible: 'Sửa chuyển cảnh'
     timeout: 20000
 # Nhạc có sẵn: nghe thử bài đầu, rồi dùng nó.
+# Đoạn còn đang chọn thì thanh công cụ là của đoạn: bấm "Bỏ chọn" của app (phím Quay lại lúc không có gì để đóng thì
+# thoát khỏi trình sửa, lượt 2a318af ra tới màn hình chính của Android).
 - runFlow:
     when:
       notVisible: 'Âm thanh'
     commands:
-      - pressKey: back
+      - tapOn:
+          text: 'Quay lại thanh chính|Bỏ chọn'
+          optional: true
 # Vuốt trên thanh công cụ (đáy màn hình, y 92%): scrollUntilVisible vuốt giữa màn hình, không cuộn thanh công cụ; y 95%
 # có lẽ nằm trong vùng cử chỉ điều hướng của hệ thống: lượt 26/12 vuốt 8 lần mà thanh không cuộn.
 - repeat:
