@@ -24,8 +24,8 @@ appId: vn.namapp.editvideo
 - tapOn:
     text: 'Tạm dừng'
     optional: true
-# Vuốt trên thanh công cụ (đáy màn hình, y 92%): scrollUntilVisible vuốt giữa màn hình, không cuộn thanh công cụ; y 95%
-# có lẽ nằm trong vùng cử chỉ điều hướng của hệ thống: lượt 26/12 vuốt 8 lần mà thanh không cuộn.
+# Vuốt trên thanh công cụ (y 87%, trên thanh điều hướng 3 nút mà script bật): scrollUntilVisible vuốt giữa màn hình,
+# không cuộn thanh công cụ. Ở chế độ cử chỉ, cả thanh công cụ nằm trong vùng cử chỉ của hệ thống.
 - repeat:
     times: 8
     commands:
@@ -34,8 +34,8 @@ appId: vn.namapp.editvideo
             notVisible: 'Âm thanh'
           commands:
             - swipe:
-                start: "85%, 92%"
-                end: "15%, 92%"
+                start: "85%, 87%"
+                end: "15%, 87%"
                 duration: 600
             - waitForAnimationToEnd:
                 timeout: 1500
@@ -57,8 +57,8 @@ appId: vn.namapp.editvideo
     visible: 'Đoạn video.*'
     timeout: 30000
 - tapOn: 'Đoạn video.*'
-# Vuốt trên thanh công cụ (đáy màn hình, y 92%): scrollUntilVisible vuốt giữa màn hình, không cuộn thanh công cụ; y 95%
-# có lẽ nằm trong vùng cử chỉ điều hướng của hệ thống: lượt 26/12 vuốt 8 lần mà thanh không cuộn.
+# Vuốt trên thanh công cụ (y 87%, trên thanh điều hướng 3 nút mà script bật): scrollUntilVisible vuốt giữa màn hình,
+# không cuộn thanh công cụ. Ở chế độ cử chỉ, cả thanh công cụ nằm trong vùng cử chỉ của hệ thống.
 - repeat:
     times: 8
     commands:
@@ -67,8 +67,8 @@ appId: vn.namapp.editvideo
             notVisible: 'Tách tiếng'
           commands:
             - swipe:
-                start: "85%, 92%"
-                end: "15%, 92%"
+                start: "85%, 87%"
+                end: "15%, 87%"
                 duration: 600
             - waitForAnimationToEnd:
                 timeout: 1500
@@ -85,8 +85,8 @@ appId: vn.namapp.editvideo
       - tapOn:
           text: 'Quay lại thanh chính|Bỏ chọn'
           optional: true
-# Vuốt trên thanh công cụ (đáy màn hình, y 92%): scrollUntilVisible vuốt giữa màn hình, không cuộn thanh công cụ; y 95%
-# có lẽ nằm trong vùng cử chỉ điều hướng của hệ thống: lượt 26/12 vuốt 8 lần mà thanh không cuộn.
+# Vuốt trên thanh công cụ (y 87%, trên thanh điều hướng 3 nút mà script bật): scrollUntilVisible vuốt giữa màn hình,
+# không cuộn thanh công cụ. Ở chế độ cử chỉ, cả thanh công cụ nằm trong vùng cử chỉ của hệ thống.
 - repeat:
     times: 8
     commands:
@@ -95,8 +95,8 @@ appId: vn.namapp.editvideo
             notVisible: 'Lưu khung hình'
           commands:
             - swipe:
-                start: "85%, 92%"
-                end: "15%, 92%"
+                start: "85%, 87%"
+                end: "15%, 87%"
                 duration: 600
             - waitForAnimationToEnd:
                 timeout: 1500

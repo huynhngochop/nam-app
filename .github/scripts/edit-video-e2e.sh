@@ -18,6 +18,11 @@ adb install -r -g "$apk" > "$out/install.txt" 2>&1 || { echo "::error title=e2e 
 # Máy ảo nghẽn GPU làm Launcher của hệ thống báo "không phản hồi" (ngăn xếp ANR đều là com.google.android.apps.
 # nexuslauncher, không phải app); hộp thoại đó che app và làm mọi bước sau hỏng. Ẩn hộp thoại lỗi, vẫn ghi /data/anr.
 adb shell settings put global hide_error_dialogs 1 > /dev/null 2>&1 || true
+# Điều hướng 3 nút thay cho cử chỉ: vuốt thanh công cụ ở đáy màn rơi vào bộ bắt cử chỉ "swipe-up" của Launcher, Launcher
+# đứng (ANR) rồi app bị đẩy ra màn hình chính (lượt bfec007, bước 16).
+adb shell cmd overlay enable com.android.internal.systemui.navbar.threebutton > /dev/null 2>&1 || true
+sleep 2
+echo "Điều hướng:" && adb shell cmd overlay list android 2>/dev/null | grep -i navbar || true
 adb logcat -c
 adb logcat -v threadtime > "$out/logcat.txt" 2>&1 &
 logpid=$!
@@ -33,7 +38,7 @@ step() {
     exit 1
   fi
   echo "::group::maestro $f"
-  (cd "$out" && timeout 900 maestro test --no-ansi "$flows/$f" > "$out/$f.log" 2>&1)
+  (cd "$out" && timeout 1500 maestro test --no-ansi "$flows/$f" > "$out/$f.log" 2>&1)
   local rc=$?
   tail -40 "$out/$f.log"
   # takeScreenshot của Maestro ghi cạnh file luồng: chuyển về thư mục kết quả.
