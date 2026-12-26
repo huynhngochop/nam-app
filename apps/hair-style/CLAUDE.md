@@ -6,7 +6,7 @@ Quy tắc chung ở `/CLAUDE.md`. Thiết kế: tài liệu "App chọn kiểu t
 
 - **Xem nhanh (trên máy, offline):** ghép ảnh mặt trước của mẫu tóc 3D lên ảnh, uốn theo viền mặt và hai mắt, xoá tóc
   cũ, đổi màu theo mặt nạ tóc. Nhanh, miễn phí, nhưng trông như bộ tóc giả đặt lên: không bao giờ giống ảnh chụp.
-- **Ảnh như thật (AI, cần mạng):** gửi ảnh vuông quanh mặt lên Cổng AI chung (nam-cloud, tính năng `hair-try`), Gemini
+- **Ảnh như thật (AI, cần mạng):** gửi ảnh quanh mặt lên Cổng AI chung (nam-cloud, tính năng `hair-try`), Gemini
   vẽ lại riêng phần tóc. Đây là cách duy nhất để tóc trông thật (theo bản phân tích trong kênh
   app-chọn-kiểu-tóc). Tốn khoảng 0,04 USD mỗi ảnh, có hạn mức theo người và trần theo ngày ở máy chủ.
 - Xem 3D: xoay 360°, đổi màu, trên đầu mẫu (`view3d`).
@@ -17,7 +17,7 @@ Quy tắc chung ở `/CLAUDE.md`. Thiết kế: tài liệu "App chọn kiểu t
   - Tách tóc: MediaPipe Tasks `ImageSegmenter` + `hair_segmenter.tflite` (0,78 MB, trong `assets/`).
   - Tìm mặt và viền mặt: ML Kit face detection bản "unbundled" (mô hình do dịch vụ Google Play tải, không nằm trong APK).
   - `Render.kt` + `HideHair.kt` + `Grain.kt`: dựng ảnh xem nhanh. `Viewer3D.kt`: xem 3D. `HairCameraView.kt`: đổi màu
-    trực tiếp trên camera. `Analyzer.cropForAi`: cắt ảnh vuông quanh mặt cho Ảnh như thật.
+    trực tiếp trên camera. `Analyzer.cropForAi`: cắt ảnh quanh mặt cho Ảnh như thật (vuông; dọc 3:4 cho tóc vừa và dài).
 - `src/lib/`: phần tính toán thuần TS, có kiểm thử ở `tests/hair-style.test.ts`: dáng mặt (`face.ts`), tông da
   (`skin.ts`), điểm neo (`transform.ts`), lưới uốn tóc (`warp.ts`), đầu mẫu (`template.ts`), đổi màu (`color.ts`),
   gợi ý (`recommend.ts`), câu báo lỗi AI (`aiError.ts`).
@@ -44,7 +44,7 @@ Quy trình ở `tools/hair-assets/README.md`. Kiểm bằng `npm run check-asset
 
 - Xem nhanh chỉ đẹp trên ảnh chính diện và luôn trông như tóc ghép. Muốn ảnh thật: Ảnh như thật.
 - Lần đầu dùng, máy cần mạng một lần để dịch vụ Google Play tải bộ nhận diện khuôn mặt, và tải mẫu 3D của từng kiểu.
-- Ảnh như thật trả ảnh vuông quanh đầu và vai, không phải cả ảnh gốc.
+- Ảnh như thật trả ảnh quanh đầu và vai (vuông, hoặc dọc 3:4 cho tóc vừa và dài), không phải cả ảnh gốc.
 
 ## Còn dở trước khi phát hành
 
