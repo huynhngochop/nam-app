@@ -446,3 +446,144 @@ test('mat-nha: xem từ xa qua Hub — phòng relay, đổi địa chỉ, cùng 
     ['192.168.1.64:554', '192.168.1.65:8554'],
   );
 });
+
+test('mat-nha: quét sâu — SADP, Dahua, XMeye, SSDP, mDNS, cổng, gộp', async () => {
+  const s = await import('../apps/mat-nha/src/lib/scan');
+  const sadp =
+    '<?xml version="1.0" encoding="UTF-8"?><ProbeMatch><Uuid>X</Uuid><Types>inquiry</Types>' +
+    '<DeviceType>139</DeviceType><DeviceDescription>DS-2CD1023G0E-I</DeviceDescription><DeviceSN>DS-2CD1023G0E-I20200101AAWRE12345678</DeviceSN>' +
+    '<CommandPort>8000</CommandPort><HttpPort>80</HttpPort><MAC>44-19-B6-AA-BB-CC</MAC><IPv4Address>192.168.1.64</IPv4Address>' +
+    '<Activated>false</Activated></ProbeMatch>';
+  const h = s.parseSadp(sadp)!;
+  assert.equal(h.ip, '192.168.1.64');
+  assert.equal(h.brand, 'hikvision');
+  assert.equal(h.activated, false);
+  assert.deepEqual(h.ports, [80, 8000]);
+  assert.ok(s.sadpProbe('ab-cd').includes('<Uuid>AB-CD</Uuid>'));
+
+  const probe = s.dahuaProbe();
+  assert.deepEqual([...probe.subarray(0, 8)], [0x20, 0, 0, 0, 0x44, 0x48, 0x49, 0x50]);
+  const bodyLen = probe.length - 32;
+  assert.equal(probe[16] | (probe[17] << 8), bodyLen);
+  const reply = new Uint8Array([
+    ...probe.subarray(0, 32),
+    ...new TextEncoder().encode(
+      JSON.stringify({
+        method: 'client.notifyDevInfo',
+        params: {
+          deviceInfo: {
+            DeviceType: 'IPC-HFW1230S',
+            IPv4Address: { IPAddress: '192.168.1.108' },
+            SerialNo: '6G0',
+            Mac: 'AA:BB',
+            Port: 37777,
+            HttpPort: 80,
+            Vendor: 'Dahua',
+          },
+        },
+      }) + '\n\0\0',
+    ),
+  ]);
+  const d = s.parseDahua(reply)!;
+  assert.equal(d.ip, '192.168.1.108');
+  assert.equal(d.brand, 'dahua');
+  assert.deepEqual(d.ports, [37777, 80]);
+  assert.equal(s.parseDahua(probe), null);
+
+  assert.equal(s.xmIp('0x6401A8C0'), '192.168.1.100');
+  const xm = new Uint8Array([
+    ...s.xmProbe(),
+    ...new TextEncoder().encode(
+      JSON.stringify({
+        'NetWork.NetCommon': { HostIP: '0x6401A8C0', TCPPort: 34567, HttpPort: 80, SN: 'abc', MAC: '00:12' },
+        Ret: 100,
+      }),
+    ),
+  ]);
+  const x = s.parseXm(xm)!;
+  assert.equal(x.ip, '192.168.1.100');
+  assert.deepEqual(x.ports, [34567, 80]);
+  assert.equal(s.parseXm(s.xmProbe()), null);
+
+  const ssdp = s.parseSsdp(
+    'HTTP/1.1 200 OK\r\nLOCATION: http://192.168.1.70:49152/desc.xml\r\nSERVER: Linux UPnP/1.0\r\nST: upnp:rootdevice\r\n\r\n',
+  )!;
+  assert.equal(ssdp.location, 'http://192.168.1.70:49152/desc.xml');
+  assert.equal(s.parseSsdp('M-SEARCH * HTTP/1.1\r\n'), null);
+  const cam = s.parseUpnpDescription(
+    '<root><device><manufacturer>Hikvision</manufacturer><modelName>DS-7608NI</modelName><friendlyName>NVR</friendlyName></device></root>',
+    '192.168.1.70',
+  );
+  assert.equal(cam?.brand, 'hikvision');
+  assert.equal(
+    s.parseUpnpDescription(
+      '<root><device><manufacturer>Samsung</manufacturer><modelName>Smart TV</modelName></device></root>',
+      '192.168.1.9',
+    ),
+    null,
+  );
+
+  assert.equal(s.parseMdns({ name: 'Living', type: '_rtsp._tcp.', host: '192.168.1.5', port: 554 })?.rtspPort, 554);
+  assert.equal(s.parseMdns({ name: 'Printer', type: '_hap._tcp.', host: '192.168.1.6', port: 80 }), null);
+
+  assert.equal(s.looksLikeCamera([80]), false);
+  assert.equal(s.looksLikeCamera([80, 554]), true);
+  assert.equal(s.brandFromWeb('App-webs/', '').brand, 'hikvision');
+  assert.equal(s.brandFromWeb('nginx', '<title>Router</title>').camera, false);
+
+  const merged = s.mergeScan([
+    { ip: '192.168.1.64', brand: 'generic', ports: [554, 80], sources: ['port'] },
+    h,
+    {
+      ip: '192.168.1.64',
+      brand: 'hikvision',
+      name: 'Cổng',
+      xaddr: 'http://192.168.1.64/onvif/device_service',
+      ports: [],
+      sources: ['onvif'],
+    },
+    { ip: '192.168.1.9', brand: 'generic', ports: [554, 37777], sources: ['port'] },
+  ]);
+  assert.equal(merged.length, 2);
+  assert.deepEqual(
+    merged.map((m) => m.ip),
+    ['192.168.1.9', '192.168.1.64'],
+  );
+  const [dh, hik] = merged;
+  assert.equal(hik.name, 'Cổng');
+  assert.equal(hik.activated, false);
+  assert.deepEqual(hik.ports, [80, 554, 8000]);
+  assert.equal(hik.rtspPort, 554);
+  assert.deepEqual(hik.sources.sort(), ['onvif', 'port', 'sadp']);
+  assert.equal(dh.brand, 'dahua');
+});
+
+test('mat-nha: camera chưa vào Wi‑Fi — tên Wi‑Fi, Bluetooth, app hãng', async () => {
+  const n = await import('../apps/mat-nha/src/lib/nearby');
+  assert.deepEqual(n.matchSsid('EZVIZ_C12345678'), { brand: 'ezviz', sure: true });
+  assert.deepEqual(n.matchSsid('Tapo_Cam_7A2B'), { brand: 'tapo', sure: true });
+  assert.deepEqual(n.matchSsid('GW_AP_123456'), { brand: 'yoosee', sure: true });
+  assert.equal(n.matchSsid('Nha Hop 5G'), null);
+  assert.equal(n.matchSsid('IPC_8A3F21')?.sure, false);
+  assert.deepEqual(n.matchBle({ address: 'a', name: 'Tapo_C200', uuids: [] }), { brand: 'tapo', sure: true });
+  assert.equal(n.matchBle({ address: 'b', name: 'Mi Band 8', uuids: ['0000fe95-0000-1000-8000-00805f9b34fb'] }), null);
+  assert.deepEqual(n.matchBle({ address: 'c', name: '', uuids: ['0000fd50-0000-1000-8000-00805f9b34fb'] }), {
+    brand: 'tuya',
+    sure: false,
+  });
+  const list = n.nearbyCams(
+    [
+      { ssid: 'IPC_8A3F21', bssid: '1', level: -40 },
+      { ssid: 'EZVIZ_C1', bssid: '2', level: -70 },
+      { ssid: 'EZVIZ_C1', bssid: '3', level: -60 },
+      { ssid: 'Home', bssid: '4', level: -30 },
+    ],
+    [{ address: 'x', name: 'Tapo_C210', rssi: -50 }],
+  );
+  assert.deepEqual(
+    list.map((c) => c.label),
+    ['Tapo_C210', 'EZVIZ_C1', 'IPC_8A3F21'],
+  );
+  assert.equal(list[1].app?.android, 'com.ezviz');
+  assert.ok(n.playStoreUrl('com.ezviz').endsWith('id=com.ezviz'));
+});
