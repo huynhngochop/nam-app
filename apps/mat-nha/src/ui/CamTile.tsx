@@ -98,7 +98,7 @@ export const CamTile = memo(function CamTile({ cam, live, quality, hot, onPress,
       onLongPress={onLongPress}
       accessibilityRole="button"
       accessibilityLabel={`${cam.name}, ${brand}${err ? `, ${ERR_TEXT[err]}` : ''}`}
-      style={[styles.tile, hot && styles.hot]}
+      style={[styles.tile, compact && styles.tileCompact, hot && styles.hot]}
     >
       {!playing && snap ? <Image source={{ uri: snap }} style={StyleSheet.absoluteFill} resizeMode="cover" /> : null}
       <CamView
@@ -111,19 +111,25 @@ export const CamTile = memo(function CamTile({ cam, live, quality, hot, onPress,
         retryKey={retry}
         onCamState={onState}
       />
-      <View style={styles.top} pointerEvents="none">
-        <View style={[styles.dot, { backgroundColor: playing ? '#ef4444' : err ? '#6b7280' : '#9aa3ae' }]} />
-        <T v="caption" color="#fff" numberOfLines={1} style={styles.shadow}>
-          {cam.name}
-        </T>
-      </View>
       {!compact ? (
-        <View style={styles.brand} pointerEvents="none">
-          <T v="micro" color="#e1e5ea">
-            {brand}
+        <View style={styles.status} pointerEvents="none">
+          <View style={[styles.dot, { backgroundColor: playing ? '#ff5d5d' : err ? '#8c96a4' : '#9aa4b2' }]} />
+          <T v="micro" color="#ffffff" weight="bold">
+            {playing ? 'TRỰC TIẾP' : err ? 'MẤT KẾT NỐI' : 'ẢNH CHỤP'}
           </T>
         </View>
       ) : null}
+      <View style={[styles.bar, compact && styles.barCompact]} pointerEvents="none">
+        {compact ? <View style={[styles.dot, { backgroundColor: playing ? '#ff5d5d' : '#8c96a4' }]} /> : null}
+        <T v="caption" color="#fff" weight="bold" numberOfLines={1} style={styles.name}>
+          {cam.name}
+        </T>
+        {!compact ? (
+          <T v="micro" color="#c4cbd5" numberOfLines={1}>
+            {brand}
+          </T>
+        ) : null}
+      </View>
       {err && !playing ? (
         <View style={styles.center} pointerEvents="none">
           <Icon name={err === 'AUTH' ? 'lock' : 'wifi-off'} color="#d6dae0" size={compact ? 16 : 20} />
@@ -147,31 +153,48 @@ export const CamTile = memo(function CamTile({ cam, live, quality, hot, onPress,
 const styles = StyleSheet.create({
   tile: {
     flex: 1,
-    aspectRatio: 16 / 9,
-    borderRadius: 8,
+    aspectRatio: 16 / 10,
+    borderRadius: 16,
     overflow: 'hidden',
-    backgroundColor: '#1f2630',
+    backgroundColor: '#161b23',
     borderWidth: 1,
-    borderColor: '#232a34',
+    borderColor: '#1e2530',
   },
-  hot: { borderWidth: 2, borderColor: '#f59e0b' },
-  top: { position: 'absolute', left: 6, top: 4, right: 6, flexDirection: 'row', alignItems: 'center', gap: 4 },
-  dot: { width: 6, height: 6, borderRadius: 3 },
-  shadow: { textShadowColor: 'rgba(0,0,0,0.9)', textShadowRadius: 3, flexShrink: 1 },
-  brand: {
+  tileCompact: { borderRadius: 10, aspectRatio: 16 / 9 },
+  hot: { borderWidth: 2, borderColor: '#ffb547' },
+  status: {
     position: 'absolute',
-    left: 6,
-    bottom: 4,
-    paddingHorizontal: 5,
-    paddingVertical: 1,
-    borderRadius: 4,
-    backgroundColor: 'rgba(0,0,0,0.6)',
+    left: 8,
+    top: 8,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    paddingHorizontal: 7,
+    paddingVertical: 3,
+    borderRadius: 8,
+    backgroundColor: 'rgba(7,9,13,0.62)',
   },
+  dot: { width: 6, height: 6, borderRadius: 3 },
+  bar: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    paddingHorizontal: 10,
+    paddingTop: 6,
+    paddingBottom: 7,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: 'rgba(7,9,13,0.6)',
+  },
+  barCompact: { paddingHorizontal: 6, paddingTop: 3, paddingBottom: 3, gap: 4 },
+  name: { flex: 1, textShadowColor: 'rgba(0,0,0,0.9)', textShadowRadius: 3 },
   center: {
     ...StyleSheet.absoluteFillObject,
     alignItems: 'center',
     justifyContent: 'center',
     gap: 4,
-    backgroundColor: 'rgba(14,17,22,0.55)',
+    backgroundColor: 'rgba(7,9,13,0.55)',
   },
 });

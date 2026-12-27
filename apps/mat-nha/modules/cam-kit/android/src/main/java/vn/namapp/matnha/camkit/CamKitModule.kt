@@ -83,6 +83,29 @@ class CamKitModule : Module() {
 
     AsyncFunction("localNetwork") { Discovery.localNetwork(context) }
 
+    // Quét sâu: gói UDP riêng của hãng (JS dựng gói, đọc trả lời) và mDNS.
+    AsyncFunction("udpProbe") { probes: List<Map<String, Any>>, timeoutMs: Int ->
+      Discovery.udpProbe(context, probes, timeoutMs)
+    }
+    AsyncFunction("mdns") { types: List<String>, timeoutMs: Int -> Discovery.mdns(context, types, timeoutMs) }
+
+    // Camera chưa vào Wi‑Fi: Wi‑Fi do camera phát và quảng bá Bluetooth.
+    AsyncFunction("requestNearby") { promise: Promise ->
+      val perms = if (android.os.Build.VERSION.SDK_INT >= 33) {
+        arrayOf(Manifest.permission.NEARBY_WIFI_DEVICES, Manifest.permission.BLUETOOTH_SCAN)
+      } else if (android.os.Build.VERSION.SDK_INT >= 31) {
+        arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.BLUETOOTH_SCAN)
+      } else {
+        arrayOf(Manifest.permission.ACCESS_FINE_LOCATION)
+      }
+      Permissions.askForPermissionsWithPermissionsManager(appContext.permissions, promise, *perms)
+    }
+    AsyncFunction("nearbyState") {
+      mapOf("wifi" to Nearby.wifiOn(context), "bluetooth" to Nearby.bluetoothOn(context))
+    }
+    AsyncFunction("wifiScan") { waitMs: Int -> Nearby.wifiScan(context, waitMs) }
+    AsyncFunction("bleScan") { ms: Int -> Nearby.bleScan(context, ms) }
+
     AsyncFunction("scanPorts") { hosts: List<String>, ports: List<Int>, timeoutMs: Int ->
       Discovery.scanPorts(hosts, ports, timeoutMs)
     }

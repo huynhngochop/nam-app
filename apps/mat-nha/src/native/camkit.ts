@@ -3,6 +3,7 @@
  * Không có module (web, Expo Go, iOS chưa build) thì camkitAvailable = false và các hàm trả giá trị rỗng
  * hoặc ném lỗi rõ ràng, để app vẫn mở được.
  */
+import type { BleAd } from '../lib/nearby';
 import { requireOptionalNativeModule } from 'expo-modules-core';
 
 type Sub = { remove(): void };
@@ -34,6 +35,10 @@ export type TalkState = {
   message?: string | null;
 };
 
+export type UdpReply = { ip: string; port: number; data: string };
+export type MdnsService = { name: string; type: string; host?: string | null; port?: number };
+export type WifiSeen = { ssid: string; bssid: string; level: number; freq?: number };
+
 interface NativeCamKit {
   requestMic(): Promise<{ granted: boolean }>;
   talkProbe(url: string): Promise<string | null>;
@@ -45,6 +50,12 @@ interface NativeCamKit {
   viewTunnelCloseAll(): Promise<boolean>;
   deviceInfo(): Promise<DeviceInfo>;
   discover(timeoutMs: number): Promise<ProbeReply[]>;
+  udpProbe(probes: { dest: string; port: number; data: string }[], timeoutMs: number): Promise<UdpReply[]>;
+  mdns(types: string[], timeoutMs: number): Promise<MdnsService[]>;
+  requestNearby(): Promise<{ granted: boolean; canAskAgain?: boolean }>;
+  nearbyState(): Promise<{ wifi: boolean; bluetooth: boolean }>;
+  wifiScan(waitMs: number): Promise<WifiSeen[]>;
+  bleScan(ms: number): Promise<BleAd[]>;
   localNetwork(): Promise<{ ip: string | null; prefix: number }>;
   scanPorts(hosts: string[], ports: number[], timeoutMs: number): Promise<{ host: string; port: number }[]>;
   recordStart(id: string, url: string, tcp: boolean, maxSeconds: number): Promise<{ id: string; path: string }>;
@@ -80,6 +91,15 @@ export const camkit = {
   deviceInfo: (): Promise<DeviceInfo | null> =>
     (infoCache ??= native ? native.deviceInfo().catch(() => null) : Promise.resolve(null)),
   discover: (timeoutMs = 3000) => (native ? native.discover(timeoutMs) : Promise.resolve([] as ProbeReply[])),
+  udpProbe: (probes: { dest: string; port: number; data: string }[], timeoutMs = 2500) =>
+    native ? native.udpProbe(probes, timeoutMs).catch(() => [] as UdpReply[]) : Promise.resolve([] as UdpReply[]),
+  mdns: (types: string[], timeoutMs = 3000) =>
+    native ? native.mdns(types, timeoutMs).catch(() => [] as MdnsService[]) : Promise.resolve([] as MdnsService[]),
+  requestNearby: async () => (native ? (await native.requestNearby()).granted : false),
+  nearbyState: () => (native ? native.nearbyState() : Promise.resolve({ wifi: false, bluetooth: false })),
+  wifiScan: (waitMs = 4000) =>
+    native ? native.wifiScan(waitMs).catch(() => [] as WifiSeen[]) : Promise.resolve([] as WifiSeen[]),
+  bleScan: (ms = 6000) => (native ? native.bleScan(ms).catch(() => [] as BleAd[]) : Promise.resolve([] as BleAd[])),
   localNetwork: () => (native ? native.localNetwork() : Promise.resolve({ ip: null, prefix: 0 })),
   scanPorts: (hosts: string[], ports: number[], timeoutMs = 400) =>
     native ? native.scanPorts(hosts, ports, timeoutMs) : Promise.resolve([] as { host: string; port: number }[]),

@@ -8,6 +8,7 @@ import {
   Chips,
   Dialog,
   ExitAppItem,
+  Icon,
   ListItem,
   Row,
   Screen,
@@ -17,6 +18,7 @@ import {
   type ThemePref,
 } from '@nam/ui';
 import { KIND_LABEL } from '../../src/events';
+import { HeroCard, useTones } from '../../src/ui/kit';
 import { useMN, type DataSaver, type SecurityMode } from '../../src/store';
 import type { EventKind } from '../../src/types';
 
@@ -35,12 +37,39 @@ const KINDS: EventKind[] = ['person', 'vehicle', 'package', 'animal', 'motion', 
 export default function Settings() {
   const s = useMN();
   const [wipe, setWipe] = useState(false);
+  const tones = useTones();
   const site = s.sites.find((x) => x.id === s.siteId);
   return (
     <Screen scroll>
       <T v="title" accessibilityRole="header" style={{ paddingTop: 8 }}>
         Cài đặt
       </T>
+      <HeroCard tone="warn" onPress={() => router.push('/pro')} label="Mắt Nhà Pro" style={{ padding: 14 }}>
+        <Row style={{ alignItems: 'center', gap: 14 }}>
+          <View
+            style={{
+              width: 44,
+              height: 44,
+              borderRadius: 14,
+              backgroundColor: '#ffb547',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <Icon name="award" color="#1a1205" size={22} />
+          </View>
+          <View style={{ flex: 1, gap: 2 }}>
+            <Row style={{ alignItems: 'center', gap: 8 }}>
+              <T v="headline">{s.pro ? 'Mắt Nhà Pro' : 'Nâng cấp Mắt Nhà Pro'}</T>
+              {s.pro ? <Badge label="Đang dùng" tone="pro" /> : null}
+            </Row>
+            <T v="caption" style={{ color: tones.warnSub }}>
+              Không quảng cáo · 32 camera · nhiều địa điểm · AI lọc báo giả
+            </T>
+          </View>
+          <Icon name="chevron-right" size={18} color={tones.warnSub} />
+        </Row>
+      </HeroCard>
       <Card>
         <T v="headline">Chế độ an ninh</T>
         <Segmented options={MODES} value={s.mode} onChange={s.setMode} />
@@ -154,16 +183,6 @@ export default function Settings() {
           value={s.theme}
           onChange={s.setTheme}
         />
-      </Card>
-
-      <Card onPress={() => router.push('/pro')}>
-        <Row between>
-          <T v="headline">Mắt Nhà Pro</T>
-          {s.pro ? <Badge label="Đang dùng" tone="pro" /> : <Badge label="Nâng cấp" tone="pro" />}
-        </Row>
-        <T v="caption" muted>
-          Không quảng cáo, tới 32 camera, nhiều địa điểm, AI lọc báo động giả.
-        </T>
       </Card>
 
       <Card>
