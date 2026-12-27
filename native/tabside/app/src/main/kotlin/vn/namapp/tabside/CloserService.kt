@@ -100,7 +100,12 @@ class CloserService : AccessibilityService() {
     private fun openRecents(): UiNode? {
         screen()?.let { return it }
         performGlobalAction(GLOBAL_ACTION_RECENTS)
-        return settled(4000)
+        settled(3000)?.let { return it }
+        // Lần đầu dùng, vài máy hiện mẹo hướng dẫn che hết danh sách: quay lại để tắt mẹo rồi thử tiếp.
+        performGlobalAction(GLOBAL_ACTION_BACK)
+        settled(1500)?.let { return it }
+        performGlobalAction(GLOBAL_ACTION_RECENTS)
+        return settled(3000)
     }
 
     // --- Đóng từng app -------------------------------------------------------------------------------------------
@@ -168,24 +173,26 @@ class CloserService : AccessibilityService() {
 
     private fun clearAll(first: UiNode, targets: List<Target>): List<Outcome>? {
         val start = SystemClock.uptimeMillis()
-        var root = first
-        var button = RecentsScreen.clearAll(root)
-        // Máy Pixel để nút này ở cuối danh sách.
-        for (direction in listOf(RecentsScreen.ACTION_SCROLL_FORWARD, RecentsScreen.ACTION_SCROLL_BACKWARD)) {
-            var left = MAX_SCROLLS
-            while (button?.visible != true && left-- > 0) {
-                root = scroll(root, direction) ?: break
-                button = RecentsScreen.clearAll(root)
+        fun click(button: UiNode): Boolean {
+            if (!perform(button, AccessibilityNodeInfo.ACTION_CLICK)) return false
+            val end = SystemClock.uptimeMillis() + 1500
+            while (SystemClock.uptimeMillis() < end) {
+                SystemClock.sleep(POLL)
+                val now = screen()
+                if (now == null || RecentsScreen.cards(now) == RecentsScreen.Cards.NONE) return true
             }
+            return false
         }
-        val node = button ?: return null
-        if (!perform(node, AccessibilityNodeInfo.ACTION_CLICK)) return null
-        val end = SystemClock.uptimeMillis() + 3000
-        while (SystemClock.uptimeMillis() < end) {
-            SystemClock.sleep(POLL)
-            val now = screen()
-            if (now == null || RecentsScreen.cards(now) == RecentsScreen.Cards.NONE) {
-                return targets.map { Outcome(it, true, "clear-all", elapsed(start)) }
+        fun done() = targets.map { Outcome(it, true, "clear-all", elapsed(start)) }
+        // Máy Pixel để nút này ở cuối danh sách, nhưng thường bấm được ngay mà không cần cuộn tới.
+        RecentsScreen.clearAll(first)?.let { if (click(it)) return done() }
+        for (direction in listOf(RecentsScreen.ACTION_SCROLL_FORWARD, RecentsScreen.ACTION_SCROLL_BACKWARD)) {
+            var root = screen() ?: return null
+            var left = MAX_SCROLLS
+            while (left-- > 0) {
+                root = scroll(root, direction) ?: break
+                val button = RecentsScreen.clearAll(root)
+                if (button?.visible == true) return if (click(button)) done() else null
             }
         }
         return null
@@ -203,7 +210,8 @@ class CloserService : AccessibilityService() {
             val root = screen() ?: continue
             val now = root.all().filter { it.visible && it.area > 0 }.joinToString { "${it.left},${it.top},${it.right}" }
             if (now == before) {
-                if (RecentsScreen.cards(root) != RecentsScreen.Cards.NONE) return root
+                // Tên app nạp sau khung thẻ một chút.
+                if (RecentsScreen.cards(root) == RecentsScreen.Cards.READABLE) return root
                 if (emptyUntil == 0L) emptyUntil = SystemClock.uptimeMillis() + 1500
                 if (SystemClock.uptimeMillis() > emptyUntil) return root
             }
@@ -212,7 +220,7 @@ class CloserService : AccessibilityService() {
         return screen()
     }
 
-    /** Cây phần tử của màn hình Gần đây. Bỏ qua thanh điều hướng và thanh trạng thái vì quá nhỏ. */
+    /** Khung danh sách Gần đây. Bỏ qua thanh điều hướng, thanh trạng thái và mọi thứ của màn hình chính nằm ngoài khung. */
     private fun screen(anyPackage: Boolean = false): UiNode? {
         val m = resources.displayMetrics
         val min = m.widthPixels.toLong() * m.heightPixels * 4 / 10
@@ -220,7 +228,8 @@ class CloserService : AccessibilityService() {
             .mapNotNull { it.root }
             .filter { anyPackage || it.packageName?.toString() in homes }
             .map { snapshot(it) }
-            .firstOrNull { it.area >= min && (anyPackage || RecentsScreen.isShown(it)) }
+            .filter { it.area >= min }
+            .firstNotNullOfOrNull { if (anyPackage) it else RecentsScreen.scope(it) }
     }
 
     private fun snapshot(root: AccessibilityNodeInfo): UiNode {
@@ -255,7 +264,7 @@ class CloserService : AccessibilityService() {
         val y = (maxOf(card.top, root.top) + minOf(card.bottom, root.bottom)) / 2f
         val toX = when (dx) { -1 -> root.left + 4f; 1 -> root.right - 4f; else -> x }
         val toY = if (dy < 0) root.top + 4f else y
-        if (x < 0 || y < 0) return false
+        if (x < 0 || y < 0 || card.height < root.height / 10) return false
         val path = Path().apply {
             moveTo(x, y)
             lineTo(toX, toY)

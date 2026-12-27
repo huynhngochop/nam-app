@@ -11,6 +11,7 @@ import android.os.Looper
  */
 object CloseQueue {
     private const val WAIT_MS = 500L
+    private const val REOPEN_MS = 1500L
 
     /** Sau khi đóng xong thì đi đâu. */
     private sealed interface Next {
@@ -27,10 +28,16 @@ object CloseQueue {
     private var sidebar: SidebarActivity? = null
     private var busy = false
     private val fire = Runnable { run() }
+    private var retry = Runnable {}
 
     fun attach(activity: SidebarActivity) {
         sidebar = activity
         next = Next.Sidebar
+    }
+
+    /** Sidebar đã lên trước màn hình. */
+    fun seen() {
+        main.removeCallbacks(retry)
     }
 
     fun detach(activity: SidebarActivity) {
@@ -84,12 +91,14 @@ object CloseQueue {
         val intent = under?.let { RecentApps.launchIntent(context, it) }
             ?: Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         context.startActivity(intent)
-        if (then == Next.Sidebar) {
-            context.startActivity(
-                Intent(context, SidebarActivity::class.java)
-                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION)
-                    .putExtra(SidebarActivity.EXTRA_BEHIND, under.orEmpty()),
-            )
-        }
+        if (then != Next.Sidebar) return
+        val again = Intent(context, SidebarActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION)
+            .putExtra(SidebarActivity.EXTRA_BEHIND, under.orEmpty())
+        // Màn hình Gần đây đang chạy hiệu ứng có thể che mất sidebar: chưa thấy lên thì gọi lại một lần.
+        main.removeCallbacks(retry)
+        retry = Runnable { context.startActivity(again) }
+        main.postDelayed(retry, REOPEN_MS)
+        context.startActivity(again)
     }
 }

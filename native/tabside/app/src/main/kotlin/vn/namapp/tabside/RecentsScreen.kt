@@ -36,8 +36,14 @@ object RecentsScreen {
         return !next.isLetterOrDigit() && !next.isWhitespace() && v.length <= l.length + 60
     }
 
-    fun isShown(root: UiNode): Boolean = root.all().any { n ->
-        n.visible && n.id.isNotEmpty() && norm(n.id).let { id -> markers.any(id::contains) }
+    /**
+     * Khung chứa danh sách Gần đây, null nếu màn này không hiện. Trên nhiều máy, Gần đây nằm chung cửa sổ với màn hình chính,
+     * nên phải giới hạn trong khung để không đụng vào biểu tượng app ở ngoài.
+     */
+    fun scope(root: UiNode): UiNode? {
+        val marked = root.all().filter { n -> n.visible && n.id.isNotEmpty() && norm(n.id).let { id -> markers.any(id::contains) } }.toList()
+        if (marked.isEmpty()) return null
+        return marked.filter { it.area >= root.area / 2 }.maxByOrNull { it.area } ?: root
     }
 
     enum class Cards { NONE, READABLE, UNREADABLE }
@@ -55,11 +61,12 @@ object RecentsScreen {
 
     /** Thẻ của app: phần tử nhỏ nhất vừa chứa tên app vừa đóng được; không có thì khối lớn gần nhất. */
     fun card(root: UiNode, labels: List<String>): UiNode? {
+        fun up(n: UiNode) = n.upward().takeWhile { it !== root }
         val named = root.all().filter { n -> labels.any { matches(n.desc, it) || matches(n.text, it) } }.toList()
-        named.firstNotNullOfOrNull { n -> n.upward().take(6).firstOrNull { closeAction(it) != null } }?.let { return it }
+        named.firstNotNullOfOrNull { n -> up(n).take(6).firstOrNull { closeAction(it) != null } }?.let { return it }
         val minHeight = root.height * 3 / 10
         return named
-            .mapNotNull { n -> n.upward().firstOrNull { it.height >= minHeight && it.width >= root.width / 4 } }
+            .mapNotNull { n -> up(n).firstOrNull { it.height >= minHeight && it.width >= root.width / 4 } }
             .filter { it.area < root.area * 85 / 100 }
             .maxByOrNull { it.area }
             ?: named.firstOrNull { it.area > 0 }

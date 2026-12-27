@@ -71,6 +71,11 @@ class SidebarActivity : Activity() {
         HandleService.sidebarShown = true
     }
 
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) CloseQueue.seen()
+    }
+
     override fun onStop() {
         super.onStop()
         HandleService.sidebarShown = false

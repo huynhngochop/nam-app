@@ -2,6 +2,7 @@ package vn.namapp.tabside
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
@@ -57,15 +58,15 @@ class RecentsScreenTest {
 
     @Test
     fun `nhan ra man hinh gan day`() {
-        assertTrue(RecentsScreen.isShown(root()))
-        assertFalse(RecentsScreen.isShown(UiNode(id = "x:id/workspace")))
-        assertFalse(RecentsScreen.isShown(UiNode(id = "x:id/overview_panel", visible = false)))
+        assertNotNull(RecentsScreen.scope(root()))
+        assertNull(RecentsScreen.scope(UiNode(id = "x:id/workspace")))
+        assertNull(RecentsScreen.scope(UiNode(id = "x:id/overview_panel", visible = false)))
     }
 
     @Test
     fun `nut recent_apps tren thanh dieu huong khong phai man hinh gan day`() {
         val bar = UiNode(id = "x:id/navigation_bar_frame", right = 1000, bottom = 120, children = listOf(UiNode(id = "x:id/recent_apps", desc = "Overview")))
-        assertFalse(RecentsScreen.isShown(bar))
+        assertNull(RecentsScreen.scope(bar))
     }
 
     @Test
@@ -74,5 +75,14 @@ class RecentsScreenTest {
         assertEquals(RecentsScreen.Cards.NONE, RecentsScreen.cards(root(UiNode(text = "No recent items", right = 400, bottom = 60))))
         assertEquals(RecentsScreen.Cards.READABLE, RecentsScreen.cards(root(card("Maps"))))
         assertEquals(RecentsScreen.Cards.UNREADABLE, RecentsScreen.cards(root(card(""))))
+    }
+
+    @Test
+    fun `khong nham bieu tuong o man hinh chinh voi the app`() {
+        val panel = root(UiNode(desc = "Clock", right = 700, bottom = 1500, actions = mapOf(9 to "Close")))
+        val icon = UiNode(text = "Chrome", desc = "Chrome", top = 1800, right = 200, bottom = 2000, clickable = true)
+        val launcher = UiNode(right = 1000, bottom = 2000, children = listOf(panel, icon))
+        assertSame(panel, RecentsScreen.scope(launcher))
+        assertNull(RecentsScreen.card(RecentsScreen.scope(launcher)!!, listOf("Chrome")))
     }
 }
