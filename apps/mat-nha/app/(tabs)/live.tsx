@@ -25,6 +25,8 @@ import { columnsOf, liveTiles, pagesOf, qualityFor } from '../../src/grid';
 import { useAppActive, useCellular, useDecoderBudget } from '../../src/hooks';
 import { groupsOf, useMN, useSiteCameras, type GridSize } from '../../src/store';
 import { CamTile } from '../../src/ui/CamTile';
+import { HeroCard, IconTile, ModeSwitch, useTones } from '../../src/ui/kit';
+import { eventsToday, homeStatus, offlineIds } from '../../src/lib/status';
 
 const GRIDS: { key: `${GridSize}`; label: string }[] = [
   { key: '1', label: '1' },
@@ -53,6 +55,9 @@ export default function Live() {
   const budget = useDecoderBudget();
   const [page, setPage] = useState(0);
   const [pickSite, setPickSite] = useState(false);
+  const mode = useMN((s) => s.mode);
+  const setMode = useMN((s) => s.setMode);
+  const tones = useTones();
 
   const cams = useMemo(() => (group ? all.filter((x) => x.group === group) : all), [all, group]);
   const groups = useMemo(() => groupsOf(all), [all]);
@@ -73,38 +78,56 @@ export default function Live() {
   const recent = events.slice(0, 3);
   const site = sites.find((s) => s.id === siteId);
   const offline = cams.length && !live.size && active;
+  const status = useMemo(() => {
+    const off = offlineIds(events);
+    return homeStatus(all.length, all.filter((x) => off.has(x.id)).length, eventsToday(events), mode);
+  }, [events, all, mode]);
 
   return (
     <Screen scroll>
       <Row between style={{ paddingTop: 8 }}>
-        <T v="title" accessibilityRole="header">
-          Mắt Nhà
-        </T>
-        <Row gap={4}>
-          <IconButton icon="search" label="Hỏi camera" onPress={() => router.push('/(tabs)/ai')} />
-          <IconButton icon="plus" label="Thêm camera" onPress={() => router.push('/add')} />
-        </Row>
-      </Row>
-      <Row between>
         <Pressable
           onPress={() => setPickSite(true)}
           accessibilityRole="button"
           accessibilityLabel={`Địa điểm: ${site?.name ?? ''}. Chạm để đổi`}
-          style={{
-            flexDirection: 'row',
-            alignItems: 'center',
-            gap: 6,
-            paddingVertical: 8,
-            paddingHorizontal: 12,
-            borderRadius: 18,
-            borderWidth: 1,
-            borderColor: c.line,
-            backgroundColor: c.surface,
-          }}
+          style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1 }}
         >
-          <T v="headline">{site?.name ?? 'Địa điểm'}</T>
-          <Icon name="chevron-down" size={16} />
+          <IconTile icon="eye" solid size={38} />
+          <View style={{ flex: 1 }}>
+            <T v="title" accessibilityRole="header" style={{ fontSize: 20, lineHeight: 26 }}>
+              Mắt Nhà
+            </T>
+            <Row style={{ gap: 4, alignItems: 'center' }}>
+              <T v="caption" muted numberOfLines={1}>
+                {site?.name ?? 'Địa điểm'} · {all.length} camera
+              </T>
+              <Icon name="chevron-down" size={14} color={c.inkMuted} />
+            </Row>
+          </View>
         </Pressable>
+        <Row gap={8}>
+          <IconButton icon="search" label="Hỏi camera" onPress={() => router.push('/(tabs)/ai')} />
+          <IconButton icon="plus" label="Thêm camera" onPress={() => router.push('/add')} />
+        </Row>
+      </Row>
+
+      {all.length ? (
+        <HeroCard>
+          <Row style={{ alignItems: 'center', gap: 12 }}>
+            <IconTile icon={status.ok ? 'shield' : 'alert-triangle'} tone={status.ok ? 'ok' : 'warn'} size={44} />
+            <View style={{ flex: 1, gap: 2 }}>
+              <T v="headline">{status.title}</T>
+              <T v="caption" style={{ color: tones.heroSub }}>
+                {status.sub}
+              </T>
+            </View>
+          </Row>
+          <ModeSwitch value={mode} onChange={setMode} />
+        </HeroCard>
+      ) : null}
+
+      <Row between style={{ marginTop: 4 }}>
+        <T v="headline">Camera</T>
         <View style={{ width: 172 }}>
           <Segmented
             options={GRIDS}

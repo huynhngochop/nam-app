@@ -14,9 +14,20 @@ Màn hình chỉ gọi `src/connectors/index.ts` (streamUrl, PTZ, preset, playba
 
 ## Module native `modules/cam-kit`
 
-- Android (Kotlin, Media3 1.11.1: exoplayer + rtsp + hls, không FFmpeg/libVLC): `CamView` (một ExoPlayer mỗi ô, SurfaceView cho lưới, TextureView để phóng to), chụp ảnh (PixelCopy), ghi MP4 không giải mã lại (`Recorder.kt`: renderer đọc mẫu nén → MediaMuxer), quét WS-Discovery + cổng TCP, `HubService` (foreground connectedDevice), widget 4 ô, PiP, `deviceInfo` (số bộ giải mã phần cứng), đàm thoại hai chiều (`TalkSession.kt`: RTSP backchannel ONVIF, micro → G.711 → RTP qua TCP; app hỏi camera một lần, lưu `caps.talk`, nút chỉ hiện khi camera có loa).
+- Android (Kotlin, Media3 1.11.1: exoplayer + rtsp + hls, không FFmpeg/libVLC): `CamView` (một ExoPlayer mỗi ô, SurfaceView cho lưới, TextureView để phóng to), chụp ảnh (PixelCopy), ghi MP4 không giải mã lại (`Recorder.kt`: renderer đọc mẫu nén → MediaMuxer), quét mạng (WS-Discovery, gói UDP thô `udpProbe` do JS dựng, mDNS qua NsdManager, cổng TCP), tìm camera chưa vào Wi‑Fi (`Nearby.kt`: danh sách Wi‑Fi, quảng bá BLE), `HubService` (foreground connectedDevice), widget 4 ô, PiP, `deviceInfo` (số bộ giải mã phần cứng), đàm thoại hai chiều (`TalkSession.kt`: RTSP backchannel ONVIF, micro → G.711 → RTP qua TCP; app hỏi camera một lần, lưu `caps.talk`, nút chỉ hiện khi camera có loa).
 - iOS (Swift, MobileVLCKit): chỉ ô video + chụp ảnh. Chưa build trong CI.
 - JS: `src/native/camkit.ts`, `src/native/CamView.tsx`; không có module thì trả rỗng, app vẫn mở được.
+
+## Quét camera (`app/add/scan.tsx`)
+
+- Mạng nội bộ, chạy song song (`src/scan.ts`; phần thuần có test ở `src/lib/scan.ts`): ONVIF, Hikvision SADP (UDP 37020, báo cả máy chưa kích hoạt), Dahua DHDiscover (UDP 37810), XMeye (UDP 34569), SSDP/UPnP (chỉ đọc mô tả nằm trên chính máy trả lời, lọc bỏ TV/router), mDNS, dò cổng 554/8554/8000/37777/34567/8899/80 và đọc trang web để nhận hãng.
+- Camera Hikvision chưa kích hoạt: app mở trang web của camera để đặt mật khẩu (giao thức kích hoạt SADP/ISAPI có mã hoá riêng, chưa tự làm).
+- Camera chưa vào Wi‑Fi (`src/lib/nearby.ts`): so tên Wi‑Fi camera phát (EZVIZ_, Tapo_Cam_, GW_AP_…) và quảng bá BLE (Tuya FD50, Xiaomi FE95 khi tên nói là camera…), rồi mở app hãng trên Play. Không tự gửi mật khẩu Wi‑Fi cho camera: mỗi hãng một giao thức riêng, gắn tài khoản cloud.
+- Quyền: "Thiết bị lân cận" + Bluetooth scan (`neverForLocation`); Android ≤ 12 cần vị trí (maxSdk 32). Chỉ hỏi khi bấm "Tìm camera chưa cài". Khai báo Data safety trên Play: không thu vị trí.
+
+## Giao diện
+
+Theo canvas "App xem camera đa hãng" (bản 27/12/2026): nền gần đen, thẻ xanh đêm cho trạng thái/quét, thẻ hổ phách cho Pro và camera chưa cài. Bảng màu `mn` trong `packages/ui/src/tokens.ts`; thẻ, ô, nhãn, chuyển chế độ an ninh ở `src/ui/kit.tsx`. Màn Trực tiếp có thẻ tình trạng nhà (`src/lib/status.ts`).
 
 ## Xem từ xa qua Hub
 

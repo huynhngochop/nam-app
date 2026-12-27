@@ -587,3 +587,32 @@ test('mat-nha: camera chưa vào Wi‑Fi — tên Wi‑Fi, Bluetooth, app hãng'
   assert.equal(list[1].app?.android, 'com.ezviz');
   assert.ok(n.playStoreUrl('com.ezviz').endsWith('id=com.ezviz'));
 });
+
+test('mat-nha: thẻ tình trạng nhà — mất kết nối, sự kiện hôm nay', async () => {
+  const s = await import('../apps/mat-nha/src/lib/status');
+  const now = new Date(2026, 11, 27, 21, 0);
+  const at = (h: number) => new Date(2026, 11, 27, h).getTime();
+  const ev = (camId: string, kind: CamEvent['kind'], t: number) => ({
+    id: `${camId}${kind}${t}`,
+    camId,
+    kind,
+    at: t,
+    source: 'camera' as const,
+  });
+  const events = [
+    ev('a', 'online', at(20)),
+    ev('b', 'offline', at(19)),
+    ev('a', 'offline', at(18)),
+    ev('c', 'person', at(10)),
+    ev('c', 'motion', new Date(2026, 11, 26, 23).getTime()),
+  ];
+  assert.deepEqual([...s.offlineIds(events)], ['b']);
+  assert.equal(s.eventsToday(events, now), 1);
+  assert.deepEqual(s.homeStatus(9, 1, 3, 'away'), {
+    title: '1 camera mất kết nối',
+    sub: '8/9 camera trực tuyến · 3 sự kiện hôm nay',
+    ok: false,
+    modeText: 'Vắng nhà',
+  });
+  assert.equal(s.homeStatus(4, 0, 0, 'home').title, 'Nhà đang an toàn');
+});

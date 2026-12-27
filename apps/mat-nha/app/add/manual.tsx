@@ -30,15 +30,15 @@ type Mode = 'brand' | 'url';
 
 /** Thêm tay: theo hãng (IP, cổng, tài khoản, số kênh đầu ghi) hoặc dán đường dẫn RTSP/HLS. */
 export default function AddManual() {
-  const p = useLocalSearchParams<{ host?: string; brand?: BrandId; nvr?: string }>();
+  const p = useLocalSearchParams<{ host?: string; brand?: BrandId; nvr?: string; port?: string; http?: string }>();
   const toast = useToast();
   const left = useMN(camerasLeft);
   const [mode, setMode] = useState<Mode>('brand');
   const [brand, setBrand] = useState<BrandId>((p.brand as BrandId) || 'generic');
   const b = brandOf(brand);
   const [host, setHost] = useState(p.host ?? '');
-  const [rtspPort, setRtspPort] = useState(String(b.rtspPort));
-  const [httpPort, setHttpPort] = useState('80');
+  const [rtspPort, setRtspPort] = useState(p.port || String(b.rtspPort));
+  const [httpPort, setHttpPort] = useState(p.http || '80');
   const [user, setUser] = useState(b.defaultUser ?? 'admin');
   const [pass, setPass] = useState('');
   const [name, setName] = useState('');

@@ -83,20 +83,21 @@ const accents: Record<AppId, Record<SchemeName, Accent>> = {
     light: { a: '#8a4b2d', a2: '#c0567a', at: '#f6e9e1', bg: '#f8f4ef' },
     dark: { a: '#e3a27c', a2: '#f28fb0', at: '#3a261c', bg: '#151210', surface: '#1f1a17', surface2: '#2b2420' },
   },
-  // Mắt Nhà (xem camera đa hãng): giao diện riêng kiểu phòng giám sát, mặc định tối; xanh dương + cam cảnh báo.
+  // Mắt Nhà (xem camera đa hãng): giao diện riêng kiểu phòng giám sát (canvas thiết kế 27/12/2026), mặc định tối
+  // gần đen, xanh dương điện + cam cảnh báo; thẻ, ô và nhãn riêng của app ở apps/mat-nha/src/ui/kit.tsx.
   mn: {
     light: { a: '#1d5fd1', a2: '#b45309', at: '#e3ecfc' },
     dark: {
-      a: '#8ab4ff',
-      a2: '#fbbf5a',
-      at: '#12304a',
-      bg: '#0e1116',
-      surface: '#161b22',
-      surface2: '#1f2630',
-      ink: '#e8eaed',
-      inkMuted: '#9aa3ae',
-      line: '#232a34',
-      onAccent: '#0e1116',
+      a: '#8db6ff',
+      a2: '#ffb547',
+      at: '#1b2a44',
+      bg: '#07090d',
+      surface: '#11151c',
+      surface2: '#161b23',
+      ink: '#eef1f5',
+      inkMuted: '#9aa4b2',
+      line: '#1e2530',
+      onAccent: '#07090d',
     },
   },
 };
