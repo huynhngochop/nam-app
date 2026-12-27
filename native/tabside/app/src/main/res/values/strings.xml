@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Tabside</string>
+
+    <string name="recent">Recently opened</string>
+    <string name="close_all">Close all</string>
+    <string name="close_app">Close %1$s</string>
+    <string name="always_kept">Always kept</string>
+    <string name="settings">Settings</string>
+    <string name="open_sidebar">Open recent apps</string>
+    <string name="hide_sidebar">Hide the sidebar</string>
+    <plurals name="apps">
+        <item quantity="one">%1$d app</item>
+        <item quantity="other">%1$d apps</item>
+    </plurals>
+    <string name="kept_suffix">%1$s, %2$d kept</string>
+    <string name="empty_title">All closed</string>
+    <string name="empty_text">Apps you open next will show up here.</string>
+    <string name="need_usage">Turn on usage access so Tabside can see which apps you opened.</string>
+    <string name="open_settings">Open settings</string>
+    <string name="ad_slot">Ad space 300 × %1$d</string>
+    <string name="hidden_only">Accessibility is off, so apps are only hidden from this list.</string>
+
+    <string name="closer_label">Tabside: close apps</string>
+    <string name="closer_description">Lets Tabside open the Recent apps screen and tap its close button for you, only right after you close an app in the sidebar. Nothing is stored or sent.</string>
+
+    <string name="channel">Edge arrow</string>
+    <string name="arrow_running">The edge arrow is on</string>
+    <string name="arrow_running_text">Tap to open Tabside. You can turn this notification off.</string>
+
+    <string name="show_arrow">Show the edge arrow</string>
+    <string name="show_arrow_text">Drag the arrow up or down to move it.</string>
+    <string name="side">Side</string>
+    <string name="side_left">Left</string>
+    <string name="side_right">Right</string>
+    <string name="permissions">Permissions</string>
+    <string name="perm_overlay">Show over other apps</string>
+    <string name="perm_overlay_text">Keeps the arrow at the edge of the screen.</string>
+    <string name="perm_usage">Usage access</string>
+    <string name="perm_usage_text">Tells Tabside which apps you opened last.</string>
+    <string name="perm_closer">Accessibility</string>
+    <string name="perm_closer_text">Closes apps for you. Without it, apps are only hidden from the list.</string>
+    <string name="perm_on">On</string>
+    <string name="perm_turn_on">Turn on</string>
+    <string name="restricted_hint">If the Accessibility switch is greyed out: open App info for Tabside, tap ⋮ at the top right, then Allow restricted settings.</string>
+    <string name="app_info">App info</string>
+
+    <string name="disclosure_title">Tabside needs Accessibility to close apps</string>
+    <string name="disclosure_text">What it does: opens the Recent apps screen and taps the close button, only right after you close an app in the sidebar.\n\nWhat it reads: app names and buttons on the Recent apps screen. Tabside has no internet access, so nothing leaves this phone.\n\nIf you skip it: you can still see and switch apps. Closing only hides an app from the list.\n\nSome banking apps may show a warning while an Accessibility service is on. You can turn it off at any time.</string>
+    <string name="agree">Agree and open settings</string>
+    <string name="not_now">Not now</string>
+
+    <string name="report">Test report</string>
+    <string name="report_text">Contains your phone model, how each close went, and app names shown on the Recent apps screen. It is only shared when you tap Share.</string>
+    <string name="report_empty">No results yet. Close a few apps from the sidebar first.</string>
+    <string name="share">Share</string>
+    <string name="clear">Clear</string>
+</resources>

@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="recent">Mở gần đây</string>
+    <string name="close_all">Đóng tất cả</string>
+    <string name="close_app">Đóng %1$s</string>
+    <string name="always_kept">Luôn giữ lại</string>
+    <string name="settings">Cài đặt</string>
+    <string name="open_sidebar">Mở danh sách app gần đây</string>
+    <string name="hide_sidebar">Thu sidebar lại</string>
+    <plurals name="apps">
+        <item quantity="other">%1$d app</item>
+    </plurals>
+    <string name="kept_suffix">%1$s, giữ lại %2$d</string>
+    <string name="empty_title">Đã đóng hết</string>
+    <string name="empty_text">App bạn mở tiếp theo sẽ hiện ở đây.</string>
+    <string name="need_usage">Bật quyền xem app đã dùng để Tabside biết app nào vừa mở.</string>
+    <string name="open_settings">Mở cài đặt</string>
+    <string name="ad_slot">Chỗ đặt quảng cáo 300 × %1$d</string>
+    <string name="hidden_only">Chưa bật Trợ năng nên app chỉ được ẩn khỏi danh sách này.</string>
+
+    <string name="closer_label">Tabside: đóng app</string>
+    <string name="closer_description">Cho phép Tabside mở màn hình Gần đây và bấm nút đóng thay bạn, chỉ ngay sau khi bạn đóng một app trong sidebar. Không lưu lại, không gửi đi.</string>
+
+    <string name="channel">Mũi tên ở mép</string>
+    <string name="arrow_running">Mũi tên đang bật</string>
+    <string name="arrow_running_text">Chạm để mở Tabside. Bạn có thể tắt thông báo này.</string>
+
+    <string name="show_arrow">Hiện mũi tên ở mép</string>
+    <string name="show_arrow_text">Kéo mũi tên lên hoặc xuống để đổi chỗ.</string>
+    <string name="side">Bên</string>
+    <string name="side_left">Trái</string>
+    <string name="side_right">Phải</string>
+    <string name="permissions">Quyền</string>
+    <string name="perm_overlay">Hiện trên app khác</string>
+    <string name="perm_overlay_text">Để mũi tên có mặt ở mép màn hình.</string>
+    <string name="perm_usage">Quyền xem app đã dùng</string>
+    <string name="perm_usage_text">Để biết app nào vừa mở.</string>
+    <string name="perm_closer">Trợ năng</string>
+    <string name="perm_closer_text">Để đóng app thay bạn. Không bật thì app chỉ được ẩn khỏi danh sách.</string>
+    <string name="perm_on">Đã bật</string>
+    <string name="perm_turn_on">Bật</string>
+    <string name="restricted_hint">Nếu nút Trợ năng bị mờ: mở Thông tin ứng dụng của Tabside, bấm ⋮ ở góc trên bên phải, rồi chọn Cho phép chế độ cài đặt bị hạn chế.</string>
+    <string name="app_info">Thông tin ứng dụng</string>
+
+    <string name="disclosure_title">Để đóng app thay bạn, Tabside cần Trợ năng</string>
+    <string name="disclosure_text">Tabside làm gì: mở màn hình Gần đây và bấm nút đóng, chỉ ngay sau khi bạn đóng một app trong sidebar.\n\nTabside đọc gì: tên app và nút trên màn hình Gần đây. Tabside không có quyền dùng mạng nên không gì rời khỏi máy này.\n\nNếu không bật: bạn vẫn xem và chuyển app như thường. Đóng app chỉ là ẩn khỏi danh sách.\n\nVài app ngân hàng có thể cảnh báo khi máy đang bật Trợ năng. Bạn tắt lúc nào cũng được.</string>
+    <string name="agree">Đồng ý, mở cài đặt</string>
+    <string name="not_now">Để sau</string>
+
+    <string name="report">Báo cáo thử</string>
+    <string name="report_text">Gồm tên máy, kết quả từng lần đóng và tên các app có trên màn hình Gần đây. Chỉ gửi khi bạn bấm Chia sẻ.</string>
+    <string name="report_empty">Chưa có kết quả. Hãy đóng vài app từ sidebar trước.</string>
+    <string name="share">Chia sẻ</string>
+    <string name="clear">Xoá</string>
+</resources>
