@@ -1,7 +1,7 @@
 # Bản nghe thử kinh tụng có chuông mõ (Releases, thẻ thanh-tam-kinh-thu), tự chạy 3 giờ một lần trong lúc
 # máy chủ đọc dần kinh theo kiểu mới. Mã dựng lấy từ nhánh Thành Tâm (wip/thanh-tam-edge).
 #
-# Băng thông Supabase (gói Free: cached egress 5,5 GB/tháng). Mỗi lần dựng cần ~200 MB tệp WAV từ kho 'voice'
+# Băng thông Supabase (cached egress: mục tiêu dưới 4,9 GB/tháng cho cả tổ chức). Mỗi lần dựng cần ~200 MB tệp WAV từ kho 'voice'
 # công khai; trước đây lượt chạy nào cũng tải lại đủ, ~20 GB/tháng. Nay:
 #   - lượt theo lịch chỉ dựng khi máy chủ có đoạn mới hoặc mã dựng đổi (so dấu với built-from.txt ở Releases);
 #     không có gì mới thì chỉ tải jobs.json (vài chục KB) rồi dừng;
@@ -62,7 +62,12 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           FORCE: ${{ inputs.force }}
         run: |
-          curl -fsS --retry 3 "$JOBS_URL" -o .jobs-now.json
+          if ! curl -fsS --retry 3 "$JOBS_URL" -o .jobs-now.json; then
+            # Kho voice đang khóa (egress-guard ở nam-cloud: chạm 4,9 GB) hoặc mất mạng: không dựng, không báo lỗi.
+            echo "::notice::Không đọc được jobs.json (kho voice có thể đang khóa tới tháng tính phí sau): bỏ qua lượt này."
+            echo "skip=1" >>"$GITHUB_OUTPUT"
+            exit 0
+          fi
           # Dấu = các đoạn máy chủ đã đọc xong (tên tệp) + mã dựng của nhánh. Bỏ 'updated', 'score': đổi mà không có tiếng mới.
           sig=$( { jq -c '[.jobs[] | [.item, .part, .parts, .hash, .file]] | sort' .jobs-now.json; git rev-parse HEAD; } | sha256sum | cut -c1-16)
           echo "sig=$sig" >>"$GITHUB_OUTPUT"

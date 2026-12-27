@@ -6,6 +6,11 @@
     "strict": true,
     "skipLibCheck": true,
     "baseUrl": ".",
-    "paths": { "@nam/core": ["./core-stub.ts"], "react-native": ["./rn-stub.ts"] }
+    "paths": {
+      "@nam/core": ["./core-stub.ts"],
+      "react-native": ["./rn-stub.ts"],
+      "expo-sqlite/kv-store": ["./kv-store-stub.ts"],
+      "expo-crypto": ["./crypto-stub.ts"]
+    }
   }
 }

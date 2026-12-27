@@ -215,11 +215,23 @@ export async function flushQuestions(app: string): Promise<SentQuestion[]> {
 // ---------------- AI content bundles ----------------
 type Manifest = {
   latest: number;
+  /** Máy chủ giãn lịch kiểm tra khi băng thông Supabase gần hạn mức (core.settings 'content_min_hours'). */
+  min_hours?: number | null;
   full: { version: number; path: string } | null;
   deltas: { version: number; path: string; count: number }[];
 };
 const kC = (app: string) => `nc:content:${app}`;
 const kChecked = (app: string) => `nc:content-checked:${app}`;
+const kWait = (app: string) => `nc:content-wait:${app}`;
+const kPaused = (app: string) => `nc:content-paused:${app}`;
+
+/**
+ * Máy chủ tạm khóa gói nội dung (khóa cứng băng thông Supabase 4,9 GB/tháng: kho content về riêng tư tới tháng
+ * tính phí sau). App đã từng có nội dung mà manifest trả 400/403 thì coi là tạm dừng, để hiện một dòng báo.
+ */
+export async function cloudContentPaused(app: string): Promise<boolean> {
+  return !!(await Storage.getItem(kPaused(app)));
+}
 
 /** Nội dung đã tải về máy (chưa có thì `baked`: bản đóng sẵn khi build app). */
 export async function cloudContent(app: string, baked?: { version: number; items: CloudItem[] }) {
@@ -231,18 +243,23 @@ export async function cloudContent(app: string, baked?: { version: number; items
   return saved ?? { version: 0, items: [] };
 }
 
+/** Mặc định: tối đa một lần mỗi tháng (chủ app 27/12: chỉ gọi 1 lần/tháng; nội dung mới chủ yếu vào qua bản build định kỳ). */
+export const CONTENT_CHECK_HOURS = 30 * 24;
+
 /**
- * Tải nội dung mới nếu có (tối đa một lần mỗi `minHours`). Trả về toàn bộ nội dung sau khi gộp, hoặc null
- * khi không có gì mới. Tải delta nếu thiếu ít, tải full nếu mới cài hoặc thiếu nhiều.
+ * Tải nội dung mới nếu có (tối đa một lần mỗi `minHours`, mặc định một tháng). Máy chủ có thể giãn thêm bằng
+ * `min_hours` trong manifest. Trả về toàn bộ nội dung sau khi gộp, hoặc null khi không có gì mới. Tải delta nếu
+ * thiếu ít, tải full nếu mới cài hoặc thiếu nhiều.
  */
 export async function updateCloudContent(
   app: string,
   baked?: { version: number; items: CloudItem[] },
-  minHours = 12,
+  minHours = CONTENT_CHECK_HOURS,
 ): Promise<{ version: number; items: CloudItem[] } | null> {
   if (!hasCloud()) return null;
   const last = Number((await Storage.getItem(kChecked(app))) ?? 0);
-  if (Date.now() - last < minHours * 3600_000) return null;
+  const wait = Math.max(minHours, Number((await Storage.getItem(kWait(app))) ?? 0) || 0);
+  if (Date.now() - last < wait * 3600_000) return null;
   const { url } = base();
   const pub = `${url}/storage/v1/object/public/content/`;
   const get = async <T>(p: string) => {
@@ -254,10 +271,17 @@ export async function updateCloudContent(
   try {
     m = await get<Manifest>(`${app}/manifest.json`);
   } catch (e) {
-    if (e instanceof CloudError && e.status === 400) await Storage.setItem(kChecked(app), String(Date.now()));
+    if (e instanceof CloudError && (e.status === 400 || e.status === 403)) {
+      await Storage.setItem(kChecked(app), String(Date.now()));
+      // Đã từng có nội dung mà nay bị từ chối: máy chủ đang khóa (không phải "chưa xuất bản").
+      if ((await cloudContent(app, baked)).version > 0) await Storage.setItem(kPaused(app), String(Date.now()));
+    }
     return null; // chưa xuất bản gì (400/404) hoặc mất mạng
   }
   await Storage.setItem(kChecked(app), String(Date.now()));
+  await Storage.removeItem(kPaused(app));
+  const mh = typeof m.min_hours === 'number' && m.min_hours > 0 ? Math.min(m.min_hours, 2160) : 0;
+  await Storage.setItem(kWait(app), String(mh));
   const cur = await cloudContent(app, baked);
   if (m.latest <= cur.version) return null;
 

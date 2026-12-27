@@ -2,10 +2,16 @@
 // Tải nội dung mới nhất từ nam-cloud (mẹo AI, câu trả lời cho câu hỏi người dùng) và đóng sẵn vào app
 // (apps/<app>/src/data/cloud.json), để bản cài mới có ngay nội dung, kể cả khi không có mạng.
 // Chạy trong CI trước khi build. Lỗi mạng / chưa xuất bản → giữ nguyên file cũ, không làm hỏng build.
+// `--only <thư mục app>` (vd. meo-nha): chỉ tải cho app đó; app không có nội dung nam-cloud thì không gọi mạng.
+// Băng thông Supabase (cached egress: mục tiêu dưới 4,9 GB/tháng cho cả tổ chức): đừng gọi script này cho app không cần.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 
 const BASE = (process.env.EXPO_PUBLIC_NAM_CLOUD_URL || 'https://zmyniorgbzpconhyxhtu.supabase.co').replace(/\/+$/, '');
-const APPS = { meonha: 'apps/meo-nha', thanhtam: 'apps/thanh-tam' };
+const ALL = { meonha: 'apps/meo-nha', thanhtam: 'apps/thanh-tam' };
+const i = process.argv.indexOf('--only');
+const only = i > 0 ? process.argv[i + 1] : '';
+const APPS = only ? Object.fromEntries(Object.entries(ALL).filter(([, d]) => d === `apps/${only}`)) : ALL;
+if (!Object.keys(APPS).length) console.log(`${only}: không dùng nội dung nam-cloud, bỏ qua`);
 const pub = `${BASE}/storage/v1/object/public/content/`;
 
 async function json(path) {

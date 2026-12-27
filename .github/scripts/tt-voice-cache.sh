@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Cache Actions cho tệp WAV giọng AI của Thành Tâm (kho 'voice' công khai trên Supabase), chạy ở gốc repo.
-# Gói Free của Supabase chỉ có 5,5 GB cached egress mỗi tháng; trọn bộ WAV ~200 MB, nên mỗi tệp chỉ nên tải một lần.
+# Mục tiêu cached egress Supabase dưới 4,9 GB mỗi tháng cho cả tổ chức; trọn bộ WAV ~200 MB, nên mỗi tệp chỉ nên tải một lần.
 #   sig   : tải jobs.json (vài chục KB), in dấu của danh sách tệp đã đọc xong ra $GITHUB_OUTPUT (sig=...).
 #           Dùng làm khóa cache: khóa chỉ đổi khi máy chủ có tệp mới, không lưu bản cache mới mỗi lượt chạy.
 #   prune : chỉ giữ trong .voice-cache các WAV jobs.json còn dùng (bỏ bản đọc cũ, .pcm, .m4a).
