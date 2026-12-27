@@ -15,15 +15,6 @@ android {
         versionName = "0.1.0"
     }
 
-    signingConfigs {
-        // Khoá công khai, chỉ để cài thử. Bản lên Google Play phải ký bằng khoá riêng, không để trong repo.
-        create("preview") {
-            storeFile = rootProject.file("preview.jks")
-            storePassword = "android"
-            keyAlias = "preview"
-            keyPassword = "android"
-        }
-    }
 
     buildTypes {
         release {
@@ -31,11 +22,11 @@ android {
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
         }
-        // Bản cài thử: giống hệt release, khác tên gói để cài song song với bản thật.
+        // Bản cài thử: giống hệt release, khác tên gói. Ký bằng khoá tạm do máy build tự tạo, repo công khai không chứa khoá nào.
         create("preview") {
             initWith(getByName("release"))
             applicationIdSuffix = ".preview"
-            signingConfig = signingConfigs.getByName("preview")
+            signingConfig = signingConfigs.getByName("debug")
             matchingFallbacks += "release"
         }
     }

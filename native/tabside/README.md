@@ -28,7 +28,7 @@ Mỗi lần push vào `native/tabside`, `.github/workflows/tabside.yml` chạy t
 
 Trên máy có Android SDK: `./gradlew testPreviewUnitTest assemblePreview`.
 
-`preview.jks` là khoá công khai chỉ để cài thử. Bản lên Google Play phải ký bằng khoá riêng và không để khoá đó trong repo.
+APK thử được ký bằng khoá tạm, mỗi lần build một khoá khác: gỡ bản thử cũ trước khi cài bản mới. Repo này công khai nên không để bất kỳ khoá ký nào ở đây.
 
 ## Chưa có trong bản thử
 
