@@ -254,11 +254,18 @@ export default function CameraScreen() {
   };
 
   const fullscreen = () => void camkit.setOrientation(landscape ? 'portrait' : 'landscape');
-  const videoH = landscape || pip ? height : Math.round((width * 9) / 16);
+  const framed = !(landscape || pip);
+  const videoH = framed ? Math.round(((width - 24) * 9) / 16) : height;
   const playing = status === 'playing';
 
   const video = (
-    <View style={{ width: '100%', height: videoH, backgroundColor: '#000' }} {...responder.panHandlers}>
+    <View
+      style={[
+        { width: '100%', height: videoH, backgroundColor: '#000' },
+        framed && { width: width - 24, marginHorizontal: 12, borderRadius: 22, overflow: 'hidden' },
+      ]}
+      {...responder.panHandlers}
+    >
       <CamView
         ref={view}
         style={StyleSheet.absoluteFill}
@@ -279,9 +286,9 @@ export default function CameraScreen() {
         <>
           <View style={styles.badges} pointerEvents="none">
             <View style={styles.badge}>
-              <View style={[styles.dot, { backgroundColor: playing ? '#ef4444' : '#6b7280' }]} />
-              <T v="micro" color="#fff">
-                {playing ? 'Trực tiếp' : status === 'error' ? 'Lỗi' : 'Đang kết nối'}
+              <View style={[styles.dot, { backgroundColor: playing ? '#ff5d5d' : '#8c96a4' }]} />
+              <T v="micro" color="#fff" weight="bold">
+                {playing ? 'TRỰC TIẾP' : status === 'error' ? 'LỖI' : 'ĐANG KẾT NỐI'}
               </T>
             </View>
             {recId ? (
@@ -345,15 +352,15 @@ export default function CameraScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
       <Screen scroll padded={false} edges={['top']}>
-        <Row between style={{ paddingHorizontal: 8 }}>
+        <Row between style={{ paddingHorizontal: 8, paddingBottom: 4 }}>
           <IconButton icon="chevron-left" label="Quay lại" onPress={() => goBack()} />
-          <View style={{ flex: 1, alignItems: 'center' }}>
-            <T v="headline" numberOfLines={1}>
+          <View style={{ flex: 1 }}>
+            <T v="headline" numberOfLines={1} style={{ fontSize: 18 }}>
               {cam.name}
             </T>
             <T v="caption" muted numberOfLines={1}>
               {brandOf(cam.brand).name} ·{' '}
-              {cam.connector === 'onvif' || cam.connector === 'rtsp' ? 'mạng LAN' : 'cloud của hãng'}
+              {cam.connector === 'onvif' || cam.connector === 'rtsp' ? 'Wi‑Fi nhà' : 'cloud của hãng'}
             </T>
           </View>
           <IconButton icon="more-vertical" label="Cài đặt camera" onPress={() => router.push(`/edit/${cam.id}`)} />
@@ -386,6 +393,7 @@ export default function CameraScreen() {
                 icon={talk === 'off' ? 'mic' : 'mic-off'}
                 label={talk === 'talking' ? 'Đang nói' : talk === 'connecting' ? 'Đang nối…' : 'Đàm thoại'}
                 danger={talk !== 'off'}
+                primary={talk === 'off'}
                 onPress={async () => {
                   if (talk !== 'off') {
                     await camkit.talkStop();
@@ -412,12 +420,6 @@ export default function CameraScreen() {
               onPress={() => void camkit.enterPip(size.width, size.height)}
               disabled={!camkitAvailable || !playing}
             />
-            <Action
-              icon="rotate-ccw"
-              label="Xem lại"
-              onPress={() => router.push({ pathname: '/(tabs)/playback', params: { cam: cam.id } })}
-              disabled={cam.caps.playback === 'none'}
-            />
           </Row>
           {cam.caps.ptz ? (
             <View
@@ -425,8 +427,10 @@ export default function CameraScreen() {
                 flexDirection: 'row',
                 gap: 16,
                 alignItems: 'center',
-                padding: 16,
-                borderRadius: 16,
+                padding: 14,
+                borderRadius: 22,
+                borderWidth: 1,
+                borderColor: c.line,
                 backgroundColor: c.surface,
               }}
             >
@@ -475,7 +479,10 @@ export default function CameraScreen() {
               </View>
             </View>
           ) : null}
-          <Row between style={{ padding: 16, borderRadius: 16, backgroundColor: c.surface }}>
+          <Row
+            between
+            style={{ padding: 16, borderRadius: 22, borderWidth: 1, borderColor: c.line, backgroundColor: c.surface }}
+          >
             <View style={{ flex: 1 }}>
               <T v="headline">Xem nổi khi rời app</T>
               <T v="caption" muted>
@@ -488,6 +495,15 @@ export default function CameraScreen() {
               label="Xem nổi khi rời app"
             />
           </Row>
+          {cam.caps.playback !== 'none' ? (
+            <Button
+              title="Xem lại hôm nay"
+              icon="rotate-ccw"
+              variant="secondary"
+              onPress={() => router.push({ pathname: '/(tabs)/playback', params: { cam: cam.id } })}
+            />
+          ) : null}
+          <View style={{ height: 16 }} />
         </View>
       </Screen>
     </View>
@@ -500,12 +516,15 @@ function Action({
   onPress,
   disabled,
   danger,
+  primary,
 }: {
   icon: React.ComponentProps<typeof Icon>['name'];
   label: string;
   onPress: () => void;
   disabled?: boolean;
   danger?: boolean;
+  /** Nút chính (xanh đặc), như Đàm thoại. */
+  primary?: boolean;
 }) {
   const { c } = useTheme();
   return (
@@ -515,19 +534,19 @@ function Action({
       accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={onPress}
-      style={{ alignItems: 'center', gap: 6, width: 64, opacity: disabled ? 0.4 : 1 }}
+      style={{ alignItems: 'center', gap: 7, width: 66, opacity: disabled ? 0.4 : 1 }}
     >
       <View
         style={{
-          width: 52,
-          height: 52,
-          borderRadius: 26,
+          width: 56,
+          height: 56,
+          borderRadius: 18,
           alignItems: 'center',
           justifyContent: 'center',
-          backgroundColor: danger ? '#7f1d1d' : c.surface2,
+          backgroundColor: danger ? '#2a1416' : primary ? '#2d6bea' : c.surface2,
         }}
       >
-        <Icon name={icon} size={22} color={danger ? '#fca5a5' : c.ink} />
+        <Icon name={icon} size={22} color={danger ? '#ff5d5d' : primary ? '#ffffff' : c.ink} />
       </View>
       <T v="caption" center numberOfLines={2}>
         {label}
@@ -541,11 +560,11 @@ const styles = StyleSheet.create({
   badge: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 6,
-    backgroundColor: 'rgba(0,0,0,0.6)',
+    gap: 6,
+    paddingHorizontal: 9,
+    paddingVertical: 4,
+    borderRadius: 9,
+    backgroundColor: 'rgba(7,9,13,0.62)',
   },
   dot: { width: 7, height: 7, borderRadius: 4 },
   corner: { position: 'absolute', right: 8, bottom: 8, flexDirection: 'row', gap: 6 },
@@ -553,8 +572,8 @@ const styles = StyleSheet.create({
     minWidth: 44,
     height: 36,
     paddingHorizontal: 10,
-    borderRadius: 8,
-    backgroundColor: 'rgba(0,0,0,0.6)',
+    borderRadius: 10,
+    backgroundColor: 'rgba(7,9,13,0.62)',
     alignItems: 'center',
     justifyContent: 'center',
   },

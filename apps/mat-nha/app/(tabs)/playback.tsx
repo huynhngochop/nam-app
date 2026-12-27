@@ -16,11 +16,11 @@ const startOf = (ms: number) => {
   return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
 };
 const KIND_COLOR: Partial<Record<EventKind, string>> = {
-  person: '#f59e0b',
-  vehicle: '#8ab4ff',
-  package: '#4ade80',
-  tamper: '#f87171',
-  offline: '#6b7280',
+  person: '#ffb547',
+  vehicle: '#8db6ff',
+  package: '#34d399',
+  tamper: '#ff5d5d',
+  offline: '#8c96a4',
 };
 const FILTERS: EventKind[] = ['person', 'vehicle', 'package', 'animal', 'motion', 'sound', 'offline'];
 
@@ -104,7 +104,16 @@ export default function Playback() {
           ))}
         </Chips>
       </View>
-      <View style={{ width: '100%', aspectRatio: 16 / 9, backgroundColor: '#000', marginTop: 8 }}>
+      <View
+        style={{
+          marginHorizontal: 12,
+          aspectRatio: 16 / 9,
+          backgroundColor: '#000',
+          marginTop: 8,
+          borderRadius: 22,
+          overflow: 'hidden',
+        }}
+      >
         {url ? (
           <CamView
             style={StyleSheet.absoluteFill}
@@ -202,9 +211,26 @@ function Timeline({
       accessibilityLabel="Thanh thời gian 24 giờ. Chạm để xem lại từ giờ đó"
       onLayout={(e) => setW(e.nativeEvent.layout.width)}
       onPress={(e) => onSeek(day + Math.max(0, Math.min(1, e.nativeEvent.locationX / w)) * DAY)}
-      style={{ height: 52, borderRadius: 10, backgroundColor: c.surface, overflow: 'hidden' }}
+      style={{
+        height: 56,
+        borderRadius: 16,
+        borderWidth: 1,
+        borderColor: c.line,
+        backgroundColor: c.surface,
+        overflow: 'hidden',
+      }}
     >
-      <View style={{ position: 'absolute', left: 0, right: 0, top: 10, height: 14, backgroundColor: c.surface2 }} />
+      <View
+        style={{
+          position: 'absolute',
+          left: 0,
+          right: 0,
+          top: 12,
+          height: 16,
+          borderRadius: 5,
+          backgroundColor: c.surface2,
+        }}
+      />
       {events.slice(0, 300).map((e) => (
         <View
           key={e.id}
@@ -257,8 +283,8 @@ const styles = StyleSheet.create({
     top: 10,
     paddingHorizontal: 8,
     paddingVertical: 3,
-    borderRadius: 6,
-    backgroundColor: 'rgba(0,0,0,0.6)',
+    borderRadius: 9,
+    backgroundColor: 'rgba(7,9,13,0.62)',
   },
-  mark: { width: 10, height: 36, borderRadius: 4 },
+  mark: { width: 10, height: 36, borderRadius: 5 },
 });
