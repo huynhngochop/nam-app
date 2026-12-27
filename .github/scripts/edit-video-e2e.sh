@@ -11,29 +11,66 @@ mkdir -p "$out"
 flows="$root/apps/edit-video/e2e"
 adb wait-for-device
 adb shell getprop ro.build.version.release > "$out/android-version.txt"
+# Bộ giải mã H.264 máy ảo dùng (trống hoặc 0 = phần mềm trong máy ảo, 2 = giải mã trên máy chủ CI).
+adb shell getprop ro.boot.qemu.hwcodec.avcdec >> "$out/android-version.txt" 2>&1 || true
+echo "Android, hwcodec.avcdec:" && paste -sd' ' "$out/android-version.txt"
 adb install -r -g "$apk" > "$out/install.txt" 2>&1 || { echo "::error title=e2e $tag::cài APK lỗi: $(tr '\n' ' ' < "$out/install.txt")"; exit 1; }
+# Máy ảo nghẽn GPU làm Launcher của hệ thống báo "không phản hồi" (ngăn xếp ANR đều là com.google.android.apps.
+# nexuslauncher, không phải app); hộp thoại đó che app và làm mọi bước sau hỏng. Ẩn hộp thoại lỗi, vẫn ghi /data/anr.
+adb shell settings put global hide_error_dialogs 1 > /dev/null 2>&1 || true
+# Điều hướng 3 nút thay cho cử chỉ: vuốt thanh công cụ ở đáy màn rơi vào bộ bắt cử chỉ "swipe-up" của Launcher, Launcher
+# đứng (ANR) rồi app bị đẩy ra màn hình chính (lượt bfec007, bước 16).
+adb shell cmd overlay enable com.android.internal.systemui.navbar.threebutton > /dev/null 2>&1 || true
+sleep 2
+echo "Điều hướng:" && adb shell cmd overlay list android 2>/dev/null | grep -i navbar || true
 adb logcat -c
 adb logcat -v threadtime > "$out/logcat.txt" 2>&1 &
 logpid=$!
 
-shot() { adb exec-out screencap -p > "$out/$1.png" 2>/dev/null || true; }
-dump() { maestro hierarchy > "$out/$1.json" 2>/dev/null || true; }
+shot() { timeout 30 adb exec-out screencap -p > "$out/$1.png" 2>/dev/null || true; }
+dump() { timeout 90 maestro hierarchy > "$out/$1.json" 2>/dev/null || true; }
 fail=""
 step() {
   local f="$1"
+  # Máy ảo chết giữa chừng thì dừng ngay, không để mỗi bước còn lại treo tới hết giờ.
+  if ! timeout 20 adb get-state > /dev/null 2>&1; then
+    echo "::error title=e2e $tag::máy ảo mất kết nối trước bước $f (lỗi hạ tầng CI, không phải lỗi app)"
+    exit 1
+  fi
   echo "::group::maestro $f"
-  (cd "$out" && maestro test --no-ansi "$flows/$f" > "$out/$f.log" 2>&1)
+  local anr0
+  anr0=$(grep -c "ANR in vn.namapp.editvideo" "$out/logcat.txt" 2>/dev/null)
+  (cd "$out" && timeout 1500 maestro test --no-ansi "$flows/$f" > "$out/$f.log" 2>&1)
   local rc=$?
+  # Chạy lại MỘT lần chỉ khi app bị ANR trong bước này: GPU giả lập SwiftShader có lúc làm luồng vẽ chờ máy chủ quá 5 giây
+  # (RenderThread kẹt ở qemu_pipe_read, lượt b0d4cca), Android đóng app. Hỏng không kèm ANR là lỗi thật: không chạy lại.
+  if [ $rc -ne 0 ] && [ "$(grep -c "ANR in vn.namapp.editvideo" "$out/logcat.txt" 2>/dev/null)" -gt "${anr0:-0}" ]; then
+    echo "::warning title=e2e $tag::$f: app ANR do GPU giả lập, chạy lại bước một lần"
+    tail -40 "$out/$f.log"
+    mv "$out/$f.log" "$out/$f.try1.log"
+    (cd "$out" && timeout 1500 maestro test --no-ansi "$flows/$f" > "$out/$f.log" 2>&1)
+    rc=$?
+  fi
   tail -40 "$out/$f.log"
   # takeScreenshot của Maestro ghi cạnh file luồng: chuyển về thư mục kết quả.
   mv "$flows"/*.png "$out/" 2>/dev/null || true
   echo "::endgroup::"
   dump "after-$f"
   shot "after-${f%.yaml}"
+  # Ai đang ăn CPU (GPU giả lập SwiftShader vẽ bằng CPU: CPU bận là khung hình đứng hàng chục giây).
+  timeout 20 adb shell top -b -n 1 -m 8 > "$out/cpu-${f%.yaml}.txt" 2>&1 || true
+  echo "::group::CPU sau $f"
+  head -16 "$out/cpu-${f%.yaml}.txt"
+  echo "::endgroup::"
   if [ $rc -ne 0 ]; then fail="$fail $f"; fi
   return $rc
 }
 
+timeout 20 adb shell top -b -n 1 -m 8 > "$out/cpu-start.txt" 2>&1 || true
+echo "::group::CPU lúc bắt đầu"
+head -16 "$out/cpu-start.txt"
+echo "::endgroup::"
+step 00-media.yaml
 step 01-import.yaml
 dump picker
 step 02-pick.yaml || shot 03-pick-failed
@@ -46,6 +83,7 @@ sleep 3
 shot 07-playing-5s
 step 04-export.yaml
 shot 11-final
+step 04b-home-grid.yaml
 step 05-template.yaml
 sleep 6
 shot 13-template-detail-live-6s
@@ -57,10 +95,86 @@ shot 18-template-playing-6s
 step 06-edit-tools.yaml || { sleep 5; fail="${fail% 06-edit-tools.yaml}"; step 06-edit-tools.yaml; }
 sleep 4
 shot 22-after-edits-4s
+# Xoá video đã xuất ở các bước trước (thư mục con của Movies) để bước kiểm pixel chỉ đọc video của 07.
+adb shell 'rm -f /sdcard/Movies/*/*.mp4' > /dev/null 2>&1 || true
+step 07-reverse.yaml
+sleep 2
+shot 31-after-reverse-export
+# Video xuất mới nhất trong thư viện: kéo về máy chạy CI để kiểm pixel bằng ffmpeg.
+newest=$(adb shell "ls -t /sdcard/Movies/*/*.mp4 2>/dev/null | head -1" | tr -d '\r')
+if [ -n "$newest" ]; then
+  adb pull "$newest" "$out/reversed.mp4" > /dev/null 2>&1 || true
+fi
+if [ -f "$out/reversed.mp4" ]; then
+  echo "::group::kiểm pixel video đảo ngược"
+  bash "$root/apps/edit-video/tools/qc/reverse-check.sh" "$out/reversed.mp4" "$flows/media" | tee "$out/reverse-check.txt"
+  [ "${PIPESTATUS[0]}" -eq 0 ] || fail="$fail reverse-pixel"
+  echo "::endgroup::"
+else
+  fail="$fail reverse-no-output"
+fi
+# Tính năng mới (đợt CapCut): chạy sau các luồng cũ, có mạng như lượt xanh 20/12.
+# Chuyển cảnh chồng lớp + thư viện nhạc + lưu làm mẫu, rồi kiểm pixel chỗ nối của video xuất.
+adb shell 'rm -f /sdcard/Movies/*/*.mp4' > /dev/null 2>&1 || true
+step 14-overlap-music.yaml
+sleep 2
+newest=$(adb shell "ls -t /sdcard/Movies/*/*.mp4 2>/dev/null | head -1" | tr -d '\r')
+if [ -n "$newest" ]; then
+  adb pull "$newest" "$out/overlap.mp4" > /dev/null 2>&1 || true
+fi
+if [ -f "$out/overlap.mp4" ]; then
+  echo "::group::kiểm pixel chuyển cảnh chồng lớp"
+  bash "$root/apps/edit-video/tools/qc/overlap-check.sh" "$out/overlap.mp4" "$flows/media" | tee "$out/overlap-check.txt"
+  [ "${PIPESTATUS[0]}" -eq 0 ] || fail="$fail overlap-pixel"
+  echo "::endgroup::"
+else
+  fail="$fail overlap-no-output"
+fi
+step 15-my-template.yaml
+adb shell 'rm -f /sdcard/Pictures/*/*.jpg' > /dev/null 2>&1 || true
+step 16-sfx-detach.yaml
+# G4: ảnh khung hình phải nằm trong Pictures/<tên app>; kéo về để xem.
+frame=$(adb shell "ls -t /sdcard/Pictures/*/*.jpg 2>/dev/null | head -1" | tr -d '\r')
+if [ -n "$frame" ]; then
+  adb pull "$frame" "$out/frame.jpg" > /dev/null 2>&1 || true
+fi
+[ -f "$out/frame.jpg" ] || fail="$fail frame-no-output"
+# H4 offline: AI và thu giọng chạy ở chế độ máy bay (app không được đòi mạng). Các luồng trước chạy có mạng: cả lượt ở
+# chế độ máy bay từ 25/12 trùng lúc máy ảo bắt đầu đứng hình; tách ra để biết lỗi do app hay do chế độ máy bay.
+adb shell cmd connectivity airplane-mode enable > /dev/null 2>&1 || true
+sleep 3
+adb shell settings get global airplane_mode_on > "$out/airplane.txt" 2>&1 || true
+# Công cụ AI chạy thật trên máy ảo (ảnh thử không có người: Xoá phông và Ảnh 3D có thể báo "không thấy người"; khi
+# đó cây giao diện sau bước cho biết chữ lỗi). Mỗi công cụ một bước để biết đúng công cụ nào hỏng.
+for f in 08-ai-style.yaml 09-ai-cartoon.yaml 10-ai-enhance.yaml 11-ai-remove-bg.yaml 12-ai-photo-3d.yaml 13-voiceover.yaml; do
+  step "$f"
+done
+adb shell cmd connectivity airplane-mode disable > /dev/null 2>&1 || true
+echo "::group::log AI, đảo ngược và JS (mọi tiến trình)"
+grep -E "reverse failed|VideoEngineError|Caused by|Exception" "$out/logcat.txt" | grep -vE "chromium|GmsCore|ModuleSetMgr" | cut -c1-400 | head -40
+grep -E "AiVision|vn.namapp|AiFailure|Reverser|VideoEngine|ReactNativeJS.*(warn|error|Error|reverse)| E AndroidRuntime" "$out/logcat.txt" | cut -c1-500 | head -150
+echo "::endgroup::"
 pid=$(adb shell pidof "$pkg" | tr -d '\r')
 # Ảnh takeScreenshot của Maestro (ghi theo thư mục làm việc của Maestro): gom hết về kết quả.
 find "$HOME/.maestro" "$root" -name '*.png' -newer "$out/install.txt" ! -path "$out/*" -exec cp {} "$out/" ';' 2>/dev/null || true
 adb shell ls -la /sdcard/Movies /sdcard/Movies/* > "$out/movies.txt" 2>&1 || true
+# Lỗi treo khi phát: ngăn xếp mọi luồng lúc ANR (/data/anr cần adb root, ảnh google_apis cho phép) và thống kê khung
+# hình (RenderThread chờ GPU phần mềm hay luồng chính bận việc của app).
+adb shell dumpsys gfxinfo "$pkg" > "$out/gfxinfo.txt" 2>&1 || true
+if timeout 30 adb root > /dev/null 2>&1; then
+  sleep 3
+  adb wait-for-device
+  mkdir -p "$out/anr"
+  timeout 60 adb pull /data/anr "$out/anr" > /dev/null 2>&1 || true
+  echo "::group::ANR: luồng chính và RenderThread"
+  for t in "$out"/anr/anr/anr_* "$out"/anr/anr_*; do
+    [ -f "$t" ] || continue
+    echo "== $(basename "$t")"
+    awk '/^"main"/,/^$/' "$t" | head -40
+    awk '/^"RenderThread"/,/^$/' "$t" | head -25
+  done
+  echo "::endgroup::"
+fi
 sleep 1
 kill $logpid 2>/dev/null || true
 
@@ -87,4 +201,4 @@ if [ -n "$fail" ] || [ -n "$fatal" ] || [ -z "$pid" ]; then
   echo "::error title=e2e $tag::bước lỗi:${fail:- không} · app chạy: ${pid:-không} · ${fatal} ${js}"
   exit 1
 fi
-echo "::notice title=e2e $tag::nhập, xem trước, phát, xuất 720p đều xong${js:+ · log JS: $js}"
+echo "::notice title=e2e $tag::chế độ máy bay: nhập, xem trước, xuất, mẫu, AI, thu giọng, chuyển cảnh chồng, nhạc, Mẫu của tôi đều xong${js:+ · log JS: $js}"

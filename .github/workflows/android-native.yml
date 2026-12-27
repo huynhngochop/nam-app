@@ -50,6 +50,24 @@ jobs:
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
       - run: npm ci --no-audit --no-fund
+      # Maven Central hay trả 429 cho máy chạy CI: thêm gương Maven Central của Google (cùng nội dung) trước các kho khác.
+      - name: Gương Maven Central
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cat > ~/.gradle/init.d/mirror.gradle <<'EOF'
+          def mirror = 'https://maven-central.storage-download.googleapis.com/maven2/'
+          gradle.beforeSettings { settings ->
+            settings.pluginManagement.repositories {
+              gradlePluginPortal()
+              google()
+              maven { url mirror }
+            }
+          }
+          gradle.allprojects { p ->
+            p.buildscript.repositories { maven { url mirror } }
+            p.repositories { maven { url mirror } }
+          }
+          EOF
 
       - name: Nội dung mới từ nam-cloud (đóng sẵn vào bản cài)
         run: node .github/scripts/pull-cloud-content.mjs || echo "::warning title=cloud content::không tải được, dùng bản đã có"

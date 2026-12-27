@@ -5,10 +5,11 @@
 import { Asset } from 'expo-asset';
 import { File } from 'expo-file-system';
 import type { BuiltInTrack } from './musicList';
+import { LIBRARY_FILES } from './musicFiles.gen';
 
 export * from './musicList';
 
-const FILES: Record<string, number> = {
+const ORIGINAL_FILES: Record<string, number> = {
   'vui-tuoi': require('../../assets/music/vui-tuoi.m4a'),
   'lang-man': require('../../assets/music/lang-man.m4a'),
   'nang-dong': require('../../assets/music/nang-dong.m4a'),
@@ -18,6 +19,11 @@ const FILES: Record<string, number> = {
   'hai-huoc': require('../../assets/music/hai-huoc.m4a'),
   'sang-trong': require('../../assets/music/sang-trong.m4a'),
 };
+
+const FILES: Record<string, number> = { ...ORIGINAL_FILES, ...LIBRARY_FILES };
+
+/** Mã nguồn (module Metro) của bài, dùng cho trình nghe thử. */
+export const musicSource = (track: BuiltInTrack): number => FILES[track.id];
 
 const ready = new Map<string, string>();
 

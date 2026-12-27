@@ -2,6 +2,7 @@ package vn.namapp.editvideo.ai
 
 import android.content.Context
 import android.graphics.Bitmap
+import android.util.Log
 import android.graphics.Color
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.segmentation.subject.SubjectSegmentation
@@ -29,12 +30,61 @@ class Segment {
     }
   }
 
-  /** Độ phủ 0..1 (đã làm mềm mép) cho từng điểm ảnh của [bmp]. */
-  fun alpha(bmp: Bitmap): FloatArray {
+  /**
+   * Độ phủ 0..1 (đã làm mềm mép) cho từng điểm ảnh của [bmp]. Dùng ML Kit (tách mọi chủ thể) khi máy đã có mô-đun;
+   * máy chưa tải được mô-đun (không mạng, Play services tắt tải) thì dùng mô hình tách người gộp trong APK.
+   */
+  fun alpha(context: Context, bmp: Bitmap): FloatArray = try {
+    mlkitAlpha(bmp)
+  } catch (e: AiFailure) {
+    if (e.code != "MODEL_NOT_READY") throw e
+    Log.w("AiVision", "ML Kit tách chủ thể chưa tải, dùng mô hình tách người trong APK", e)
+    selfieAlpha(context, bmp)
+  } catch (t: Throwable) {
+    Log.w("AiVision", "ML Kit tách chủ thể chưa sẵn sàng, dùng mô hình tách người trong APK", t)
+    selfieAlpha(context, bmp)
+  }
+
+  /** Tách người bằng selfie_segmenter (MediaPipe, Apache 2.0) qua LiteRT trong APK. */
+  private fun selfieAlpha(context: Context, bmp: Bitmap): FloatArray {
+    val landscape = bmp.width > bmp.height * 1.2f
+    val iw = 256
+    val ih = if (landscape) 144 else 256
+    val runner = Tflite.open(context, if (landscape) "selfie_segmenter_landscape.tflite" else "selfie_segmenter.tflite", false)
+    try {
+      val small = Bitmap.createScaledBitmap(bmp, iw, ih, true)
+      val px = IntArray(iw * ih)
+      small.getPixels(px, 0, iw, 0, 0, iw, ih)
+      if (small !== bmp) small.recycle()
+      val input = Tflite.floats(iw * ih * 3)
+      for (c in px) {
+        input.putFloat(((c shr 16) and 0xff) / 255f)
+        input.putFloat(((c shr 8) and 0xff) / 255f)
+        input.putFloat((c and 0xff) / 255f)
+      }
+      input.rewind()
+      val output = Tflite.floats(iw * ih)
+      runner.api.run(input, output)
+      output.rewind()
+      val conf = FloatArray(iw * ih)
+      output.asFloatBuffer().get(conf)
+      var any = false
+      for (i in conf.indices) {
+        conf[i] = smooth((conf[i] - 0.3f) / 0.4f)
+        if (conf[i] > 0.5f) any = true
+      }
+      if (!any) throw AiFailure("NO_SUBJECT", "Không thấy người trong ảnh")
+      return upscale(conf, iw, ih, bmp.width, bmp.height)
+    } finally {
+      runner.close()
+    }
+  }
+
+  private fun mlkitAlpha(bmp: Bitmap): FloatArray {
     val small = Images.shrink(bmp, SEG_SIDE)
     val sw = small.width
     val sh = small.height
-    val result = Faces.await(client.process(InputImage.fromBitmap(small, 0)), 60)
+    val result = Faces.await(client.process(InputImage.fromBitmap(small, 0)), 30)
     val buf = result.foregroundConfidenceMask ?: throw AiFailure("NO_SUBJECT", "Không tách được chủ thể")
     buf.rewind()
     if (buf.remaining() < sw * sh) throw AiFailure("NO_SUBJECT", "Mặt nạ không khớp cỡ ảnh")
@@ -53,7 +103,7 @@ class Segment {
     val bmp = Images.load(context, uri, MAX_SIDE)
     val w = bmp.width
     val h = bmp.height
-    val a = alpha(bmp)
+    val a = alpha(context, bmp)
 
     // Khung chủ thể.
     var minX = w

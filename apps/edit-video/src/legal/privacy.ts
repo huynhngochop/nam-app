@@ -26,6 +26,7 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
     title: 'Dữ liệu app xử lý trên máy',
     body: [
       'Ảnh, video và file nhạc bạn chọn qua trình chọn của hệ thống: app chép vào bộ nhớ riêng của app để dựng video. Chúng không rời khỏi máy, trừ khi bạn tự chia sẻ video đã xuất.',
+      'Giọng bạn thu để lồng tiếng: lưu thành file âm thanh trong bộ nhớ riêng của app, chỉ dùng để dựng video và không gửi đi đâu.',
       'Dự án (cách bạn cắt, ghép, chữ, hiệu ứng) và cài đặt: lưu trong bộ nhớ riêng của app.',
       'Video đã xuất: lưu vào thư viện ảnh của máy (thư mục Movies) khi xuất xong.',
       'App không thu thập tên, email, số điện thoại, danh bạ, vị trí chính xác hay tin nhắn của bạn và không có tài khoản người dùng.',
@@ -37,7 +38,8 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
       'App không xin quyền đọc toàn bộ thư viện ảnh. Bạn chọn từng ảnh, video bằng trình chọn ảnh của hệ thống, app chỉ thấy những file bạn chọn.',
       'Android 9 trở xuống: app xin quyền ghi bộ nhớ chỉ để lưu video đã xuất vào thư viện ảnh.',
       'Internet: chỉ dùng để tải quảng cáo. Mọi tính năng chỉnh sửa chạy được khi không có mạng.',
-      'App không dùng camera và micro.',
+      'Micro: app chỉ xin quyền micro khi bạn bấm Thu trong mục Thu giọng lồng tiếng, và chỉ dùng micro trong lúc thu. Bạn có thể từ chối; mọi tính năng khác vẫn dùng được.',
+      'App không dùng camera.',
     ],
   },
   {

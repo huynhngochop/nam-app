@@ -1,0 +1,73 @@
+# Thu giọng lồng tiếng (E4), chạy ở chế độ máy bay: dự án mới từ một video, mở Âm thanh > Thu giọng, bấm Thu, đếm
+# ngược 3 giây, thu vài giây trong lúc video phát, dừng, kiểm rãnh "Giọng thu 1" trên timeline, rồi xuất 720p.
+# Quyền micro đã cấp sẵn khi cài (adb install -g), máy ảo có micro ảo.
+appId: vn.namapp.editvideo
+---
+- launchApp:
+    clearState: true
+# Maestro đôi khi giết app ngay sau khi xoá dữ liệu và mở (lỗi của Maestro, không phải app): chưa thấy trang chủ thì mở lại.
+- extendedWaitUntil:
+    visible: 'Dự án mới.*'
+    timeout: 40000
+    optional: true
+- runFlow:
+    when:
+      notVisible: 'Dự án mới.*'
+    commands:
+      - launchApp
+- extendedWaitUntil:
+    visible: 'Dự án mới.*'
+    timeout: 40000
+- tapOn: 'Dự án mới.*'
+- waitForAnimationToEnd:
+    timeout: 5000
+- runFlow: 02-pick.yaml
+- tapOn:
+    text: 'Tạm dừng'
+    optional: true
+- extendedWaitUntil:
+    visible: 'Xuất'
+    timeout: 30000
+- scrollUntilVisible:
+    element: 'Âm thanh'
+    direction: RIGHT
+    timeout: 10000
+    optional: true
+- tapOn: 'Âm thanh'
+- tapOn: 'Thu giọng'
+- extendedWaitUntil:
+    visible: 'App chỉ dùng micro khi bạn bấm Thu.*'
+    timeout: 10000
+- tapOn:
+    text: 'Thu'
+    index: 0
+- extendedWaitUntil:
+    visible: 'Dừng và thêm vào video'
+    timeout: 15000
+# Thu khoảng 3 giây (dưới 0,1 giây app bỏ vì quá ngắn: lượt 26b7081 bấm ngay nên không có rãnh). Hết khoảng thu (tới
+# cuối video) thì bản thu tự dừng, tự thêm và bảng tự đóng, nên cú bấm Dừng là optional: không thấy nút thì không bấm.
+- extendedWaitUntil:
+    visible: 'Bản thu quá ngắn.*|Không mở được micro.*'
+    timeout: 3000
+    optional: true
+- tapOn:
+    text: 'Dừng và thêm vào video'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 2000
+# Cú bấm lỡ rơi vào thanh công cụ của rãnh giọng (Âm lượng) thì đóng bảng đó.
+- runFlow:
+    when:
+      visible: 'Hiệu ứng giọng'
+    commands:
+      - pressKey: back
+- extendedWaitUntil:
+    visible: '.*Giọng thu 1.*'
+    timeout: 30000
+- assertNotVisible: 'Không mở được micro.*'
+- assertNotVisible: 'Bản thu quá ngắn.*'
+- tapOn: 'Phát'
+- waitForAnimationToEnd:
+    timeout: 2000
+- assertNotVisible: 'Không xem trước được.*'
+- runFlow: 04-export.yaml

@@ -28,7 +28,14 @@ import kotlin.math.min
 import kotlin.math.roundToInt
 
 /** Một bản dựng sẵn để xem trước hoặc xuất. */
-class BuiltComposition(val composition: Composition, val width: Int, val height: Int, val durationMs: Long)
+/** multiVideo: có lớp video chồng (nhiều chuỗi hình qua bộ ghép), xem trước phải dùng đồ thị video nhiều đầu vào. */
+class BuiltComposition(
+  val composition: Composition,
+  val width: Int,
+  val height: Int,
+  val durationMs: Long,
+  val multiVideo: Boolean = false,
+)
 
 /**
  * Dựng Composition của Media3 từ dự án. Dùng chung cho xem trước (CompositionPlayer) và xuất
@@ -88,7 +95,7 @@ object CompositionFactory {
         val l = t.layer
         items.add(
           CompositeItem(
-            l.order, l, l.width, l.blend, l.mask, l.radius, l.borderWidth, l.borderColor, t, null,
+            l.order, l, t.fitWidth, l.blend, l.mask, l.radius, l.borderWidth, l.borderColor, t, null,
           ),
         )
       }
@@ -138,7 +145,7 @@ object CompositionFactory {
       .setHdrMode(Composition.HDR_MODE_TONE_MAP_HDR_TO_SDR_USING_OPEN_GL)
     if (plan != null) builder.setVideoCompositorSettings(AtlasCompositorSettings(plan))
     val composition = builder.build()
-    return BuiltComposition(composition, width, height, p.durationMs)
+    return BuiltComposition(composition, width, height, p.durationMs, multiVideo = plan != null)
   }
 
   private fun mainItem(
@@ -175,11 +182,22 @@ object CompositionFactory {
         .build()
     }
     if (!UriIO.exists(context, c.uri)) throw java.io.FileNotFoundException(c.uri)
-    val clipping = MediaItem.ClippingConfiguration.Builder()
-      .setStartPositionMs(c.trimInMs)
-      .apply { if (c.trimOutMs > c.trimInMs) setEndPositionMs(c.trimOutMs) }
-      .build()
-    val item = MediaItem.Builder().setUri(UriIO.parse(c.uri)).setClippingConfiguration(clipping).build()
+    // Phát ngược: dùng file đã nướng sẵn (cache), phát trọn file, không cắt thêm.
+    val reversed = if (c.reverse && c.trimOutMs > c.trimInMs) {
+      Reverser.ensure(context, c.uri, c.trimInMs, c.trimOutMs)
+    } else {
+      null
+    }
+    val srcUri = if (reversed != null) Uri.fromFile(reversed).toString() else c.uri
+    val item = if (reversed != null) {
+      MediaItem.Builder().setUri(Uri.fromFile(reversed)).build()
+    } else {
+      val clipping = MediaItem.ClippingConfiguration.Builder()
+        .setStartPositionMs(c.trimInMs)
+        .apply { if (c.trimOutMs > c.trimInMs) setEndPositionMs(c.trimOutMs) }
+        .build()
+      MediaItem.Builder().setUri(UriIO.parse(c.uri)).setClippingConfiguration(clipping).build()
+    }
     val audio = ArrayList<AudioProcessor>()
     if (c.volume > 0f &&
       GainFadeProcessor.needed(c.volume, c.audioFadeInMs, c.audioFadeOutMs, p.fadeInMs, p.fadeOutMs)
@@ -191,11 +209,24 @@ object CompositionFactory {
         ),
       )
     }
+    // C10 chống rung: đo quỹ đạo của đúng đoạn đang phát (file đảo thì cả file), dịch bù trước các hiệu ứng của clip.
+    val stab = if (c.stabilize > 0 && c.speedSteps.isEmpty()) {
+      val (sIn, sOut) = if (reversed != null) 0L to (c.trimOutMs - c.trimInMs) else c.trimInMs to c.trimOutMs
+      Stabilizer.track(context, srcUri, sIn, sOut)?.takeIf { !it.isEmpty }
+        ?.let { Stabilizer.effect(it, c.stabilize, c.startMs, c.durationMs, c.speed) }
+    } else {
+      null
+    }
     val b = EditedMediaItem.Builder(item)
       .setRemoveAudio(c.volume <= 0f)
-      .setEffects(Effects(audio, video))
-    withDuration(context, b, c.uri)
-    if (c.speed != 1f) b.setSpeed(SpeedParameters(ConstantSpeed(c.speed), c.keepPitch))
+      .setEffects(Effects(audio, if (stab != null) listOf<Effect>(stab) + video else video))
+    withDuration(context, b, srcUri)
+    if (c.speedSteps.isNotEmpty()) {
+      val srcUs = max(1L, (c.trimOutMs - c.trimInMs) * 1000)
+      b.setSpeed(SpeedParameters(StepSpeed(c.speedSteps, srcUs), c.keepPitch))
+    } else if (c.speed != 1f) {
+      b.setSpeed(SpeedParameters(ConstantSpeed(c.speed), c.keepPitch))
+    }
     return b.build()
   }
 
@@ -374,7 +405,11 @@ object CompositionFactory {
   }
 
   private fun audioSequence(context: Context, p: EProject, a: EAudio): EditedMediaItemSequence? {
-    val segment = a.trimOutMs - a.trimInMs
+    // Điểm cắt không được vượt độ dài thật của file (Media3 ném IllegalArgumentException ở getClippedDuration). Bản
+    // thu giọng hay file nhạc có thể ngắn hơn số JS ghi vài chục ms (bộ thu báo cả độ trễ, AAC có đệm đầu).
+    val fileMs = UriIO.durationUs(context, a.uri) / 1000
+    val trimOut = if (fileMs > 0) min(a.trimOutMs, fileMs) else a.trimOutMs
+    val segment = trimOut - a.trimInMs
     if (segment <= 0 || a.durationMs <= 0 || a.startMs >= p.durationMs) return null
     val seq = EditedMediaItemSequence.Builder(setOf(C.TRACK_TYPE_AUDIO))
     if (a.startMs > 0) seq.addGap(a.startMs * 1000)
@@ -393,6 +428,8 @@ object CompositionFactory {
       val fadeIn = if (first) a.fadeInMs else 0L
       val fadeOut = if (last) a.fadeOutMs else 0L
       val procs = ArrayList<AudioProcessor>()
+      // E6: hiệu ứng giọng trước, rồi mới âm lượng và mờ âm.
+      procs.addAll(VoiceFxProcessor.processorsFor(a.voiceFx))
       if (GainFadeProcessor.needed(a.volume, fadeIn, fadeOut, p.fadeInMs, p.fadeOutMs)) {
         procs.add(
           GainFadeProcessor(a.volume, fadeIn, fadeOut, take, a.startMs + placed, p.fadeInMs, p.fadeOutMs, p.durationMs),
@@ -420,6 +457,23 @@ object CompositionFactory {
 
   /** Cạnh ngắn của khung xem trước: nhẹ hơn khung xuất nhiều mà trên màn điện thoại vẫn nét. */
   fun previewShortSide(lowEnd: Boolean) = if (lowEnd) 540 else 720
+}
+
+/**
+ * B9 đường cong tốc độ dạng bậc thang. Media3 tính thời điểm của SpeedProvider từ đầu đoạn đã cắt (0..srcUs), giống
+ * SpeedProviderUtil.getDurationAfterSpeedProviderApplied, nên chia đều [0, srcUs] thành steps.size bậc.
+ */
+private class StepSpeed(private val steps: FloatArray, private val srcUs: Long) : SpeedProvider {
+  private val stepUs = max(1L, srcUs / steps.size)
+
+  private fun index(timeUs: Long): Int = (max(0L, timeUs) / stepUs).toInt().coerceIn(0, steps.size - 1)
+
+  override fun getSpeed(timeUs: Long): Float = steps[index(timeUs)]
+
+  override fun getNextSpeedChangeTimeUs(timeUs: Long): Long {
+    val i = index(timeUs)
+    return if (i >= steps.size - 1) C.TIME_UNSET else (i + 1) * stepUs
+  }
 }
 
 private class ConstantSpeed(private val speed: Float) : SpeedProvider {

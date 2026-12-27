@@ -28,14 +28,16 @@ android {
 // Ước lượng thêm vào APK arm64 sau R8: tìm mặt ~0,3 MB, tách người ~0,1 MB, play-services-base 0 (đã có qua quảng cáo),
 // mã Kotlin của module ~0,05 MB.
 //
-// Đợt 3 (phân tích video, phong cách tranh, làm nét 4 lần): bộ chạy TensorFlow Lite cũng lấy từ Google Play services
-// (play-services-tflite-*), KHÔNG gộp thư viện .so vào APK. Bản gộp org.tensorflow:tensorflow-lite 2.16.1 nặng thêm
-// ~5,4 MB (arm64, có GPU) và .so căn trang 4 KB (Google Play đòi 16 KB từ 11/2025). Mã Java thêm ~0,1 MB.
+// Đợt 3 (phân tích video, phong cách tranh, làm nét 4 lần): bộ chạy LiteRT gộp vào APK từ 20/12/2026. Bản lấy từ
+// Google Play services (play-services-tflite-*) hỏng khi máy không tải được mô-đun tflite_dynamite (không mạng, Play
+// services tắt tải), nên công cụ AI báo "đang tải" mãi. Ước thêm ~5 MB APK arm64 (CPU + GPU); số đo thật ghi ở PR.
 // Mô hình nằm trong assets/ai-vision (~3,4 MB, xem ROUND3.md): tách người MediaPipe, phong cách Magenta, Real-ESRGAN.
 dependencies {
   implementation 'com.google.android.gms:play-services-mlkit-face-detection:17.1.0'
   implementation 'com.google.android.gms:play-services-mlkit-subject-segmentation:16.0.0-beta1'
   implementation 'com.google.android.gms:play-services-base:18.5.0'
-  implementation 'com.google.android.gms:play-services-tflite-java:16.4.0'
-  implementation 'com.google.android.gms:play-services-tflite-gpu:16.4.0'
+  // Bộ chạy LiteRT gộp vào APK (chạy offline, không cần Play services tải "tflite_dynamite"). .so căn trang 16 KB.
+  implementation 'com.google.ai.edge.litert:litert:1.4.0'
+  implementation 'com.google.ai.edge.litert:litert-gpu:1.4.0'
+  implementation 'com.google.ai.edge.litert:litert-gpu-api:1.4.0'
 }

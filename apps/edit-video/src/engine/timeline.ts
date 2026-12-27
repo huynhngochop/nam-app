@@ -54,13 +54,16 @@ import {
   type MainClip,
   type Motion,
   type Overlay,
+  type OverlayAnimation,
   type Project,
+  type TransitionType,
   type TimedEffect,
   type TransformKeyframe,
   type TransformState,
   type VideoEffect,
   type VideoEffectType,
   type VideoOverlay,
+  type SpeedPoint,
 } from './types';
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
@@ -69,15 +72,94 @@ const round = (v: number) => Math.round(v);
 // ---------------------------------------------------------------------------------------------
 // Độ dài và vị trí
 
+/** Số bậc của đường cong tốc độ gửi xuống bộ máy (mỗi bậc một tốc độ, chia đều đoạn nguồn). */
+export const SPEED_CURVE_STEPS = 24;
+
+/** Tốc độ của đường cong tại vị trí `at` (0..1) trong đoạn nguồn, nội suy tuyến tính. */
+export function speedAt(points: SpeedPoint[], at: number): number {
+  if (!points.length) return 1;
+  const x = clamp(at, 0, 1);
+  let prev = points[0];
+  if (x <= prev.at) return clamp(prev.speed, MIN_SPEED, MAX_SPEED);
+  for (const p of points) {
+    if (x <= p.at) {
+      const f = p.at > prev.at ? (x - prev.at) / (p.at - prev.at) : 1;
+      return clamp(prev.speed + (p.speed - prev.speed) * f, MIN_SPEED, MAX_SPEED);
+    }
+    prev = p;
+  }
+  return clamp(prev.speed, MIN_SPEED, MAX_SPEED);
+}
+
+/**
+ * Đường cong tốc độ của clip thành bậc thang (SPEED_CURVE_STEPS bậc, chia đều đoạn nguồn; tốc độ lấy ở giữa bậc).
+ * null khi clip không có đường cong hợp lệ hoặc đang phát ngược (đảo ngược dùng tốc độ cố định).
+ */
+export function speedSteps(clip: MainClip): number[] | null {
+  if (clip.type !== 'video' || clip.reverse || !clip.speedCurve || clip.speedCurve.length < 2) return null;
+  const pts = clip.speedCurve;
+  const out: number[] = [];
+  for (let i = 0; i < SPEED_CURVE_STEPS; i++) {
+    out.push(Math.round(speedAt(pts, (i + 0.5) / SPEED_CURVE_STEPS) * 1000) / 1000);
+  }
+  return out;
+}
+
+/** Tốc độ trung bình (đoạn nguồn / độ dài trên timeline). Clip có đường cong: trung bình theo thời gian. */
 export function clipSpeed(clip: MainClip): number {
-  return clip.type === 'video' ? clamp(clip.speed ?? 1, MIN_SPEED, MAX_SPEED) : 1;
+  if (clip.type !== 'video') return 1;
+  const steps = speedSteps(clip);
+  if (!steps) return clamp(clip.speed ?? 1, MIN_SPEED, MAX_SPEED);
+  let t = 0;
+  for (const s of steps) t += 1 / s;
+  return steps.length / t;
 }
 
 /** Độ dài clip trên timeline (đã tính tốc độ), ms. */
 export function clipDurationMs(clip: MainClip): number {
   if (clip.type === 'image') return Math.max(MIN_CLIP_MS, round(clip.durationMs));
   const src = Math.max(0, clip.trimOutMs - (clip.trimInMs ?? 0));
+  const steps = speedSteps(clip);
+  if (steps) {
+    let t = 0;
+    for (const s of steps) t += src / steps.length / s;
+    return Math.max(1, round(t));
+  }
   return Math.max(1, round(src / clipSpeed(clip)));
+}
+
+/** Thời gian nguồn (ms, tính từ điểm vào) ứng với `offsetMs` trên timeline của clip có đường cong tốc độ. */
+function curveSourceOffset(steps: number[], srcMs: number, offsetMs: number): number {
+  const stepSrc = srcMs / steps.length;
+  let left = Math.max(0, offsetMs);
+  let src = 0;
+  for (const s of steps) {
+    const dur = stepSrc / s;
+    if (left <= dur) return src + left * s;
+    left -= dur;
+    src += stepSrc;
+  }
+  return srcMs;
+}
+
+/** Cắt đường cong theo đoạn [a, b] (0..1) của đoạn nguồn cũ, đưa về 0..1 của đoạn mới. */
+export function subCurve(points: SpeedPoint[], a: number, b: number): SpeedPoint[] {
+  const lo = clamp(Math.min(a, b), 0, 1);
+  const hi = clamp(Math.max(a, b), 0, 1);
+  if (hi - lo < 1e-6)
+    return [
+      { at: 0, speed: speedAt(points, lo) },
+      { at: 1, speed: speedAt(points, lo) },
+    ];
+  const inner = points
+    .filter((p) => p.at > lo && p.at < hi)
+    .map((p) => ({ at: (p.at - lo) / (hi - lo), speed: p.speed }));
+  const r = (v: number) => Math.round(v * 1000) / 1000;
+  return [
+    { at: 0, speed: r(speedAt(points, lo)) },
+    ...inner.map((p) => ({ at: r(p.at), speed: r(p.speed) })),
+    { at: 1, speed: r(speedAt(points, hi)) },
+  ];
 }
 
 /** Thời điểm bắt đầu của từng clip lớp chính trên timeline. */
@@ -115,9 +197,19 @@ export function clipAt(
   return null;
 }
 
+/** Đoạn dài nhất đảo ngược được, ms (khớp Reverser.MAX_MS bên native). */
+export const REVERSE_MAX_MS = 180_000;
+
 /** Đổi vị trí trong clip (timeline) sang vị trí trong file gốc, ms. */
 export function sourceTimeMs(clip: MainClip, offsetMs: number): number {
   if (clip.type === 'image') return 0;
+  // Phát ngược: đi từ điểm ra về điểm vào.
+  if (clip.reverse) return round(clip.trimOutMs - offsetMs * clipSpeed(clip));
+  const steps = speedSteps(clip);
+  if (steps) {
+    const src = Math.max(0, clip.trimOutMs - (clip.trimInMs ?? 0));
+    return round((clip.trimInMs ?? 0) + curveSourceOffset(steps, src, offsetMs));
+  }
   return round((clip.trimInMs ?? 0) + offsetMs * clipSpeed(clip));
 }
 
@@ -174,14 +266,31 @@ export function splitClip(project: Project, clipId: string, atProjectMs: number,
     return replaceClip(project, i, a, b);
   }
   const srcCut = sourceTimeMs(clip, cut);
+  // Đường cong tốc độ: mỗi nửa giữ phần đường cong của mình.
+  const steps = speedSteps(clip);
+  let curves: [SpeedPoint[] | undefined, SpeedPoint[] | undefined] = [clip.speedCurve, clip.speedCurve];
+  if (steps && clip.speedCurve) {
+    const src = Math.max(1, clip.trimOutMs - (clip.trimInMs ?? 0));
+    const f = (srcCut - (clip.trimInMs ?? 0)) / src;
+    curves = [subCurve(clip.speedCurve, 0, f), subCurve(clip.speedCurve, f, 1)];
+  }
+  // Phát ngược: phần phát trước nằm ở cuối đoạn nguồn.
   const a: MainClip = {
     ...clip,
-    trimOutMs: srcCut,
+    speedCurve: curves[0],
+    ...(clip.reverse ? { trimInMs: srcCut } : { trimOutMs: srcCut }),
     motion: m1,
     transitionOut: undefined,
     audioFadeOutMs: undefined,
   };
-  const b: MainClip = { ...clip, id: newId, trimInMs: srcCut, motion: m2, audioFadeInMs: undefined };
+  const b: MainClip = {
+    ...clip,
+    id: newId,
+    speedCurve: curves[1],
+    ...(clip.reverse ? { trimOutMs: srcCut } : { trimInMs: srcCut }),
+    motion: m2,
+    audioFadeInMs: undefined,
+  };
   return replaceClip(project, i, a, b);
 }
 
@@ -214,7 +323,8 @@ export function setClipSpeed(project: Project, clipId: string, speed: number): P
   const i = indexOf(project, clipId);
   const clip = project.main[i];
   if (clip.type !== 'video') return project;
-  return replaceClip(project, i, { ...clip, speed: clamp(speed, MIN_SPEED, MAX_SPEED) });
+  // Tốc độ cố định thay cho đường cong (B9).
+  return replaceClip(project, i, { ...clip, speed: clamp(speed, MIN_SPEED, MAX_SPEED), speedCurve: undefined });
 }
 
 export function moveClip(project: Project, fromIndex: number, toIndex: number): Project {
@@ -661,6 +771,16 @@ export function validateProject(project: Project): ValidationIssue[] {
     if (c.type === 'video') {
       if (!(c.trimOutMs > (c.trimInMs ?? 0))) add(`${p}.trimOutMs`, 'Điểm cuối phải sau điểm đầu');
       if ((c.trimInMs ?? 0) < 0) add(`${p}.trimInMs`, 'Không được âm');
+      const sc = c.speedCurve;
+      if (sc) {
+        const ok =
+          sc.length >= 2 &&
+          sc.length <= 16 &&
+          sc[0].at === 0 &&
+          sc[sc.length - 1].at === 1 &&
+          sc.every((q, k) => q.speed >= MIN_SPEED && q.speed <= MAX_SPEED && (k === 0 || q.at >= sc[k - 1].at));
+        if (!ok) add(`${p}.speedCurve`, `2..16 điểm, at tăng dần từ 0 tới 1, tốc độ ${MIN_SPEED}..${MAX_SPEED}`);
+      }
     } else if (c.type === 'image') {
       if (!(c.durationMs > 0)) add(`${p}.durationMs`, 'Phải lớn hơn 0');
     } else {
@@ -715,6 +835,7 @@ export function validateProject(project: Project): ValidationIssue[] {
     if (!a.uri) add(`audio[${i}].uri`, 'Thiếu uri');
     if (!(a.trimOutMs > (a.trimInMs ?? 0))) add(`audio[${i}].trimOutMs`, 'Điểm cuối phải sau điểm đầu');
     if (a.startMs < 0) add(`audio[${i}].startMs`, 'Không được âm');
+    if (a.voiceEffect && !VOICE_FX.has(a.voiceEffect)) add(`audio[${i}].voiceEffect`, 'Hiệu ứng giọng lạ');
   });
   return issues;
 }
@@ -783,6 +904,97 @@ function resolveLayerFields(o: Overlay, track: number): ResolvedLayerFields {
   };
 }
 
+// ---------------------------------------------------------------------------------------------
+// Chuyển cảnh chồng lớp (mã `x-…`). Native không biết các mã này: ở đây đổi thành MỘT lớp video chồng lên đầu clip sau,
+// là phần đuôi của clip trước (chạy tiếp qua điểm cắt, hết hình thì đứng ở khung cuối) biến mất theo kiểu đã chọn. Lớp
+// tự vừa khung như clip chính (`fit`), nên hai hình khớp nhau. Độ dài timeline không đổi.
+
+export const isOverlapTransition = (type: string): boolean => type.startsWith('x-');
+
+/** Mã chuyển cảnh gửi cho bản native khi không dựng được lớp chồng (clip đảo ngược, hết rãnh): vẽ như mờ dần. */
+const overlapFallback = (type: string): TransitionType =>
+  isOverlapTransition(type) ? 'fade' : (type as TransitionType);
+
+const OVERLAP_TRAVEL = 1.6;
+
+interface OverlapLayer extends VideoOverlay {
+  fit: 'cover' | 'contain';
+}
+
+function overlapLayers(project: Project, starts: number[]): { layers: OverlapLayer[]; used: Set<number> } {
+  const layers: OverlapLayer[] = [];
+  const used = new Set<number>();
+  for (let i = 0; i < project.main.length - 1; i++) {
+    const a = project.main[i];
+    const type = a.transitionOut?.type;
+    if (!type || !isOverlapTransition(type)) continue;
+    const d = transitionDurationMs(project, i);
+    if (d <= 0 || (a.type === 'video' && a.reverse)) continue;
+    const cut = starts[i + 1];
+    const tr = clipTransformAt(a, clipDurationMs(a));
+    // Đuôi đoạn trước chạy tiếp với tốc độ ở cuối đoạn (đường cong: bậc cuối).
+    const tail = speedSteps(a);
+    const speed = tail ? tail[tail.length - 1] : clipSpeed(a);
+    const motion = (kf: Partial<TransformKeyframe>[]): Motion => ({
+      keyframes: kf.map((k, n) => ({ atMs: n === 0 ? 0 : d, easing: 'ease-in' as Easing, ...k })),
+    });
+    let animationOut: OverlayAnimation = { type: 'none' };
+    let layerMotion: Motion | undefined;
+    switch (type) {
+      case 'x-dissolve':
+        animationOut = { type: 'fade', durationMs: d };
+        break;
+      case 'x-slide-left':
+        layerMotion = motion([{ x: 0 }, { x: -OVERLAP_TRAVEL }]);
+        break;
+      case 'x-slide-right':
+        layerMotion = motion([{ x: 0 }, { x: OVERLAP_TRAVEL }]);
+        break;
+      case 'x-slide-up':
+        layerMotion = motion([{ y: 0 }, { y: -OVERLAP_TRAVEL }]);
+        break;
+      case 'x-slide-down':
+        layerMotion = motion([{ y: 0 }, { y: OVERLAP_TRAVEL }]);
+        break;
+      case 'x-zoom':
+        animationOut = { type: 'fade', durationMs: d };
+        layerMotion = motion([{ scale: 1 }, { scale: 1.5 }]);
+        break;
+      case 'x-spin':
+        animationOut = { type: 'spin', durationMs: d };
+        break;
+    }
+    const isVideo = a.type === 'video';
+    layers.push({
+      id: `x-${a.id}`,
+      type: 'video',
+      uri: a.uri,
+      kind: isVideo ? 'video' : 'image',
+      startMs: cut,
+      endMs: cut + d,
+      // Phần nguồn ngay sau điểm ra; hết file thì engine giữ khung cuối.
+      trimInMs: isVideo ? a.trimOutMs : 0,
+      trimOutMs: isVideo ? a.trimOutMs + round(d * speed) : -1,
+      speed,
+      volume: 0,
+      width: 1,
+      fit: a.fit ?? 'cover',
+      position: { x: 0.5 + tr.x, y: 0.5 + tr.y },
+      scale: tr.scale,
+      rotation: tr.rotation,
+      flipH: !!a.flipH,
+      flipV: !!a.flipV,
+      filter: a.filter,
+      effects: a.effects,
+      animationOut,
+      motion: layerMotion,
+      z: -1,
+    });
+    used.add(i);
+  }
+  return { layers, used };
+}
+
 /**
  * Dạng dự án gửi xuống native: đã điền mặc định, đã tính sẵn thời điểm và độ dài, đã gộp bộ lọc.
  * Native không cần biết catalog hay quy tắc mặc định, nên hai bên không lệch nhau.
@@ -791,10 +1003,12 @@ export function resolveForEngine(input: Project) {
   const project = normalizeProject(input);
   const starts = clipStartsMs(project);
   const durationMs = projectDurationMs(project);
+  const { layers: overlapExtra, used: overlapUsed } = overlapLayers(project, starts);
   const main = project.main.map((c, i) => {
     const dur = clipDurationMs(c);
-    const tOut = transitionDurationMs(project, i);
-    const tIn = i > 0 ? transitionDurationMs(project, i - 1) : 0;
+    // Chuyển cảnh chồng lớp đã thành lớp video riêng: clip chính không vẽ nửa vào/ra nữa.
+    const tOut = overlapUsed.has(i) ? 0 : transitionDurationMs(project, i);
+    const tIn = i > 0 && !overlapUsed.has(i - 1) ? transitionDurationMs(project, i - 1) : 0;
     const base = {
       id: c.id,
       type: c.type,
@@ -811,8 +1025,9 @@ export function resolveForEngine(input: Project) {
           : [{ ...full(c.transform), atMs: 0, easing: 'linear' as Easing }],
       filter: c.filter ? resolveFilter(c.filter) : null,
       // Nửa sau của chuyển cảnh trước đó chạy trên đầu clip này, nửa đầu của chuyển cảnh ra chạy trên cuối.
-      transitionIn: tIn > 0 ? { type: project.main[i - 1].transitionOut!.type, durationMs: tIn } : null,
-      transitionOut: tOut > 0 ? { type: c.transitionOut!.type, durationMs: tOut } : null,
+      transitionIn:
+        tIn > 0 ? { type: overlapFallback(project.main[i - 1].transitionOut!.type), durationMs: tIn } : null,
+      transitionOut: tOut > 0 ? { type: overlapFallback(c.transitionOut!.type), durationMs: tOut } : null,
       background: c.background ?? project.canvas.background ?? { type: 'color' as const, color: '#000000' },
       flipH: !!c.flipH,
       flipV: !!c.flipV,
@@ -840,14 +1055,18 @@ export function resolveForEngine(input: Project) {
       trimInMs: Math.max(0, round(c.trimInMs ?? 0)),
       trimOutMs: round(c.trimOutMs),
       speed: clipSpeed(c),
+      // B9: bậc thang tốc độ (chia đều đoạn nguồn); rỗng = dùng `speed`.
+      speedSteps: speedSteps(c) ?? [],
       keepPitch: c.keepPitch ?? true,
       volume: clamp(c.volume ?? 1, 0, 2),
       audioFadeInMs: Math.max(0, c.audioFadeInMs ?? 0),
       audioFadeOutMs: Math.max(0, c.audioFadeOutMs ?? 0),
       reverse: !!c.reverse,
+      // C10: engine bỏ qua khi có đường cong tốc độ (speedSteps).
+      stabilize: c.stabilize ?? 0,
     };
   });
-  const shown = (project.overlays ?? [])
+  const shown = [...(project.overlays ?? []), ...overlapExtra]
     .map((o, i) => ({ o, i }))
     .filter(({ o }) => o.startMs < durationMs && o.endMs > o.startMs);
   // Lớp video chia vào rãnh (bộ giải mã); lớp không còn rãnh thì bỏ (assignVideoTracks).
@@ -877,6 +1096,7 @@ export function resolveForEngine(input: Project) {
       // Đợt 3: chuyển động lặp cho mọi lớp, và phần riêng theo loại lớp.
       loop: o.loop ?? null,
       ...resolveLayerFields(o as Overlay, trackOf.get(i) ?? -1),
+      ...('fit' in o ? { fit: (o as OverlapLayer).fit } : {}),
     }));
   const audio = (project.audio ?? [])
     .filter((a) => a.startMs < durationMs && a.trimOutMs > (a.trimInMs ?? 0))
@@ -927,3 +1147,22 @@ export type ResolvedProject = ReturnType<typeof resolveForEngine>;
 export function emptyProject(id: string, aspect: AspectRatio = '9:16'): Project {
   return { schemaVersion: ENGINE_SCHEMA_VERSION, id, canvas: { aspect }, fps: 30, main: [], overlays: [], audio: [] };
 }
+
+/** B9: đặt (hoặc bỏ, `points` null) đường cong tốc độ cho clip video; tốc độ cố định về 1. */
+export function setClipSpeedCurve(project: Project, clipId: string, points: SpeedPoint[] | null): Project {
+  const i = indexOf(project, clipId);
+  const clip = project.main[i];
+  if (clip.type !== 'video') return project;
+  if (!points) return replaceClip(project, i, { ...clip, speedCurve: undefined });
+  const pts = points
+    .map((q) => ({ at: clamp(q.at, 0, 1), speed: clamp(q.speed, MIN_SPEED, MAX_SPEED) }))
+    .sort((a, b) => a.at - b.at)
+    .slice(0, 16);
+  if (pts.length < 2) return project;
+  pts[0] = { ...pts[0], at: 0 };
+  pts[pts.length - 1] = { ...pts[pts.length - 1], at: 1 };
+  return replaceClip(project, i, { ...clip, speed: undefined, speedCurve: pts });
+}
+
+/** E6: mã hiệu ứng giọng bộ máy nhận (khớp VoiceFxProcessor.TYPES). */
+const VOICE_FX = new Set(['chipmunk', 'deep', 'robot', 'echo', 'radio', 'denoise']);

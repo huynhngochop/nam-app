@@ -1,4 +1,4 @@
-# Dừng phát, mở Xuất, chọn 720p, bấm Xuất video, chờ kết quả.
+# Dừng phát, mở Xuất, chọn 720p, bấm Xuất video, chờ kết quả (tới 10 phút: máy ảo giải mã H.264 bằng phần mềm).
 appId: vn.namapp.editvideo
 ---
 - tapOn:
@@ -20,5 +20,5 @@ appId: vn.namapp.editvideo
     index: 1
 - extendedWaitUntil:
     visible: '(Đã xuất xong|Xuất video không thành công.*|.*[Ll]ỗi.*)'
-    timeout: 300000
+    timeout: 600000
 - assertVisible: 'Đã xuất xong'

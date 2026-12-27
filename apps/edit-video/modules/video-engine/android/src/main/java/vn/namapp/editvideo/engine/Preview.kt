@@ -10,6 +10,7 @@ import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.util.ExperimentalApi
 import androidx.media3.common.util.UnstableApi
+import androidx.media3.effect.MultipleInputVideoGraph
 import androidx.media3.transformer.CompositionPlayer
 import expo.modules.kotlin.AppContext
 import expo.modules.kotlin.views.ExpoView
@@ -111,7 +112,12 @@ class PreviewController(
   fun load(built: BuiltComposition, startMs: Long) {
     val wasPlaying = player?.playWhenReady == true
     releasePlayer()
-    val p = CompositionPlayer.Builder(context).build()
+    suspendedAt = -1L
+    // Mặc định CompositionPlayer dùng đồ thị một đầu vào, không chạy được bộ ghép (lỗi "SingleInputVideoGraph does not
+    // use VideoCompositor"): dự án có lớp video chồng (gồm cả chuyển cảnh chồng hình) cần đồ thị nhiều đầu vào.
+    val b = CompositionPlayer.Builder(context)
+    if (built.multiVideo) b.setVideoGraphFactory(MultipleInputVideoGraph.Factory())
+    val p = b.build()
     p.addListener(listener)
     player = p
     ready = false
@@ -138,6 +144,37 @@ class PreviewController(
   }
 
   fun pause() = player?.pause()
+
+  /**
+   * G4 xuất ảnh khung hình: chép khung đang hiện trên khung xem trước (đã ghép chữ, nhãn dán, bộ lọc, hiệu ứng) ra
+   * file JPEG trong bộ nhớ đệm. PixelCopy đọc thẳng từ SurfaceView (Android 7+), không cần quyền.
+   */
+  fun snapshot(done: (Result<String>) -> Unit) {
+    val s = surface
+    if (s == null || s.width <= 0 || s.height <= 0 || !s.holder.surface.isValid) {
+      done(Result.failure(EngineFailure("NOT_READY", "Khung xem trước chưa sẵn sàng")))
+      return
+    }
+    val bmp = android.graphics.Bitmap.createBitmap(s.width, s.height, android.graphics.Bitmap.Config.ARGB_8888)
+    android.view.PixelCopy.request(s, bmp, { code ->
+      if (code != android.view.PixelCopy.SUCCESS) {
+        bmp.recycle()
+        done(Result.failure(EngineFailure("UNKNOWN", "Không chép được khung hình ($code)")))
+        return@request
+      }
+      Thread {
+        try {
+          val f = java.io.File(UriIO.cacheDir(context, "frames"), "frame-${System.currentTimeMillis()}.jpg")
+          f.outputStream().use { bmp.compress(android.graphics.Bitmap.CompressFormat.JPEG, 92, it) }
+          done(Result.success(android.net.Uri.fromFile(f).toString()))
+        } catch (t: Throwable) {
+          done(Result.failure(t))
+        } finally {
+          bmp.recycle()
+        }
+      }.start()
+    }, main)
+  }
 
   /** Tua. Chưa sẵn sàng thì nhớ lại, tua khi trình phát báo READY (tua sớm làm Media3 lỗi). */
   fun seek(ms: Long) {
@@ -174,7 +211,25 @@ class PreviewController(
 
   fun release() {
     releasePlayer()
+    suspendedAt = -1L
     durationMs = 0
+  }
+
+  /** Vị trí lúc app ra nền (đã trả bộ giải mã); -1 khi không tạm cất. */
+  private var suspendedAt = -1L
+
+  /** App ra nền: nhớ vị trí rồi trả trình phát (và bộ giải mã của nó) cho hệ thống. */
+  fun suspend() {
+    val p = player ?: return
+    suspendedAt = if (ready) p.currentPosition else max(0L, pendingSeek)
+    releasePlayer()
+  }
+
+  /** App về lại: vị trí cần dựng lại xem trước, hoặc null nếu không có gì tạm cất. Gọi một lần. */
+  fun takeSuspendedPosition(): Long? {
+    val at = suspendedAt
+    suspendedAt = -1L
+    return if (at >= 0) at else null
   }
 
   private fun releasePlayer() {

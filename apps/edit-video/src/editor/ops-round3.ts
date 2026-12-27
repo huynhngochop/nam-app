@@ -563,3 +563,17 @@ export function setLook(
   }
   return mapMain(p, clipId, (c) => compact({ ...c, filter: put(c.filter) }), now);
 }
+
+/* ================================================================== Độ rõ của chữ (C3) */
+
+/** Đặt độ rõ 0..1 cho một lớp chữ (làm tròn 1%); 1 thì bỏ trường cho gọn. Không phải chữ hay không đổi: trả dự án cũ. */
+export function setTextOpacity(p: Project, id: string, v: number, now: number): Project {
+  const list = p.overlays ?? [];
+  const cur = list.find((o) => o.id === id);
+  if (!cur || cur.type !== 'text') return p;
+  const x = Math.round(clampN(v, 0, 1) * 100) / 100;
+  if ((cur.opacity ?? 1) === x) return p;
+  const { opacity: _old, ...rest } = cur;
+  const next = x === 1 ? rest : { ...rest, opacity: x };
+  return touch({ ...p, overlays: list.map((o) => (o.id === id ? next : o)) }, now);
+}

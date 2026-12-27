@@ -538,7 +538,7 @@ export const TemplateTile = memo(function TemplateTile({
   scope,
   live: forceLive,
   fav,
-  maxHeightRatio = 1.6,
+  cellRatio = 4 / 3,
 }: {
   item: TemplateCard;
   width: number;
@@ -550,14 +550,16 @@ export const TemplateTile = memo(function TemplateTile({
   /** Ép chạy (màn chi tiết). */
   live?: boolean;
   fav?: boolean;
-  /** Ô cao tối đa bao nhiêu lần bề ngang (video dọc 9:16 trong lưới). */
-  maxHeightRatio?: number;
+  /**
+   * Chiều cao ô = bề ngang × cellRatio, giống nhau cho mọi mẫu (dọc, ngang, vuông) để lưới thẳng hàng, không hở.
+   * Khung mẫu vẽ phủ kín ô; tỉ lệ thật của mẫu hiện ở nhãn góc.
+   */
+  cellRatio?: number;
 }) {
   const { c } = useTheme();
   const scoped = useLiveTile(scope, item.id);
   const live = forceLive ?? scoped;
-  const ratio = ASPECT_RATIO[item.aspect];
-  const h = Math.round(Math.min(width / ratio, width * maxHeightRatio));
+  const h = Math.round(width * cellRatio);
   const premium = isPremiumTemplate(item);
   return (
     <Pressable
@@ -580,7 +582,7 @@ export const TemplateTile = memo(function TemplateTile({
         />
         <Pill style={{ right: 6, top: 6 }}>
           <T v="micro" color="#ffffff">
-            {formatMs(item.durationMs)}
+            {item.aspect === '9:16' ? formatMs(item.durationMs) : `${item.aspect} · ${formatMs(item.durationMs)}`}
           </T>
         </Pill>
         {premium ? (

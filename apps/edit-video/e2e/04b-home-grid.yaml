@@ -1,0 +1,16 @@
+# Trang chủ: cuộn tới lưới "Xu hướng" để chụp màn kiểm ô mẫu cao đều nhau (ảnh after-04b-home-grid.png).
+appId: vn.namapp.editvideo
+---
+- launchApp
+- extendedWaitUntil:
+    visible: 'Dự án mới.*'
+    timeout: 40000
+- scrollUntilVisible:
+    element: 'Mẫu được chọn mỗi tuần'
+    timeout: 15000
+    centerElement: true
+- swipe:
+    direction: UP
+    duration: 600
+- waitForAnimationToEnd:
+    timeout: 3000

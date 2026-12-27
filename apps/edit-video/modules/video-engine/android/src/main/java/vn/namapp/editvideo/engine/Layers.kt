@@ -527,6 +527,8 @@ class LayerTile(
   val aspect: Float,
   /** Độ dài file video, ms (0 nếu ảnh hoặc không đọc được). */
   val sourceMs: Long,
+  /** Bề rộng theo khung khi scale = 1, đã tính cả `fit` (cover/contain theo tỉ lệ nguồn). */
+  val fitWidth: Float = layer.width,
 )
 
 class AtlasPlan(
@@ -571,13 +573,20 @@ class AtlasPlan(
         var maxScale = abs(l.scale)
         for (k in l.keyframes) maxScale = max(maxScale, abs(l.scale * k.scale))
         if (l.loop != null) maxScale *= 1.25f
-        var tw = min(longSide.toFloat(), max(16f, l.width * maxScale * 1.1f * canvasW))
+        // "cover"/"contain": vừa khung dự án như clip chính (lớp chồng của chuyển cảnh), width là hệ số nhân.
+        val rel = aspect / (canvasW.toFloat() / canvasH)
+        val fitW = when (l.fit) {
+          "cover" -> l.width * max(1f, rel)
+          "contain" -> l.width * min(1f, rel)
+          else -> l.width
+        }
+        var tw = min(longSide.toFloat(), max(16f, fitW * maxScale * 1.1f * canvasW))
         var th = tw / aspect
         if (th > longSide) {
           th = longSide.toFloat()
           tw = th * aspect
         }
-        raw.add(LayerTile(l, 0, 0, even(tw), even(th), aspect, durMs))
+        raw.add(LayerTile(l, 0, 0, even(tw), even(th), aspect, durMs, fitW))
       }
       val byTrack = (0 until ProjectParser.MAX_VIDEO_TRACKS).map { k ->
         raw.filter { it.layer.track == k }.sortedBy { it.layer.startMs }
@@ -600,7 +609,7 @@ class AtlasPlan(
         for (tile in t) {
           val w = if (s < 1f) even(tile.w * s) else tile.w
           val h = if (s < 1f) even(tile.h * s) else tile.h
-          out.add(LayerTile(tile.layer, canvasW, y, w, h, tile.aspect, tile.sourceMs))
+          out.add(LayerTile(tile.layer, canvasW, y, w, h, tile.aspect, tile.sourceMs, tile.fitWidth))
           rowH = max(rowH, h)
         }
         tracks.add(out)

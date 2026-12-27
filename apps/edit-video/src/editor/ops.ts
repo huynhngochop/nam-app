@@ -24,9 +24,11 @@ import {
   projectDurationMs,
   removeClip,
   setClipSpeed,
+  setClipSpeedCurve,
   setImageDuration,
   splitClip,
   trimVideoClip,
+  REVERSE_MAX_MS,
 } from '../engine/timeline';
 import type {
   AspectRatio,
@@ -39,6 +41,7 @@ import type {
   MainClip,
   Overlay,
   Project,
+  SpeedPoint,
   TextAnimationType,
   TextOverlay,
   TextStyle,
@@ -136,13 +139,42 @@ export function moveClip(p: Project, from: number, to: number, now: number): Pro
 
 export function setSpeed(p: Project, id: string, speed: number, now: number): Project {
   const c = p.main.find((x) => x.id === id);
-  if (!c || c.type !== 'video' || (c.speed ?? 1) === speed) return p;
+  if (!c || c.type !== 'video' || ((c.speed ?? 1) === speed && !c.speedCurve)) return p;
   return touch(setClipSpeed(p, id, speed), now);
+}
+
+/** B9: đặt hoặc bỏ (null) đường cong tốc độ cho đoạn video. */
+export function setSpeedCurve(p: Project, id: string, points: SpeedPoint[] | null, now: number): Project {
+  const c = p.main.find((x) => x.id === id);
+  if (!c || c.type !== 'video') return p;
+  if (!points && !c.speedCurve) return p;
+  return touch(setClipSpeedCurve(p, id, points), now);
 }
 
 function mapClip(p: Project, id: string, f: (c: MainClip) => MainClip, now: number): Project {
   if (!has(p, id)) return p;
   return touch({ ...p, main: p.main.map((c) => (c.id === id ? f(c) : c)) }, now);
+}
+
+/**
+ * Bật/tắt phát ngược cho đoạn video. Không đảo được ảnh; đoạn dài hơn REVERSE_MAX_MS thì giữ nguyên (giao diện báo
+ * người dùng cắt ngắn). Đặt lại hoạt ảnh vào/ra: vào thành ra và ngược lại thì sai ý người dùng, nên giữ nguyên.
+ */
+export function setReverse(p: Project, id: string, on: boolean, now: number): Project {
+  const c = p.main.find((x) => x.id === id);
+  if (!c || c.type !== 'video' || !!c.reverse === on) return p;
+  if (on && c.trimOutMs - (c.trimInMs ?? 0) > REVERSE_MAX_MS) return p;
+  return mapClip(p, id, (x) => (x.type === 'video' ? { ...x, reverse: on || undefined } : x), now);
+}
+
+/**
+ * C10 chống rung cho đoạn video: 0 tắt, 1..3 mạnh dần. Không áp cho ảnh; đoạn có đường cong tốc độ thì engine bỏ qua
+ * (giao diện báo người dùng).
+ */
+export function setStabilize(p: Project, id: string, level: 0 | 1 | 2 | 3, now: number): Project {
+  const c = p.main.find((x) => x.id === id);
+  if (!c || c.type !== 'video' || (c.stabilize ?? 0) === level) return p;
+  return mapClip(p, id, (x) => (x.type === 'video' ? { ...x, stabilize: level || undefined } : x), now);
 }
 
 /** Âm lượng tiếng gốc của video, 0..2. */

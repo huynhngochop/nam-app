@@ -1,0 +1,11 @@
+# Thêm media thử vào thư viện máy (chạy đầu tiên, một lần).
+appId: vn.namapp.editvideo
+---
+- addMedia:
+    - media/clip-portrait.mp4
+    - media/clip-landscape.mp4
+    - media/photo-1.jpg
+    - media/photo-2.jpg
+    - media/photo-3.jpg
+    - media/photo-4.jpg
+    - media/photo-5.jpg

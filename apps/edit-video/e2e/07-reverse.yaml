@@ -1,0 +1,44 @@
+# Đảo ngược video: dự án mới từ một video, chọn đoạn, bấm Đảo ngược, chờ nướng xong, xuất 720p.
+# Kiểm pixel ở tools/qc/reverse-check.sh (khung đầu video xuất phải giống khung cuối video gốc).
+appId: vn.namapp.editvideo
+---
+- launchApp:
+    clearState: true
+# Mở app lần đầu sau khi xoá dữ liệu có lúc quá 40 giây trên máy ảo (hoặc Maestro giết app): chưa thấy trang chủ thì mở lại.
+- extendedWaitUntil:
+    visible: 'Dự án mới.*'
+    timeout: 60000
+    optional: true
+- runFlow:
+    when:
+      notVisible: 'Dự án mới.*'
+    commands:
+      - launchApp
+- extendedWaitUntil:
+    visible: 'Dự án mới.*'
+    timeout: 60000
+- tapOn: 'Dự án mới.*'
+- waitForAnimationToEnd:
+    timeout: 5000
+- runFlow: 02-pick.yaml
+- tapOn:
+    text: 'Tạm dừng'
+    optional: true
+- tapOn: 'Đoạn video.*'
+- scrollUntilVisible:
+    element: 'Đảo ngược'
+    direction: RIGHT
+    timeout: 15000
+    optional: true
+- tapOn: 'Đảo ngược'
+# Chờ nút Đảo ngược ở trạng thái bật (thông báo "Đã đảo ngược" chỉ hiện vài giây, máy ảo chậm có thể lỡ).
+- extendedWaitUntil:
+    visible:
+      text: 'Đảo ngược'
+      selected: true
+    timeout: 240000
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn: 'Phát'
+- assertNotVisible: 'Không xem trước được.*'
+- runFlow: 04-export.yaml

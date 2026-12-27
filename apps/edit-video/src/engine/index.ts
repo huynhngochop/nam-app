@@ -35,6 +35,7 @@ interface NativeVideoEngine {
   probe(uri: string): Promise<ProbeResult>;
   thumbnails(uri: string, timesMs: number[], height: number): Promise<Thumbnail[]>;
   waveform(uri: string, trimInMs: number, trimOutMs: number, buckets: number): Promise<number[]>;
+  reversePrepare(uri: string, inMs: number, outMs: number): Promise<{ uri: string; sizeBytes: number }>;
   previewLoad(projectJson: string, startMs: number): Promise<void>;
   previewPlay(): Promise<void>;
   previewPause(): Promise<void>;
@@ -42,6 +43,8 @@ interface NativeVideoEngine {
   previewSetScrubbing(on: boolean): Promise<void>;
   previewStatus(): Promise<PlaybackStatus>;
   previewRelease(): Promise<void>;
+  /** G4: ảnh JPEG (file://) của khung đang hiện trên khung xem trước. Bản native cũ không có hàm này. */
+  previewSnapshot?(): Promise<string>;
   exportStart(jobId: string, projectJson: string, optionsJson: string): Promise<ExportResult>;
   exportCancel(jobId: string): Promise<void>;
   clearCache(): Promise<void>;
@@ -169,6 +172,30 @@ export const waveform = (req: WaveformRequest): Promise<Waveform> =>
     n.waveform(req.uri, Math.round(req.trimInMs ?? 0), Math.round(req.trimOutMs ?? -1), Math.round(req.buckets ?? 200)),
   );
 
+/**
+ * Nướng sẵn bản đảo ngược của đoạn [inMs, outMs] (video, cả hình và tiếng). Lần đầu mất vài giây (cỡ độ dài đoạn), lần sau
+ * trả ngay từ bộ nhớ đệm. Xem trước và xuất tự gọi lại khi cần; hàm này để giao diện có thanh tiến độ.
+ */
+export async function reversePrepare(
+  uri: string,
+  inMs: number,
+  outMs: number,
+  onProgress?: (fraction: number) => void,
+): Promise<{ uri: string; sizeBytes: number }> {
+  const n = need();
+  let sub: Subscription | undefined;
+  if (onProgress) {
+    sub = n.addListener('onReverseProgress', ((p: { uri: string; progress: number }) => {
+      if (p.uri === uri) onProgress(p.progress);
+    }) as (payload: never) => void);
+  }
+  try {
+    return await call((x) => x.reversePrepare(uri, Math.round(inMs), Math.round(outMs)));
+  } finally {
+    sub?.remove();
+  }
+}
+
 /** Xoá ảnh nhỏ, ảnh đã thu nhỏ và video xuất tạm trong bộ nhớ đệm của engine. */
 export const clearCache = (): Promise<void> => call((n) => n.clearCache());
 
@@ -196,6 +223,13 @@ export const preview = {
   status: () => call((n) => n.previewStatus()),
   /** Giải phóng bộ giải mã và bộ nhớ. Gọi khi rời màn hình chỉnh sửa. */
   release: () => (native ? call((n) => n.previewRelease()) : Promise.resolve()),
+  /** G4: chụp khung đang hiện (đã ghép chữ, bộ lọc, hiệu ứng) thành ảnh JPEG trong bộ nhớ đệm. */
+  snapshotAvailable: () => !!native?.previewSnapshot,
+  snapshot: () =>
+    call((n) => {
+      if (!n.previewSnapshot) throw new VideoEngineError('UNAVAILABLE', 'Bản bộ máy này chưa chụp được khung hình');
+      return n.previewSnapshot();
+    }),
   /** Trạng thái phát và vị trí (khoảng 10 lần mỗi giây khi đang phát). */
   onStatus(cb: (s: PlaybackStatus) => void): Subscription {
     return native ? native.addListener('onPlaybackStatus', cb as (p: never) => void) : { remove() {} };
