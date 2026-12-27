@@ -61,4 +61,18 @@ class RecentsScreenTest {
         assertFalse(RecentsScreen.isShown(UiNode(id = "x:id/workspace")))
         assertFalse(RecentsScreen.isShown(UiNode(id = "x:id/overview_panel", visible = false)))
     }
+
+    @Test
+    fun `nut recent_apps tren thanh dieu huong khong phai man hinh gan day`() {
+        val bar = UiNode(id = "x:id/navigation_bar_frame", right = 1000, bottom = 120, children = listOf(UiNode(id = "x:id/recent_apps", desc = "Overview")))
+        assertFalse(RecentsScreen.isShown(bar))
+    }
+
+    @Test
+    fun `phan biet khong co the voi khong doc duoc the`() {
+        fun card(desc: String) = UiNode(desc = desc, right = 700, bottom = 1500, clickable = true)
+        assertEquals(RecentsScreen.Cards.NONE, RecentsScreen.cards(root(UiNode(text = "No recent items", right = 400, bottom = 60))))
+        assertEquals(RecentsScreen.Cards.READABLE, RecentsScreen.cards(root(card("Maps"))))
+        assertEquals(RecentsScreen.Cards.UNREADABLE, RecentsScreen.cards(root(card(""))))
+    }
 }

@@ -11,6 +11,7 @@
         <item quantity="other">%1$d app</item>
     </plurals>
     <string name="kept_suffix">%1$s, giữ lại %2$d</string>
+    <string name="just_now">Vừa xong</string>
     <string name="empty_title">Đã đóng hết</string>
     <string name="empty_text">App bạn mở tiếp theo sẽ hiện ở đây.</string>
     <string name="need_usage">Bật quyền xem app đã dùng để Tabside biết app nào vừa mở.</string>

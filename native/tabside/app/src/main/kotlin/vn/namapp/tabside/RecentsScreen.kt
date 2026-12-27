@@ -11,7 +11,8 @@ object RecentsScreen {
     const val ACTION_SCROLL_FORWARD = 0x1000
     const val ACTION_SCROLL_BACKWARD = 0x2000
 
-    private val markers = listOf("overview_panel", "recents", "recent_", "task_view", "snapshot", "clear_all", "clearall")
+    // Không dùng "recent_": trùng với nút recent_apps trên thanh điều hướng.
+    private val markers = listOf("overview_panel", "recents", "task_view", "snapshot", "clear_all", "clearall")
     private val clearIds = listOf("clear_all", "clearall", "clear_button", "clearbutton", "close_all", "btn_clear", "clearanimview", "dismiss_all")
     private val clearWords = listOf(
         "close all", "clear all", "đóng tất cả", "xóa tất cả", "xoá tất cả", "cerrar todo", "borrar todo", "fechar tudo",
@@ -37,6 +38,19 @@ object RecentsScreen {
 
     fun isShown(root: UiNode): Boolean = root.all().any { n ->
         n.visible && n.id.isNotEmpty() && norm(n.id).let { id -> markers.any(id::contains) }
+    }
+
+    enum class Cards { NONE, READABLE, UNREADABLE }
+
+    /** Có thẻ app nào không, và có đọc được tên trên thẻ không. Không đọc được thì không được phép kết luận app đã đóng. */
+    fun cards(root: UiNode): Cards {
+        val min = root.area * 6 / 100
+        val cards = root.all().filter { it !== root && it.visible && it.area >= min && (closeAction(it) != null || it.clickable) }.toList()
+        return when {
+            cards.isEmpty() -> Cards.NONE
+            cards.any { c -> c.all().any { it.text.isNotBlank() || it.desc.isNotBlank() } } -> Cards.READABLE
+            else -> Cards.UNREADABLE
+        }
     }
 
     /** Thẻ của app: phần tử nhỏ nhất vừa chứa tên app vừa đóng được; không có thì khối lớn gần nhất. */

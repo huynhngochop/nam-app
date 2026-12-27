@@ -79,14 +79,13 @@ class CloserService : AccessibilityService() {
     private fun session(targets: List<Target>, everything: Boolean): List<Outcome> {
         homes = RecentApps.homePackages(this)
         val start = SystemClock.uptimeMillis()
-        performGlobalAction(GLOBAL_ACTION_RECENTS)
-        val root = settled(3000)
+        val root = openRecents()
         if (root == null) {
             Report.add(this, "Không thấy màn hình Gần đây. Cửa sổ: ${windows.mapNotNull { it.root?.packageName }.distinct()}")
             screen(anyPackage = true)?.let { Report.add(this, RecentsScreen.describe(it)) }
             return targets.map { Outcome(it, false, "no-recents", elapsed(start)) }
         }
-        Report.add(this, "Gần đây mở sau ${elapsed(start)} ms")
+        Report.add(this, "Gần đây mở sau ${elapsed(start)} ms, thẻ: ${RecentsScreen.cards(root)}")
         if (!described) {
             described = true
             Report.add(this, "Cấu trúc màn hình Gần đây:\n" + RecentsScreen.describe(root))
@@ -97,22 +96,33 @@ class CloserService : AccessibilityService() {
 
     private fun elapsed(from: Long) = SystemClock.uptimeMillis() - from
 
+    /** Mở màn hình Gần đây nếu chưa mở. Đóng xong app cuối, nhiều máy tự về màn hình chính. */
+    private fun openRecents(): UiNode? {
+        screen()?.let { return it }
+        performGlobalAction(GLOBAL_ACTION_RECENTS)
+        return settled(4000)
+    }
+
     // --- Đóng từng app -------------------------------------------------------------------------------------------
 
     private fun closeOne(target: Target): Outcome {
         val start = SystemClock.uptimeMillis()
         fun out(closed: Boolean, how: String) = Outcome(target, closed, how, elapsed(start))
-        find(target) ?: return out(true, "not-in-recents")
+        val first = openRecents() ?: return out(false, "no-recents")
+        if (find(target) == null) {
+            // Chỉ kết luận app không còn khi đọc được các thẻ khác, hoặc chắc chắn không có thẻ nào.
+            return if (RecentsScreen.cards(first) == RecentsScreen.Cards.UNREADABLE) out(false, "unreadable") else out(true, "not-in-recents")
+        }
         for (way in listOf("action", "swipe-up", "swipe-left", "swipe-right")) {
-            val root = screen() ?: return out(true, "recents-closed")
-            val card = RecentsScreen.card(root, target.labels) ?: return out(true, way)
+            val root = openRecents() ?: return out(false, "no-recents")
+            val card = RecentsScreen.card(root, target.labels) ?: find(target) ?: return out(true, way)
             val sent = when (way) {
                 "action" -> RecentsScreen.closeAction(card)?.let { perform(card, it) } ?: false
                 "swipe-up" -> swipe(card, 0, -1, root)
                 "swipe-left" -> swipe(card, -1, 0, root)
                 else -> swipe(card, 1, 0, root)
             }
-            if (sent && gone(target, 1000)) return out(true, way)
+            if (sent && gone(target, sure = way == "action")) return out(true, way)
         }
         screen()?.let { Report.add(this, "Chưa đóng được ${target.labels.first()}:\n" + RecentsScreen.describe(it)) }
         return out(false, "stuck")
@@ -123,23 +133,33 @@ class CloserService : AccessibilityService() {
         var root = screen() ?: return null
         RecentsScreen.card(root, target.labels)?.let { return it }
         for (direction in listOf(RecentsScreen.ACTION_SCROLL_FORWARD, RecentsScreen.ACTION_SCROLL_BACKWARD)) {
-            repeat(MAX_SCROLLS) {
-                val scroller = RecentsScreen.scroller(root, direction) ?: return@repeat
-                if (!perform(scroller, direction)) return@repeat
-                SystemClock.sleep(320)
-                root = screen() ?: return null
+            var left = MAX_SCROLLS
+            while (left-- > 0) {
+                root = scroll(root, direction) ?: break
                 RecentsScreen.card(root, target.labels)?.let { return it }
             }
         }
         return null
     }
 
-    private fun gone(target: Target, timeout: Long): Boolean {
-        val end = SystemClock.uptimeMillis() + timeout
+    private fun scroll(root: UiNode, direction: Int): UiNode? {
+        val scroller = RecentsScreen.scroller(root, direction) ?: return null
+        if (!perform(scroller, direction)) return null
+        SystemClock.sleep(320)
+        return screen()
+    }
+
+    /** Vuốt có thể vô tình mở app hoặc chỉ cuộn danh sách, nên khi không [sure] thì tìm lại lần nữa rồi mới tin. */
+    private fun gone(target: Target, sure: Boolean): Boolean {
+        val end = SystemClock.uptimeMillis() + 1000
         while (SystemClock.uptimeMillis() < end) {
             SystemClock.sleep(POLL)
-            val root = screen() ?: return true
-            if (RecentsScreen.card(root, target.labels) == null) return true
+            val root = screen()
+            if (root == null || RecentsScreen.card(root, target.labels) == null) {
+                if (sure) return true
+                SystemClock.sleep(300)
+                return openRecents() != null && find(target) == null
+            }
         }
         return false
     }
@@ -154,10 +174,7 @@ class CloserService : AccessibilityService() {
         for (direction in listOf(RecentsScreen.ACTION_SCROLL_FORWARD, RecentsScreen.ACTION_SCROLL_BACKWARD)) {
             var left = MAX_SCROLLS
             while (button?.visible != true && left-- > 0) {
-                val scroller = RecentsScreen.scroller(root, direction) ?: break
-                if (!perform(scroller, direction)) break
-                SystemClock.sleep(320)
-                root = screen() ?: return null
+                root = scroll(root, direction) ?: break
                 button = RecentsScreen.clearAll(root)
             }
         }
@@ -167,7 +184,7 @@ class CloserService : AccessibilityService() {
         while (SystemClock.uptimeMillis() < end) {
             SystemClock.sleep(POLL)
             val now = screen()
-            if (now == null || targets.all { RecentsScreen.card(now, it.labels) == null }) {
+            if (now == null || RecentsScreen.cards(now) == RecentsScreen.Cards.NONE) {
                 return targets.map { Outcome(it, true, "clear-all", elapsed(start)) }
             }
         }
@@ -176,25 +193,35 @@ class CloserService : AccessibilityService() {
 
     // --- Đọc và chạm màn hình ------------------------------------------------------------------------------------
 
-    /** Chờ màn hình Gần đây hiện ra và đứng yên. */
+    /** Chờ màn hình Gần đây hiện ra, có thẻ và đứng yên. Hết giờ mà vẫn không có thẻ thì coi như danh sách trống. */
     private fun settled(timeout: Long): UiNode? {
         val end = SystemClock.uptimeMillis() + timeout
+        var emptyUntil = 0L
         var before = ""
         while (SystemClock.uptimeMillis() < end) {
             SystemClock.sleep(POLL)
             val root = screen() ?: continue
             val now = root.all().filter { it.visible && it.area > 0 }.joinToString { "${it.left},${it.top},${it.right}" }
-            if (now == before) return root
+            if (now == before) {
+                if (RecentsScreen.cards(root) != RecentsScreen.Cards.NONE) return root
+                if (emptyUntil == 0L) emptyUntil = SystemClock.uptimeMillis() + 1500
+                if (SystemClock.uptimeMillis() > emptyUntil) return root
+            }
             before = now
         }
         return screen()
     }
 
-    private fun screen(anyPackage: Boolean = false): UiNode? = windows.asSequence()
-        .mapNotNull { it.root }
-        .filter { anyPackage || it.packageName?.toString() in homes }
-        .map { snapshot(it) }
-        .firstOrNull { anyPackage || RecentsScreen.isShown(it) }
+    /** Cây phần tử của màn hình Gần đây. Bỏ qua thanh điều hướng và thanh trạng thái vì quá nhỏ. */
+    private fun screen(anyPackage: Boolean = false): UiNode? {
+        val m = resources.displayMetrics
+        val min = m.widthPixels.toLong() * m.heightPixels * 4 / 10
+        return windows.asSequence()
+            .mapNotNull { it.root }
+            .filter { anyPackage || it.packageName?.toString() in homes }
+            .map { snapshot(it) }
+            .firstOrNull { it.area >= min && (anyPackage || RecentsScreen.isShown(it)) }
+    }
 
     private fun snapshot(root: AccessibilityNodeInfo): UiNode {
         var budget = 1500

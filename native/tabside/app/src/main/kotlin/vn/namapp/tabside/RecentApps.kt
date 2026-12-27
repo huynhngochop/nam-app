@@ -43,7 +43,8 @@ object RecentApps {
 
     /** Các gói có thể vẽ màn hình Gần đây: mọi màn hình chính và giao diện hệ thống. */
     fun homePackages(context: Context): Set<String> =
-        handlers(context, Intent.CATEGORY_HOME).map { it.activityInfo.packageName }.toSet() + "com.android.systemui"
+        // App Cài đặt cũng khai báo một màn hình chính dự phòng, với độ ưu tiên âm.
+        handlers(context, Intent.CATEGORY_HOME).filter { it.priority >= 0 }.map { it.activityInfo.packageName }.toSet() + "com.android.systemui"
 
     fun load(context: Context, closedAt: Map<String, Long>): Snapshot {
         val now = System.currentTimeMillis()

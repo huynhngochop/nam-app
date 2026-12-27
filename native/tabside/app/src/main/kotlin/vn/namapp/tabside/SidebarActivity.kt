@@ -169,10 +169,13 @@ class SidebarActivity : Activity() {
     private fun sub(row: AppRow, v: View, now: Long) {
         val keep = row.pkg in kept
         v.findViewById<TextView>(R.id.sub).apply {
-            text = if (keep) getString(R.string.always_kept) else DateUtils.getRelativeTimeSpanString(row.lastUsed, now, DateUtils.MINUTE_IN_MILLIS)
+            text = if (keep) getString(R.string.always_kept) else ago(row.lastUsed, now)
             setCompoundDrawablesRelativeWithIntrinsicBounds(if (keep) R.drawable.ic_lock else 0, 0, 0, 0)
         }
     }
+
+    private fun ago(time: Long, now: Long): CharSequence =
+        if (now - time < DateUtils.MINUTE_IN_MILLIS) getText(R.string.just_now) else DateUtils.getRelativeTimeSpanString(time, now, DateUtils.MINUTE_IN_MILLIS)
 
     private fun toggleKept(row: AppRow, v: View, now: Long) {
         kept = if (row.pkg in kept) kept - row.pkg else kept + row.pkg

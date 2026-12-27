@@ -72,6 +72,7 @@ object CloseQueue {
         service.close(targets, all) { outcomes ->
             busy = false
             for (o in outcomes) Report.add(service, "${if (o.closed) "ĐÓNG" else "CHƯA"} ${o.target.labels.first()} | ${o.how} | ${o.ms} ms")
+            Report.add(service, "XONG ${outcomes.count { it.closed }}/${outcomes.size}")
             Prefs(service).markClosed(outcomes.filter { it.closed }.map { it.target.pkg })
             goBack(service, then, outcomes.filter { it.closed }.map { it.target.pkg }.toSet())
             if (pending.isNotEmpty()) main.post(fire)
