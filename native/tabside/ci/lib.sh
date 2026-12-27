@@ -86,7 +86,9 @@ open_app() {
   sleep "${2:-4}"
 }
 open_page() {
-  adb shell am start -W -n $MAIN --es page "$1" >/dev/null
+  # "am start -W" có thể đợi mãi nếu app trước đang mở dở, nên có giới hạn và kiểm lại bằng cửa sổ đang hiện.
+  timeout 25 adb shell am start -W -n $MAIN --es page "$1" >/dev/null || note "am start -W quá 25 giây ($1)"
+  until_ok 15 focused MainActivity || { bad "Trang $1 không hiện"; shot "loi-trang-$1"; }
   sleep 2
 }
 open_sidebar() {

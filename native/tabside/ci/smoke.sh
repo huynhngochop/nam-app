@@ -34,7 +34,7 @@ done
 note "App dùng để thử: ${apps[*]}"
 
 # --- Lần mở đầu: dùng thử khi chưa có quyền nào -------------------------------------------------------------------
-adb shell am start -W -n $MAIN | tee "$OUT/start.txt"
+timeout 25 adb shell am start -W -n $MAIN | tee "$OUT/start.txt"
 sleep 2
 shot 01-dung-thu
 dump
@@ -68,7 +68,7 @@ adb shell settings put secure enabled_accessibility_services $SVC
 adb shell settings put secure accessibility_enabled 1
 expect 20 "Trợ năng đã nối" closer_bound
 open_app $last
-adb shell am start -W -n $MAIN >/dev/null
+timeout 25 adb shell am start -W -n $MAIN >/dev/null
 sleep 2
 shot 05-du-quyen
 dump
@@ -165,6 +165,7 @@ if open_sidebar ghim; then
   if [ -n "$y" ]; then
     tap_node text Calendar
     expect 10 "Chạm app ghim là mở" started com.google.android.calendar
+    sleep 5
   else
     bad "Không thấy app ghim trong sidebar"
   fi
@@ -236,7 +237,7 @@ for tag in vi es pt-BR id hi fr de ja; do
     sleep 1
     open_page HOME
     shot "40-trang-chinh-$tag"
-    adb shell am start -W -n $MAIN --es page PERMISSIONS >/dev/null
+    timeout 25 adb shell am start -W -n $MAIN --es page PERMISSIONS >/dev/null
     open_app com.google.android.apps.maps 2
     open_sidebar "$tag" && shot "41-sidebar-$tag"
     adb shell input keyevent KEYCODE_BACK
@@ -250,7 +251,7 @@ if [ "$api" = 36 ]; then
     adb shell cmd locale set-app-locales $PKG --locales $tag >/dev/null
     sleep 1
     for n in 1 2 3; do
-      adb shell am start -W -n $MAIN --es page STORE --ei shot $n >/dev/null
+      timeout 25 adb shell am start -W -n $MAIN --es page STORE --ei shot $n >/dev/null
       sleep 1.5
       shot "store/$tag-$n"
     done
