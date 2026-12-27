@@ -34,7 +34,7 @@ class SwipeRow(context: Context) : LinearLayout(context) {
         val dx = e.rawX - x0
         if (dragging || dx <= slop || dx <= abs(e.rawY - y0)) return dragging
         dragging = true
-        x0 = e.rawX
+        x0 += slop
         isPressed = false
         cancelLongPress()
         parent?.requestDisallowInterceptTouchEvent(true)
@@ -52,9 +52,10 @@ class SwipeRow(context: Context) : LinearLayout(context) {
                 if (dx > SwipeRule.farDp * density) leave()
                 return true
             }
-            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> if (dragging) {
+            // Vuốt rất nhanh có thể không kịp có ACTION_MOVE nào, nên xét cả lúc nhấc tay để không bị tính là chạm.
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> if (dragging || (e.actionMasked == MotionEvent.ACTION_UP && startsDrag(e))) {
                 dragging = false
-                if (e.actionMasked == MotionEvent.ACTION_UP && SwipeRule.closesOnRelease(translationX / density)) {
+                if (e.actionMasked == MotionEvent.ACTION_UP && SwipeRule.closesOnRelease((e.rawX - x0) / density)) {
                     leave()
                 } else {
                     animate().translationX(0f).alpha(1f).setDuration(120).start()

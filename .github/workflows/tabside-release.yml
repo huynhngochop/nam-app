@@ -1,0 +1,73 @@
+# Bản phát hành Tabside: file AAB đã ký để tải lên Google Play. Chạy tay: Actions → Tabside: bản phát hành → Run workflow.
+# Cần các Secrets ghi trong native/tabside/store/PHAT-HANH.md. Thiếu cái nào, workflow dừng và báo tên cái đó.
+name: 'Tabside: bản phát hành'
+
+on:
+  workflow_dispatch:
+    inputs:
+      without_ads:
+        description: 'Vẫn build khi chưa có mã AdMob thật (bản này sẽ không hiện quảng cáo)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  bundle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: native/tabside
+    env:
+      TABSIDE_ADMOB_APP: ${{ secrets.TABSIDE_ADMOB_APP }}
+      TABSIDE_ADMOB_SIDEBAR: ${{ secrets.TABSIDE_ADMOB_SIDEBAR }}
+      TABSIDE_ADMOB_SCREEN: ${{ secrets.TABSIDE_ADMOB_SCREEN }}
+    steps:
+      - name: Kiểm tra Secrets
+        working-directory: .
+        env:
+          KEYSTORE_B64: ${{ secrets.TABSIDE_KEYSTORE_BASE64 }}
+          STORE_PASS: ${{ secrets.TABSIDE_KEYSTORE_PASSWORD }}
+          ALIAS: ${{ secrets.TABSIDE_KEY_ALIAS }}
+        run: |
+          miss=0
+          need() { [ -n "$2" ] || { echo "::error::Thiếu secret $1"; miss=1; }; }
+          need TABSIDE_KEYSTORE_BASE64 "$KEYSTORE_B64"
+          need TABSIDE_KEYSTORE_PASSWORD "$STORE_PASS"
+          need TABSIDE_KEY_ALIAS "$ALIAS"
+          if [ "${{ inputs.without_ads }}" != true ]; then
+            need TABSIDE_ADMOB_APP "$TABSIDE_ADMOB_APP"
+            need TABSIDE_ADMOB_SIDEBAR "$TABSIDE_ADMOB_SIDEBAR"
+            need TABSIDE_ADMOB_SCREEN "$TABSIDE_ADMOB_SCREEN"
+            case "$TABSIDE_ADMOB_APP$TABSIDE_ADMOB_SIDEBAR$TABSIDE_ADMOB_SCREEN" in
+              *3940256099942544*) echo "::error::Đang dùng mã quảng cáo thử của Google"; miss=1 ;;
+            esac
+          fi
+          exit $miss
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Test, lint và đóng gói
+        env:
+          KEYSTORE_B64: ${{ secrets.TABSIDE_KEYSTORE_BASE64 }}
+          TABSIDE_KEYSTORE: ${{ runner.temp }}/upload.jks
+          TABSIDE_KEYSTORE_PASSWORD: ${{ secrets.TABSIDE_KEYSTORE_PASSWORD }}
+          TABSIDE_KEY_ALIAS: ${{ secrets.TABSIDE_KEY_ALIAS }}
+          TABSIDE_KEY_PASSWORD: ${{ secrets.TABSIDE_KEY_PASSWORD }}
+        run: |
+          printf '%s' "$KEYSTORE_B64" | base64 -d > "$TABSIDE_KEYSTORE"
+          ./gradlew testReleaseUnitTest lintRelease bundleRelease -PtabsideBuild=${{ github.run_number }} --console=plain
+          rm -f "$TABSIDE_KEYSTORE"
+          jarsigner -verify app/build/outputs/bundle/release/app-release.aab | head -1
+          echo "::notice title=AAB Tabside::$(du -k app/build/outputs/bundle/release/app-release.aab | cut -f1) KB, versionCode ${{ github.run_number }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tabside-aab
+          path: |
+            native/tabside/app/build/outputs/bundle/release/app-release.aab
+            native/tabside/app/build/outputs/mapping/release/mapping.txt

@@ -18,7 +18,8 @@ android {
         applicationId = "vn.namapp.tabside"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
+        // Bản phát hành lấy số lần chạy workflow, nên mỗi bản tải lên Google Play luôn có số lớn hơn bản trước.
+        versionCode = providers.gradleProperty("tabsideBuild").orNull?.toInt() ?: 1
         versionName = "1.0.0"
         manifestPlaceholders["admobApp"] = testApp
     }

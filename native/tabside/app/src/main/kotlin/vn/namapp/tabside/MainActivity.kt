@@ -49,6 +49,8 @@ class MainActivity : Activity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
+        // Mở lại từ icon thì giữ nguyên trang đang xem, ví dụ khi vừa đi bật quyền rồi quay lại.
+        if (stack.isNotEmpty() && pageOf(intent.getStringExtra(EXTRA_PAGE)) == null) return
         stack.clear()
         openFrom(intent)
     }
@@ -63,6 +65,7 @@ class MainActivity : Activity() {
     private fun openFrom(intent: Intent) {
         if (!prefs.onboarded) {
             stack += Page.TRY
+            if (canOverlay || canList) stack += Page.PERMISSIONS
             return
         }
         stack += Page.HOME

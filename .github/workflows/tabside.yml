@@ -47,6 +47,8 @@ jobs:
             }
           }
           EOF
+      - name: Trang Google Play
+        run: python3 ci/check_listing.py
       - name: Test, lint, build
         run: ./gradlew testPreviewUnitTest lintPreview assemblePreview --console=plain
       - name: Dung lượng và quyền
