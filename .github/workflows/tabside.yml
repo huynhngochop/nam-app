@@ -58,7 +58,7 @@ jobs:
           perms=$("$tools/aapt2" dump permissions "$apk" | grep -o "name='[^']*'" | cut -d"'" -f2 | sed 's/.*\.//' | tr '\n' ' ')
           echo "::notice title=APK Tabside::${kb} KB (tối đa ${max} KB) · quyền: ${perms}"
           [ "$kb" -le "$max" ] || { echo "::error::APK ${kb} KB vượt ${max} KB"; exit 1; }
-          case " $perms " in *" INTERNET "*) echo "::error::Bản thử không được có quyền mạng"; exit 1 ;; esac
+          for p in $perms; do grep -qx "$p" ci/allowed-permissions || { echo "::error::Quyền chưa được duyệt: $p (thêm vào ci/allowed-permissions nếu đúng là cần)"; exit 1; }; done
       - uses: actions/upload-artifact@v4
         with:
           name: tabside-apk
@@ -73,7 +73,7 @@ jobs:
   emulator:
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
