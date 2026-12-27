@@ -2,7 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- Không có quyền INTERNET: danh sách app không thể rời khỏi máy. Thêm AdMob mới cần quyền này. -->
+    <!-- Quyền mạng do thư viện quảng cáo của Google thêm vào. Mã của Tabside không gửi dữ liệu nào đi. -->
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
@@ -27,6 +27,7 @@
         android:enableOnBackInvokedCallback="true"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
+        android:localeConfig="@xml/locales"
         android:supportsRtl="true"
         android:theme="@style/Theme.Tabside"
         tools:targetApi="33">
@@ -40,6 +41,10 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <meta-data
+            android:name="com.google.android.gms.ads.APPLICATION_ID"
+            android:value="${admobApp}" />
 
         <!-- Màn hình thật của Tabside (không phải cửa sổ nổi) để quảng cáo nằm đúng trong app. -->
         <activity

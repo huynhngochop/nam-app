@@ -6,16 +6,18 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
+import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.ServiceInfo
 import android.content.res.Configuration
-import android.graphics.Canvas
-import android.graphics.Paint
-import android.graphics.Path
 import android.graphics.PixelFormat
 import android.os.Build
+import android.os.Handler
+import android.os.HandlerThread
 import android.os.IBinder
+import android.os.PowerManager
 import android.provider.Settings
 import android.view.Gravity
 import android.view.MotionEvent
@@ -29,8 +31,11 @@ class HandleService : Service() {
     private lateinit var prefs: Prefs
     private lateinit var windows: WindowManager
     private var handle: HandleView? = null
+    private var watch: MuteWatch? = null
 
     override fun onBind(intent: Intent?): IBinder? = null
+
+    override fun attachBaseContext(base: Context) = super.attachBaseContext(Lang.wrap(base))
 
     override fun onCreate() {
         super.onCreate()
@@ -42,6 +47,7 @@ class HandleService : Service() {
         } else {
             startForeground(1, notification())
         }
+        KeepAlive.started(this, prefs)
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -49,13 +55,18 @@ class HandleService : Service() {
             stopSelf()
             return START_NOT_STICKY
         }
+        watchMuted()
         refresh()
         return START_STICKY
     }
 
     override fun onDestroy() {
         instance = null
+        watch?.stop()
+        watch = null
+        reasons = reasons and MUTED.inv()
         removeHandle()
+        KeepAlive.stopped(prefs)
         super.onDestroy()
     }
 
@@ -64,19 +75,26 @@ class HandleService : Service() {
         refresh()
     }
 
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        Ads.trim()
+    }
+
     private fun notification(): Notification {
-        val channel = NotificationChannel("arrow", getString(R.string.channel), NotificationManager.IMPORTANCE_MIN)
+        val manager = getSystemService(NotificationManager::class.java)
+        val channel = NotificationChannel(CHANNEL, getString(R.string.channel), NotificationManager.IMPORTANCE_MIN)
         channel.setShowBadge(false)
-        getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
-        val open = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
-        return Notification.Builder(this, "arrow")
+        manager.createNotificationChannel(channel)
+        return Notification.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_notify)
             .setContentTitle(getString(R.string.arrow_running))
             .setContentText(getString(R.string.arrow_running_text))
-            .setContentIntent(open)
+            .setContentIntent(PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE))
             .setOngoing(true)
             .build()
     }
+
+    // --- Mũi tên -------------------------------------------------------------------------------------------------
 
     private fun removeHandle() {
         handle?.let { windows.removeView(it) }
@@ -85,24 +103,25 @@ class HandleService : Service() {
 
     private fun refresh() {
         removeHandle()
-        if (sidebarShown || !Settings.canDrawOverlays(this)) return
-        val view = HandleView(this, prefs.left)
-        val d = resources.displayMetrics.density
+        if (reasons != 0 || !Settings.canDrawOverlays(this)) return
+        val view = HandleView(this, Look.of(this, prefs), prefs.left, prefs.shape, prefs.scale)
         val params = WindowManager.LayoutParams(
-            (HandleView.TOUCH_W * d).toInt(),
-            (HandleView.TOUCH_H * d).toInt(),
+            view.touchW,
+            view.touchH,
             WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL,
             PixelFormat.TRANSLUCENT,
         )
         params.title = "Tabside arrow"
         params.gravity = Gravity.TOP or if (prefs.left) Gravity.LEFT else Gravity.RIGHT
-        params.y = (prefs.y * resources.displayMetrics.heightPixels).toInt()
+        params.y = (prefs.y * room(view)).toInt()
         view.setOnTouchListener(Drag(params))
         view.setOnClickListener { openSidebar() }
         windows.addView(view, params)
         handle = view
     }
+
+    private fun room(v: HandleView) = maxOf(1, resources.displayMetrics.heightPixels - v.touchH)
 
     private fun openSidebar() {
         startActivity(Intent(this, SidebarActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION))
@@ -117,6 +136,7 @@ class HandleService : Service() {
 
         @SuppressLint("ClickableViewAccessibility")
         override fun onTouch(v: View, e: MotionEvent): Boolean {
+            val max = room(v as HandleView)
             when (e.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
                     downY = e.rawY
@@ -126,34 +146,97 @@ class HandleService : Service() {
                 MotionEvent.ACTION_MOVE -> {
                     if (!moving && abs(e.rawY - downY) > slop) moving = true
                     if (moving) {
-                        val max = resources.displayMetrics.heightPixels - v.height
-                        params.y = (startY + (e.rawY - downY).toInt()).coerceIn(0, maxOf(0, max))
+                        params.y = (startY + (e.rawY - downY).toInt()).coerceIn(0, max)
                         windows.updateViewLayout(v, params)
                     }
                 }
-                MotionEvent.ACTION_UP -> if (moving) {
-                    prefs.y = params.y.toFloat() / resources.displayMetrics.heightPixels
-                } else {
-                    v.performClick()
-                }
+                MotionEvent.ACTION_UP -> if (moving) prefs.y = params.y.toFloat() / max else v.performClick()
             }
             return true
         }
     }
 
+    // --- Ẩn trong vài app ----------------------------------------------------------------------------------------
+
+    private fun watchMuted() {
+        val apps = prefs.muted
+        watch?.stop()
+        watch = null
+        hide(MUTED, false)
+        if (apps.isNotEmpty() && RecentApps.allowed(this)) watch = MuteWatch(this, apps).also { it.start() }
+    }
+
+    /**
+     * Xem app nào đang ở trước để ẩn mũi tên. Chỉ chạy khi người dùng đã chọn ít nhất một app và màn hình đang sáng,
+     * nên bình thường không tốn pin.
+     */
+    private class MuteWatch(private val service: HandleService, private val apps: Set<String>) {
+        private val thread = HandlerThread("mute").apply { start() }
+        private val worker = Handler(thread.looper)
+        private val main = Handler(service.mainLooper)
+        private var span = RecentApps.WINDOW_MS
+        private var last: Boolean? = null
+        private val tick = object : Runnable {
+            override fun run() {
+                val top = RecentApps.latest(service, span)
+                span = EVERY_MS * 3
+                if (top != null && top != service.packageName) {
+                    val muted = top in apps
+                    if (muted != last) {
+                        last = muted
+                        main.post { if (service.watch === this@MuteWatch) hide(MUTED, muted) }
+                    }
+                }
+                worker.postDelayed(this, EVERY_MS)
+            }
+        }
+        private val screen = object : BroadcastReceiver() {
+            override fun onReceive(context: Context, intent: Intent) {
+                worker.removeCallbacks(tick)
+                if (intent.action == Intent.ACTION_SCREEN_ON) worker.post(tick)
+            }
+        }
+
+        fun start() {
+            service.registerReceiver(
+                screen,
+                IntentFilter().apply {
+                    addAction(Intent.ACTION_SCREEN_ON)
+                    addAction(Intent.ACTION_SCREEN_OFF)
+                },
+            )
+            if (service.getSystemService(PowerManager::class.java).isInteractive) worker.post(tick)
+        }
+
+        fun stop() {
+            service.unregisterReceiver(screen)
+            worker.removeCallbacks(tick)
+            thread.quitSafely()
+        }
+    }
+
     companion object {
+        const val SIDEBAR = 1
+        const val CLOSING = 2
+        private const val MUTED = 4
+        private const val EVERY_MS = 1200L
+        private const val CHANNEL = "arrow"
         private var instance: HandleService? = null
 
-        /** Ẩn mũi tên khi sidebar đang mở. */
-        var sidebarShown = false
-            set(v) {
-                field = v
-                instance?.refresh()
-            }
+        /** Những lý do đang khiến mũi tên phải ẩn; bằng 0 thì hiện. */
+        private var reasons = 0
+
+        fun hide(reason: Int, on: Boolean) {
+            val now = if (on) reasons or reason else reasons and reason.inv()
+            if (now == reasons) return
+            val before = reasons
+            reasons = now
+            if ((before == 0) != (now == 0)) instance?.refresh()
+        }
 
         val running get() = instance != null
 
-        /** Bật hoặc tắt theo cài đặt hiện tại. */
+        /** Bật, tắt hoặc vẽ lại theo cài đặt hiện tại. */
         fun sync(context: Context) {
             val intent = Intent(context, HandleService::class.java)
             if (Prefs(context).enabled && Settings.canDrawOverlays(context)) {
@@ -162,46 +245,5 @@ class HandleService : Service() {
                 context.stopService(intent)
             }
         }
-    }
-}
-
-/** Vẽ mũi tên trực tiếp, không dùng ảnh. */
-class HandleView(context: Context, private val left: Boolean) : View(context) {
-    private val d = resources.displayMetrics.density
-    private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = context.getColor(R.color.accent) }
-    private val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = context.getColor(R.color.on_accent)
-        style = Paint.Style.STROKE
-        strokeWidth = 2.2f * d
-        strokeCap = Paint.Cap.ROUND
-        strokeJoin = Paint.Join.ROUND
-    }
-    private val arrow = Path()
-
-    init {
-        contentDescription = context.getString(R.string.open_sidebar)
-        isClickable = true
-    }
-
-    override fun onDraw(canvas: Canvas) {
-        val w = 24 * d
-        val h = 68 * d
-        val r = 14 * d
-        val top = (height - h) / 2
-        // Phần bo góc ở mép ngoài nằm ngoài màn hình nên chỉ thấy bo ở phía trong.
-        if (left) canvas.drawRoundRect(-r, top, w, top + h, r, r, fill) else canvas.drawRoundRect(width - w, top, width + r, top + h, r, r, fill)
-        val cx = if (left) w / 2 else width - w / 2
-        val cy = height / 2f
-        val dir = if (left) 1 else -1
-        arrow.rewind()
-        arrow.moveTo(cx - dir * 2.5f * d, cy - 5 * d)
-        arrow.lineTo(cx + dir * 2.5f * d, cy)
-        arrow.lineTo(cx - dir * 2.5f * d, cy + 5 * d)
-        canvas.drawPath(arrow, stroke)
-    }
-
-    companion object {
-        const val TOUCH_W = 32
-        const val TOUCH_H = 88
     }
 }

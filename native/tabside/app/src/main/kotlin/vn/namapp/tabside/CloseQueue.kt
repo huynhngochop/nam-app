@@ -76,17 +76,19 @@ object CloseQueue {
         next = Next.Sidebar
         // Sidebar rời đi trước để không tự hiện thành một thẻ trong màn hình Gần đây.
         sidebar?.finishQuietly()
+        HandleService.hide(HandleService.CLOSING, true)
         service.close(targets, all) { outcomes ->
             busy = false
+            HandleService.hide(HandleService.CLOSING, false)
             for (o in outcomes) Report.add(service, "${if (o.closed) "ĐÓNG" else "CHƯA"} ${o.target.labels.first()} | ${o.how} | ${o.ms} ms")
             Report.add(service, "XONG ${outcomes.count { it.closed }}/${outcomes.size}")
             Prefs(service).markClosed(outcomes.filter { it.closed }.map { it.target.pkg })
-            goBack(service, then, outcomes.filter { it.closed }.map { it.target.pkg }.toSet())
+            goBack(service, then, outcomes.filter { it.closed }.map { it.target.pkg }.toSet(), if (outcomes.size > 1) outcomes.count { it.closed } else 0)
             if (pending.isNotEmpty()) main.post(fire)
         }
     }
 
-    private fun goBack(context: Context, then: Next, closed: Set<String>) {
+    private fun goBack(context: Context, then: Next, closed: Set<String>, count: Int) {
         val under = (then as? Next.Open)?.pkg ?: behind?.takeIf { it !in closed }
         val intent = under?.let { RecentApps.launchIntent(context, it) }
             ?: Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -95,6 +97,7 @@ object CloseQueue {
         val again = Intent(context, SidebarActivity::class.java)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION)
             .putExtra(SidebarActivity.EXTRA_BEHIND, under.orEmpty())
+            .putExtra(SidebarActivity.EXTRA_CLOSED, count)
         // Màn hình Gần đây đang chạy hiệu ứng có thể che mất sidebar: chưa thấy lên thì gọi lại một lần.
         main.removeCallbacks(retry)
         retry = Runnable { context.startActivity(again) }

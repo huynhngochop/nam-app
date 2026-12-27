@@ -1,7 +1,6 @@
 package vn.namapp.tabside
 
 import android.content.Context
-import android.util.AttributeSet
 import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.ViewConfiguration
@@ -9,7 +8,7 @@ import android.widget.LinearLayout
 import kotlin.math.abs
 
 /** Dòng kéo qua phải là đóng. Kéo ngắn rồi thả cũng đóng, kéo xa thì đóng ngay khi chưa nhấc tay. */
-class SwipeRow(context: Context, attrs: AttributeSet?) : LinearLayout(context, attrs) {
+class SwipeRow(context: Context) : LinearLayout(context) {
     var onSwiped: (() -> Unit)? = null
 
     private val slop = ViewConfiguration.get(context).scaledTouchSlop
