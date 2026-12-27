@@ -86,6 +86,7 @@ back_in_sidebar() {
 adb wait-for-device
 adb shell input keyevent KEYCODE_WAKEUP
 adb shell wm dismiss-keyguard
+adb logcat -G 16M
 adb logcat -c
 adb install -r "$APK" || { bad "Không cài được APK"; exit 1; }
 adb shell appops set $PKG SYSTEM_ALERT_WINDOW allow
@@ -214,7 +215,8 @@ open_sidebar an && {
 tasks >"$OUT/tasks-sau.txt"
 adb shell dumpsys meminfo $PKG | tr -d '\r' >"$OUT/meminfo.txt"
 adb logcat -d -s Tabside:I >"$OUT/tabside.log"
-adb logcat -d -s AndroidRuntime:E ActivityManager:E ActivityTaskManager:W >"$OUT/errors.log"
+adb logcat -d -b main,system,crash >"$OUT/logcat.txt"
+grep -aE "AndroidRuntime|ActivityTaskManager|ActivityManager|InputDispatcher|Tabside|tabside" "$OUT/logcat.txt" >"$OUT/errors.log"
 grep -q "Process: $PKG" "$OUT/errors.log" && bad "Tabside bị dừng đột ngột (xem errors.log)"
 grep -E ': (ĐÓNG|CHƯA|Gần đây|LỖI|Không thấy)' "$OUT/tabside.log" | cut -c1-200
 grep -E 'TOTAL PSS|TOTAL:|TOTAL ' "$OUT/meminfo.txt" | head -1

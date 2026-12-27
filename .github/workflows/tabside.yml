@@ -104,3 +104,25 @@ jobs:
           name: tabside-smoke-${{ matrix.api }}
           path: smoke
           if-no-files-found: ignore
+
+  # Đưa APK và ảnh chụp lên nhánh tabside-ci để mở thẳng trên GitHub, như apk-builds của các app khác.
+  results:
+    needs: [build, emulator]
+    if: always() && needs.build.result == 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+      - name: Đẩy lên nhánh tabside-ci
+        run: |
+          cd out
+          printf '# Kết quả chạy thử Tabside\n\nAPK chỉ để cài thử, ký bằng khoá tạm. Build từ commit %s.\n' "${{ github.sha }}" > README.md
+          git init -q -b tabside-ci
+          git config user.name "github-actions[bot]"
+          git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "Kết quả chạy thử (run ${{ github.run_id }}, ${{ github.sha }})"
+          git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" HEAD:tabside-ci

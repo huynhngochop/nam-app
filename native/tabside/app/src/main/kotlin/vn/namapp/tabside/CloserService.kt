@@ -29,6 +29,9 @@ class CloserService : AccessibilityService() {
     private val main = Handler(Looper.getMainLooper())
     private var homes: Set<String> = emptySet()
 
+    /** Ghi cấu trúc màn hình Gần đây một lần mỗi lần bật, để hỗ trợ từng hãng máy kể cả khi đóng được. */
+    private var described = false
+
     override fun onServiceConnected() {
         thread = HandlerThread("closer").apply { start() }
         worker = Handler(thread.looper)
@@ -84,6 +87,10 @@ class CloserService : AccessibilityService() {
             return targets.map { Outcome(it, false, "no-recents", elapsed(start)) }
         }
         Report.add(this, "Gần đây mở sau ${elapsed(start)} ms")
+        if (!described) {
+            described = true
+            Report.add(this, "Cấu trúc màn hình Gần đây:\n" + RecentsScreen.describe(root))
+        }
         if (everything && targets.size > 1) clearAll(root, targets)?.let { return it }
         return targets.map { closeOne(it) }
     }
