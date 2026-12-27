@@ -108,6 +108,8 @@ count_left() {
 adb wait-for-device
 adb shell input keyevent KEYCODE_WAKEUP
 adb shell wm dismiss-keyguard
+# Máy ảo CI chậm, màn hình chính hay bị báo treo. Ẩn hộp thoại đó; Tabside dừng đột ngột vẫn được kiểm qua logcat ở cuối.
+adb shell settings put global hide_error_dialogs 1
 adb logcat -G 16M
 adb logcat -c
 adb install -r "$APK" || { bad "Không cài được APK"; exit 1; }
@@ -228,7 +230,7 @@ adb logcat -d -s Tabside:I >"$OUT/tabside.log"
 adb logcat -d -b main,system,crash >"$OUT/logcat-full.txt"
 grep -aE "AndroidRuntime|ActivityTaskManager|ActivityManager|InputDispatcher|abside" "$OUT/logcat-full.txt" >"$OUT/errors.log"
 rm -f "$OUT/logcat-full.txt" "$OUT/windows.txt"
-grep -q "Process: $PKG" "$OUT/errors.log" && bad "Tabside bị dừng đột ngột (xem errors.log)"
+grep -Eq "Process: $PKG|ANR in $PKG" "$OUT/errors.log" && bad "Tabside bị dừng đột ngột hoặc bị treo (xem errors.log)"
 grep -aE ': (ĐÓNG|CHƯA|XONG|Gần đây|LỖI|Không thấy)' "$OUT/tabside.log" | cut -d: -f4- | tee -a "$OUT/result.txt"
 note "Số bước hỏng: $fails"
 exit $((fails > 0))
