@@ -1,5 +1,6 @@
 package vn.namapp.tabside
 
+import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Intent
 import android.graphics.drawable.GradientDrawable
@@ -20,6 +21,7 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
+import android.window.OnBackInvokedDispatcher
 import java.util.concurrent.Executors
 
 /** Danh sách app mở gần đây. */
@@ -51,6 +53,9 @@ class SidebarActivity : Activity() {
             layoutParams.height = dp(if (tall) 100 else 50)
             text = getString(R.string.ad_slot, if (tall) 100 else 50)
         }
+        if (Build.VERSION.SDK_INT >= 33) {
+            onBackInvokedDispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT) { leave() }
+        }
         CloseQueue.attach(this)
         load()
     }
@@ -77,6 +82,8 @@ class SidebarActivity : Activity() {
         super.onDestroy()
     }
 
+    /** Android 12 trở xuống; từ Android 13 dùng OnBackInvokedCallback ở onCreate. */
+    @SuppressLint("GestureBackNavigation")
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() = leave()
 
