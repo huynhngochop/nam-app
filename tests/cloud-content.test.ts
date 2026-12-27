@@ -71,3 +71,26 @@ test('chưa xuất bản (400): cũng đợi một tháng mới hỏi lại', as
   await updateCloudContent('meonha');
   assert.equal(calls.length, 1);
 });
+
+test('máy chủ khóa kho (400) khi app đã có nội dung: báo tạm dừng, mở lại thì hết báo', async () => {
+  const { cloudContentPaused } = await import('../packages/core/src/cloud');
+  manifest = { latest: 1, full: { version: 1, path: 'meonha/full-v1.json' }, deltas: [] };
+  await updateCloudContent('meonha'); // đã có nội dung v1
+  assert.equal(await cloudContentPaused('meonha'), false);
+  const ok = globalThis.fetch;
+  globalThis.fetch = (async () => new Response('{}', { status: 400 })) as typeof fetch;
+  await checkedAgo(31 * 24);
+  await updateCloudContent('meonha');
+  assert.equal(await cloudContentPaused('meonha'), true);
+  globalThis.fetch = ok;
+  await checkedAgo(31 * 24);
+  await updateCloudContent('meonha');
+  assert.equal(await cloudContentPaused('meonha'), false);
+});
+
+test('chưa từng có nội dung (400): không báo tạm dừng', async () => {
+  const { cloudContentPaused } = await import('../packages/core/src/cloud');
+  globalThis.fetch = (async () => new Response('{}', { status: 400 })) as typeof fetch;
+  await updateCloudContent('thanhtam');
+  assert.equal(await cloudContentPaused('thanhtam'), false);
+});

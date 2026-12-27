@@ -62,7 +62,12 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           FORCE: ${{ inputs.force }}
         run: |
-          curl -fsS --retry 3 "$JOBS_URL" -o .jobs-now.json
+          if ! curl -fsS --retry 3 "$JOBS_URL" -o .jobs-now.json; then
+            # Kho voice đang khóa (egress-guard ở nam-cloud: chạm 4,9 GB) hoặc mất mạng: không dựng, không báo lỗi.
+            echo "::notice::Không đọc được jobs.json (kho voice có thể đang khóa tới tháng tính phí sau): bỏ qua lượt này."
+            echo "skip=1" >>"$GITHUB_OUTPUT"
+            exit 0
+          fi
           # Dấu = các đoạn máy chủ đã đọc xong (tên tệp) + mã dựng của nhánh. Bỏ 'updated', 'score': đổi mà không có tiếng mới.
           sig=$( { jq -c '[.jobs[] | [.item, .part, .parts, .hash, .file]] | sort' .jobs-now.json; git rev-parse HEAD; } | sha256sum | cut -c1-16)
           echo "sig=$sig" >>"$GITHUB_OUTPUT"

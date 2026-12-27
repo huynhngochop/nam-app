@@ -5,11 +5,17 @@ import { Avatar, Card, Grid, ListItem, PricePlaceholder, Row, Screen, T, Thumb }
 import { getPrice } from '@nam/core';
 import { CATEGORIES } from '../../src/data/tips';
 import { useMeo } from '../../src/store';
-import { hasCloud } from '../../src/lib/cloud';
+import { hasCloud, tipsPaused } from '../../src/lib/cloud';
 
 /** Tab Tôi: hồ sơ, mối quan tâm, mẹo đã gửi, lối vào Cài đặt. */
 export default function Me() {
   const state = useMeo();
+  const [paused, setPaused] = React.useState(false);
+  React.useEffect(() => {
+    tipsPaused()
+      .then(setPaused)
+      .catch(() => {});
+  }, []);
   const stats = [
     { v: Object.keys(state.doneTips).length, l: 'Đã làm' },
     { v: state.savedTips.length, l: 'Đã lưu' },
@@ -68,6 +74,13 @@ export default function Me() {
           chevron
           onPress={() => router.push('/ask')}
         />
+        {paused ? (
+          <ListItem
+            left={<Thumb icon="pause-circle" />}
+            title="Mẹo mới đang tạm dừng"
+            subtitle="Máy chủ nghỉ tới tháng sau. Mẹo đã có vẫn dùng bình thường."
+          />
+        ) : null}
         {hasCloud() ? (
           <ListItem
             left={<Thumb icon="inbox" />}

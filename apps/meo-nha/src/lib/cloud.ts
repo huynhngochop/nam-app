@@ -1,5 +1,13 @@
 import { InteractionManager } from 'react-native';
-import { cloudContent, flushQuestions, hasCloud, sendQuestion, updateCloudContent, type CloudItem } from '@nam/core';
+import {
+  cloudContent,
+  cloudContentPaused,
+  flushQuestions,
+  hasCloud,
+  sendQuestion,
+  updateCloudContent,
+  type CloudItem,
+} from '@nam/core';
 import baked from '../data/cloud.json';
 import { addCloudTips } from '../data/tips';
 import { cloudTips } from './cloudTip';
@@ -31,4 +39,6 @@ export function startCloud() {
 }
 
 export const askTeam = (q: string) => sendQuestion(APP, q);
+/** Máy chủ đang tạm khóa gói mẹo mới (hết băng thông tháng này). */
+export const tipsPaused = () => cloudContentPaused(APP);
 export { flushQuestions, hasCloud };
