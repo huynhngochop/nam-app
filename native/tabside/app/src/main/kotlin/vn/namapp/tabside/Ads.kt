@@ -40,6 +40,8 @@ object Ads {
     private val main = Handler(Looper.getMainLooper())
     private val slots = HashMap<Place, Slot>()
     private val waiting = ArrayList<() -> Unit>()
+    // Banner giữ khoảng 100 MB bộ nhớ, mà mũi tên thì chạy cả ngày: hết hạn dùng lại là bỏ.
+    private val expire = Runnable { trim() }
     private var started = false
     private var ready = false
 
@@ -167,6 +169,8 @@ object Ads {
         (slot.view.parent as? ViewGroup)?.removeView(slot.view)
         slot.box = null
         slot.wrapper.baseContext = activity.applicationContext
+        main.removeCallbacks(expire)
+        main.postDelayed(expire, KEEP_MS + 15_000)
     }
 
     /** Máy thiếu bộ nhớ: bỏ các banner không hiện. */

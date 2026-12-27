@@ -50,7 +50,14 @@ jobs:
       - name: Trang Google Play
         run: python3 ci/check_listing.py
       - name: Test, lint, build
-        run: ./gradlew testPreviewUnitTest lintPreview assemblePreview --console=plain
+        run: ./gradlew testPreviewUnitTest lintPreview assemblePreview bundleRelease --console=plain
+      - name: Bản phát hành không được chứa quảng cáo thử
+        run: |
+          aab=app/build/outputs/bundle/release/app-release.aab
+          unzip -p "$aab" base/dex/classes.dex > classes.dex
+          if grep -aq 'ca-app-pub-3940256099942544/' classes.dex; then echo "::error::Bản phát hành còn mã quảng cáo thử"; exit 1; fi
+          echo "::notice title=AAB Tabside::$(du -k "$aab" | cut -f1) KB, chưa ký"
+          rm classes.dex
       - name: Dung lượng và quyền
         run: |
           apk=app/build/outputs/apk/preview/app-preview.apk

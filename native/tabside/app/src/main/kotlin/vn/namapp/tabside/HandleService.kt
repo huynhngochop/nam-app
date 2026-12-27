@@ -218,6 +218,7 @@ class HandleService : Service() {
     companion object {
         const val SIDEBAR = 1
         const val CLOSING = 2
+        const val OWN = 8
         private const val MUTED = 4
         private const val EVERY_MS = 1200L
         private const val CHANNEL = "arrow"

@@ -164,7 +164,7 @@ if open_sidebar ghim; then
   y=$(python3 "$HERE/ui.py" node "$OUT/ui.xml" text Calendar)
   if [ -n "$y" ]; then
     tap_node text Calendar
-    expect 10 "Chạm app ghim là mở" focused calendar
+    expect 10 "Chạm app ghim là mở" on_top com.google.android.calendar
   else
     bad "Không thấy app ghim trong sidebar"
   fi
@@ -255,10 +255,16 @@ if open_sidebar an; then
   sleep 2
   if in_recents $last; then ok "Không có Trợ năng: chỉ ẩn, không đóng"; else bad "Không có Trợ năng mà app lại bị đóng"; fi
 fi
+# Sidebar đóng đủ lâu thì banner quảng cáo phải được bỏ khỏi bộ nhớ.
+adb shell input keyevent KEYCODE_HOME
+sleep 85
 finish_report
 
 # --- Khởi động lại máy: mũi tên phải tự hiện lại ---------------------------------------------------------------------
 if [ "$api" = 34 ]; then
+  # Hệ thống chỉ ghi quyền xuống đĩa theo đợt, phải ép ghi trước khi khởi động lại.
+  adb shell appops write-settings
+  sleep 3
   adb reboot
   adb wait-for-device
   booted() { [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ]; }
@@ -266,6 +272,8 @@ if [ "$api" = 34 ]; then
   adb shell input keyevent KEYCODE_WAKEUP
   adb shell wm dismiss-keyguard
   expect 90 "Mũi tên tự hiện lại sau khi khởi động máy" arrow_shown
+  { adb shell appops get $PKG SYSTEM_ALERT_WINDOW; adb logcat -d | grep -a "abside" | tail -40; } >"$OUT/sau-khoi-dong.log"
+  shot 50-sau-khoi-dong
   note "Số bước hỏng: $fails"
 fi
 exit $((fails > 0))

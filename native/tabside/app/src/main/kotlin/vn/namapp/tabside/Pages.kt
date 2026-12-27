@@ -330,7 +330,10 @@ class Pages(private val host: MainActivity) {
                 override fun onStartTrackingTouch(s: SeekBar) = Unit
 
                 /** Mũi tên thật chỉ dời khi thả tay, để kéo thanh trượt không bị giật. */
-                override fun onStopTrackingTouch(s: SeekBar) = HandleService.sync(host)
+                override fun onStopTrackingTouch(s: SeekBar) {
+                    HandleService.sync(host)
+                    host.render()
+                }
             },
         )
     }

@@ -83,6 +83,17 @@ class MainActivity : Activity() {
         }
     }
 
+    override fun onPause() {
+        super.onPause()
+        HandleService.hide(HandleService.OWN, false)
+    }
+
+    /** Trong Tabside, mũi tên chỉ hiện ở trang đang chỉnh nó, và không bao giờ được đè lên quảng cáo ở đáy. */
+    private fun placeArrow() {
+        val page = stack.last()
+        HandleService.hide(HandleService.OWN, (page != Page.HOME && page != Page.LOOK) || prefs.y > 0.7f)
+    }
+
     override fun onDestroy() {
         Ads.detach(this, Ads.Place.SCREEN)
         super.onDestroy()
@@ -180,6 +191,7 @@ class MainActivity : Activity() {
         body.addView(view, FrameLayout.LayoutParams(FILL, FILL))
         if (at > 0) view.post { view.scrollY = at }
         watchBack()
+        placeArrow()
         showAd()
     }
 

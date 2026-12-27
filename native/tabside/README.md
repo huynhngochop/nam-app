@@ -1,36 +1,43 @@
-# Tabside (bản thử)
+# Tabside
 
 App Android viết bằng Kotlin thuần. Mũi tên nhỏ ở mép màn hình mở danh sách app gần đây; bấm X hoặc kéo qua phải là đóng.
-Bản này dùng để trả lời hai câu hỏi trên máy thật:
-
-1. Đóng app qua Trợ năng có ổn định trên Samsung, Oppo, Xiaomi, Pixel không?
-2. App ngân hàng có phản đối khi Trợ năng đang bật không?
-
-Tabside nằm ngoài npm workspaces nên không ảnh hưởng tới các app trong `apps/`.
+Miễn phí, có một quảng cáo nhỏ cố định ở đáy, 10 ngôn ngữ. Nằm ngoài npm workspaces nên không ảnh hưởng tới các app trong `apps/`.
 
 ## Cách hoạt động
 
-| Phần          | File                                   | Ghi chú                                                                      |
-| ------------- | -------------------------------------- | ---------------------------------------------------------------------------- |
-| Mũi tên       | `HandleService.kt`                     | Cửa sổ nổi, không chứa quảng cáo. Chạm để mở, kéo dọc để đổi chỗ             |
-| Danh sách     | `RecentApps.kt`, `RecentOrder.kt`      | App mở trong 24 giờ qua, lấy từ quyền xem app đã dùng                        |
-| Sidebar       | `SidebarActivity.kt`, `SwipeRow.kt`    | Là một màn hình thật của app để sau này đặt quảng cáo đúng chính sách        |
-| Đóng app      | `CloserService.kt`, `RecentsScreen.kt` | Mở màn hình Gần đây, tìm thẻ theo tên app rồi bấm đóng; không được thì vuốt  |
-| Gom lượt đóng | `CloseQueue.kt`                        | Đóng nhiều app liên tiếp chỉ mở màn hình Gần đây một lần, rồi mở lại sidebar |
-| Báo cáo thử   | `Report.kt`                            | Kết quả từng lần đóng, chỉ gửi khi bấm Chia sẻ                               |
+| Phần                  | File                                          | Ghi chú                                                                           |
+| --------------------- | --------------------------------------------- | --------------------------------------------------------------------------------- |
+| Mũi tên               | `HandleService.kt`, `HandleView.kt`           | Cửa sổ nổi, không chứa quảng cáo. Chạm để mở, kéo dọc để đổi chỗ                  |
+| Danh sách             | `RecentApps.kt`, `RecentOrder.kt`             | App mở trong 24 giờ qua, lấy từ quyền xem app đã dùng                             |
+| Sidebar               | `SidebarActivity.kt`, `SidebarPanel.kt`       | Là một màn hình thật của app để quảng cáo nằm đúng chính sách                     |
+| Đóng app              | `CloserService.kt`, `RecentsScreen.kt`        | Mở màn hình Gần đây, tìm thẻ theo tên app rồi bấm đóng; không được thì vuốt       |
+| Gom lượt đóng         | `CloseQueue.kt`                               | Đóng nhiều app liên tiếp chỉ mở màn hình Gần đây một lần, rồi mở lại sidebar      |
+| Các trang             | `MainActivity.kt`, `Pages.kt`, `AppPicker.kt` | Hướng dẫn lần đầu, trang chính, app ghim, giữ lại, ẩn mũi tên, màu, ngôn ngữ      |
+| Màn dùng thử          | `Demo.kt`                                     | Cùng `SidebarPanel` với app giả, dùng cả cho ô xem trước ở trang Giao diện        |
+| Màu và cách dựng      | `Look.kt`, `Ui.kt`                            | View có sẵn của Android, không thêm thư viện giao diện                            |
+| Quảng cáo             | `Ads.kt`                                      | AdMob và hỏi đồng ý (UMP). Khởi động sau khi màn đã hiện, dùng lại banner 60 giây |
+| Giữ mũi tên luôn chạy | `KeepAlive.kt`, `BootReceiver.kt`             | Biết khi máy tự tắt mũi tên và nhắc một lần                                       |
+| Báo cáo thử           | `Report.kt`                                   | Chỉ có trong bản cài thử, bản Google Play không ghi gì                            |
 
-Không bật Trợ năng thì X chỉ ẩn app khỏi danh sách. Giữ lâu một app để đánh dấu "luôn giữ lại".
+Không bật Trợ năng thì X chỉ ẩn app khỏi danh sách. Giữ lâu một app để giữ lại, ghim, ẩn hoặc mở trang thông tin.
+
+## Thêm hoặc sửa
+
+- **Màu mới:** thêm một dòng vào `Tone` trong `Look.kt` và tên màu vào các `strings.xml`.
+- **Ngôn ngữ mới:** thêm `res/values-<mã>/strings.xml`, một dòng trong `Lang.kt`, `res/xml/locales.xml` và `localeFilters`.
+- **Hãng máy đóng app không được:** xin báo cáo từ bản cài thử, chép cây phần tử vào `RecentsScreenTest.kt`, rồi sửa `RecentsScreen.kt` cho test đạt.
+- **Quyền mới:** thêm vào `ci/allowed-permissions`, nếu không CI sẽ báo lỗi.
 
 ## Build
 
-Mỗi lần push vào `native/tabside`, `.github/workflows/tabside.yml` chạy test, lint, build APK và bấm thử trên máy ảo
-(`ci/smoke.sh`). APK nằm trong mục Artifacts, tên `tabside-apk`. Dung lượng tối đa ghi ở `ci/size-budget-kb`.
+Mỗi lần push vào `native/tabside`, `.github/workflows/tabside.yml` chạy test, lint, build bản cài thử và bản phát hành, rồi bấm thử toàn bộ app trên máy ảo Android 10, 14 và 16 (`ci/smoke.sh`).
+APK và ảnh chụp nằm ở nhánh `tabside-ci`. Dung lượng tối đa ghi ở `ci/size-budget-kb`.
 
 Trên máy có Android SDK: `./gradlew testPreviewUnitTest assemblePreview`.
 
-APK thử được ký bằng khoá tạm, mỗi lần build một khoá khác: gỡ bản thử cũ trước khi cài bản mới. Repo này công khai nên không để bất kỳ khoá ký nào ở đây.
+APK cài thử ký bằng khoá tạm, mỗi lần build một khoá khác: gỡ bản thử cũ trước khi cài bản mới. Bản này dùng quảng cáo thử của Google.
+Repo này công khai nên không để bất kỳ khoá ký hay mật khẩu nào ở đây.
 
-## Chưa có trong bản thử
+## Phát hành
 
-- AdMob: chỗ quảng cáo đang là ô trống. Thêm AdMob sẽ cần quyền mạng, tăng dung lượng, và phải sửa câu "không có quyền dùng mạng".
-- App ghim, giao diện màu, hướng dẫn lần đầu và 10 ngôn ngữ (hiện có tiếng Anh và tiếng Việt).
+Xem [`store/PHAT-HANH.md`](store/PHAT-HANH.md).
