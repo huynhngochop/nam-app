@@ -5,7 +5,7 @@ import { goBack } from '../src/nav';
 const SECTIONS: { title: string; body: string }[] = [
   {
     title: 'Ảnh xử lý trên máy',
-    body: 'Tìm khuôn mặt, tách vùng tóc, đo dáng mặt, đo tông da và ướm tóc đều chạy trên điện thoại. Không cần mạng, không gửi ảnh đi.',
+    body: 'Tìm khuôn mặt, tách vùng tóc, đo dáng mặt, đo tông da và xem nhanh tóc 3D trên ảnh đều chạy trên điện thoại. Không cần mạng, không gửi ảnh đi.',
   },
   {
     title: 'Những gì được lưu',
@@ -16,8 +16,8 @@ const SECTIONS: { title: string; body: string }[] = [
     body: 'Khung hình camera chỉ dùng để tìm vùng tóc theo thời gian thực, không ghi hình, không ghi âm.',
   },
   {
-    title: 'Ảnh AI (tuỳ chọn)',
-    body: 'Chỉ khi bạn bật và đồng ý, app mới gửi phần ảnh quanh khuôn mặt để tạo ảnh. Bạn rút lại đồng ý trong Cài đặt.',
+    title: 'Ảnh như thật (AI, tuỳ chọn)',
+    body: 'Chỉ khi bạn bấm Ảnh như thật và đã đồng ý, app mới gửi phần ảnh quanh khuôn mặt, kiểu và màu đã chọn cùng một mã ngẫu nhiên của lần cài app (để đếm lượt) tới máy chủ Tóc Hợp, rồi tới Google Gemini để vẽ lại tóc. Máy chủ không lưu ảnh. Bạn rút lại đồng ý trong Cài đặt.',
   },
   {
     title: 'Tải mẫu tóc 3D',

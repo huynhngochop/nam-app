@@ -2,6 +2,7 @@ package vn.namapp.hairstyle.vision
 
 import android.content.Context
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.graphics.PointF
 import com.google.android.gms.tasks.Tasks
 import com.google.mlkit.common.MlKitException
@@ -221,8 +222,37 @@ class Analyzer(private val context: Context) {
     return null
   }
 
-  /** Cắt vùng đầu vuông, cạnh 1024, cho chế độ AI (không gửi cả ảnh, không EXIF). */
-  fun cropForAi(uri: String, box: List<Double>?): Map<String, Any?> {
+  private var template: Map<String, Any?>? = null
+
+  /**
+   * Viền mặt và hai mắt của đầu mẫu (assets/template_head.jpg, cùng khung với mọi ảnh tóc mặt trước), đo bằng chính
+   * ML Kit như ảnh người dùng, để hai bên theo cùng một quy ước. Đo một lần rồi nhớ. Không thấy mặt thì trả null (TS
+   * dùng số đo sẵn trong FRONT_META).
+   */
+  @Synchronized
+  fun templateFace(): Map<String, Any?>? {
+    template?.let { return it }
+    val bmp = context.assets.open("template_head.jpg").use { BitmapFactory.decodeStream(it) } ?: return null
+    val found = try {
+      Tasks.await(faces().process(InputImage.fromBitmap(bmp, 0)), 20, TimeUnit.SECONDS)
+    } catch (_: Throwable) {
+      null
+    }
+    val w = bmp.width
+    val h = bmp.height
+    bmp.recycle()
+    val face = found?.maxByOrNull { it.boundingBox.width() * it.boundingBox.height() } ?: return null
+    val out = faceMap(face) + mapOf("width" to w, "height" to h)
+    template = out
+    return out
+  }
+
+  /**
+   * Cắt vùng đầu cho chế độ AI (không gửi cả ảnh, không EXIF). tall = false: vuông 1:1, cạnh dài tối đa 1024.
+   * tall = true (kiểu tóc vừa và dài): khung dọc 3:4 (768×1024), giữ đầu ở cùng chỗ và kéo dài xuống vai,
+   * để AI có chỗ vẽ tóc dài thay vì bị cắt cụt ở mép dưới.
+   */
+  fun cropForAi(uri: String, box: List<Double>?, tall: Boolean): Map<String, Any?> {
     val bmp = Images.load(context, uri, 2048)
     val w = bmp.width
     val h = bmp.height
@@ -233,16 +263,28 @@ class Analyzer(private val context: Context) {
     } else {
       Triple(w / 2.0, h / 2.0, minOf(w, h).toDouble())
     }
-    val s = minOf(side, w.toDouble(), h.toDouble()).roundToInt()
-    val left = (cx - s / 2.0).roundToInt().coerceIn(0, w - s)
-    val top = (cy - s / 2.0).roundToInt().coerceIn(0, h - s)
-    val crop = Bitmap.createBitmap(bmp, left, top, s, s)
-    val outBmp = if (s > 1024) Bitmap.createScaledBitmap(crop, 1024, 1024, true) else crop
+    val ratio = if (tall) 4.0 / 3.0 else 1.0 // cao / rộng
+    // Thu cả khung (giữ tỉ lệ) cho vừa ảnh.
+    val k = minOf(1.0, w / side, h / (side * ratio))
+    val cw = (side * k).roundToInt().coerceIn(1, w)
+    val ch = (side * k * ratio).roundToInt().coerceIn(1, h)
+    val left = (cx - cw / 2.0).roundToInt().coerceIn(0, w - cw)
+    // Mép trên đặt như khung vuông (đầu không xê dịch), phần thêm nằm dưới cằm.
+    val top = (cy - cw / 2.0).roundToInt().coerceIn(0, h - ch)
+    val crop = Bitmap.createBitmap(bmp, left, top, cw, ch)
+    val scale = minOf(1.0, 1024.0 / maxOf(cw, ch))
+    val outBmp = if (scale < 1.0) {
+      Bitmap.createScaledBitmap(crop, (cw * scale).roundToInt().coerceAtLeast(1), (ch * scale).roundToInt().coerceAtLeast(1), true)
+    } else {
+      crop
+    }
     val file = File(Images.dir(context, "hair"), "ai-${System.currentTimeMillis()}.jpg")
     val res = Images.saveJpeg(outBmp, file, 88)
+    val outW = outBmp.width
+    val outH = outBmp.height
     if (outBmp !== crop) outBmp.recycle()
     if (crop !== bmp) crop.recycle()
     bmp.recycle()
-    return mapOf("uri" to res, "left" to left, "top" to top, "size" to s)
+    return mapOf("uri" to res, "left" to left, "top" to top, "size" to cw, "width" to outW, "height" to outH)
   }
 }

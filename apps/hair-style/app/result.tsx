@@ -14,6 +14,8 @@ import {
 } from '../src/lib/skin';
 import { recommendStyles, stylesToAvoid } from '../src/lib/recommend';
 import { StyleThumb } from '../src/components/StyleThumb';
+import { styleById } from '../src/data/styles';
+import { hasRealHair } from '../src/data/real';
 import { BottomAd } from '../src/adSlots';
 import { ActionBar } from '../src/components/ActionBar';
 import { goBack } from '../src/nav';
@@ -33,6 +35,7 @@ export default function Result() {
   const setFace = useHair((s) => s.setFace);
   const setSkin = useHair((s) => s.setSkin);
   const setTry = useHair((s) => s.setTry);
+  const chosenId = useHair((s) => s.tryState.styleId);
   const [edit, setEdit] = useState<'face' | 'skin' | null>(null);
   const warnings = (w ?? '').split('\n').filter(Boolean);
 
@@ -41,6 +44,9 @@ export default function Result() {
     [face?.shape, gender, length, texture],
   );
   const avoid = useMemo(() => stylesToAvoid(face?.shape ?? null, gender, 2), [face?.shape, gender]);
+  // Người dùng đã chọn kiểu (từ Gợi ý hay Xem 3D) trước khi chụp thì thử kiểu đó, không thì kiểu hợp nhất.
+  const chosen = hasRealHair(chosenId) ? styleById(chosenId) : undefined;
+  const first = chosen ?? top[0]?.style;
 
   if (!portrait) {
     return (
@@ -164,11 +170,11 @@ export default function Result() {
       </Screen>
       <ActionBar>
         <Button
-          title={top[0] ? `Thử ngay: ${top[0].style.name}` : 'Thử tóc trên ảnh'}
+          title={first ? `Thử ngay: ${first.name}` : 'Thử tóc trên ảnh'}
           icon="scissors"
           full
           onPress={() => {
-            if (top[0]) setTry({ styleId: top[0].style.id });
+            if (first) setTry({ styleId: first.id });
             router.push('/studio');
           }}
         />

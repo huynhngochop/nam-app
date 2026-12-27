@@ -3,7 +3,7 @@
 Đầu mẫu trung tính được dựng một lần ở cùng khung hình, rồi MediaPipe tìm viền mặt và hai mắt trên ảnh đó: các điểm
 này (front_meta.json) dùng chung cho mọi kiểu vì camera không đổi. Mỗi kiểu chỉ khác ảnh tóc và độ sáng tóc.
 
-    python build_front.py head                      ghi front_meta.json (viền mặt, mắt, màu da của đầu mẫu)
+    python build_front.py head                      ghi front_meta.json và template_head.jpg (cần mediapipe)
     python build_front.py hair <hair.h3d> <ra_thư_mục>   ghi front.webp (tóc, nền trong) và thumb.webp (đầu + tóc)
 
 Tóc được nhuộm về nâu đen tự nhiên theo độ sáng của texture, để kiểu nào cũng ra màu tóc thật (texture gốc có kiểu
@@ -58,58 +58,59 @@ def load_hair(path):
     return pos, nrm, uv, idx, tex
 
 
-def _half_width(v, y, z_min=0.55, band=0.05):
-    sel = v[(np.abs(v[:, 1] - y) < band) & (v[:, 2] > z_min)]
-    return float(np.abs(sel[:, 0]).max()) if len(sel) else 0.0
+TEMPLATE = os.path.join(HERE, "..", "..", "modules", "hair-vision", "android", "src", "main", "assets",
+                        "template_head.jpg")
+# Viền mặt MediaPipe Face Mesh (36 điểm, từ đỉnh trán theo chiều kim đồng hồ), cùng quy ước FaceContour.FACE của ML Kit.
+FACE_OVAL = [10, 338, 297, 332, 284, 251, 389, 356, 454, 323, 361, 288, 397, 365, 379, 378, 400, 377,
+             152, 148, 176, 149, 150, 136, 172, 58, 132, 93, 234, 127, 162, 21, 54, 103, 67, 109]
+EYE_A = [33, 133, 159, 145]
+EYE_B = [362, 263, 386, 374]
+
+
+def detect_face(rgb):
+    """Viền mặt và hai mắt (trái rồi phải theo ảnh) bằng MediaPipe, như máy dò mặt làm trên ảnh người dùng."""
+    import mediapipe as mp
+    from mediapipe.tasks import python as mp_python
+    from mediapipe.tasks.python import vision as mp_vision
+
+    model = os.path.join(HERE, ".models", "face_landmarker.task")
+    lm = mp_vision.FaceLandmarker.create_from_options(
+        mp_vision.FaceLandmarkerOptions(base_options=mp_python.BaseOptions(model_asset_path=model), num_faces=1))
+    res = lm.detect(mp.Image(image_format=mp.ImageFormat.SRGB, data=np.ascontiguousarray(rgb)))
+    lm.close()
+    if not res.face_landmarks:
+        raise SystemExit("MediaPipe không thấy mặt trên đầu mẫu")
+    h, w = rgb.shape[:2]
+    pts = np.array([[p.x * w, p.y * h] for p in res.face_landmarks[0]])
+    eyes = sorted([pts[EYE_A].mean(0), pts[EYE_B].mean(0)], key=lambda e: e[0])
+    return pts[FACE_OVAL], eyes
 
 
 def head_meta():
-    """Viền mặt (36 điểm) và hai mắt của đầu mẫu theo cùng quy ước với MediaPipe FACE_OVAL.
+    """Viền mặt (36 điểm), hai mắt và màu da của đầu mẫu, đo bằng máy dò mặt trên chính ảnh đầu mẫu.
 
-    Tính từ hình học của đầu: hai bên lấy mép má phía trước tai (bỏ tai), đáy là cằm, đỉnh là giữa trán theo tỉ lệ
-    ba phần khuôn mặt (từ mắt lên trán bằng khoảng 0,7 lần từ mắt xuống cằm), phần trán bo tròn như elip.
+    Viền mặt của máy dò (ML Kit trên máy, MediaPipe ở đây) có đỉnh ở giữa trán, không phải chân tóc: điểm mẫu phải theo
+    cùng quy ước đó, nếu không tóc bị kéo xuống trán. Ảnh đầu mẫu cũng được đưa vào app (template_head.jpg) để app đo
+    lại bằng chính ML Kit trên máy, khỏi lệch giữa hai máy dò.
     """
-    hp, hn, _, hi, parts = mesh3d.read_h3d(HEAD)
-    skin = [p for p in parts if p[0] == mesh3d.KIND_SKIN][0]
-    v = hp[np.unique(hi[skin[1] : skin[1] + skin[2]])]
-    eye_ids = np.unique(np.concatenate([hi[s : s + c] for k, s, c in parts if k == mesh3d.KIND_EYE]))
-    ev = hp[eye_ids]
-    eyes = [ev[ev[:, 0] < 0].mean(0), ev[ev[:, 0] >= 0].mean(0)]
-    eye_y = float((eyes[0][1] + eyes[1][1]) / 2)
-    # Cằm: điểm thấp nhất của mặt trước ở giữa.
-    front_mid = v[(np.abs(v[:, 0]) < 0.08) & (v[:, 2] > 0.9)]
-    chin = float(front_mid[:, 1].min())
-    top = eye_y + 0.7 * (eye_y - chin)
-    y0 = eye_y + 0.2
-    w0 = _half_width(v, y0)
-    right = []
-    for i in range(10):  # trán: cung elip từ đỉnh xuống y0
-        th = (i / 10) * (np.pi / 2)
-        right.append((w0 * np.sin(th), y0 + (top - y0) * np.cos(th)))
-    for i in range(8):  # má và hàm: theo mép mặt thật
-        y = y0 - (y0 - chin) * (i / 8)
-        right.append((_half_width(v, y), y))
-    pts = right + [(0.0, chin)] + [(-x, y) for x, y in reversed(right[1:])]
-    scale = W / SPAN_W
-
-    def px(x, y):
-        return [round(float((x - CENTER[0]) * scale + W / 2), 1), round(float(-(y - CENTER[1]) * scale + H / 2), 1)]
-
     c = canvas(bg=BG)
-    draw_head(c)
+    draw_head(c, torso=True)
     img = render3d.to_image(c, SS).convert("RGB")
-    rgb = np.asarray(img).astype(np.float32)
-    ex = [px(e[0], e[1]) for e in eyes]
+    img.save(TEMPLATE, "JPEG", quality=85, optimize=True)
+    rgb = np.asarray(img)
+    oval, eyes = detect_face(rgb)
+    px = rgb.astype(np.float32)
     # Màu da: vùng má dưới mắt.
-    cy = int(ex[0][1] + 0.35 * scale)
+    eye_d = float(eyes[1][0] - eyes[0][0])
+    cy = int(eyes[0][1] + 0.55 * eye_d)
     patch = np.concatenate(
-        [rgb[cy - 4 : cy + 4, int(e[0]) - 4 : int(e[0]) + 4].reshape(-1, 3) for e in ex]
+        [px[cy - 4 : cy + 4, int(e[0]) - 4 : int(e[0]) + 4].reshape(-1, 3) for e in eyes]
     )
     meta = {
         "w": W,
         "h": H,
-        "oval": [px(x, y) for x, y in pts],
-        "eyes": ex,
+        "oval": [[round(float(x), 1), round(float(y), 1)] for x, y in oval],
+        "eyes": [[round(float(x), 1), round(float(y), 1)] for x, y in eyes],
         "skin": [int(round(float(k))) for k in patch.mean(0)],
     }
     json.dump(meta, open(META, "w"))
@@ -118,10 +119,11 @@ def head_meta():
 
     d = ImageDraw.Draw(img)
     d.line([tuple(p) for p in meta["oval"]] + [tuple(meta["oval"][0])], fill=(255, 0, 0), width=2)
-    for e in ex:
+    for e in meta["eyes"]:
         d.ellipse([e[0] - 4, e[1] - 4, e[0] + 4, e[1] + 4], outline=(0, 0, 255), width=2)
     img.save(os.path.join(HERE, ".models", "front_head.png"))
-    print("front_meta.json:", len(meta["oval"]), "điểm viền mặt, mắt", ex, "da", meta["skin"])
+    print("front_meta.json:", len(meta["oval"]), "điểm viền mặt, mắt", meta["eyes"], "da", meta["skin"],
+          "| template_head.jpg", round(os.path.getsize(TEMPLATE) / 1024, 1), "KB")
 
 
 def hair_front(h3d, out):

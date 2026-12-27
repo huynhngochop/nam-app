@@ -3,18 +3,19 @@ import { View } from 'react-native';
 import { router } from 'expo-router';
 import { Button, Chip, Chips, Icon, Row, Screen, StepDots, T, useTheme } from '@nam/ui';
 import { useHair } from '../src/store';
-import { LENGTH_NAMES, TEXTURE_NAMES, type Gender, type Length, type Texture } from '../src/data/styles';
+import { LENGTH_NAMES, STYLES, TEXTURE_NAMES, type Gender, type Length, type Texture } from '../src/data/styles';
+import { COLORS } from '../src/data/colors';
 
 const PAGES = [
   {
     icon: 'scissors' as const,
     title: 'Thử tóc trước khi cắt',
-    body: 'Chụp một tấm ảnh, ướm 60 kiểu tóc và 40 màu nhuộm, xem trước và sau ngay trên máy.',
+    body: `Chụp một tấm ảnh, ướm ${STYLES.length} kiểu tóc 3D và ${COLORS.length} màu nhuộm ngay trên máy. Muốn ảnh giống thật, bấm Ảnh như thật.`,
   },
   {
     icon: 'lock' as const,
     title: 'Ảnh không rời khỏi máy',
-    body: 'Nhận diện khuôn mặt và tách tóc chạy trên điện thoại, không cần mạng. Chỉ khi bạn tự bật Ảnh AI thì ảnh mới được gửi đi, và app sẽ hỏi trước.',
+    body: 'Nhận diện khuôn mặt và tách tóc chạy trên điện thoại, không cần mạng. Chỉ khi bạn bấm Ảnh như thật (AI) thì ảnh mới được gửi đi, và app sẽ hỏi trước.',
   },
   {
     icon: 'smile' as const,

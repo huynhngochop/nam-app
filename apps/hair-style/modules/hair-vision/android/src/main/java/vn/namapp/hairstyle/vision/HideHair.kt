@@ -4,18 +4,32 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
+import android.graphics.Path
 import android.graphics.Rect
 
 /**
- * Xoá tóc gốc trước khi đặt tóc mới: lấp vùng tóc bằng màu da, nền xung quanh (nội suy kim tự tháp "push-pull"),
- * làm ở ảnh nhỏ (≤ 480 px) cho nhanh rồi phóng lên, mép mềm. Bản Kotlin của `hide_hair` trong
- * tools/hair-assets/preview.py: sửa một bên thì sửa bên kia.
+ * Xoá tóc gốc trước khi đặt tóc mới: lấp vùng tóc bằng nội suy kim tự tháp ("push-pull") từ phần ảnh xung quanh, làm ở
+ * ảnh nhỏ (≤ 480 px) cho nhanh rồi phóng lên, mép mềm, rắc hạt cho giống ảnh chụp.
+ *
+ * Biết viền mặt thì lấp hai nguồn riêng: trong đầu (trán, đỉnh đầu) chỉ lấy màu da mặt, để chỗ tóc cũ thành da trán
+ * liền màu; ngoài đầu chỉ lấy màu nền, để màu da không loang ra nền thành vệt.
  */
 object HideHair {
   private const val WORK = 480
 
-  /** Vẽ đè lên [canvas] (cỡ [w]×[h], đang chứa ảnh [src]) phần đã lấp. [maskAt] trả mặt nạ tóc ở cỡ ảnh nhỏ. */
-  fun apply(canvas: Canvas, src: Bitmap, w: Int, h: Int, maskAt: (Int, Int) -> FloatArray) {
+  /**
+   * Vẽ đè lên [canvas] (cỡ [w]×[h], đang chứa ảnh [src]) phần đã lấp. [oval]: viền mặt x0, y0, x1, y1… theo cỡ ảnh
+   * (null: lấp một nguồn như trước). [grain]: độ hạt ảnh. [maskAt] trả mặt nạ tóc ở cỡ ảnh nhỏ.
+   */
+  fun apply(
+    canvas: Canvas,
+    src: Bitmap,
+    w: Int,
+    h: Int,
+    oval: FloatArray?,
+    grain: Float,
+    maskAt: (Int, Int) -> FloatArray,
+  ) {
     val s = minOf(1f, WORK.toFloat() / maxOf(w, h))
     val sw = maxOf(1, (w * s).toInt())
     val sh = maxOf(1, (h * s).toInt())
@@ -37,7 +51,17 @@ object HideHair {
       col[i * 3 + 1] = ((c shr 8) and 0xff).toFloat()
       col[i * 3 + 2] = (c and 0xff).toFloat()
     }
-    val filled = pushPull(col, known, sw, sh)
+    val small0 = if (oval != null && oval.size >= 16) FloatArray(oval.size) { oval[it] * s } else null
+    val filled = if (small0 == null) {
+      pushPull(col, known, sw, sh)
+    } else {
+      val face = raster(small0, sw, sh)
+      val faceGrow = dilate(face, sw, sh, 3)
+      val head = blur(blur(blur(raster(headPolygon(small0), sw, sh), sw, sh, 1), sw, sh, 1), sw, sh, 1)
+      val inside = pushPull(col, FloatArray(n) { known[it] * face[it] }, sw, sh)
+      val outside = pushPull(col, FloatArray(n) { known[it] * (1f - faceGrow[it]) }, sw, sh)
+      FloatArray(n * 3) { val q = head[it / 3]; inside[it] * q + outside[it] * (1f - q) }
+    }
 
     // Độ phủ: mặt nạ tóc (mềm) gộp vùng đã nới, làm mờ, đẩy lên cho phủ kín lõi.
     val cover = FloatArray(n) { maxOf(mask[it], grow[it] * 0.999f) }
@@ -54,8 +78,79 @@ object HideHair {
       )
     }
     val patch = Bitmap.createBitmap(out, sw, sh, Bitmap.Config.ARGB_8888)
-    canvas.drawBitmap(patch, Rect(0, 0, sw, sh), Rect(0, 0, w, h), Paint(Paint.FILTER_BITMAP_FLAG))
-    patch.recycle()
+    if (grain < 0.5f) {
+      canvas.drawBitmap(patch, Rect(0, 0, sw, sh), Rect(0, 0, w, h), Paint(Paint.FILTER_BITMAP_FLAG))
+      patch.recycle()
+      return
+    }
+    // Phóng lên cỡ ảnh rồi rắc hạt (hạt phải theo điểm ảnh thật, không phóng theo ảnh nhỏ).
+    val big = Bitmap.createScaledBitmap(patch, w, h, true)
+    if (big !== patch) patch.recycle()
+    val row = IntArray(w)
+    for (y in 0 until h) {
+      big.getPixels(row, 0, w, 0, y, w, 1)
+      for (x in 0 until w) {
+        val c = row[x]
+        if ((c ushr 24) == 0) continue
+        val g = Grain.at(x, y) * grain
+        row[x] = (c and 0xff000000.toInt()) or
+          (clamp(((c shr 16) and 0xff) + g) shl 16) or
+          (clamp(((c shr 8) and 0xff) + g) shl 8) or
+          clamp((c and 0xff) + g)
+      }
+      big.setPixels(row, 0, w, 0, y, w, 1)
+    }
+    canvas.drawBitmap(big, 0f, 0f, Paint(Paint.FILTER_BITMAP_FLAG))
+    big.recycle()
+  }
+
+  private fun clamp(v: Float): Int = (v + 0.5f).toInt().coerceIn(0, 255)
+
+  /** Vùng đầu: viền mặt nới 6% quanh tâm, nửa trên kéo cao thêm 35% chiều cao mặt cho trán và đỉnh đầu. */
+  internal fun headPolygon(oval: FloatArray): FloatArray {
+    val m = oval.size / 2
+    var cx = 0f
+    var cy = 0f
+    var y0 = Float.MAX_VALUE
+    var y1 = -Float.MAX_VALUE
+    for (i in 0 until m) {
+      cx += oval[i * 2] / m
+      cy += oval[i * 2 + 1] / m
+      y0 = minOf(y0, oval[i * 2 + 1])
+      y1 = maxOf(y1, oval[i * 2 + 1])
+    }
+    val out = FloatArray(oval.size)
+    var dMax = 0f
+    for (i in 0 until m) {
+      out[i * 2] = cx + (oval[i * 2] - cx) * 1.06f
+      out[i * 2 + 1] = cy + (oval[i * 2 + 1] - cy) * 1.06f
+      if (out[i * 2 + 1] < cy) dMax = maxOf(dMax, cy - out[i * 2 + 1])
+    }
+    if (dMax > 0f) {
+      for (i in 0 until m) {
+        val d = cy - out[i * 2 + 1]
+        if (d > 0f) out[i * 2 + 1] -= (y1 - y0) * 0.35f * d / dMax
+      }
+    }
+    return out
+  }
+
+  /** Tô đa giác [poly] (x, y…) lên lưới [w]×[h]: 1 trong, 0 ngoài. */
+  internal fun raster(poly: FloatArray, w: Int, h: Int): FloatArray {
+    val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+    val path = Path()
+    path.moveTo(poly[0], poly[1])
+    var i = 2
+    while (i + 1 < poly.size) {
+      path.lineTo(poly[i], poly[i + 1])
+      i += 2
+    }
+    path.close()
+    Canvas(bmp).drawPath(path, Paint().apply { color = Color.WHITE; style = Paint.Style.FILL })
+    val px = IntArray(w * h)
+    bmp.getPixels(px, 0, w, 0, 0, w, h)
+    bmp.recycle()
+    return FloatArray(w * h) { if ((px[it] ushr 24) > 127) 1f else 0f }
   }
 
   private class Level(val c: FloatArray, val wt: FloatArray, val w: Int, val h: Int)
