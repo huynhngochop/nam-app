@@ -41,8 +41,8 @@ arrow_shown() { has_window 'Tabside arrow'; }
 # Dòng gốc của từng tác vụ, dạng "* Recent #0: Task{... A=10123:com.example ...}".
 tasks() { adb shell dumpsys activity recents | tr -d '\r' | grep 'Recent #'; }
 in_recents() { tasks | grep -Eq "[:=]$1[ }/:]"; }
-# App nằm trên cùng, kể cả khi đang bị một hộp thoại hỏi quyền che.
-on_top() { tasks | head -2 | grep -q "$1"; }
+# Hệ thống vừa nhận lệnh mở app này (tên tác vụ của vài app khác tên gói nên không dò theo tác vụ).
+started() { adb logcat -d -s ActivityTaskManager:I | tail -25 | grep START | grep -q "cmp=$1/"; }
 
 # uiautomator tạm ngắt mọi dịch vụ Trợ năng. Cần đóng app ngay sau đó thì gọi "dump cho" để đợi Tabside nối lại.
 dump() {

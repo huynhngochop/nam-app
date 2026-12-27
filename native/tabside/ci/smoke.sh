@@ -164,7 +164,7 @@ if open_sidebar ghim; then
   y=$(python3 "$HERE/ui.py" node "$OUT/ui.xml" text Calendar)
   if [ -n "$y" ]; then
     tap_node text Calendar
-    expect 10 "Chạm app ghim là mở" on_top com.google.android.calendar
+    expect 10 "Chạm app ghim là mở" started com.google.android.calendar
   else
     bad "Không thấy app ghim trong sidebar"
   fi
@@ -242,6 +242,21 @@ for tag in vi es pt-BR id hi fr de ja; do
     adb shell input keyevent KEYCODE_BACK
   fi
 done
+
+# --- Cảnh cho Google Play, đủ 10 ngôn ngữ -----------------------------------------------------------------------------
+if [ "$api" = 36 ]; then
+  mkdir -p "$OUT/store"
+  for tag in en vi es pt-BR id hi ar fr de ja; do
+    adb shell cmd locale set-app-locales $PKG --locales $tag >/dev/null
+    sleep 1
+    for n in 1 2 3; do
+      adb shell am start -W -n $MAIN --es page STORE --ei shot $n >/dev/null
+      sleep 1.5
+      shot "store/$tag-$n"
+    done
+  done
+  open_page HOME
+fi
 [ "$api" -ge 33 ] && adb shell cmd locale set-app-locales $PKG --locales en >/dev/null
 
 # --- Tắt Trợ năng: chỉ ẩn khỏi danh sách ---------------------------------------------------------------------------
@@ -258,7 +273,15 @@ fi
 # Sidebar đóng đủ lâu thì banner quảng cáo phải được bỏ khỏi bộ nhớ.
 adb shell input keyevent KEYCODE_HOME
 sleep 85
+# Dọn rác trước khi đo, để số còn lại là bộ nhớ thật sự bị giữ (máy ảo google_apis cho phép quyền root).
+adb root >/dev/null 2>&1 && sleep 3 && adb wait-for-device
+for _ in 1 2; do
+  adb shell "kill -10 \$(pidof $PKG)"
+  sleep 3
+done
 finish_report
+webs=$(grep -o 'WebViews: *[0-9]*' "$OUT/meminfo.txt" | grep -o '[0-9]*$')
+note "Bộ nhớ khi nghỉ: $(grep -m1 -oE 'TOTAL PSS: *[0-9]+|TOTAL +[0-9]+' "$OUT/meminfo.txt") KB, WebView: ${webs:-0}, Activity: $(grep -o 'Activities: *[0-9]*' "$OUT/meminfo.txt" | grep -o '[0-9]*$')"
 
 # --- Khởi động lại máy: mũi tên phải tự hiện lại ---------------------------------------------------------------------
 if [ "$api" = 34 ]; then

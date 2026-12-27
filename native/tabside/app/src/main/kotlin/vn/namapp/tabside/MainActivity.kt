@@ -22,7 +22,7 @@ import android.window.OnBackInvokedDispatcher
 /** Cửa sổ chính của Tabside: hướng dẫn lần đầu, trang chính và các trang cài đặt. */
 class MainActivity : Activity() {
     enum class Page(val ad: Boolean = true) {
-        TRY(false), PERMISSIONS(false), CLOSER(false), HOME, ALIVE, PINS, KEPT, MUTED, HIDDEN, LOOK, LANGUAGE, ABOUT(false), REPORT(false)
+        TRY(false), PERMISSIONS(false), CLOSER(false), HOME, ALIVE, PINS, KEPT, MUTED, HIDDEN, LOOK, LANGUAGE, ABOUT(false), REPORT(false), STORE(false)
     }
 
     lateinit var prefs: Prefs
@@ -86,6 +86,13 @@ class MainActivity : Activity() {
     override fun onPause() {
         super.onPause()
         HandleService.hide(HandleService.OWN, false)
+    }
+
+    /** Rời màn thì nhả banner để nó không nằm trong bộ nhớ; quay lại thì gắn lại ở onResume. */
+    override fun onStop() {
+        super.onStop()
+        Ads.detach(this, Ads.Place.SCREEN)
+        ad.removeAllViews()
     }
 
     /** Trong Tabside, mũi tên chỉ hiện ở trang đang chỉnh nó, và không bao giờ được đè lên quảng cáo ở đáy. */

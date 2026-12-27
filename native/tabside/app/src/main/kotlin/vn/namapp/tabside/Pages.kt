@@ -34,6 +34,19 @@ class Pages(private val host: MainActivity) {
         Page.LANGUAGE -> language()
         Page.ABOUT -> about()
         Page.REPORT -> report()
+        Page.STORE -> if (Report.on) store(host.intent.getIntExtra("shot", 1)) else home()
+    }
+
+    /** Chỉ có trong bản cài thử: ba cảnh để chụp ảnh cho Google Play, dùng app mẫu và không có quảng cáo. */
+    private fun store(shot: Int): View {
+        val look = when (shot) {
+            2 -> Look(false, Tone.CORAL)
+            3 -> Look(true, Tone.FOREST)
+            else -> Look(false, Tone.COBALT)
+        }
+        return Demo(Ui(host, look), left = shot == 3, open = true, live = false, pins = shot != 2, dragging = shot == 2).view.apply {
+            setBackgroundColor(look.bg)
+        }
     }
 
     private fun str(res: Int) = host.getText(res)

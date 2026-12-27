@@ -9,7 +9,14 @@ import android.widget.TextView
  * Máy mẫu với app giả, dùng cho màn dùng thử và ô xem trước. Không đọc và không đóng gì trên máy thật.
  * [live] false là hình đứng yên.
  */
-class Demo(private val ui: Ui, private val left: Boolean, open: Boolean = false, private val live: Boolean = true) : SidebarPanel.Host {
+class Demo(
+    private val ui: Ui,
+    private val left: Boolean,
+    open: Boolean = false,
+    private val live: Boolean = true,
+    pins: Boolean = false,
+    dragging: Boolean = false,
+) : SidebarPanel.Host {
     private val c = ui.context
     private val now = System.currentTimeMillis()
     private val screen = FrameLayout(c)
@@ -38,8 +45,9 @@ class Demo(private val ui: Ui, private val left: Boolean, open: Boolean = false,
         }
         panel.show(
             APPS.mapIndexed { i, a -> PanelItem(a.first.toString(), c.getString(a.first), c.getDrawable(a.second), Lang.ago(c, now - i * 5 * 60_000L, now), i == 0) },
-            null,
+            if (pins) PINS.map { PanelPin(it.first.toString(), c.getString(it.first), c.getDrawable(it.second)) } else null,
         )
+        if (dragging) panel.nudge(2, 96)
         show(open)
         if (live) {
             handle.setOnClickListener { show(true) }
@@ -76,5 +84,6 @@ class Demo(private val ui: Ui, private val left: Boolean, open: Boolean = false,
             R.string.demo_shopping to R.drawable.demo_shopping,
             R.string.demo_camera to R.drawable.demo_camera,
         )
+        val PINS = APPS.slice(listOf(3, 6, 2, 5))
     }
 }

@@ -353,6 +353,13 @@ class SidebarPanel(private val ui: Ui, private val left: Boolean, private val ho
         return true
     }
 
+    /** Vẽ dòng thứ [index] như đang được kéo sang phải [dx] dp, chỉ cho ảnh minh hoạ. */
+    fun nudge(index: Int, dx: Int) {
+        val v = list.getChildAt(index) ?: return
+        v.translationX = ui.dp(dx).toFloat()
+        v.alpha = 1f - dx / WIDTH.toFloat()
+    }
+
     fun setInsets(l: Int, t: Int, r: Int, b: Int) = content.setPadding(l, t, r, b)
 
     companion object {
