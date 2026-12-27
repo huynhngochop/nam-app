@@ -23,6 +23,7 @@ import { securityReport } from '../../src/lib/security';
 import { getCredential } from '../../src/secure';
 import { useMN } from '../../src/store';
 import type { Credential } from '../../src/types';
+import { HeroCard, IconTile, useTones } from '../../src/ui/kit';
 
 const EXAMPLES = ['Hôm nay ai đến nhà?', 'Xe vào sân đêm qua', 'Gói hàng tuần này', 'Cổng lúc 7 giờ sáng nay'];
 
@@ -60,6 +61,7 @@ export default function Assistant() {
   const filter = useMemo(() => (q.trim() ? parseAsk(q, cams) : null), [q, cams]);
   const results = useMemo(() => (filter ? applyAsk(events, filter).slice(0, 50) : []), [filter, events]);
   const report = useMemo(() => securityReport({ cams, creds, events, appLock }), [cams, creds, events, appLock]);
+  const tones = useTones();
   const name = (id: string) => cams.find((x) => x.id === id)?.name ?? 'Camera đã xoá';
 
   return (
@@ -94,10 +96,10 @@ export default function Assistant() {
       ) : null}
 
       {digest && cams.length ? (
-        <Card variant="tint">
+        <HeroCard>
           <Row between>
             <T v="headline">Tóm tắt đêm qua</T>
-            <T v="caption" muted>
+            <T v="caption" style={{ color: tones.heroSub }}>
               {hhmm(new Date(digest.from))} – {hhmm(new Date(digest.to))}
             </T>
           </Row>
@@ -110,12 +112,14 @@ export default function Assistant() {
                   flex: 1,
                   alignItems: 'center',
                   paddingVertical: 8,
-                  borderRadius: 10,
-                  backgroundColor: c.surface,
+                  borderRadius: 12,
+                  backgroundColor: tones.heroInset,
                 }}
               >
-                <T v="headline">{digest.counts[k] ?? 0}</T>
-                <T v="micro" muted>
+                <T v="title" style={{ fontSize: 18, lineHeight: 24 }}>
+                  {digest.counts[k] ?? 0}
+                </T>
+                <T v="micro" style={{ color: tones.heroSub }}>
                   {KIND_LABEL[k]}
                 </T>
               </View>
@@ -130,7 +134,7 @@ export default function Assistant() {
             />
           ) : null}
           {digest.ai ? <Badge label="Viết bằng AI" tone="accent" /> : null}
-        </Card>
+        </HeroCard>
       ) : null}
 
       {cams.length ? (
@@ -207,10 +211,9 @@ function Feature({
   body: string;
   onPress: () => void;
 }) {
-  const { c } = useTheme();
   return (
     <Card onPress={onPress} accessibilityLabel={title}>
-      <Icon name={icon} color={c.a} />
+      <IconTile icon={icon} size={36} />
       <T v="headline">{title}</T>
       <T v="caption" muted>
         {body}
