@@ -150,12 +150,13 @@ if open_sidebar x; then
   n=$(grep -o 'resource-id="[^"]*:id/close"' "$OUT/ui.xml" | wc -l)
   if [ "$n" -ge ${#apps[@]} ]; then ok "Sidebar liệt kê $n app"; else bad "Sidebar có $n app, cần ít nhất ${#apps[@]}"; fi
   before=$(done_count)
-  if tap_node desc "Close Chrome"; then
+  in_recents com.google.android.apps.messaging || bad "Messages không còn trong Gần đây trước khi thử X"
+  if tap_node desc "Close Messages"; then
     wait_done "$before" "bấm X"
-    if until_ok 5 gone com.android.chrome; then ok "X đóng Chrome thật"; else bad "Bấm X mà Chrome vẫn còn trong Gần đây"; fi
+    if until_ok 5 gone com.google.android.apps.messaging; then ok "X đóng Messages thật"; else bad "Bấm X mà Messages vẫn còn trong Gần đây"; fi
     shot 04-sau-khi-bam-x
   else
-    bad "Không thấy nút X của Chrome"
+    bad "Không thấy nút X của Messages"
   fi
 fi
 
@@ -163,6 +164,7 @@ fi
 focused SidebarActivity || open_sidebar keo
 dump
 before=$(done_count)
+in_recents com.google.android.apps.maps || bad "Maps không còn trong Gần đây trước khi thử kéo"
 if drag_row Maps 560 260; then
   wait_done "$before" "kéo"
   if until_ok 5 gone com.google.android.apps.maps; then ok "Kéo qua phải đóng Maps thật"; else bad "Kéo mà Maps vẫn còn trong Gần đây"; fi

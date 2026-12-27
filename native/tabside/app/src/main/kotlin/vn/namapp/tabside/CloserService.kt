@@ -175,7 +175,7 @@ class CloserService : AccessibilityService() {
         val start = SystemClock.uptimeMillis()
         fun click(button: UiNode): Boolean {
             if (!perform(button, AccessibilityNodeInfo.ACTION_CLICK)) return false
-            val end = SystemClock.uptimeMillis() + 1500
+            val end = SystemClock.uptimeMillis() + 2000
             while (SystemClock.uptimeMillis() < end) {
                 SystemClock.sleep(POLL)
                 val now = screen()
@@ -184,15 +184,18 @@ class CloserService : AccessibilityService() {
             return false
         }
         fun done() = targets.map { Outcome(it, true, "clear-all", elapsed(start)) }
-        // Máy Pixel để nút này ở cuối danh sách, nhưng thường bấm được ngay mà không cần cuộn tới.
-        RecentsScreen.clearAll(first)?.let { if (click(it)) return done() }
+        val button = RecentsScreen.clearAll(first)
+        if (button?.visible == true) return if (click(button)) done() else null
+        // Máy Pixel để nút này ở cuối danh sách: cuộn dồn một mạch tới cuối, không dừng ở từng thẻ.
         for (direction in listOf(RecentsScreen.ACTION_SCROLL_FORWARD, RecentsScreen.ACTION_SCROLL_BACKWARD)) {
-            var root = screen() ?: return null
-            var left = MAX_SCROLLS
-            while (left-- > 0) {
-                root = scroll(root, direction) ?: break
-                val button = RecentsScreen.clearAll(root)
-                if (button?.visible == true) return if (click(button)) done() else null
+            val scroller = screen()?.let { RecentsScreen.scroller(it, direction) } ?: continue
+            var left = MAX_FLINGS
+            while (left-- > 0 && perform(scroller, direction)) SystemClock.sleep(25)
+            val end = SystemClock.uptimeMillis() + 1200
+            while (SystemClock.uptimeMillis() < end) {
+                SystemClock.sleep(POLL)
+                val found = screen()?.let { RecentsScreen.clearAll(it) }
+                if (found?.visible == true) return if (click(found)) done() else null
             }
         }
         return null
@@ -288,6 +291,7 @@ class CloserService : AccessibilityService() {
     companion object {
         private const val POLL = 80L
         private const val MAX_SCROLLS = 10
+        private const val MAX_FLINGS = 40
 
         @Volatile
         var instance: CloserService? = null
