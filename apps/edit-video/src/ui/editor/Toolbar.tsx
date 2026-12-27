@@ -2,7 +2,7 @@
  * Thanh công cụ dưới timeline: một dải cuộn ngang các nút có biểu tượng và tên. Nút "quay lại" bên trái khi đang ở
  * thanh con hoặc đang chọn một thứ. Cuộn về đầu mỗi khi đổi thanh (`resetKey`).
  */
-import React, { memo, useEffect, useRef } from 'react';
+import React, { memo, useLayoutEffect, useRef } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { Icon, T, useTheme } from '@nam/ui';
 import type { IconName } from '@nam/ui';
@@ -17,12 +17,27 @@ export type Tool = {
   active?: boolean;
 };
 
-const ToolItem = memo(function ToolItem({ tool, onBeforePress }: { tool: Tool; onBeforePress?: () => void }) {
+/**
+ * Bỏ qua cú bấm trong khoảng này sau khi đổi thanh. Bảng đóng và chọn thứ mới (ví dụ bản thu giọng tự dừng ở cuối
+ * video rồi được chọn) làm thanh đổi ngay dưới ngón tay: cú bấm "Dừng" đến trễ rơi vào nút Xoá của rãnh vừa thêm.
+ */
+export const TOOLBAR_SETTLE_MS = 500;
+
+const ToolItem = memo(function ToolItem({
+  tool,
+  onBeforePress,
+  settling,
+}: {
+  tool: Tool;
+  onBeforePress?: () => void;
+  settling: () => boolean;
+}) {
   const { c } = useTheme();
   const color = tool.disabled ? c.line : tool.active ? c.a : c.ink;
   return (
     <Pressable
       onPress={() => {
+        if (settling()) return;
         onBeforePress?.();
         tool.onPress();
       }}
@@ -60,9 +75,12 @@ export function EditorToolbar({
 }) {
   const { c } = useTheme();
   const ref = useRef<ScrollView>(null);
-  useEffect(() => {
+  const changedAt = useRef(0);
+  useLayoutEffect(() => {
+    changedAt.current = Date.now();
     ref.current?.scrollTo({ x: 0, animated: false });
   }, [resetKey]);
+  const settling = useRef(() => Date.now() - changedAt.current < TOOLBAR_SETTLE_MS).current;
   return (
     <View
       style={{
@@ -97,7 +115,7 @@ export function EditorToolbar({
         contentContainerStyle={{ paddingHorizontal: 4 }}
       >
         {tools.map((x) => (
-          <ToolItem key={x.key} tool={x} onBeforePress={onBeforePress} />
+          <ToolItem key={x.key} tool={x} onBeforePress={onBeforePress} settling={settling} />
         ))}
       </ScrollView>
     </View>
