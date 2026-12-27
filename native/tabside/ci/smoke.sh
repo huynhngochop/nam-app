@@ -274,11 +274,16 @@ fi
 adb shell input keyevent KEYCODE_HOME
 sleep 85
 # Dọn rác trước khi đo, để số còn lại là bộ nhớ thật sự bị giữ (máy ảo google_apis cho phép quyền root).
-adb root >/dev/null 2>&1 && sleep 3 && adb wait-for-device
-for _ in 1 2; do
-  adb shell "kill -10 \$(pidof $PKG)"
+# Máy API 34 bỏ qua bước này vì còn phải khởi động lại: chạy adb root rồi reboot hay làm mất kết nối.
+if [ "$api" != 34 ]; then
+  timeout 30 adb root >/dev/null 2>&1
   sleep 3
-done
+  timeout 60 adb wait-for-device
+  for _ in 1 2; do
+    adb shell "kill -10 \$(pidof $PKG)"
+    sleep 3
+  done
+fi
 finish_report
 webs=$(grep -o 'WebViews: *[0-9]*' "$OUT/meminfo.txt" | grep -o '[0-9]*$')
 note "Bộ nhớ khi nghỉ: $(grep -m1 -oE 'TOTAL PSS: *[0-9]+|TOTAL +[0-9]+' "$OUT/meminfo.txt") KB, WebView: ${webs:-0}, Activity: $(grep -o 'Activities: *[0-9]*' "$OUT/meminfo.txt" | grep -o '[0-9]*$')"
@@ -289,7 +294,8 @@ if [ "$api" = 34 ]; then
   adb shell appops write-settings
   sleep 3
   adb reboot
-  adb wait-for-device
+  sleep 5
+  timeout 180 adb wait-for-device
   booted() { [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ]; }
   until_ok 240 booted || bad "Máy ảo không khởi động lại được"
   adb shell input keyevent KEYCODE_WAKEUP
