@@ -1,14 +1,15 @@
-# Mỗi tuần: lấy nội dung mới đã duyệt trên nam-cloud (mẹo AI, câu trả lời cho câu hỏi người dùng gửi),
-# đóng vào src/data/cloud.json của Mẹo Nhà / Thành Tâm và commit lên main → "APK cài thử" tự build lại.
-# Người đã cài app vẫn nhận nội dung mới hằng ngày qua gói nội dung, không cần cài lại.
+# Mỗi tháng một lần (chủ app 27/12): lấy nội dung mới đã duyệt trên nam-cloud (mẹo AI, câu trả lời cho câu hỏi
+# người dùng gửi), đóng vào src/data/cloud.json của Mẹo Nhà / Thành Tâm, commit lên main rồi build lại APK.
+# Đây là lượt duy nhất CI tải nội dung từ Supabase; app đã cài tự hỏi gói nội dung tối đa một lần mỗi tháng.
 name: Nội dung mới từ nam-cloud
 
 on:
-  schedule: [{ cron: '23 22 * * 6' }] # 05:23 Chủ nhật giờ VN
+  schedule: [{ cron: '23 22 1 * *' }] # 05:23 giờ VN ngày 2 mỗi tháng
   workflow_dispatch:
 
 permissions:
   contents: write
+  actions: write # gọi apk-build.yml (commit bằng GITHUB_TOKEN không tự kích hoạt workflow khác)
 
 jobs:
   pull:
@@ -29,3 +30,8 @@ jobs:
           git diff --cached --quiet && exit 0
           git commit -m "Nội dung mới từ nam-cloud (mẹo AI và câu trả lời câu hỏi người dùng)"
           git push
+      - name: Build lại APK Mẹo Nhà với nội dung mới
+        if: steps.pull.outputs.changed != '0'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh workflow run apk-build.yml --ref main -f apps='["meo-nha"]'

@@ -63,8 +63,8 @@ jobs:
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
       - run: npm ci --no-audit --no-fund
-      - name: Nội dung mới từ nam-cloud (đóng sẵn vào bản cài)
-        run: node .github/scripts/pull-cloud-content.mjs || echo "::warning title=cloud content::không tải được, dùng bản đã có"
+      # Nội dung nam-cloud (src/data/cloud.json) đã commit sẵn: cloud-content.yml tải mỗi tháng một lần rồi build lại.
+      # Không tải lại ở mỗi lượt build (băng thông Supabase: mục tiêu dưới 4,9 GB/tháng cho cả tổ chức).
       - name: Prebuild
         run: $A "prebuild ${{ matrix.app }}" "cd apps/${{ matrix.app }} && npx expo prebuild -p android --no-install --clean 2>&1 | tail -20"
       # Kiến trúc theo packages/core/plugins/with-android-release.js: armeabi-v7a + arm64-v8a (mọi điện thoại Android thật).

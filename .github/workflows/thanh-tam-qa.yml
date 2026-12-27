@@ -185,7 +185,7 @@ jobs:
           distribution: temurin
           java-version: 17
       - run: npm ci --no-audit --no-fund
-      # Khóa cache theo danh sách WAV máy chủ đã đọc xong: chỉ tải từ Supabase tệp mới (gói Free 5,5 GB/tháng).
+      # Khóa cache theo danh sách WAV máy chủ đã đọc xong: chỉ tải từ Supabase tệp mới (mục tiêu dưới 4,9 GB/tháng cho cả tổ chức).
       - name: Danh sách giọng AI hiện tại
         id: vsig
         run: bash .github/scripts/tt-voice-cache.sh sig
@@ -327,7 +327,7 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - name: Số phiên bản theo lượt chạy (để cài đè bản cũ được)
         run: node .github/scripts/tt-version.mjs "${{ github.run_number }}"
-      # Khóa cache theo danh sách WAV máy chủ đã đọc xong: chỉ tải từ Supabase tệp mới (gói Free 5,5 GB/tháng).
+      # Khóa cache theo danh sách WAV máy chủ đã đọc xong: chỉ tải từ Supabase tệp mới (mục tiêu dưới 4,9 GB/tháng cho cả tổ chức).
       - name: Danh sách giọng AI hiện tại
         id: vsig
         run: bash .github/scripts/tt-voice-cache.sh sig

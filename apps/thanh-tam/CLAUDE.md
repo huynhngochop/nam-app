@@ -93,7 +93,7 @@ Khung hình giật trên emulator dùng đồ họa phần mềm nên chưa kế
   Sự kiện: `question_sent`. Mã: `src/lib/cloud.ts` (nạp, tải gói), `src/lib/cloudFaq.ts` (đổi sang FAQ, có kiểm thử), `@nam/core/cloud`.
 - Máy chủ (repo nam-cloud): gom câu giống nhau mỗi 6 giờ, AI soạn theo prompt `thanhtam_answer` (không văn khấn/kinh, không phán vận hạn),
   **chờ duyệt tay**: Supabase → Table Editor → schema `content` → `items`, lọc `status = draft`, đổi `approved` hoặc `rejected`.
-  Xuất bản 4 giờ sáng; app tải gói ≤ 2 lần/ngày; bản cài đóng sẵn qua `.github/scripts/pull-cloud-content.mjs` → `src/data/cloud.json`.
+  Xuất bản 4 giờ sáng; app hỏi gói tối đa 1 lần/tháng (`CONTENT_CHECK_HOURS`, máy chủ giãn thêm bằng `min_hours`); bản cài đóng sẵn qua `.github/scripts/pull-cloud-content.mjs` → `src/data/cloud.json`, CI chỉ tải mỗi tháng một lần (`cloud-content.yml`).
 - Giá: không thêm thư viện; ≈ 8 KB mã; `cloud.json` lớn dần theo số câu trả lời (vài KB mỗi chục câu).
 
 ## Đã tối ưu (vòng 10)

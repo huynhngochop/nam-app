@@ -1,7 +1,7 @@
 # Bản nghe thử kinh tụng có chuông mõ (Releases, thẻ thanh-tam-kinh-thu), tự chạy 3 giờ một lần trong lúc
 # máy chủ đọc dần kinh theo kiểu mới. Mã dựng lấy từ nhánh Thành Tâm (wip/thanh-tam-edge).
 #
-# Băng thông Supabase (gói Free: cached egress 5,5 GB/tháng). Mỗi lần dựng cần ~200 MB tệp WAV từ kho 'voice'
+# Băng thông Supabase (cached egress: mục tiêu dưới 4,9 GB/tháng cho cả tổ chức). Mỗi lần dựng cần ~200 MB tệp WAV từ kho 'voice'
 # công khai; trước đây lượt chạy nào cũng tải lại đủ, ~20 GB/tháng. Nay:
 #   - lượt theo lịch chỉ dựng khi máy chủ có đoạn mới hoặc mã dựng đổi (so dấu với built-from.txt ở Releases);
 #     không có gì mới thì chỉ tải jobs.json (vài chục KB) rồi dừng;
