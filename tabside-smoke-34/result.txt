@@ -1,0 +1,52 @@
+      com.android.settings không vào Gần đây, bỏ qua
+      App dùng để thử: com.google.android.contacts com.google.android.apps.messaging com.google.android.apps.photos com.android.chrome com.google.android.apps.maps com.google.android.deskclock
+ĐẠT   Dùng thử: kéo là đóng
+ĐẠT   Màn cấp quyền dẫn tới quyền đầu tiên
+ĐẠT   Có màn giải thích Trợ năng với hai lựa chọn
+ĐẠT   Trợ năng đã nối
+ĐẠT   Mũi tên hiện ở mép sau khi bắt đầu dùng
+ĐẠT   Sidebar liệt kê 7 app
+ĐẠT   Quay lại sidebar sau khi bấm X
+ĐẠT   X đóng Messages thật
+ĐẠT   Quay lại sidebar sau khi kéo
+ĐẠT   Kéo qua phải đóng Maps thật
+ĐẠT   Quay lại sidebar sau khi đóng tất cả, chừa một app
+ĐẠT   App giữ lại vẫn còn
+ĐẠT   Các app khác đều đóng
+ĐẠT   Quay lại sidebar sau khi đóng tất cả
+ĐẠT   Đóng tất cả 6 app
+ĐẠT   Ghim đủ 4 app
+ĐẠT   Chạm app ghim là mở
+ĐẠT   Mũi tên tránh đi trong app đã chọn
+ĐẠT   Mũi tên hiện lại ở app khác
+ĐẠT   Trang giữ mũi tên báo đúng là đang chạy
+ĐẠT   Quay lại sidebar sau khi đóng app bằng tiếng Ả Rập
+ĐẠT   Đóng được app khi Tabside khác ngôn ngữ với máy
+ĐẠT   Không có Trợ năng: chỉ ẩn, không đóng
+ Gần đây mở sau 3605 ms, thẻ: READABLE
+ ĐÓNG Messages | action | 2661 ms
+ XONG 1/1
+ Gần đây mở sau 1289 ms, thẻ: READABLE
+ ĐÓNG Maps | action | 704 ms
+ XONG 1/1
+ Gần đây mở sau 1489 ms, thẻ: READABLE
+ ĐÓNG Clock | action | 946 ms
+ ĐÓNG Chrome | action | 856 ms
+ ĐÓNG Contacts | action | 805 ms
+ ĐÓNG Settings | action | 570 ms
+ XONG 4/4
+ Gần đây mở sau 1502 ms, thẻ: READABLE
+ ĐÓNG Clock | clear-all | 3480 ms
+ ĐÓNG Maps | clear-all | 3480 ms
+ ĐÓNG Chrome | clear-all | 3480 ms
+ ĐÓNG Photos | clear-all | 3480 ms
+ ĐÓNG Messages | clear-all | 3480 ms
+ ĐÓNG Contacts | clear-all | 3480 ms
+ XONG 6/6
+ Gần đây mở sau 2058 ms, thẻ: READABLE
+ ĐÓNG الساعة | action | 864 ms
+ XONG 1/1
+      Số bước hỏng: 0
+      Bộ nhớ khi nghỉ: TOTAL   148094 KB, WebView: 7, Activity: 9
+ĐẠT   Mũi tên tự hiện lại sau khi khởi động máy
+      Số bước hỏng: 0

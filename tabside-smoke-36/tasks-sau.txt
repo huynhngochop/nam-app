@@ -1,0 +1,6 @@
+  * Recent #0: Task{38170d0 #6 type=home I=com.google.android.apps.nexuslauncher/.NexusLauncherActivity}
+  * Recent #1: Task{6f95d7c #44 type=standard A=10216:.sidebar}
+  * Recent #2: Task{c57bd35 #43 type=standard A=10170:com.google.android.deskclock}
+  * Recent #3: Task{5b825e6 #26 type=standard A=10216:vn.namapp.tabside.preview}
+  * Recent #4: Task{becc2fa #27 type=standard A=10161:com.google.android.apps.maps}
+  * Recent #5: Task{f68124d #30 type=standard A=10169:google.android.task.calendar}

@@ -1,0 +1,63 @@
+--------- beginning of main
+--------- beginning of system
+12-27 14:37:12.427  6500  7185 I Tabside : Gần đây mở sau 2420 ms, thẻ: READABLE
+12-27 14:37:12.429  6500  7185 I Tabside : Cấu trúc màn hình Gần đây:
+12-27 14:37:12.429  6500  7185 I Tabside : overview_panel 0,0,1080,2400
+12-27 14:37:12.429  6500  7185 I Tabside :   clear_all "Clear all" 0,834,-3450,960 ẩn
+12-27 14:37:12.429  6500  7185 I Tabside :   - 0,118,-2854,1615 ẩn {Close/App info/Split screen}
+12-27 14:37:12.429  6500  7185 I Tabside :   - 0,118,-2105,1615 ẩn {Close/App info/Split screen}
+12-27 14:37:12.429  6500  7185 I Tabside :   - 0,118,-1356,1615 ẩn {Close/App info/Split screen}
+12-27 14:37:12.429  6500  7185 I Tabside :   - [Maps] 0,118,-607,1615 ẩn {Close/App info/Split screen}
+12-27 14:37:12.429  6500  7185 I Tabside :   - [Tabside] 0,116,143,1617 {Close/App info/Split screen}
+12-27 14:37:12.429  6500  7185 I Tabside :   - [Clock] 179,94,902,1637 {Close/App info/Split screen}
+12-27 14:37:15.760  6500  6500 I Tabside : ĐÓNG Messages | action | 3298 ms
+12-27 14:37:15.761  6500  6500 I Tabside : XONG 1/1
+12-27 14:37:24.128  6500  7277 I Tabside : Gần đây mở sau 1810 ms, thẻ: READABLE
+12-27 14:37:24.128  6500  7277 I Tabside : Cấu trúc màn hình Gần đây:
+12-27 14:37:24.128  6500  7277 I Tabside : overview_panel 0,0,1080,2400
+12-27 14:37:24.128  6500  7277 I Tabside :   clear_all "Clear all" 0,834,-2701,960 ẩn
+12-27 14:37:24.128  6500  7277 I Tabside :   - [Settings] 0,118,-2105,1615 ẩn {Close/App info/Split screen}
+12-27 14:37:24.128  6500  7277 I Tabside :   - [Photos] 0,118,-1356,1615 ẩn {Close/App info/Split screen}
+12-27 14:37:24.128  6500  7277 I Tabside :   - [Maps] 0,118,-607,1615 ẩn {Close/App info/Split screen}
+12-27 14:37:24.128  6500  7277 I Tabside :   - [Tabside] 0,116,143,1617 {Close/App info/Split screen}
+12-27 14:37:24.128  6500  7277 I Tabside :   - [Clock] 179,94,902,1637 {Close/App info/Split screen}
+12-27 14:37:25.008  6500  6500 I Tabside : ĐÓNG Maps | action | 862 ms
+12-27 14:37:25.009  6500  6500 I Tabside : XONG 1/1
+12-27 14:37:39.366  6500  7420 I Tabside : Gần đây mở sau 1853 ms, thẻ: READABLE
+12-27 14:37:39.367  6500  7420 I Tabside : Cấu trúc màn hình Gần đây:
+12-27 14:37:39.367  6500  7420 I Tabside : overview_panel 0,0,1080,2400
+12-27 14:37:39.367  6500  7420 I Tabside :   clear_all "Clear all" 0,834,-1952,960 ẩn
+12-27 14:37:39.367  6500  7420 I Tabside :   - [Settings] 0,118,-1356,1615 ẩn {Close/App info/Split screen}
+12-27 14:37:39.367  6500  7420 I Tabside :   - [Photos] 0,118,-607,1615 ẩn {Close/App info/Split screen}
+12-27 14:37:39.367  6500  7420 I Tabside :   - [Tabside] 0,116,143,1617 {Close/App info/Split screen}
+12-27 14:37:39.367  6500  7420 I Tabside :   - [Clock] 179,94,902,1637 {Close/App info/Split screen}
+12-27 14:37:44.346  6500  6500 I Tabside : ĐÓNG Clock | action | 853 ms
+12-27 14:37:44.346  6500  6500 I Tabside : ĐÓNG Chrome | not-in-recents | 3097 ms
+12-27 14:37:44.347  6500  6500 I Tabside : ĐÓNG Settings | action | 1022 ms
+12-27 14:37:44.347  6500  6500 I Tabside : XONG 3/3
+12-27 14:38:28.357  6500  8035 I Tabside : Gần đây mở sau 2108 ms, thẻ: READABLE
+12-27 14:38:28.358  6500  8035 I Tabside : Cấu trúc màn hình Gần đây:
+12-27 14:38:28.358  6500  8035 I Tabside : overview_panel 0,0,1080,2400
+12-27 14:38:28.358  6500  8035 I Tabside :   clear_all "Clear all" 0,834,-3450,960 ẩn
+12-27 14:38:28.358  6500  8035 I Tabside :   - [Messages] 0,118,-2854,1615 ẩn {Close/App info/Split screen}
+12-27 14:38:28.358  6500  8035 I Tabside :   - [Maps] 0,118,-2105,1615 ẩn {Close/App info/Split screen}
+12-27 14:38:28.358  6500  8035 I Tabside :   - [Clock] 0,118,-1356,1615 ẩn {Close/App info/Split screen}
+12-27 14:38:28.358  6500  8035 I Tabside :   - [Photos] 0,118,-607,1615 ẩn {Close/App info/Split screen}
+12-27 14:38:28.358  6500  8035 I Tabside :   - [Maps] 0,116,143,1617 {Close/App info/Split screen}
+12-27 14:38:28.358  6500  8035 I Tabside :   - [Clock] 179,94,902,1637 {Close/App info/Split screen}
+12-27 14:38:31.473  6500  6500 I Tabside : ĐÓNG Clock | clear-all | 3071 ms
+12-27 14:38:31.473  6500  6500 I Tabside : ĐÓNG Maps | clear-all | 3071 ms
+12-27 14:38:31.474  6500  6500 I Tabside : ĐÓNG Chrome | clear-all | 3071 ms
+12-27 14:38:31.476  6500  6500 I Tabside : ĐÓNG Photos | clear-all | 3071 ms
+12-27 14:38:31.476  6500  6500 I Tabside : ĐÓNG Messages | clear-all | 3071 ms
+12-27 14:38:31.477  6500  6500 I Tabside : ĐÓNG Settings | clear-all | 3071 ms
+12-27 14:38:31.477  6500  6500 I Tabside : XONG 6/6
+12-27 14:40:25.667  6500  9404 I Tabside : Gần đây mở sau 1675 ms, thẻ: READABLE
+12-27 14:40:25.667  6500  9404 I Tabside : Cấu trúc màn hình Gần đây:
+12-27 14:40:25.667  6500  9404 I Tabside : overview_panel 0,0,1080,2400
+12-27 14:40:25.667  6500  9404 I Tabside :   clear_all "Clear all" 0,834,-1203,960 ẩn
+12-27 14:40:25.667  6500  9404 I Tabside :   - [Maps] 0,118,-607,1615 ẩn {Close/App info/Split screen}
+12-27 14:40:25.667  6500  9404 I Tabside :   - [Tabside] 0,116,143,1617 {Close/App info/Split screen}
+12-27 14:40:25.667  6500  9404 I Tabside :   - [Clock] 179,94,902,1637 {Close/App info/Split screen}
+12-27 14:40:26.564  6500  6500 I Tabside : ĐÓNG Clock | action | 865 ms
+12-27 14:40:26.565  6500  6500 I Tabside : XONG 1/1

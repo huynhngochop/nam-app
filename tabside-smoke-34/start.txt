@@ -1,0 +1,7 @@
+Starting: Intent { cmp=vn.namapp.tabside.preview/vn.namapp.tabside.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: vn.namapp.tabside.preview/vn.namapp.tabside.MainActivity
+TotalTime: 1050
+WaitTime: 1055
+Complete

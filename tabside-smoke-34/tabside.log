@@ -1,0 +1,70 @@
+--------- beginning of main
+12-27 14:36:54.549  5445  7459 I Tabside : Gần đây mở sau 3605 ms, thẻ: READABLE
+12-27 14:36:54.550  5445  7459 I Tabside : Cấu trúc màn hình Gần đây:
+12-27 14:36:54.550  5445  7459 I Tabside : overview_panel 0,0,1080,2400
+12-27 14:36:54.550  5445  7459 I Tabside :   clear_all "Clear all" 0,1127,-5135,1253 ẩn
+12-27 14:36:54.550  5445  7459 I Tabside :   - 0,207,-4525,2006 ẩn {Close/App info/Split screen}
+12-27 14:36:54.550  5445  7459 I Tabside :   - 0,207,-3749,2006 ẩn {Close/App info/Split screen/Pause app}
+12-27 14:36:54.550  5445  7459 I Tabside :   - 0,207,-2973,2006 ẩn {Close/App info/Split screen/Pause app}
+12-27 14:36:54.550  5445  7459 I Tabside :   - 0,207,-2197,2006 ẩn {Close/App info/Split screen/Pause app}
+12-27 14:36:54.550  5445  7459 I Tabside :   - 0,207,-1421,2006 ẩn {Close/App info/Split screen/Pause app}
+12-27 14:36:54.550  5445  7459 I Tabside :   - [Maps] 0,207,-645,2006 ẩn {Close/App info/Split screen/Pause app}
+12-27 14:36:54.550  5445  7459 I Tabside :   - [Tabside] 0,207,131,2006 {Close/App info/Split screen/Pause app}
+12-27 14:36:54.550  5445  7459 I Tabside :   - [Clock] 173,207,907,2006 {Close/App info/Split screen/Pause app}
+12-27 14:36:57.223  5445  5445 I Tabside : ĐÓNG Messages | action | 2661 ms
+12-27 14:36:57.224  5445  5445 I Tabside : XONG 1/1
+12-27 14:37:05.220  5445  7601 I Tabside : Gần đây mở sau 1289 ms, thẻ: READABLE
+12-27 14:37:05.220  5445  7601 I Tabside : Cấu trúc màn hình Gần đây:
+12-27 14:37:05.220  5445  7601 I Tabside : overview_panel 0,0,1080,2400
+12-27 14:37:05.220  5445  7601 I Tabside :   clear_all "Clear all" 0,1127,-4359,1253 ẩn
+12-27 14:37:05.220  5445  7601 I Tabside :   - 0,207,-3749,2006 ẩn {Close/App info/Split screen}
+12-27 14:37:05.220  5445  7601 I Tabside :   - 0,207,-2973,2006 ẩn {Close/App info/Split screen/Pause app}
+12-27 14:37:05.220  5445  7601 I Tabside :   - 0,207,-2197,2006 ẩn {Close/App info/Split screen/Pause app}
+12-27 14:37:05.220  5445  7601 I Tabside :   - 0,207,-1421,2006 ẩn {Close/App info/Split screen/Pause app}
+12-27 14:37:05.220  5445  7601 I Tabside :   - [Maps] 0,207,-645,2006 ẩn {Close/App info/Split screen/Pause app}
+12-27 14:37:05.220  5445  7601 I Tabside :   - [Tabside] 0,207,131,2006 {Close/App info/Split screen/Pause app}
+12-27 14:37:05.220  5445  7601 I Tabside :   - [Clock] 173,207,907,2006 {Close/App info/Split screen/Pause app}
+12-27 14:37:05.935  5445  5445 I Tabside : ĐÓNG Maps | action | 704 ms
+12-27 14:37:05.935  5445  5445 I Tabside : XONG 1/1
+12-27 14:37:21.890  5445  7740 I Tabside : Gần đây mở sau 1489 ms, thẻ: READABLE
+12-27 14:37:21.890  5445  7740 I Tabside : Cấu trúc màn hình Gần đây:
+12-27 14:37:21.890  5445  7740 I Tabside : overview_panel 0,0,1080,2400
+12-27 14:37:21.890  5445  7740 I Tabside :   clear_all "Clear all" 0,1127,-3583,1253 ẩn
+12-27 14:37:21.890  5445  7740 I Tabside :   - 0,207,-2973,2006 ẩn {Close/App info/Split screen}
+12-27 14:37:21.890  5445  7740 I Tabside :   - 0,207,-2197,2006 ẩn {Close/App info/Split screen/Pause app}
+12-27 14:37:21.890  5445  7740 I Tabside :   - 0,207,-1421,2006 ẩn {Close/App info/Split screen/Pause app}
+12-27 14:37:21.890  5445  7740 I Tabside :   - [Chrome] 0,207,-645,2006 ẩn {Close/App info/Split screen/Pause app}
+12-27 14:37:21.890  5445  7740 I Tabside :   - [Tabside] 0,207,131,2006 {Close/App info/Split screen/Pause app}
+12-27 14:37:21.890  5445  7740 I Tabside :   - [Clock] 173,207,907,2006 {Close/App info/Split screen/Pause app}
+12-27 14:37:25.084  5445  5445 I Tabside : ĐÓNG Clock | action | 946 ms
+12-27 14:37:25.085  5445  5445 I Tabside : ĐÓNG Chrome | action | 856 ms
+12-27 14:37:25.085  5445  5445 I Tabside : ĐÓNG Contacts | action | 805 ms
+12-27 14:37:25.085  5445  5445 I Tabside : ĐÓNG Settings | action | 570 ms
+12-27 14:37:25.085  5445  5445 I Tabside : XONG 4/4
+12-27 14:38:10.438  5445  8698 I Tabside : Gần đây mở sau 1502 ms, thẻ: READABLE
+12-27 14:38:10.439  5445  8698 I Tabside : Cấu trúc màn hình Gần đây:
+12-27 14:38:10.439  5445  8698 I Tabside : overview_panel 0,0,1080,2400
+12-27 14:38:10.439  5445  8698 I Tabside :   clear_all "Clear all" 0,1127,-4359,1253 ẩn
+12-27 14:38:10.439  5445  8698 I Tabside :   - 0,207,-3749,2006 ẩn {Close/App info/Split screen/Pause app}
+12-27 14:38:10.439  5445  8698 I Tabside :   - 0,207,-2973,2006 ẩn {Close/App info/Split screen/Pause app}
+12-27 14:38:10.439  5445  8698 I Tabside :   - 0,207,-2197,2006 ẩn {Close/App info/Split screen/Pause app}
+12-27 14:38:10.439  5445  8698 I Tabside :   - 0,207,-1421,2006 ẩn {Close/App info/Split screen/Pause app}
+12-27 14:38:10.439  5445  8698 I Tabside :   - [Chrome] 0,207,-645,2006 ẩn {Close/App info/Split screen/Pause app}
+12-27 14:38:10.439  5445  8698 I Tabside :   - [Maps] 0,207,131,2006 {Close/App info/Split screen/Pause app}
+12-27 14:38:10.439  5445  8698 I Tabside :   - [Clock] 173,207,907,2006 {Close/App info/Split screen/Pause app}
+12-27 14:38:14.100  5445  5445 I Tabside : ĐÓNG Clock | clear-all | 3480 ms
+12-27 14:38:14.100  5445  5445 I Tabside : ĐÓNG Maps | clear-all | 3480 ms
+12-27 14:38:14.100  5445  5445 I Tabside : ĐÓNG Chrome | clear-all | 3480 ms
+12-27 14:38:14.100  5445  5445 I Tabside : ĐÓNG Photos | clear-all | 3480 ms
+12-27 14:38:14.100  5445  5445 I Tabside : ĐÓNG Messages | clear-all | 3480 ms
+12-27 14:38:14.101  5445  5445 I Tabside : ĐÓNG Contacts | clear-all | 3480 ms
+12-27 14:38:14.101  5445  5445 I Tabside : XONG 6/6
+12-27 14:40:09.343  5445  9918 I Tabside : Gần đây mở sau 2058 ms, thẻ: READABLE
+12-27 14:40:09.344  5445  9918 I Tabside : Cấu trúc màn hình Gần đây:
+12-27 14:40:09.344  5445  9918 I Tabside : overview_panel 0,0,1080,2400
+12-27 14:40:09.344  5445  9918 I Tabside :   clear_all "Clear all" 0,1127,-1255,1253 ẩn
+12-27 14:40:09.344  5445  9918 I Tabside :   - [Maps] 0,207,-645,2006 ẩn {Close/App info/Split screen/Pause app}
+12-27 14:40:09.344  5445  9918 I Tabside :   - [Tabside] 0,207,131,2006 {Close/App info/Split screen/Pause app}
+12-27 14:40:09.344  5445  9918 I Tabside :   - [Clock] 173,207,907,2006 {Close/App info/Split screen/Pause app}
+12-27 14:40:10.312  5445  5445 I Tabside : ĐÓNG الساعة | action | 864 ms
+12-27 14:40:10.313  5445  5445 I Tabside : XONG 1/1

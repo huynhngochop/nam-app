@@ -1,0 +1,55 @@
+Applications Memory Usage (in Kilobytes):
+Uptime: 455762 Realtime: 455762
+
+** MEMINFO in pid 6500 [vn.namapp.tabside.preview] **
+                   Pss  Private  Private     Swap     Heap     Heap     Heap
+                 Total    Dirty    Clean    Dirty     Size    Alloc     Free
+                ------   ------   ------   ------   ------   ------   ------
+  Native Heap    45234    45148        0        0    51272    44269     7002
+  Dalvik Heap     5494     5436        0        0     9504     4752     4752
+ Dalvik Other     2012     1880        0        0                           
+        Stack       52       52        0        0                           
+       Ashmem      114       24        0        0                           
+    Other dev      136        0      136        0                           
+     .so mmap     2747      168       60        0                           
+    .jar mmap     1520        0       64        0                           
+    .apk mmap    15968      184      476        0                           
+    .ttf mmap      157        0       64        0                           
+    .dex mmap     5659       36     4612        0                           
+    .oat mmap      871        0        0        0                           
+    .art mmap     2342     1932        4        0                           
+   Other mmap     3155      280      672       20                           
+      Unknown     2046     2044        0       20                           
+        TOTAL    87507    57184     6088       40    60776    49021    11754
+ 
+ App Summary
+                       Pss(KB)
+                        ------
+           Java Heap:     7372
+         Native Heap:    45148
+                Code:     5664
+               Stack:       52
+            Graphics:        0
+       Private Other:     5036
+              System:    24235
+ 
+               TOTAL:    87507      TOTAL SWAP (KB):       40
+ 
+ Objects
+               Views:       94         ViewRootImpl:        2
+         AppContexts:        8           Activities:        1
+              Assets:       12        AssetManagers:        0
+       Local Binders:       68        Proxy Binders:       40
+       Parcel memory:       20         Parcel count:       80
+    Death Recipients:        2      OpenSSL Sockets:        3
+            WebViews:        4
+ 
+ SQL
+         MEMORY_USED:      530
+  PAGECACHE_OVERFLOW:      170          MALLOC_SIZE:      117
+ 
+ DATABASES
+      pgsz     dbsz   Lookaside(b)          cache  Dbname
+         4       96            109       11/79/13  /data/user/0/vn.namapp.tabside.preview/no_backup/androidx.work.workdb
+         4        8                         0/0/0    (attached) temp
+         4       96             34         2/15/3  /data/user/0/vn.namapp.tabside.preview/no_backup/androidx.work.workdb (3)

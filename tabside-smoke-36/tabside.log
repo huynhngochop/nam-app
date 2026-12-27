@@ -1,0 +1,96 @@
+--------- beginning of main
+12-27 14:37:16.791  4279  5785 I Tabside : Gần đây mở sau 2120 ms, thẻ: READABLE
+12-27 14:37:16.791  4279  5785 I Tabside : Cấu trúc màn hình Gần đây:
+12-27 14:37:16.791  4279  5785 I Tabside : overview_panel 0,0,1080,2400
+12-27 14:37:16.791  4279  5785 I Tabside :   clear_all "Clear all" 0,1127,-5135,1253 ẩn
+12-27 14:37:16.791  4279  5785 I Tabside :   task_view_single 0,207,-4525,2006 ẩn {App info/Split screen/Close}
+12-27 14:37:16.791  4279  5785 I Tabside :   task_view_single 0,207,-3749,2006 ẩn {App info/Split screen/Pause app/Close}
+12-27 14:37:16.791  4279  5785 I Tabside :   task_view_single 0,207,-2973,2006 ẩn {App info/Split screen/Pause app/Close}
+12-27 14:37:16.791  4279  5785 I Tabside :   task_view_single 0,207,-2197,2006 ẩn {App info/Split screen/Pause app/Close}
+12-27 14:37:16.791  4279  5785 I Tabside :   task_view_single 0,207,-1421,2006 ẩn {App info/Split screen/Pause app/Close}
+12-27 14:37:16.791  4279  5785 I Tabside :   task_view_single 0,207,-645,2006 ẩn {App info/Split screen/Pause app/Close}
+12-27 14:37:16.791  4279  5785 I Tabside :     snapshot [Maps] 0,375,-645,2006 ẩn
+12-27 14:37:16.791  4279  5785 I Tabside :   task_view_single 0,207,131,2006 {App info/Split screen/Pause app/Close}
+12-27 14:37:16.791  4279  5785 I Tabside :     snapshot [Tabside] 0,375,131,2006
+12-27 14:37:16.791  4279  5785 I Tabside :   task_view_single 173,207,907,2006 {App info/Split screen/Pause app/Screenshot/Select/Close}
+12-27 14:37:16.791  4279  5785 I Tabside :     snapshot [Clock] 173,375,907,2006
+12-27 14:37:19.548  4279  4279 I Tabside : ĐÓNG Messages | action | 2724 ms
+12-27 14:37:19.549  4279  4279 I Tabside : XONG 1/1
+12-27 14:37:27.494  4279  5900 I Tabside : Gần đây mở sau 1287 ms, thẻ: READABLE
+12-27 14:37:27.494  4279  5900 I Tabside : Cấu trúc màn hình Gần đây:
+12-27 14:37:27.494  4279  5900 I Tabside : overview_panel 0,0,1080,2400
+12-27 14:37:27.494  4279  5900 I Tabside :   clear_all "Clear all" 0,1127,-4359,1253 ẩn
+12-27 14:37:27.494  4279  5900 I Tabside :   task_view_single 0,207,-3749,2006 ẩn {App info/Split screen/Close}
+12-27 14:37:27.494  4279  5900 I Tabside :   task_view_single 0,207,-2973,2006 ẩn {App info/Split screen/Pause app/Close}
+12-27 14:37:27.494  4279  5900 I Tabside :     snapshot 0,375,-2973,2006 ẩn
+12-27 14:37:27.494  4279  5900 I Tabside :   task_view_single 0,207,-2197,2006 ẩn {App info/Split screen/Pause app/Close}
+12-27 14:37:27.494  4279  5900 I Tabside :     snapshot 0,375,-2197,2006 ẩn
+12-27 14:37:27.494  4279  5900 I Tabside :   task_view_single 0,207,-1421,2006 ẩn {App info/Split screen/Pause app/Close}
+12-27 14:37:27.494  4279  5900 I Tabside :     snapshot 0,375,-1421,2006 ẩn
+12-27 14:37:27.494  4279  5900 I Tabside :   task_view_single 0,207,-645,2006 ẩn {App info/Split screen/Pause app/Close}
+12-27 14:37:27.494  4279  5900 I Tabside :     snapshot [Maps] 0,375,-645,2006 ẩn
+12-27 14:37:27.494  4279  5900 I Tabside :   task_view_single 0,207,131,2006 {App info/Split screen/Pause app/Close}
+12-27 14:37:27.494  4279  5900 I Tabside :     snapshot [Tabside] 0,375,131,2006
+12-27 14:37:27.494  4279  5900 I Tabside :   task_view_single 173,207,907,2006 {App info/Split screen/Pause app/Screenshot/Select/Close}
+12-27 14:37:27.494  4279  5900 I Tabside :     snapshot [Clock] 173,375,907,2006
+12-27 14:37:27.669  4279  4279 I Tabside : ĐÓNG Maps | action | 169 ms
+12-27 14:37:27.669  4279  4279 I Tabside : XONG 1/1
+12-27 14:37:42.499  4279  6033 I Tabside : Gần đây mở sau 1228 ms, thẻ: READABLE
+12-27 14:37:42.500  4279  6033 I Tabside : Cấu trúc màn hình Gần đây:
+12-27 14:37:42.500  4279  6033 I Tabside : overview_panel 0,0,1080,2400
+12-27 14:37:42.500  4279  6033 I Tabside :   clear_all "Clear all" 0,1127,-3583,1253 ẩn
+12-27 14:37:42.500  4279  6033 I Tabside :   task_view_single 0,207,-2973,2006 ẩn {App info/Split screen/Close}
+12-27 14:37:42.500  4279  6033 I Tabside :   task_view_single 0,207,-2197,2006 ẩn {App info/Split screen/Pause app/Close}
+12-27 14:37:42.500  4279  6033 I Tabside :     snapshot 0,375,-2197,2006 ẩn
+12-27 14:37:42.500  4279  6033 I Tabside :   task_view_single 0,207,-1421,2006 ẩn {App info/Split screen/Pause app/Close}
+12-27 14:37:42.500  4279  6033 I Tabside :     snapshot 0,375,-1421,2006 ẩn
+12-27 14:37:42.500  4279  6033 I Tabside :   task_view_single 0,207,-645,2006 ẩn {App info/Split screen/Pause app/Close}
+12-27 14:37:42.500  4279  6033 I Tabside :     snapshot [Chrome] 0,375,-645,2006 ẩn
+12-27 14:37:42.500  4279  6033 I Tabside :   task_view_single 0,207,131,2006 {App info/Split screen/Pause app/Close}
+12-27 14:37:42.500  4279  6033 I Tabside :     snapshot [Tabside] 0,375,131,2006
+12-27 14:37:42.500  4279  6033 I Tabside :   task_view_single 173,207,907,2006 {App info/Split screen/Pause app/Screenshot/Select/Close}
+12-27 14:37:42.500  4279  6033 I Tabside :     snapshot [Clock] 173,375,907,2006
+12-27 14:37:44.078  4279  4279 I Tabside : ĐÓNG Clock | action | 424 ms
+12-27 14:37:44.078  4279  4279 I Tabside : ĐÓNG Chrome | action | 362 ms
+12-27 14:37:44.078  4279  4279 I Tabside : ĐÓNG Contacts | action | 645 ms
+12-27 14:37:44.078  4279  4279 I Tabside : ĐÓNG Settings | action | 141 ms
+12-27 14:37:44.078  4279  4279 I Tabside : XONG 4/4
+12-27 14:38:30.600  4279  7176 I Tabside : Gần đây mở sau 1541 ms, thẻ: READABLE
+12-27 14:38:30.600  4279  7176 I Tabside : Cấu trúc màn hình Gần đây:
+12-27 14:38:30.600  4279  7176 I Tabside : overview_panel 0,0,1080,2400
+12-27 14:38:30.600  4279  7176 I Tabside :   clear_all "Clear all" 0,1127,-4359,1253 ẩn
+12-27 14:38:30.600  4279  7176 I Tabside :   task_view_single 0,207,-3749,2006 ẩn {App info/Split screen/Pause app/Close}
+12-27 14:38:30.600  4279  7176 I Tabside :     snapshot 0,375,-3749,2006 ẩn
+12-27 14:38:30.600  4279  7176 I Tabside :   task_view_single 0,207,-2973,2006 ẩn {App info/Split screen/Pause app/Close}
+12-27 14:38:30.600  4279  7176 I Tabside :     snapshot 0,375,-2973,2006 ẩn
+12-27 14:38:30.600  4279  7176 I Tabside :   task_view_single 0,207,-2197,2006 ẩn {App info/Split screen/Pause app/Close}
+12-27 14:38:30.600  4279  7176 I Tabside :     snapshot 0,375,-2197,2006 ẩn
+12-27 14:38:30.600  4279  7176 I Tabside :   task_view_single 0,207,-1421,2006 ẩn {App info/Split screen/Pause app/Close}
+12-27 14:38:30.600  4279  7176 I Tabside :     snapshot 0,375,-1421,2006 ẩn
+12-27 14:38:30.600  4279  7176 I Tabside :   task_view_single 0,207,-645,2006 ẩn {App info/Split screen/Pause app/Close}
+12-27 14:38:30.600  4279  7176 I Tabside :     snapshot [Chrome] 0,375,-645,2006 ẩn
+12-27 14:38:30.600  4279  7176 I Tabside :   task_view_single 0,207,131,2006 {App info/Split screen/Pause app/Close}
+12-27 14:38:30.600  4279  7176 I Tabside :     snapshot [Maps] 0,375,131,2006
+12-27 14:38:30.600  4279  7176 I Tabside :   task_view_single 173,207,907,2006 {App info/Split screen/Pause app/Screenshot/Select/Close}
+12-27 14:38:30.600  4279  7176 I Tabside :     snapshot [Clock] 173,375,907,2006
+12-27 14:38:33.707  4279  4279 I Tabside : ĐÓNG Clock | clear-all | 3093 ms
+12-27 14:38:33.707  4279  4279 I Tabside : ĐÓNG Maps | clear-all | 3093 ms
+12-27 14:38:33.707  4279  4279 I Tabside : ĐÓNG Chrome | clear-all | 3093 ms
+12-27 14:38:33.707  4279  4279 I Tabside : ĐÓNG Photos | clear-all | 3093 ms
+12-27 14:38:33.707  4279  4279 I Tabside : ĐÓNG Messages | clear-all | 3093 ms
+12-27 14:38:33.707  4279  4279 I Tabside : ĐÓNG Contacts | clear-all | 3093 ms
+12-27 14:38:33.707  4279  4279 I Tabside : XONG 6/6
+12-27 14:40:32.902  4279  8635 I Tabside : Gần đây mở sau 1510 ms, thẻ: READABLE
+12-27 14:40:32.903  4279  8635 I Tabside : Cấu trúc màn hình Gần đây:
+12-27 14:40:32.903  4279  8635 I Tabside : overview_panel 0,0,1080,2400
+12-27 14:40:32.903  4279  8635 I Tabside :   clear_all "Clear all" 0,1127,-2031,1253 ẩn
+12-27 14:40:32.903  4279  8635 I Tabside :   task_view_single 0,207,-1421,2006 ẩn {App info/Split screen/Pause app/Close}
+12-27 14:40:32.903  4279  8635 I Tabside :     snapshot 0,375,-1421,2006 ẩn
+12-27 14:40:32.903  4279  8635 I Tabside :   task_view_single 0,207,-645,2006 ẩn {App info/Split screen/Pause app/Close}
+12-27 14:40:32.903  4279  8635 I Tabside :     snapshot [Maps] 0,375,-645,2006 ẩn
+12-27 14:40:32.903  4279  8635 I Tabside :   task_view_single 0,207,131,2006 {App info/Split screen/Pause app/Close}
+12-27 14:40:32.903  4279  8635 I Tabside :     snapshot [Tabside] 0,375,131,2006
+12-27 14:40:32.903  4279  8635 I Tabside :   task_view_single 173,207,907,2006 {App info/Split screen/Pause app/Screenshot/Select/Close}
+12-27 14:40:32.903  4279  8635 I Tabside :     snapshot [Clock] 173,375,907,2006
+12-27 14:40:33.518  4279  4279 I Tabside : ĐÓNG الساعة | action | 597 ms
+12-27 14:40:33.519  4279  4279 I Tabside : XONG 1/1

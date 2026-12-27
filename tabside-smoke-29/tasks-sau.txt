@@ -1,0 +1,6 @@
+  * Recent #0: TaskRecord{ce846bd #5 I=com.google.android.apps.nexuslauncher/.NexusLauncherActivity U=0 StackId=0 sz=1}
+  * Recent #1: TaskRecord{2dbf3cc #35 A=.sidebar U=0 StackId=-1 sz=0}
+  * Recent #2: TaskRecord{7b72615 #34 A=com.google.android.deskclock U=0 StackId=29 sz=1}
+  * Recent #3: TaskRecord{7e8ea32 #26 A=vn.namapp.tabside.preview U=0 StackId=21 sz=1}
+  * Recent #4: TaskRecord{a332383 #27 A=com.google.android.apps.maps U=0 StackId=22 sz=1}
+  * Recent #5: TaskRecord{7a1e4b2 #3 A=com.android.settings.FallbackHome U=0 StackId=-1 sz=0}

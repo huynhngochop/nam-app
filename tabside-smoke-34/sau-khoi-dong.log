@@ -1,0 +1,18 @@
+SYSTEM_ALERT_WINDOW: allow; time=+283ms ago (running)
+12-27 14:43:31.521   517   577 D SystemServerTimingAsync: InitThreadPoolExec:Update app-ops uidState in case package vn.namapp.tabside.preview changed
+12-27 14:43:31.521   517   577 D SystemServerInitThreadPool: Started executing Update app-ops uidState in case package vn.namapp.tabside.preview changed
+12-27 14:43:31.522   517   577 D SystemServerInitThreadPool: Finished executing Update app-ops uidState in case package vn.namapp.tabside.preview changed
+12-27 14:43:31.522   517   577 V SystemServerTimingAsync: InitThreadPoolExec:Update app-ops uidState in case package vn.namapp.tabside.preview changed took to complete: 0ms
+12-27 14:43:32.369   517   517 V StorageManagerService: Package vn.namapp.tabside.preview does not have legacy storage
+12-27 14:43:33.156   517   517 D AccessibilityManagerService: Ignoring non-encryption-aware service ComponentInfo{vn.namapp.tabside.preview/vn.namapp.tabside.CloserService}
+12-27 14:43:53.178   517   548 I ActivityManager: Start proc 3796:vn.namapp.tabside.preview/u0a192 for broadcast {vn.namapp.tabside.preview/vn.namapp.tabside.BootReceiver}
+12-27 14:43:53.186  3796  3796 I tabside.preview: Using CollectorTypeCC GC.
+12-27 14:43:53.186  3796  3796 W tabside.preview: Unexpected CPU variant for x86: x86_64.
+12-27 14:43:53.186  3796  3796 W tabside.preview: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-27 14:43:53.189  3796  3796 E tabside.preview: Not starting debugger since process cannot load the jdwp agent.
+12-27 14:43:53.315  3796  3796 D nativeloader: Configuring clns-6 for other apk /data/app/~~nCAJ3iPw_3JHqQJzP52RHA==/vn.namapp.tabside.preview-veQF5KdzU4hXG8P4eM-DcA==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~nCAJ3iPw_3JHqQJzP52RHA==/vn.namapp.tabside.preview-veQF5KdzU4hXG8P4eM-DcA==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/vn.namapp.tabside.preview
+12-27 14:43:53.359  3796  3796 V GraphicsEnvironment: ANGLE GameManagerService for vn.namapp.tabside.preview: false
+12-27 14:43:53.359  3796  3796 V GraphicsEnvironment: vn.namapp.tabside.preview is not listed in per-application setting
+12-27 14:43:53.371   517  1245 I ActivityManager: Background started FGS: Allowed [callingPackage: vn.namapp.tabside.preview; callingUid: 10192; uidState: RCVR; uidBFSL: n/a; intent: Intent { cmp=vn.namapp.tabside.preview/vn.namapp.tabside.HandleService }; code:SYSTEM_ALERT_WINDOW_PERMISSION; tempAllowListReason:<6558a38 android.intent.action.BOOT_COMPLETED/u0,reasonCode:BOOT_COMPLETED,duration:20000,callingUid:1000>; targetSdkVersion:36; callerTargetSdkVersion:36; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+12-27 14:43:53.380  3796  3796 V ActivityThread: getPackageInfo() caused update to cached ApplicationInfo for package vn.namapp.tabside.preview
+12-27 14:43:53.411   517  1798 W ActivityManager: Foreground service started from background can not have location/camera/microphone access: service vn.namapp.tabside.preview/vn.namapp.tabside.HandleService
