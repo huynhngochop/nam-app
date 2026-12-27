@@ -5,6 +5,8 @@ on:
   push:
     paths:
       - 'native/tabside/**'
+      - '!native/tabside/store/**'
+      - '!native/tabside/**/*.md'
       - '.github/workflows/tabside.yml'
   workflow_dispatch:
 
