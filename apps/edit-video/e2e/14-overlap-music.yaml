@@ -102,16 +102,27 @@ appId: vn.namapp.editvideo
 - extendedWaitUntil:
     visible: '\d+ bài'
     timeout: 15000
-- tapOn:
-    text: 'Nghe thử .*'
-    index: 0
+# E1: đủ 100 bài, lọc theo tâm trạng, tìm không dấu ("hen ho" ra "Hẹn hò"). Số đếm khớp searchMusic trong
+# src/resources/musicList.ts: "Lãng mạn" 21 bài, "hen ho" trong "Lãng mạn" 1 bài.
+- assertVisible: '100 bài'
+- tapOn: 'Lãng mạn'
+- extendedWaitUntil:
+    visible: '21 bài'
+    timeout: 10000
+- tapOn: 'Tìm nhạc'
+- inputText: 'hen ho'
+- extendedWaitUntil:
+    visible: '1 bài'
+    timeout: 10000
+- hideKeyboard
+- assertVisible: 'Dùng bài Hẹn hò'
+- tapOn: 'Nghe thử Hẹn hò'
 - waitForAnimationToEnd:
     timeout: 3000
-- tapOn:
-    text: 'Dùng bài .*'
-    index: 0
+- assertVisible: 'Dừng nghe Hẹn hò'
+- tapOn: 'Dùng bài Hẹn hò'
 - extendedWaitUntil:
-    visible: 'Âm thanh: .*'
+    visible: 'Âm thanh: Hẹn hò'
     timeout: 20000
 - assertNotVisible: 'Không xem trước được.*'
 # Chờ app vẽ xong rãnh nhạc mới (sóng âm, ảnh đoạn) rồi mới vuốt: GPU giả lập chậm, chạm lúc đang vẽ thì app ANR.
