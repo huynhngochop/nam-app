@@ -139,7 +139,21 @@ else
 fi
 step 15-my-template.yaml
 adb shell 'rm -f /sdcard/Pictures/*/*.jpg' > /dev/null 2>&1 || true
+adb shell 'rm -f /sdcard/Movies/*/*.mp4' > /dev/null 2>&1 || true
 step 16-sfx-detach.yaml
+# B10: video xuất sau khi tách tiếng phải còn tiếng gốc của video thử (sine 440/660 Hz).
+newest=$(adb shell "ls -t /sdcard/Movies/*/*.mp4 2>/dev/null | head -1" | tr -d '\r')
+if [ -n "$newest" ]; then
+  adb pull "$newest" "$out/detach.mp4" > /dev/null 2>&1 || true
+fi
+if [ -f "$out/detach.mp4" ]; then
+  echo "::group::kiểm tiếng sau khi tách tiếng"
+  bash "$root/apps/edit-video/tools/qc/detach-check.sh" "$out/detach.mp4" | tee "$out/detach-check.txt"
+  [ "${PIPESTATUS[0]}" -eq 0 ] || fail="$fail detach-audio"
+  echo "::endgroup::"
+else
+  fail="$fail detach-no-output"
+fi
 # G4: ảnh khung hình phải nằm trong Pictures/<tên app>; kéo về để xem.
 frame=$(adb shell "ls -t /sdcard/Pictures/*/*.jpg 2>/dev/null | head -1" | tr -d '\r')
 if [ -n "$frame" ]; then
