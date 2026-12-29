@@ -1,10 +1,10 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Linking, View } from 'react-native';
-import { router } from 'expo-router';
 import { AppBar, Button, ProgressBar, Row, Screen, SectionHeader, Sheet, T, useTheme } from '@nam/ui';
+import { openAdd, openVendorApp } from '../../src/addRoute';
 import { brandOf } from '../../src/brands';
 import { goBack } from '../../src/hooks';
-import { playStoreUrl, type NearbyCam } from '../../src/lib/nearby';
+import type { NearbyCam } from '../../src/lib/nearby';
 import type { ScanDevice } from '../../src/lib/scan';
 import { camkitAvailable } from '../../src/native/camkit';
 import { scanNearby, scanNetwork, STEP_LABEL, type ScanStep } from '../../src/scan';
@@ -100,21 +100,7 @@ export default function Scan() {
   const progress = done.length / STEPS.length;
   const stepNow = STEPS.find((s) => !done.includes(s));
 
-  const add = (d: ScanDevice) => {
-    if (d.xaddr) {
-      router.push({ pathname: '/add/onvif', params: { xaddr: d.xaddr, name: d.name ?? '', brand: d.brand } });
-      return;
-    }
-    router.push({
-      pathname: '/add/manual',
-      params: {
-        host: d.ip,
-        brand: d.brand,
-        ...(d.rtspPort && d.rtspPort !== 554 ? { port: String(d.rtspPort) } : {}),
-        ...(d.httpPort && d.httpPort !== 80 ? { http: String(d.httpPort) } : {}),
-      },
-    });
-  };
+  const add = (d: ScanDevice) => openAdd(d);
 
   return (
     <Screen scroll>
@@ -233,7 +219,7 @@ export default function Scan() {
                     <PillButton
                       title={`Mở ${n.app.name}`}
                       kind="warn"
-                      onPress={() => void Linking.openURL(playStoreUrl(n.app!.android))}
+                      onPress={() => void openVendorApp(n.app!.android)}
                     />
                   ) : undefined
                 }

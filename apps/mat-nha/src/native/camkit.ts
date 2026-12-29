@@ -58,6 +58,8 @@ interface NativeCamKit {
   bleScan(ms: number): Promise<BleAd[]>;
   localNetwork(): Promise<{ ip: string | null; prefix: number }>;
   scanPorts(hosts: string[], ports: number[], timeoutMs: number): Promise<{ host: string; port: number }[]>;
+  scanCode(): Promise<string | null>;
+  openApp(pkg: string): Promise<boolean>;
   recordStart(id: string, url: string, tcp: boolean, maxSeconds: number): Promise<{ id: string; path: string }>;
   recordStop(id: string): Promise<RecordResult>;
   recordingIds(): Promise<string[]>;
@@ -103,6 +105,10 @@ export const camkit = {
   localNetwork: () => (native ? native.localNetwork() : Promise.resolve({ ip: null, prefix: 0 })),
   scanPorts: (hosts: string[], ports: number[], timeoutMs = 400) =>
     native ? native.scanPorts(hosts, ports, timeoutMs) : Promise.resolve([] as { host: string; port: number }[]),
+  /** Quét mã QR trên nhãn camera (trình quét của Google Play services). null = người dùng huỷ. */
+  scanCode: () => need().scanCode(),
+  /** Mở app của hãng nếu đã cài. false = chưa cài (mở Google Play thay thế). */
+  openApp: (pkg: string) => (native ? native.openApp(pkg).catch(() => false) : Promise.resolve(false)),
   recordStart: (id: string, url: string, tcp: boolean, maxSeconds: number) =>
     need().recordStart(id, url, tcp, maxSeconds),
   recordStop: (id: string) => need().recordStop(id),

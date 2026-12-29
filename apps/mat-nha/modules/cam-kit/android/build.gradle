@@ -29,4 +29,7 @@ dependencies {
   implementation "androidx.media3:media3-common:${media3}"
   // Đã có sẵn trong React Native (cùng phiên bản): dùng cho relay WebSocket, không làm APK nặng thêm.
   compileOnly "com.squareup.okhttp3:okhttp:4.9.2"
+  // Quét mã QR trên nhãn camera: giao diện quét nằm trong Google Play services (tải khi cần),
+  // không cần quyền camera, APK chỉ thêm phần gọi API (đo ở PR).
+  implementation "com.google.android.gms:play-services-code-scanner:16.1.0"
 }

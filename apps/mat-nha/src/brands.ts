@@ -14,6 +14,8 @@ export type Brand = {
   connectors: ConnectorKind[];
   defaultUser?: string;
   rtspPort: number;
+  /** Cổng ONVIF mặc định khi khác 80 (Tapo 2020, Reolink 8000, Yoosee 5000). */
+  onvifPort?: number;
   /** Đường dẫn luồng trực tiếp (bắt đầu bằng /). sub = luồng phụ cho lưới. */
   live?: (channel: number, sub: boolean) => string;
   /** Đường dẫn xem lại từ thẻ nhớ / đầu ghi theo thời gian (giờ máy camera). */
@@ -109,6 +111,7 @@ export const BRANDS: Brand[] = [
     tier: 1,
     connectors: ['rtsp', 'onvif'],
     rtspPort: 554,
+    onvifPort: 2020,
     live: (_ch, sub) => (sub ? '/stream2' : '/stream1'),
     passwordLabel: 'Mật khẩu tài khoản camera (tạo trong app Tapo)',
     hint: 'Trong app Tapo: Cài đặt camera › Cài đặt nâng cao › Tài khoản camera, tạo tên và mật khẩu riêng rồi nhập ở đây.',
@@ -121,6 +124,7 @@ export const BRANDS: Brand[] = [
     connectors: ['onvif', 'rtsp'],
     defaultUser: 'admin',
     rtspPort: 554,
+    onvifPort: 8000,
     live: (ch, sub) => `/h264Preview_${p2(ch)}_${sub ? 'sub' : 'main'}`,
     hint: 'Bật RTSP và ONVIF trong Cài đặt mạng › Cài đặt nâng cao › Cài đặt cổng.',
     caps: { events: 'onvif', snapshot: true, audio: true },
@@ -142,6 +146,7 @@ export const BRANDS: Brand[] = [
     connectors: ['rtsp', 'onvif'],
     defaultUser: 'admin',
     rtspPort: 554,
+    onvifPort: 5000,
     live: (_ch, sub) => (sub ? '/onvif2' : '/onvif1'),
     hint: 'Nhiều dòng Yoosee có RTSP ở cổng 554 với mật khẩu thiết bị. Dòng không có RTSP thì chưa xem được.',
     caps: { audio: true },

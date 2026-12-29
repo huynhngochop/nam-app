@@ -9,7 +9,7 @@
  * - XMeye (chip Xiongmai, nhiều camera giá rẻ): UDP broadcast 34569, tiêu đề 20 byte + JSON.
  * - SSDP/UPnP: M-SEARCH 239.255.255.250:1900, đọc mô tả thiết bị để lọc camera/đầu ghi.
  * - mDNS: _rtsp._tcp và dịch vụ camera khác.
- * - Cổng TCP: 554/8554 (RTSP), 8000 (Hikvision), 37777 (Dahua), 34567 (XMeye), 8899 (ONVIF XMeye), 80 (web).
+ * - Cổng TCP: 554/8554 (RTSP), 8000 (Hikvision), 37777 (Dahua), 34567 (XMeye), 8899 (ONVIF XMeye), 2020 (ONVIF Tapo), 80 (web).
  */
 import { guessBrand } from '../brands';
 import type { BrandId } from '../types';
@@ -37,8 +37,9 @@ export type ScanDevice = {
   sources: ScanSource[];
 };
 
-export const SCAN_PORTS = [554, 8554, 8000, 37777, 34567, 8899, 80];
-const CAMERA_PORTS = new Set([554, 8554, 8000, 37777, 34567, 8899]);
+export const SCAN_PORTS = [554, 8554, 8000, 37777, 34567, 8899, 2020, 80];
+// 2020: ONVIF của TP-Link Tapo.
+const CAMERA_PORTS = new Set([554, 8554, 8000, 37777, 34567, 8899, 2020]);
 
 // ---------- Hikvision SADP ----------
 
@@ -239,6 +240,7 @@ export function parseMdns(s: { name: string; type: string; host?: string | null;
 export function brandFromPorts(ports: number[]): BrandId {
   if (ports.includes(37777)) return 'dahua';
   if (ports.includes(8000) && ports.includes(554)) return 'hikvision';
+  if (ports.includes(2020) && ports.includes(554)) return 'tapo';
   return 'generic';
 }
 
@@ -308,6 +310,7 @@ export function mergeScan(parts: Partial<ScanDevice>[]): ScanDevice[] {
   for (const d of map.values()) {
     if (d.brand === 'generic') d.brand = brandFromPorts(d.ports);
     d.rtspPort ??= d.ports.includes(554) ? 554 : d.ports.includes(8554) ? 8554 : undefined;
+    if (d.brand === 'tapo' && d.ports.includes(2020)) d.httpPort ??= 2020;
   }
   const key = (ip: string) =>
     ip
