@@ -106,6 +106,29 @@ class CamKitModule : Module() {
     AsyncFunction("wifiScan") { waitMs: Int -> Nearby.wifiScan(context, waitMs) }
     AsyncFunction("bleScan") { ms: Int -> Nearby.bleScan(context, ms) }
 
+    // Quét mã QR trên nhãn camera bằng trình quét của Google Play services: không cần quyền camera,
+    // gần như không làm APK nặng thêm. Trả chuỗi trong mã, null nếu người dùng huỷ.
+    AsyncFunction("scanCode") { promise: Promise ->
+      val act = appContext.currentActivity
+      if (act == null) {
+        promise.reject(CodedException("ERR_NO_ACTIVITY", "Chưa mở được trình quét", null))
+        return@AsyncFunction
+      }
+      CodeScan.scan(act, { promise.resolve(it) }, { code, msg -> promise.reject(CodedException(code, msg, null)) })
+    }.runOnQueue(Queues.MAIN)
+
+    // Mở app của hãng nếu đã cài (camera chưa vào Wi‑Fi). false = chưa cài, JS mở trang trên Google Play.
+    AsyncFunction("openApp") { pkg: String ->
+      val intent = context.packageManager.getLaunchIntentForPackage(pkg) ?: return@AsyncFunction false
+      intent.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+      try {
+        context.startActivity(intent)
+        true
+      } catch (_: Throwable) {
+        false
+      }
+    }
+
     AsyncFunction("scanPorts") { hosts: List<String>, ports: List<Int>, timeoutMs: Int ->
       Discovery.scanPorts(hosts, ports, timeoutMs)
     }
