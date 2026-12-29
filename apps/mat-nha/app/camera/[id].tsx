@@ -71,6 +71,30 @@ export default function CameraScreen() {
     return () => clearInterval(t);
   }, [recId]);
 
+  // Ghi hình tự dừng (hết 30 phút, mất luồng, lỗi): báo đúng kết quả, không để nút "Dừng" treo.
+  // Rời màn hình hoặc chuyển camera khi đang ghi: dừng và lưu, không để máy ghi chạy ngầm.
+  const recRef = useRef<string | null>(null);
+  recRef.current = recId;
+  useEffect(() => {
+    const sub = camkit.onRecordEnd((r) => {
+      if (r.id !== recRef.current || r.reason === 'user') return;
+      setRecId(null);
+      if (r.uri) toast(`Đã lưu video ${Math.round(r.durationMs / 1000)} giây`);
+      else toast('Ghi hình bị dừng do mất kết nối camera', { tone: 'error' });
+    });
+    return () => {
+      sub.remove();
+      const rid = recRef.current;
+      if (rid) {
+        void camkit
+          .recordStop(rid)
+          .then((r) => r.uri && toast(`Đã lưu video ${Math.round(r.durationMs / 1000)} giây`))
+          .catch(() => undefined);
+      }
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id]);
+
   useEffect(() => {
     if (!cam) return;
     let on = true;

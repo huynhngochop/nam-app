@@ -7,8 +7,8 @@
  */
 import { AppState } from 'react-native';
 import { callAi } from '@nam/core';
-import { DRIVERS, downloadImage, httpSnapshot } from './connectors';
-import { useEvents } from './events';
+import { DRIVERS, downloadImage, httpSnapshot, pruneMedia } from './connectors';
+import { KEEP_DAYS, useEvents } from './events';
 import { base64 } from './lib/hash';
 import { applyAiLabel, parseAiLabel, type AiLabel } from './lib/label';
 import { classify, createPullPoint, pullMessages, renewPullPoint, unsubscribe } from './onvif/client';
@@ -168,12 +168,20 @@ function watchCloud(accountId: string): Stopper {
   };
 }
 
-/** Máy người nhà: lấy sự kiện do Hub của chủ nhà gửi lên, mỗi phút. */
+/**
+ * Máy người nhà hỏi máy chủ 5 phút một lần (trước đây 1 phút): máy treo tường mở app cả ngày
+ * từng tốn 1.440 lượt/ngày băng thông Supabase. Mốc `since` giữ ngoài vòng lặp nên khởi động lại
+ * (sửa camera, mở lại app) không tải lại 30 phút sự kiện cũ.
+ */
+export const SHARED_POLL_MS = 5 * 60_000;
+const sharedSince = new Map<string, number>();
+
+/** Máy người nhà: lấy sự kiện do Hub của chủ nhà gửi lên. */
 function watchShared(siteId: string): Stopper {
   let alive = true;
   const isAlive = () => alive;
   (async () => {
-    let since = Date.now() - 30 * 60_000;
+    let since = sharedSince.get(siteId) ?? Date.now() - 30 * 60_000;
     while (alive) {
       try {
         const list = await pullSharedEvents(siteId, since);
@@ -189,10 +197,11 @@ function watchShared(siteId: string): Stopper {
           }));
         if (evs.length) addEvents(evs);
         if (list.length) since = Math.max(since, ...list.map((x) => Date.parse(x.at)));
+        sharedSince.set(siteId, since);
       } catch {
         // thử lại lần sau
       }
-      await sleep(60_000, isAlive);
+      await sleep(SHARED_POLL_MS, isAlive);
     }
   })();
   return () => {
@@ -231,6 +240,8 @@ function stopAll() {
 export function startWatching() {
   if (started) return;
   started = true;
+  // Ảnh sự kiện đi theo sự kiện: quá số ngày giữ thì xoá, không để đầy bộ nhớ máy.
+  pruneMedia(KEEP_DAYS);
   let lastCams = useMN.getState().cameras;
   let lastAccounts = useMN.getState().accounts;
   const shouldRun = () => AppState.currentState === 'active' || useMN.getState().hubOn;

@@ -18,10 +18,25 @@ import {
 import { CloudOffError, hasCloud } from '@nam/core';
 import { goBack } from '../src/hooks';
 import { siteLimit, useMN } from '../src/store';
+import { setCloudSecret, setCredential } from '../src/secure';
 import { shareSite, stopSharing } from '../src/sync';
 import type { Site } from '../src/types';
 
 /** Địa điểm (nhà, cửa hàng, kho) và chia sẻ cho gia đình. */
+/**
+ * Xoá địa điểm: gỡ gói chia sẻ trên máy chủ nếu mình là chủ (gói chứa mật khẩu camera đã mã hoá),
+ * xoá mật khẩu camera và mã chia sẻ trong SecureStore. Địa điểm người khác chia sẻ thì chỉ xoá trên máy này.
+ */
+async function removeSiteFully(site: Site) {
+  const st = useMN.getState();
+  if (st.sites.length <= 1) return;
+  if (site.shared && !site.ownerName) await stopSharing(site).catch(() => undefined);
+  await setCloudSecret(`share_${site.id}`, null);
+  const cams = st.cameras.filter((c) => c.siteId === site.id);
+  useMN.getState().removeSite(site.id);
+  for (const c of cams) await setCredential(c.id, null);
+}
+
 export default function Sites() {
   const toast = useToast();
   const sites = useMN((s) => s.sites);
@@ -143,7 +158,7 @@ export default function Sites() {
         destructive
         onCancel={() => setDel(null)}
         onConfirm={() => {
-          if (del) useMN.getState().removeSite(del.id);
+          if (del) void removeSiteFully(del);
           setDel(null);
         }}
       />

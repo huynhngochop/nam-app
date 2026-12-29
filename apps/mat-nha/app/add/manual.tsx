@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import {
@@ -22,37 +22,61 @@ import { BRANDS, brandOf } from '../../src/brands';
 import { deviceUrl, probeOnvif, rtspDraft, urlDraft, type CameraDraft } from '../../src/connectors/onvif';
 import { goBack } from '../../src/hooks';
 import { credentialsIn } from '../../src/lib/net';
+import { takePrefill } from '../../src/prefill';
 import { setCredential } from '../../src/secure';
 import { camerasLeft, useMN } from '../../src/store';
 import type { BrandId } from '../../src/types';
+import { ReusePassword } from '../../src/ui/ReusePassword';
 
 type Mode = 'brand' | 'url';
 
 /** Thêm tay: theo hãng (IP, cổng, tài khoản, số kênh đầu ghi) hoặc dán đường dẫn RTSP/HLS. */
 export default function AddManual() {
-  const p = useLocalSearchParams<{ host?: string; brand?: BrandId; nvr?: string; port?: string; http?: string }>();
+  const p = useLocalSearchParams<{
+    host?: string;
+    brand?: BrandId;
+    nvr?: string;
+    port?: string;
+    http?: string;
+    url?: string;
+  }>();
   const toast = useToast();
   const left = useMN(camerasLeft);
-  const [mode, setMode] = useState<Mode>('brand');
+  const [mode, setMode] = useState<Mode>(p.url ? 'url' : 'brand');
   const [brand, setBrand] = useState<BrandId>((p.brand as BrandId) || 'generic');
   const b = brandOf(brand);
   const [host, setHost] = useState(p.host ?? '');
   const [rtspPort, setRtspPort] = useState(p.port || String(b.rtspPort));
-  const [httpPort, setHttpPort] = useState(p.http || '80');
+  const [httpPort, setHttpPort] = useState(p.http || String(b.onvifPort ?? 80));
   const [user, setUser] = useState(b.defaultUser ?? 'admin');
   const [pass, setPass] = useState('');
   const [name, setName] = useState('');
   const [channels, setChannels] = useState(p.nvr ? 4 : 1);
   const [tryOnvif, setTryOnvif] = useState(true);
   const [tcp, setTcp] = useState(false);
-  const [url, setUrl] = useState('');
+  const [url, setUrl] = useState(p.url ?? '');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+  const [fromLabel, setFromLabel] = useState(false);
+  const took = useRef(false);
+
+  // Mật khẩu đọc từ mã QR trên nhãn (màn Quét mã) chờ ở bộ nhớ: điền sẵn một lần.
+  useEffect(() => {
+    if (took.current) return;
+    took.current = true;
+    const c = takePrefill(p.host || 'manual');
+    if (!c) return;
+    if (c.user) setUser(c.user);
+    setPass(c.pass);
+    setFromLabel(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const pickBrand = (id: BrandId) => {
     setBrand(id);
     const nb = brandOf(id);
     setRtspPort(String(nb.rtspPort));
+    if (!p.http) setHttpPort(String(nb.onvifPort ?? 80));
     if (nb.defaultUser) setUser(nb.defaultUser);
   };
 
@@ -204,6 +228,19 @@ export default function AddManual() {
             autoCapitalize="none"
             autoCorrect={false}
           />
+          {fromLabel ? (
+            <T v="caption" muted>
+              Đã điền mật khẩu từ mã QR trên nhãn camera.
+            </T>
+          ) : (
+            <ReusePassword
+              brand={brand}
+              onPick={(c) => {
+                if (c.user) setUser(c.user);
+                setPass(c.pass);
+              }}
+            />
+          )}
           <TextField
             label="Tên camera"
             value={name}

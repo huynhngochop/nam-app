@@ -19,7 +19,7 @@ const SNAP_EVERY_MS = 5 * 60_000;
 async function snapshotRound() {
   const cams = useMN.getState().cameras.filter((c) => c.caps.snapshot && c.onvif?.snapshotUri);
   for (const c of cams) {
-    const uri = await httpSnapshot(c).catch(() => null);
+    const uri = await httpSnapshot(c, 'latest').catch(() => null);
     if (uri) useEvents.getState().setSnap(c.id, uri);
   }
 }

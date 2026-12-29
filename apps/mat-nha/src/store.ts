@@ -177,7 +177,8 @@ export const useMN = create<State>()(
       setDigestOn: (digestOn) => set({ digestOn }),
       setPipOnLeave: (pipOnLeave) => set({ pipOnLeave }),
       setDigestDay: (digestDay) => set({ digestDay }),
-      wipe: () => set({ ...DEFAULTS, sites: [firstSite()], onboarded: true }),
+      // Giữ gói Pro đã mua; phần còn lại về mặc định. Mật khẩu, sự kiện, tệp: xem src/wipe.ts.
+      wipe: () => set((s) => ({ ...DEFAULTS, sites: [firstSite()], onboarded: true, pro: s.pro })),
     }),
     {
       name: 'mat-nha',

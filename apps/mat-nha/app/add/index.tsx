@@ -8,6 +8,12 @@ import { camerasLeft, useMN } from '../../src/store';
 import { HeroCard, IconTile, KitRow, ListCard, Pill, useTones } from '../../src/ui/kit';
 
 const WAYS = [
+  {
+    icon: 'maximize',
+    title: 'Quét mã QR trên camera',
+    sub: 'Như app hãng: đọc S/N và mã bảo vệ, tự tìm trong Wi‑Fi',
+    to: '/add/qr',
+  },
   { icon: 'link', title: 'Nhập RTSP / ONVIF', sub: 'IP, cổng, mật khẩu hoặc dán đường dẫn', to: '/add/manual' },
   { icon: 'hard-drive', title: 'Đầu ghi NVR / DVR', sub: 'Thêm mọi kênh một lần', to: '/add/manual?nvr=1' },
   { icon: 'cloud', title: 'Tài khoản hãng', sub: 'Ezviz, Imou, Tuya / Smart Life', to: '/add/cloud' },

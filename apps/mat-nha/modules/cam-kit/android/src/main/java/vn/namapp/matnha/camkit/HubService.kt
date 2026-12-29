@@ -38,7 +38,9 @@ class HubService : Service() {
       }
     }
     running = true
-    return START_STICKY
+    // Không tự sống lại khi hệ thống giết tiến trình: lúc đó không còn JS theo dõi camera, thông báo
+    // "Đang theo dõi" sẽ nói sai. App mở lại thì useHubKeeper bật lại Hub.
+    return START_NOT_STICKY
   }
 
   override fun onDestroy() {
