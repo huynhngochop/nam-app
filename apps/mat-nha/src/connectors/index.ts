@@ -122,14 +122,21 @@ export async function playbackUrl(cam: Camera, from: Date, to: Date): Promise<st
   return withCredentials(`${base}${b.playback(cam.channel, from, to)}`, await getCredential(cam.id));
 }
 
-function snapDir() {
-  const d = new Directory(Paths.document, 'snaps');
+function dirOf(name: 'snaps' | 'latest' | 'events') {
+  const d = new Directory(Paths.document, name);
   if (!d.exists) d.create({ intermediates: true, idempotent: true });
   return d;
 }
+/** Ảnh người dùng chụp (Thư viện › Ảnh chụp). */
+const snapDir = () => dirOf('snaps');
 
-/** Chụp ảnh qua HTTP (không mở luồng video) — dùng cho Hub, widget, ảnh sự kiện. */
-export async function httpSnapshot(cam: Camera): Promise<string | null> {
+/**
+ * Chụp ảnh qua HTTP (không mở luồng video) — dùng cho Hub, widget, ảnh sự kiện.
+ * kind 'latest': ảnh mới nhất của camera (Hub chụp 5 phút/lần), mỗi camera chỉ giữ một tệp.
+ * kind 'event': ảnh kèm sự kiện, giữ theo sự kiện (KEEP_DAYS) rồi pruneMedia xoá.
+ * Không ghi vào thư mục ảnh của người dùng, để Thư viện không đầy ảnh tự chụp.
+ */
+export async function httpSnapshot(cam: Camera, kind: 'latest' | 'event' = 'event'): Promise<string | null> {
   const url = cam.onvif?.snapshotUri;
   if (!url) return null;
   const res = await httpFetch(url, { timeoutMs: 6000 }, await getCredential(cam.id));
@@ -138,9 +145,49 @@ export async function httpSnapshot(cam: Camera): Promise<string | null> {
   if (type && !/image/i.test(type)) return null;
   const buf = new Uint8Array(await res.arrayBuffer());
   if (buf.length < 200) return null;
-  const f = new File(snapDir(), `${cam.id}-${Date.now()}.jpg`);
+  const dir = dirOf(kind === 'latest' ? 'latest' : 'events');
+  const name = `${cam.id}-${Date.now()}.jpg`;
+  const f = new File(dir, name);
   f.write(buf);
+  // Tên tệp đổi mỗi lần để ô lưới không giữ ảnh cũ trong bộ nhớ đệm; ảnh trước của camera thì xoá.
+  if (kind === 'latest') {
+    for (const old of dir.list()) {
+      if (old instanceof File && old.name.startsWith(`${cam.id}-`) && old.name !== name) {
+        try {
+          old.delete();
+        } catch {
+          // bỏ qua
+        }
+      }
+    }
+  }
   return f.uri;
+}
+
+/** Thời điểm chụp trong tên tệp `<id>-<ms>.jpg`, NaN nếu không có. */
+export function shotTime(name: string): number {
+  return Number(/-(\d{12,})\.jpg$/i.exec(name)?.[1]);
+}
+
+/** Xoá ảnh sự kiện cũ hơn số ngày giữ sự kiện. Gọi một lần khi mở app. */
+export function pruneMedia(keepDays: number, now = Date.now()) {
+  try {
+    const dir = new Directory(Paths.document, 'events');
+    if (!dir.exists) return 0;
+    const cutoff = now - keepDays * 86_400_000;
+    let n = 0;
+    for (const f of dir.list()) {
+      if (!(f instanceof File)) continue;
+      const ts = shotTime(f.name);
+      if (Number.isFinite(ts) && ts < cutoff) {
+        f.delete();
+        n++;
+      }
+    }
+    return n;
+  } catch {
+    return 0;
+  }
 }
 
 /** Lưu ảnh chụp từ ô video (file trong cache) vào thư mục ảnh của app. */
@@ -160,7 +207,7 @@ export async function downloadImage(url: string, name: string): Promise<string |
   try {
     const res = await fetch(url);
     if (!res.ok) return null;
-    const f = new File(snapDir(), name);
+    const f = new File(dirOf('events'), name);
     f.write(new Uint8Array(await res.arrayBuffer()));
     return f.uri;
   } catch {

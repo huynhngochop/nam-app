@@ -8,6 +8,12 @@ import { useMN } from '../store';
  * Khoá app bằng vân tay / khuôn mặt / mã máy: phủ lên toàn bộ app khi mở lại sau hơn 30 giây.
  * Máy không có khoá màn hình thì không chặn (không khoá được).
  */
+/** Máy có khoá màn hình nào (PIN, hình vẽ, mật khẩu, vân tay, khuôn mặt) để khoá app không. */
+export async function canLock(): Promise<boolean> {
+  const level = await LocalAuthentication.getEnrolledLevelAsync().catch(() => LocalAuthentication.SecurityLevel.NONE);
+  return level !== LocalAuthentication.SecurityLevel.NONE;
+}
+
 export function LockGate({ children }: { children: React.ReactNode }) {
   const on = useMN((s) => s.appLock);
   const { c } = useTheme();
@@ -15,8 +21,8 @@ export function LockGate({ children }: { children: React.ReactNode }) {
   const leftAt = useRef(0);
 
   const unlock = useCallback(async () => {
-    const enrolled = await LocalAuthentication.isEnrolledAsync().catch(() => false);
-    if (!enrolled) {
+    // Mã PIN / hình vẽ / mật khẩu màn hình cũng tính (trước đây chỉ vân tay, máy chỉ có PIN thì không khoá).
+    if (!(await canLock())) {
       setLocked(false);
       return;
     }

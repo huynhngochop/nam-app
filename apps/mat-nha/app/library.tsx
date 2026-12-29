@@ -3,7 +3,7 @@ import { Image, Pressable, View } from 'react-native';
 import { Directory, File, Paths } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 import { FlashList } from '@shopify/flash-list';
-import { AppBar, EmptyState, Icon, Segmented, T, useTheme, useToast } from '@nam/ui';
+import { AppBar, Dialog, EmptyState, Icon, Segmented, T, useTheme, useToast } from '@nam/ui';
 import { goBack } from '../src/hooks';
 import { BottomAd } from '../src/ui/adSlots';
 
@@ -25,6 +25,7 @@ export default function Library() {
   const toast = useToast();
   const [kind, setKind] = useState<Kind>('photo');
   const [items, setItems] = useState<Item[]>([]);
+  const [del, setDel] = useState<Item | null>(null);
   const load = useCallback(() => {
     try {
       setItems(
@@ -70,15 +71,7 @@ export default function Library() {
               onPress={() =>
                 void Sharing.shareAsync(item.uri).catch(() => toast('Không chia sẻ được', { tone: 'error' }))
               }
-              onLongPress={() => {
-                try {
-                  new File(item.uri).delete();
-                  toast('Đã xoá');
-                  load();
-                } catch {
-                  // bỏ qua
-                }
-              }}
+              onLongPress={() => setDel(item)}
               style={{
                 flex: 1,
                 margin: 4,
@@ -108,6 +101,27 @@ export default function Library() {
         </T>
       </View>
       <BottomAd />
+      <Dialog
+        visible={!!del}
+        title={kind === 'photo' ? 'Xoá ảnh này?' : 'Xoá video này?'}
+        body="Tệp bị xoá khỏi máy, không khôi phục được."
+        confirm="Xoá"
+        cancel="Huỷ"
+        destructive
+        onCancel={() => setDel(null)}
+        onConfirm={() => {
+          const it = del;
+          setDel(null);
+          if (!it) return;
+          try {
+            new File(it.uri).delete();
+            toast('Đã xoá');
+            load();
+          } catch {
+            toast('Không xoá được', { tone: 'error' });
+          }
+        }}
+      />
     </View>
   );
 }

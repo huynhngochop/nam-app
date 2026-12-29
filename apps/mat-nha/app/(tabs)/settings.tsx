@@ -15,8 +15,11 @@ import {
   Segmented,
   T,
   Toggle,
+  useToast,
   type ThemePref,
 } from '@nam/ui';
+import { canLock } from '../../src/ui/LockGate';
+import { wipeAll } from '../../src/wipe';
 import { KIND_LABEL } from '../../src/events';
 import { HeroCard, useTones } from '../../src/ui/kit';
 import { useMN, type DataSaver, type SecurityMode } from '../../src/store';
@@ -37,6 +40,14 @@ const KINDS: EventKind[] = ['person', 'vehicle', 'package', 'animal', 'motion', 
 export default function Settings() {
   const s = useMN();
   const [wipe, setWipe] = useState(false);
+  const toast = useToast();
+  const setLock = async (v: boolean) => {
+    if (v && !(await canLock())) {
+      toast('Máy chưa đặt khoá màn hình (mã PIN, hình vẽ hoặc vân tay) nên chưa khoá app được.', { tone: 'error' });
+      return;
+    }
+    s.setAppLock(v);
+  };
   const tones = useTones();
   const site = s.sites.find((x) => x.id === s.siteId);
   return (
@@ -127,12 +138,12 @@ export default function Settings() {
       <Card>
         <Row between>
           <View style={{ flex: 1 }}>
-            <T v="headline">Khoá app bằng vân tay</T>
+            <T v="headline">Khoá app bằng vân tay hoặc mã máy</T>
             <T v="caption" muted>
               Hỏi lại khi mở app sau 30 giây
             </T>
           </View>
-          <Toggle value={s.appLock} onChange={s.setAppLock} label="Khoá app" />
+          <Toggle value={s.appLock} onChange={(v) => void setLock(v)} label="Khoá app" />
         </Row>
         <T v="headline">Tiết kiệm dữ liệu</T>
         <Segmented<DataSaver>
@@ -199,14 +210,14 @@ export default function Settings() {
       <Dialog
         visible={wipe}
         title="Xoá toàn bộ dữ liệu?"
-        body="Xoá danh sách camera, sự kiện và cài đặt trên máy này. Camera và đầu ghi của bạn không bị ảnh hưởng. Không hoàn tác được."
+        body="Xoá danh sách camera, mật khẩu camera, tài khoản hãng, sự kiện, ảnh, video và cài đặt trên máy này. Người nhà không xem được qua mã chia sẻ của bạn nữa. Gói Pro giữ nguyên. Camera và đầu ghi không bị ảnh hưởng. Không hoàn tác được."
         confirm="Xoá"
         cancel="Huỷ"
         destructive
         onCancel={() => setWipe(false)}
         onConfirm={() => {
-          s.wipe();
           setWipe(false);
+          void wipeAll().then(() => toast('Đã xoá dữ liệu trên máy này'));
         }}
       />
     </Screen>

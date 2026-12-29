@@ -1,6 +1,6 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import { Image, View } from 'react-native';
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { FlashList } from '@shopify/flash-list';
 import { Badge, Button, Chip, Chips, EmptyState, ListItem, Row, Screen, T } from '@nam/ui';
 import { relativeTime } from '@nam/core';
@@ -17,10 +17,13 @@ export default function Alerts() {
   const cams = useMN((s) => s.cameras);
   const [kind, setKind] = useState<EventKind | null>(null);
   const list = useMemo(() => (kind ? events.filter((e) => e.kind === kind) : events), [events, kind]);
-  useEffect(() => {
-    const t = setTimeout(() => markSeen(), 1500);
-    return () => clearTimeout(t);
-  }, [markSeen]);
+  // Tab giữ nguyên khi chuyển tab, nên đánh dấu đã xem mỗi lần tab được mở (không chỉ lần đầu).
+  useFocusEffect(
+    useCallback(() => {
+      const t = setTimeout(() => markSeen(), 1500);
+      return () => clearTimeout(t);
+    }, [markSeen]),
+  );
   const name = (id: string) => cams.find((c) => c.id === id)?.name ?? 'Camera đã xoá';
 
   return (

@@ -12,7 +12,7 @@ const STEPS = [
   'Dùng một điện thoại Android cũ, cắm sạc, để ở nhà, cùng Wi‑Fi với camera.',
   'Bật Chế độ Hub ở đây. Máy hiện một thông báo thường trực "Mắt Nhà Hub".',
   'Hub theo dõi sự kiện của mọi camera 24/7, chụp ảnh 5 phút một lần cho lưới và widget.',
-  'Chia sẻ địa điểm cho gia đình: máy của mọi người nhận sự kiện do Hub gửi, kể cả khi không ở nhà.',
+  'Chia sẻ địa điểm cho gia đình: khi mở Mắt Nhà, máy của mọi người thấy sự kiện do Hub gửi, kể cả khi không ở nhà.',
   'Ở ngoài nhà, mở camera của địa điểm đã chia sẻ: video trực tiếp tự đi qua Hub.',
 ];
 

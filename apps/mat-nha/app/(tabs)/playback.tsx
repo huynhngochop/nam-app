@@ -1,14 +1,22 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { router, useLocalSearchParams } from 'expo-router';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { FlashList } from '@shopify/flash-list';
 import { Chip, Chips, EmptyState, Icon, ListItem, Row, Screen, T, useTheme, useToast } from '@nam/ui';
 import { hhmm } from '@nam/core';
 import { playbackUrl } from '../../src/connectors';
 import { KIND_LABEL, useEvents } from '../../src/events';
+import { useAppActive } from '../../src/hooks';
 import { CamView } from '../../src/native/CamView';
 import { sortCams, useMN } from '../../src/store';
-import type { CamEvent, EventKind } from '../../src/types';
+import type { CamError, CamEvent, EventKind } from '../../src/types';
+
+const PLAY_ERR: Partial<Record<CamError, string>> = {
+  AUTH: 'Camera báo sai mật khẩu',
+  NOT_FOUND: 'Không có bản ghi ở giờ này (thẻ nhớ hoặc đầu ghi chưa ghi)',
+  NETWORK: 'Mất kết nối tới camera',
+  UNSUPPORTED: 'Camera không cho xem lại kiểu này',
+};
 
 const DAY = 86_400_000;
 const startOf = (ms: number) => {
@@ -49,9 +57,23 @@ export default function Playback() {
     [events, cam, day, kind],
   );
 
-  const play = async (ms: number) => {
+  // Tab giữ nguyên khi chuyển tab: chỉ phát khi đang mở tab và app ở màn hình (không phát có tiếng ở nền).
+  const appActive = useAppActive();
+  const [focused, setFocused] = useState(true);
+  const [playErr, setPlayErr] = useState<string | null>(null);
+  useFocusEffect(
+    useCallback(() => {
+      setFocused(true);
+      return () => setFocused(false);
+    }, []),
+  );
+
+  const play = async (input: number) => {
     if (!cam) return;
+    // Chạm vào giờ chưa tới (hôm nay) thì xem từ lúc này lùi lại, không tạo khoảng "đến" trước "từ".
+    const ms = Math.min(input, Date.now() - 60_000);
     setAt(ms);
+    setPlayErr(null);
     try {
       const from = new Date(Math.max(day, ms - 10_000));
       const to = new Date(Math.min(day + DAY - 1000, Date.now(), ms + 3 * 3_600_000));
@@ -118,13 +140,29 @@ export default function Playback() {
           <CamView
             style={StyleSheet.absoluteFill}
             url={url}
-            active
+            active={focused && appActive}
             muted={false}
             texture
+            onCamState={(e) =>
+              setPlayErr(e.state === 'error' ? (PLAY_ERR[e.code ?? 'UNKNOWN'] ?? 'Không phát được đoạn này') : null)
+            }
             tcp={cam?.tcp}
             fit="contain"
           />
-        ) : (
+        ) : null}
+        {url && playErr ? (
+          <View
+            style={[
+              StyleSheet.absoluteFill,
+              { alignItems: 'center', justifyContent: 'center', padding: 24, backgroundColor: 'rgba(0,0,0,0.6)' },
+            ]}
+          >
+            <T v="caption" color="#e8ecf1" center>
+              {playErr}
+            </T>
+          </View>
+        ) : null}
+        {url ? null : (
           <View style={[StyleSheet.absoluteFill, { alignItems: 'center', justifyContent: 'center', padding: 24 }]}>
             <T v="caption" color="#9aa3ae" center>
               {cam?.caps.playback === 'none'
