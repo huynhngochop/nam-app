@@ -1,0 +1,87 @@
+# Danh sách dự án (A2) và tự lưu (A3), chạy ở chế độ máy bay: dự án mới từ một video, thêm một keyframe, tắt hẳn app
+# sau 3 giây rồi mở lại: dự án còn và keyframe còn. Sau đó nhân bản, đổi tên, xoá trong tab Dự án.
+appId: vn.namapp.editvideo
+---
+- launchApp:
+    clearState: true
+# Maestro đôi khi giết app ngay sau khi xoá dữ liệu và mở (lỗi của Maestro, không phải app): chưa thấy trang chủ thì mở lại.
+- extendedWaitUntil:
+    visible: 'Dự án mới.*'
+    timeout: 40000
+    optional: true
+- runFlow:
+    when:
+      notVisible: 'Dự án mới.*'
+    commands:
+      - launchApp
+- extendedWaitUntil:
+    visible: 'Dự án mới.*'
+    timeout: 40000
+- tapOn: 'Dự án mới.*'
+- waitForAnimationToEnd:
+    timeout: 5000
+- runFlow: 02-pick.yaml
+- tapOn:
+    text: 'Tạm dừng'
+    optional: true
+- extendedWaitUntil:
+    visible: 'Đoạn video.*'
+    timeout: 30000
+- tapOn: 'Đoạn video.*'
+- tapOn: 'Thêm keyframe ở đầu phát'
+- extendedWaitUntil:
+    visible: 'Đã thêm keyframe'
+    timeout: 5000
+# Tự lưu gom ghi sau 0,4 giây yên lặng: đợi thông báo tắt (khoảng 3 giây) rồi tắt hẳn app, không qua nền.
+- extendedWaitUntil:
+    notVisible: 'Đã thêm keyframe'
+    timeout: 10000
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: 'Dự án mới.*'
+    timeout: 40000
+- tapOn: 'Dự án'
+- extendedWaitUntil:
+    visible: '1 dự án'
+    timeout: 10000
+- tapOn: '.*1 đoạn'
+- extendedWaitUntil:
+    visible: 'Đoạn video.*'
+    timeout: 30000
+- tapOn:
+    text: 'Tạm dừng'
+    optional: true
+- tapOn: 'Đoạn video.*'
+- assertVisible: 'Xoá keyframe ở đầu phát'
+# Rời trình sửa: nút quay lại bỏ chọn trước, lần hai mới rời màn.
+- back
+- back
+- extendedWaitUntil:
+    visible: 'Lựa chọn cho .*'
+    timeout: 10000
+- tapOn: 'Lựa chọn cho .*'
+- tapOn: 'Nhân bản'
+- extendedWaitUntil:
+    visible: '2 dự án'
+    timeout: 10000
+- tapOn:
+    text: 'Lựa chọn cho .*'
+    index: 0
+- tapOn: 'Đổi tên'
+- eraseText: 60
+- inputText: 'Phim thu'
+- tapOn: 'Lưu'
+- extendedWaitUntil:
+    visible: 'Lựa chọn cho Phim thu'
+    timeout: 10000
+- tapOn: 'Lựa chọn cho Phim thu'
+- tapOn: 'Xoá'
+# Hộp thoại hỏi lại: nút Xoá của hộp thoại.
+- tapOn:
+    text: 'Xoá'
+    index: 0
+- extendedWaitUntil:
+    visible: '1 dự án'
+    timeout: 10000
+- assertNotVisible: 'Lựa chọn cho Phim thu'

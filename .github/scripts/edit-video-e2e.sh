@@ -162,6 +162,23 @@ fi
 [ -f "$out/frame.jpg" ] || fail="$fail frame-no-output"
 # B12 sao chép / dán và C2 keyframe: hai đoạn, keyframe, xuất được.
 step 17-clipboard-keyframe.yaml
+# A2 danh sách dự án (nhân bản, đổi tên, xoá) và A3 tự lưu khi app bị tắt hẳn.
+step 18-projects-autosave.yaml
+# B9 đường cong tốc độ và E6 hiệu ứng giọng: đo video xuất bằng ffmpeg.
+adb shell 'rm -f /sdcard/Movies/*/*.mp4' > /dev/null 2>&1 || true
+step 19-curve-voicefx.yaml
+newest=$(adb shell "ls -t /sdcard/Movies/*/*.mp4 2>/dev/null | head -1" | tr -d '\r')
+if [ -n "$newest" ]; then
+  adb pull "$newest" "$out/curve-fx.mp4" > /dev/null 2>&1 || true
+fi
+if [ -f "$out/curve-fx.mp4" ]; then
+  echo "::group::kiểm đường cong tốc độ và hiệu ứng giọng"
+  bash "$root/apps/edit-video/tools/qc/curve-fx-check.sh" "$out/curve-fx.mp4" | tee "$out/curve-fx-check.txt"
+  [ "${PIPESTATUS[0]}" -eq 0 ] || fail="$fail curve-fx"
+  echo "::endgroup::"
+else
+  fail="$fail curve-fx-no-output"
+fi
 # Chế độ máy bay vẫn bật: kiểm lại ngay trước AI (bước nào đó tắt mạng đi đâu thì lộ ra ở đây).
 adb shell settings get global airplane_mode_on >> "$out/airplane.txt" 2>&1 || true
 # Công cụ AI chạy thật trên máy ảo (ảnh thử không có người: Xoá phông và Ảnh 3D có thể báo "không thấy người"; khi
