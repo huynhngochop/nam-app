@@ -10,8 +10,8 @@ dest="apps/edit-video/modules/speech/android/src/main/assets/speech/ggml-base-q5
 # Khoảng dung lượng chấp nhận, giống CAPTION_MODEL.minBytes/maxBytes ở apps/edit-video/src/speech/model.ts.
 min=56000000
 max=63000000
-# SHA-256 của bản đã kiểm; để trống thì chỉ kiểm dung lượng và đầu file, rồi in mã băm để ghim.
-sha=""
+# SHA-256 của bản đã kiểm (đo ở CI 01/01/2027, 59 707 625 byte); để trống thì chỉ kiểm dung lượng và đầu file.
+sha="422f1ae452ade6f30a004d7e5c6a43195e4433bc370bf23fac9cc591f01a8898"
 
 check() {
   local f="$1" n head got

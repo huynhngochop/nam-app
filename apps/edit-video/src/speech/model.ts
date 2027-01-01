@@ -14,11 +14,7 @@ export interface CaptionModelSpec {
   /** Khoảng dung lượng chấp nhận (chặn file sai, trang lỗi HTML…). */
   minBytes: number;
   maxBytes: number;
-  /**
-   * SHA-256 của file. null: chưa có mã băm được công bố ở nguồn đọc được lúc viết (Hugging Face bị chặn trong môi
-   * trường dựng, kho whisper.cpp chỉ công bố SHA-1 cho mô hình chưa lượng tử). Khi null, máy vẫn kiểm tra dung lượng
-   * đúng như máy chủ báo, đầu file ggml và nạp thử được. Điền mã băm khi đã đo trên một bản tải thật.
-   */
+  /** SHA-256 của file (null: chỉ kiểm dung lượng, đầu file ggml và nạp thử). */
   sha256: string | null;
 }
 
@@ -29,7 +25,8 @@ export const CAPTION_MODEL: CaptionModelSpec = {
   approxBytes: 59_700_000,
   minBytes: 56_000_000,
   maxBytes: 63_000_000,
-  sha256: null,
+  // Đo ở CI ngày 01/01/2027 (59 707 625 byte), giống sha= trong .github/scripts/fetch-caption-model.sh.
+  sha256: '422f1ae452ade6f30a004d7e5c6a43195e4433bc370bf23fac9cc591f01a8898',
 };
 
 /** Dung lượng dạng "57 MB" (MB = 1024 × 1024 byte, như trình quản lý file trên Android). */
