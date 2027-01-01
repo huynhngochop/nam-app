@@ -106,6 +106,10 @@ jobs:
           ffmpeg -loglevel error -y -f lavfi -i "cellauto=s=1080x1350:rule=110" -frames:v 1 "$m/photo-3.jpg"
           ffmpeg -loglevel error -y -f lavfi -i "life=s=1200x900:mold=10:r=1:ratio=0.2" -frames:v 1 "$m/photo-4.jpg"
           ffmpeg -loglevel error -y -f lavfi -i "testsrc=size=1440x1080" -frames:v 1 "$m/photo-5.jpg"
+          # C10: video rung 6 giây, cảnh đứng yên (ảnh photo-4 nhiều chi tiết), mỗi khung cắt lệch theo tổng các sin.
+          ffmpeg -loglevel error -y -loop 1 -framerate 30 -t 6 -i "$m/photo-4.jpg" \
+            -vf "crop=1120:630:'40+12*sin(n*1.3)+6*sin(n*2.9)':'40+10*cos(n*1.7)+5*sin(n*3.7)',scale=1280:720,format=yuv420p" \
+            -c:v libx264 "$m/clip-shaky.mp4"
           ls -la "$m"
           curl -fsSL "https://get.maestro.mobile.dev" | bash
           echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"

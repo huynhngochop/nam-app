@@ -223,6 +223,21 @@ adb shell settings get global airplane_mode_on >> "$out/airplane.txt" 2>&1 || tr
 for f in 08-ai-style.yaml 09-ai-cartoon.yaml 10-ai-enhance.yaml 11-ai-remove-bg.yaml 12-ai-photo-3d.yaml 13-voiceover.yaml; do
   step "$f"
 done
+# C10 chống rung: chạy cuối (thêm video rung vào thư viện, các luồng trước không được thấy nó), đo độ rung video xuất.
+adb shell 'rm -f /sdcard/Movies/*/*.mp4' > /dev/null 2>&1 || true
+step 22-stabilize.yaml
+newest=$(adb shell "ls -t /sdcard/Movies/*/*.mp4 2>/dev/null | head -1" | tr -d '\r')
+if [ -n "$newest" ]; then
+  adb pull "$newest" "$out/stabilize.mp4" > /dev/null 2>&1 || true
+fi
+if [ -f "$out/stabilize.mp4" ]; then
+  echo "::group::kiểm chống rung"
+  python3 "$root/apps/edit-video/tools/qc/stabilize-check.py" "$out/stabilize.mp4" "$flows/media/clip-shaky.mp4" | tee "$out/stabilize-check.txt"
+  [ "${PIPESTATUS[0]}" -eq 0 ] || fail="$fail stabilize"
+  echo "::endgroup::"
+else
+  ran 22-stabilize.yaml && fail="$fail stabilize-no-output"
+fi
 # H2: thống kê khung hình của cả lượt (lấy trước khi mở lạnh lại app, vì số liệu tính theo tiến trình).
 adb shell dumpsys gfxinfo "$pkg" > "$out/gfxinfo.txt" 2>&1 || true
 jank=$(grep -m1 -E "^Janky frames:" "$out/gfxinfo.txt" | sed -E 's/.*\(([0-9.]+%)\).*/\1/')
