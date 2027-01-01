@@ -222,6 +222,7 @@ export function OverlayLayer({
   aspects,
   onSelect,
   apply,
+  onClipTransform,
 }: {
   overlays: Overlay[] | undefined;
   width: number;
@@ -232,6 +233,11 @@ export function OverlayLayer({
   aspects?: Record<string, number>;
   onSelect: (s: Selection) => void;
   apply: Apply;
+  /**
+   * C1: khi đang chọn một đoạn chính, kéo một ngón ở chỗ trống để dời đoạn, hai ngón để phóng và xoay. `dx`, `dy` tính
+   * theo bề rộng / bề cao khung; `scale` là hệ số nhân, `rot` là độ. Gọi một lần lúc nhả tay.
+   */
+  onClipTransform?: (g: Gesture) => void;
 }) {
   // Chỉ vẽ lại khi tập lớp đang hiện đổi (chuỗi id), không theo từng khung hình.
   const visibleKey = usePlayhead((s) =>
@@ -246,12 +252,96 @@ export function OverlayLayer({
     return list.filter((o) => ids.has(o.id) || o.id === selected?.id);
   }, [visibleKey, overlays, selected?.id]);
   const overlaySelected = selected?.kind === 'text' || selected?.kind === 'sticker';
+  const clipSelected = selected?.kind === 'clip' && !!onClipTransform;
+  const [cg, setCg] = useState<Gesture>(IDLE);
+  const clipLatest = useRef({ width, height, onClipTransform, onSelect });
+  clipLatest.current = { width, height, onClipTransform, onSelect };
+  const clipLive = useRef(IDLE);
+  const clipPinch = useRef<{ dist: number; angle: number } | null>(null);
+  const clipPinched = useRef(false);
+  const clipPan = useMemo(
+    () =>
+      PanResponder.create({
+        onStartShouldSetPanResponder: () => true,
+        onMoveShouldSetPanResponder: () => true,
+        onPanResponderTerminationRequest: () => false,
+        onPanResponderGrant: () => {
+          clipPinch.current = null;
+          clipPinched.current = false;
+          clipLive.current = IDLE;
+        },
+        onPanResponderMove: (e, gs) => {
+          const ts = touchesOf(e);
+          if (ts.length >= 2) {
+            const [a, b] = ts;
+            const dist = Math.hypot(b.pageX - a.pageX, b.pageY - a.pageY);
+            const angle = (Math.atan2(b.pageY - a.pageY, b.pageX - a.pageX) * 180) / Math.PI;
+            if (!clipPinch.current) {
+              clipPinch.current = {
+                dist: Math.max(1, dist) / clipLive.current.scale,
+                angle: angle - clipLive.current.rot,
+              };
+              clipPinched.current = true;
+            }
+            clipLive.current = {
+              ...clipLive.current,
+              scale: dist / clipPinch.current.dist,
+              rot: angle - clipPinch.current.angle,
+            };
+          } else if (!clipPinched.current) {
+            clipLive.current = { ...clipLive.current, dx: gs.dx, dy: gs.dy };
+          }
+          setCg(clipLive.current);
+        },
+        onPanResponderRelease: () => {
+          const { width: W, height: H, onClipTransform: done, onSelect: sel } = clipLatest.current;
+          const v = clipLive.current;
+          clipLive.current = IDLE;
+          setCg(IDLE);
+          const moved = Math.abs(v.dx) > 2 || Math.abs(v.dy) > 2;
+          if (!moved && !clipPinched.current) {
+            sel(null); // chạm chỗ trống: bỏ chọn như với chữ
+            return;
+          }
+          done?.({
+            dx: v.dx / W,
+            dy: v.dy / H,
+            scale: clipPinched.current ? v.scale : 1,
+            rot: clipPinched.current ? v.rot : 0,
+          });
+        },
+        onPanResponderTerminate: () => {
+          clipLive.current = IDLE;
+          setCg(IDLE);
+        },
+      }),
+    [],
+  );
+  const gestureOn = cg !== IDLE;
   return (
     <View
       style={{ position: 'absolute', left: 0, top: 0, width, height, overflow: 'hidden' }}
-      onStartShouldSetResponder={() => overlaySelected}
-      onResponderRelease={() => onSelect(null)}
+      {...(clipSelected
+        ? clipPan.panHandlers
+        : { onStartShouldSetResponder: () => overlaySelected, onResponderRelease: () => onSelect(null) })}
     >
+      {clipSelected ? (
+        <View
+          pointerEvents="none"
+          accessibilityLabel="Kéo để dời đoạn, chụm hai ngón để phóng và xoay"
+          style={{
+            position: 'absolute',
+            left: 0,
+            top: 0,
+            width,
+            height,
+            borderWidth: 2,
+            borderColor: gestureOn ? '#ffffff' : 'rgba(255,255,255,0.45)',
+            borderStyle: 'dashed',
+            transform: [{ translateX: cg.dx }, { translateY: cg.dy }, { rotate: `${cg.rot}deg` }, { scale: cg.scale }],
+          }}
+        />
+      ) : null}
       {visible.map((o) => (
         <OverlayBox
           key={o.id}
