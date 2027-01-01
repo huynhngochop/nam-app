@@ -1,0 +1,32 @@
+# Tìm nút ${TOOL} trên thanh công cụ rồi bấm. Thanh có thể đang cuộn ở bất kỳ chỗ nào, nên vuốt sang trái tối đa 8 lần,
+# chưa thấy thì vuốt sang phải tối đa 10 lần. Vuốt ở y 92% (thanh công cụ), không phải giữa màn như scrollUntilVisible.
+# Dùng: runFlow: { file: tool.yaml, env: { TOOL: 'Xoay/Lật' } }
+appId: vn.namapp.editvideo
+---
+- repeat:
+    times: 8
+    commands:
+      - runFlow:
+          when:
+            notVisible: ${TOOL}
+          commands:
+            - swipe:
+                start: '85%, 92%'
+                end: '15%, 92%'
+                duration: 600
+            - waitForAnimationToEnd:
+                timeout: 1500
+- repeat:
+    times: 10
+    commands:
+      - runFlow:
+          when:
+            notVisible: ${TOOL}
+          commands:
+            - swipe:
+                start: '15%, 92%'
+                end: '85%, 92%'
+                duration: 600
+            - waitForAnimationToEnd:
+                timeout: 1500
+- tapOn: ${TOOL}
