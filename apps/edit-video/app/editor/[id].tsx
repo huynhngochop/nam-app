@@ -1151,19 +1151,25 @@ function Editor() {
         <View style={{ flex: 1, alignItems: 'center' }}>
           <PlayButton onPress={playback.toggle} />
         </View>
-        {clip ? <KeyframeButton project={project} clip={clip} apply={apply} toast={(s) => toast(s)} /> : null}
         <IconButton icon="rotate-ccw" label={t.editor.undo} onPress={undo} color={canUndo ? c.ink : c.line} />
         <IconButton icon="rotate-cw" label={t.editor.redo} onPress={redo} color={canRedo ? c.ink : c.line} />
-        <IconButton
-          icon="zoom-out"
-          label={t.editor.zoomOut}
-          onPress={() => setPps((v) => Math.max(PPS_MIN, Math.round(v / 1.5)))}
-        />
-        <IconButton
-          icon="zoom-in"
-          label={t.editor.zoomIn}
-          onPress={() => setPps((v) => Math.min(PPS_MAX, Math.round(v * 1.5)))}
-        />
+        {/* Màn hẹp: khi chọn đoạn, nút keyframe thay chỗ hai nút phóng (vẫn chụm hai ngón trên timeline để phóng). */}
+        {clip ? (
+          <KeyframeButton project={project} clip={clip} apply={apply} toast={(s) => toast(s)} />
+        ) : (
+          <>
+            <IconButton
+              icon="zoom-out"
+              label={t.editor.zoomOut}
+              onPress={() => setPps((v) => Math.max(PPS_MIN, Math.round(v / 1.5)))}
+            />
+            <IconButton
+              icon="zoom-in"
+              label={t.editor.zoomIn}
+              onPress={() => setPps((v) => Math.min(PPS_MAX, Math.round(v * 1.5)))}
+            />
+          </>
+        )}
       </View>
 
       {/* Timeline nhiều rãnh */}

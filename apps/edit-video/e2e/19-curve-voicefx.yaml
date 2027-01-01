@@ -55,8 +55,12 @@ appId: vn.namapp.editvideo
 - extendedWaitUntil:
     visible: 'Âm thanh: Tiếng video 1'
     timeout: 15000
-# Giọng Sóc chuột cho rãnh tách.
-- tapOn: 'Âm thanh: Tiếng video 1'
+# Giọng Sóc chuột cho rãnh tách (Tách tiếng tự chọn rãnh tiếng; chưa chọn thì chạm vào rãnh).
+- runFlow:
+    when:
+      notVisible: 'Đổi nhạc|Âm lượng'
+    commands:
+      - tapOn: 'Âm thanh: Tiếng video 1'
 - tapOn: 'Âm lượng'
 - scrollUntilVisible:
     element: 'Sóc chuột'

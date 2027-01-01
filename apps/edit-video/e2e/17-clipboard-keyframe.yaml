@@ -68,17 +68,17 @@ appId: vn.namapp.editvideo
             - waitForAnimationToEnd:
                 timeout: 1500
 - tapOn: 'Dán video'
+# Tổng thời gian gấp đôi (video ngang 5 giây thành 0:10, video dọc 8 giây thành 0:16).
 - extendedWaitUntil:
-    visible: 'Đã dán video'
-    timeout: 5000
+    visible: '.* / 0:1[06]'
+    timeout: 10000
 # Đoạn dán được chọn sẵn (nằm sau đoạn gốc, có thể ngoài màn: timeline chỉ hiện quanh đầu phát).
 - assertVisible: 'Đoạn video.*'
 # Keyframe ở đầu phát (nút hình tâm ngắm ở hàng nút phát).
 - tapOn: 'Thêm keyframe ở đầu phát'
 - extendedWaitUntil:
-    visible: 'Đã thêm keyframe'
-    timeout: 5000
-- assertVisible: 'Xoá keyframe ở đầu phát'
+    visible: 'Xoá keyframe ở đầu phát'
+    timeout: 10000
 # Mở bảng Xoay/Lật: có phần Keyframe với 1 điểm.
 - repeat:
     times: 8

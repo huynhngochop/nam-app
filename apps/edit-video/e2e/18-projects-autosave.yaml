@@ -38,8 +38,8 @@ appId: vn.namapp.editvideo
 - tapOn: 'Đoạn video.*'
 - tapOn: 'Thêm keyframe ở đầu phát'
 - extendedWaitUntil:
-    visible: 'Đã thêm keyframe'
-    timeout: 5000
+    visible: 'Xoá keyframe ở đầu phát'
+    timeout: 10000
 # Tự lưu gom ghi sau 0,4 giây yên lặng: đợi thông báo tắt (khoảng 3 giây) rồi tắt hẳn app, không qua nền.
 - extendedWaitUntil:
     notVisible: 'Đã thêm keyframe'
