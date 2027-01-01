@@ -44,23 +44,9 @@ appId: vn.namapp.editvideo
 - extendedWaitUntil:
     visible: 'Dừng và thêm vào video'
     timeout: 15000
-# Thu khoảng 3 giây (dưới 0,1 giây app bỏ vì quá ngắn: lượt 26b7081 bấm ngay nên không có rãnh). Hết khoảng thu (tới
-# cuối video) thì bản thu tự dừng, tự thêm và bảng tự đóng, nên cú bấm Dừng là optional: không thấy nút thì không bấm.
-- extendedWaitUntil:
-    visible: 'Bản thu quá ngắn.*|Không mở được micro.*'
-    timeout: 3000
-    optional: true
-- tapOn:
-    text: 'Dừng và thêm vào video'
-    optional: true
-- waitForAnimationToEnd:
-    timeout: 2000
-# Cú bấm lỡ rơi vào thanh công cụ của rãnh giọng (Âm lượng) thì đóng bảng đó.
-- runFlow:
-    when:
-      visible: 'Hiệu ứng giọng'
-    commands:
-      - pressKey: back
+# Không bấm Dừng: thu tới cuối video (5 giây) thì bản thu tự dừng, tự thêm, bảng tự đóng và rãnh mới được chọn. Bấm
+# Dừng sau 3 giây đua với lúc tự dừng trên máy ảo chậm: lượt f3e5321 và 9631520 cú bấm đến sau khi bảng đã đóng, trúng
+# nút Xoá của rãnh vừa thêm (app bỏ qua cú bấm 0,5 giây sau khi đổi thanh công cụ, Maestro bấm muộn hơn thế).
 - extendedWaitUntil:
     visible: '.*Giọng thu 1.*'
     timeout: 30000

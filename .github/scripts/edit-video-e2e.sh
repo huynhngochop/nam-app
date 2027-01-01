@@ -71,6 +71,13 @@ echo "::group::CPU lúc bắt đầu"
 head -16 "$out/cpu-start.txt"
 echo "::endgroup::"
 step 00-media.yaml
+# H4 offline: từ đây tới hết, cả lượt chạy ở chế độ máy bay (app không được đòi mạng). Bước 00 chỉ đẩy video thử vào
+# máy qua adb. Ngày 25/12 máy ảo đứng hình trùng lúc bật chế độ máy bay cả lượt; nguyên nhân thật là giải mã H.264 phía
+# máy chủ của trình giả lập (đã tắt bằng -feature -HardwareDecoder), nên giờ bật lại cho cả lượt.
+adb shell cmd connectivity airplane-mode enable > /dev/null 2>&1 || true
+sleep 3
+adb shell settings get global airplane_mode_on > "$out/airplane.txt" 2>&1 || true
+echo "Chế độ máy bay: $(cat "$out/airplane.txt")" && adb shell dumpsys connectivity 2>/dev/null | grep -m1 "Active default network" || true
 step 01-import.yaml
 dump picker
 step 02-pick.yaml || shot 03-pick-failed
@@ -113,7 +120,7 @@ if [ -f "$out/reversed.mp4" ]; then
 else
   fail="$fail reverse-no-output"
 fi
-# Tính năng mới (đợt CapCut): chạy sau các luồng cũ, có mạng như lượt xanh 20/12.
+# Tính năng mới (đợt CapCut): chạy sau các luồng cũ.
 # Chuyển cảnh chồng lớp + thư viện nhạc + lưu làm mẫu, rồi kiểm pixel chỗ nối của video xuất.
 adb shell 'rm -f /sdcard/Movies/*/*.mp4' > /dev/null 2>&1 || true
 step 14-overlap-music.yaml
@@ -132,18 +139,29 @@ else
 fi
 step 15-my-template.yaml
 adb shell 'rm -f /sdcard/Pictures/*/*.jpg' > /dev/null 2>&1 || true
+adb shell 'rm -f /sdcard/Movies/*/*.mp4' > /dev/null 2>&1 || true
 step 16-sfx-detach.yaml
+# B10: video xuất sau khi tách tiếng phải còn tiếng gốc của video thử (sine 440/660 Hz).
+newest=$(adb shell "ls -t /sdcard/Movies/*/*.mp4 2>/dev/null | head -1" | tr -d '\r')
+if [ -n "$newest" ]; then
+  adb pull "$newest" "$out/detach.mp4" > /dev/null 2>&1 || true
+fi
+if [ -f "$out/detach.mp4" ]; then
+  echo "::group::kiểm tiếng sau khi tách tiếng"
+  bash "$root/apps/edit-video/tools/qc/detach-check.sh" "$out/detach.mp4" | tee "$out/detach-check.txt"
+  [ "${PIPESTATUS[0]}" -eq 0 ] || fail="$fail detach-audio"
+  echo "::endgroup::"
+else
+  fail="$fail detach-no-output"
+fi
 # G4: ảnh khung hình phải nằm trong Pictures/<tên app>; kéo về để xem.
 frame=$(adb shell "ls -t /sdcard/Pictures/*/*.jpg 2>/dev/null | head -1" | tr -d '\r')
 if [ -n "$frame" ]; then
   adb pull "$frame" "$out/frame.jpg" > /dev/null 2>&1 || true
 fi
 [ -f "$out/frame.jpg" ] || fail="$fail frame-no-output"
-# H4 offline: AI và thu giọng chạy ở chế độ máy bay (app không được đòi mạng). Các luồng trước chạy có mạng: cả lượt ở
-# chế độ máy bay từ 25/12 trùng lúc máy ảo bắt đầu đứng hình; tách ra để biết lỗi do app hay do chế độ máy bay.
-adb shell cmd connectivity airplane-mode enable > /dev/null 2>&1 || true
-sleep 3
-adb shell settings get global airplane_mode_on > "$out/airplane.txt" 2>&1 || true
+# Chế độ máy bay vẫn bật: kiểm lại ngay trước AI (bước nào đó tắt mạng đi đâu thì lộ ra ở đây).
+adb shell settings get global airplane_mode_on >> "$out/airplane.txt" 2>&1 || true
 # Công cụ AI chạy thật trên máy ảo (ảnh thử không có người: Xoá phông và Ảnh 3D có thể báo "không thấy người"; khi
 # đó cây giao diện sau bước cho biết chữ lỗi). Mỗi công cụ một bước để biết đúng công cụ nào hỏng.
 for f in 08-ai-style.yaml 09-ai-cartoon.yaml 10-ai-enhance.yaml 11-ai-remove-bg.yaml 12-ai-photo-3d.yaml 13-voiceover.yaml; do
