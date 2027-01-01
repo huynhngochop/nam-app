@@ -159,7 +159,14 @@ frame=$(adb shell "ls -t /sdcard/Pictures/*/*.jpg 2>/dev/null | head -1" | tr -d
 if [ -n "$frame" ]; then
   adb pull "$frame" "$out/frame.jpg" > /dev/null 2>&1 || true
 fi
-[ -f "$out/frame.jpg" ] || fail="$fail frame-no-output"
+if [ -f "$out/frame.jpg" ]; then
+  echo "::group::kiểm ảnh khung hình (G4)"
+  # Chưa làm đỏ lượt chạy: khung xem trước có thể đang ở chỗ có chữ hay hiệu ứng; ghi số để xem.
+  bash "$root/apps/edit-video/tools/qc/frame-check.sh" "$out/frame.jpg" "$flows/media" | tee "$out/frame-check.txt" || true
+  echo "::endgroup::"
+else
+  fail="$fail frame-no-output"
+fi
 # B12 sao chép / dán và C2 keyframe: hai đoạn, keyframe, xuất được.
 step 17-clipboard-keyframe.yaml
 # A2 danh sách dự án (nhân bản, đổi tên, xoá) và A3 tự lưu khi app bị tắt hẳn.
