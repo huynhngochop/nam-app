@@ -31,8 +31,6 @@ import type {
 } from '../../engine/types';
 import {
   ADJUST_KEYS,
-  ZOOM_MAX,
-  ZOOM_MIN,
   addSticker,
   addTextFromPreset,
   addTimedEffect,
@@ -46,7 +44,6 @@ import {
   setAdjust,
   setClipAnimation,
   setClipEffectIntensity,
-  setClipZoom,
   setFit,
   setOverlayAnimation,
   toggleClipEffect,
@@ -62,6 +59,7 @@ import { t } from '../../i18n';
 import { isPremiumFont } from '../../monetize';
 import { FONT_NAMES, prepareFonts } from '../../templates-fonts';
 import { UnlockSheet, perksNow, usePerks } from '../perks';
+import { KeyframeBody } from './keyframes';
 
 export type Apply = (f: (p: Project, now: number) => Project, mergeKey?: string) => void;
 
@@ -432,9 +430,7 @@ export function AdjustBody({ project, clip, apply }: { project: Project; clip: M
 
 /* ------------------------------------------------------------------ Xoay, lật, phóng */
 
-export function TransformBody({ clip, apply }: { clip: MainClip; apply: Apply }) {
-  const hasMotion = !!clip.motion?.keyframes.length;
-  const scale = clip.transform?.scale ?? 1;
+export function TransformBody({ project, clip, apply }: { project: Project; clip: MainClip; apply: Apply }) {
   return (
     <View style={{ gap: 14 }}>
       <Grid>
@@ -469,25 +465,7 @@ export function TransformBody({ clip, apply }: { clip: MainClip; apply: Apply })
           onPress={() => apply((p, now) => setFit(p, clip.id, 'contain', now))}
         />
       </Grid>
-      {hasMotion ? (
-        <T v="caption" muted>
-          {e2.sheet.zoomMotion}
-        </T>
-      ) : (
-        <View style={{ gap: 4 }}>
-          <T v="caption">
-            {e2.sheet.zoom}: {Math.round(scale * 100)}%
-          </T>
-          <Slider
-            label={`${e2.sheet.zoom}: ${Math.round(scale * 100)}%`}
-            step={0.01}
-            value={(scale - ZOOM_MIN) / (ZOOM_MAX - ZOOM_MIN)}
-            onChange={(x) =>
-              apply((p, now) => setClipZoom(p, clip.id, ZOOM_MIN + x * (ZOOM_MAX - ZOOM_MIN), now), `zoom-${clip.id}`)
-            }
-          />
-        </View>
-      )}
+      <KeyframeBody project={project} clip={clip} apply={apply} />
     </View>
   );
 }

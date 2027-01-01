@@ -865,7 +865,7 @@ export function EditorSheet(props: Props) {
       body = <AdjustBody project={project} clip={null} apply={apply} />;
       break;
     case 'transform':
-      body = clip ? <TransformBody clip={clip} apply={apply} /> : null;
+      body = clip ? <TransformBody project={project} clip={clip} apply={apply} /> : null;
       break;
     case 'stickers':
       body = (

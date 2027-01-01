@@ -1,0 +1,97 @@
+# Sao chép / dán (B12) và keyframe (C2), chạy ở chế độ máy bay: dự án mới từ một video, chép đoạn rồi dán ngay sau nó,
+# thêm keyframe ở đầu phát, mở bảng Xoay/Lật thấy phần Keyframe có 1 điểm, rồi xuất 720p.
+appId: vn.namapp.editvideo
+---
+- launchApp:
+    clearState: true
+# Maestro đôi khi giết app ngay sau khi xoá dữ liệu và mở (lỗi của Maestro, không phải app): chưa thấy trang chủ thì mở lại.
+- extendedWaitUntil:
+    visible: 'Dự án mới.*'
+    timeout: 40000
+    optional: true
+- runFlow:
+    when:
+      notVisible: 'Dự án mới.*'
+    commands:
+      - launchApp
+- extendedWaitUntil:
+    visible: 'Dự án mới.*'
+    timeout: 40000
+- tapOn: 'Dự án mới.*'
+- waitForAnimationToEnd:
+    timeout: 5000
+- runFlow: 02-pick.yaml
+- tapOn:
+    text: 'Tạm dừng'
+    optional: true
+- extendedWaitUntil:
+    visible: 'Đoạn video.*'
+    timeout: 30000
+- tapOn: 'Đoạn video.*'
+# Vuốt trên thanh công cụ (y 580–640 của 640, vuốt ở 92%): scrollUntilVisible vuốt giữa màn hình, không cuộn thanh.
+- repeat:
+    times: 8
+    commands:
+      - runFlow:
+          when:
+            notVisible: 'Sao chép'
+          commands:
+            - swipe:
+                start: '85%, 92%'
+                end: '15%, 92%'
+                duration: 600
+            - waitForAnimationToEnd:
+                timeout: 1500
+- tapOn: 'Sao chép'
+- extendedWaitUntil:
+    visible: 'Đã chép video.*'
+    timeout: 5000
+- repeat:
+    times: 4
+    commands:
+      - runFlow:
+          when:
+            notVisible: 'Dán video'
+          commands:
+            - swipe:
+                start: '85%, 92%'
+                end: '15%, 92%'
+                duration: 600
+            - waitForAnimationToEnd:
+                timeout: 1500
+- tapOn: 'Dán video'
+- extendedWaitUntil:
+    visible: 'Đã dán video'
+    timeout: 5000
+# Đoạn dán được chọn sẵn; hai đoạn trên timeline.
+- assertVisible:
+    text: 'Đoạn video.*'
+    index: 1
+# Keyframe ở đầu phát (nút hình tâm ngắm ở hàng nút phát).
+- tapOn: 'Thêm keyframe ở đầu phát'
+- extendedWaitUntil:
+    visible: 'Đã thêm keyframe'
+    timeout: 5000
+- assertVisible: 'Xoá keyframe ở đầu phát'
+# Mở bảng Xoay/Lật: có phần Keyframe với 1 điểm.
+- repeat:
+    times: 8
+    commands:
+      - runFlow:
+          when:
+            notVisible: 'Xoay/Lật'
+          commands:
+            - swipe:
+                start: '15%, 92%'
+                end: '85%, 92%'
+                duration: 600
+            - waitForAnimationToEnd:
+                timeout: 1500
+- tapOn: 'Xoay/Lật'
+- extendedWaitUntil:
+    visible: 'Keyframe · 1 điểm'
+    timeout: 5000
+- assertVisible: 'Xoá điểm này'
+- back
+- assertNotVisible: 'Không xem trước được.*'
+- runFlow: 04-export.yaml

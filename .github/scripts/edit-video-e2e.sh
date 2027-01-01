@@ -160,6 +160,8 @@ if [ -n "$frame" ]; then
   adb pull "$frame" "$out/frame.jpg" > /dev/null 2>&1 || true
 fi
 [ -f "$out/frame.jpg" ] || fail="$fail frame-no-output"
+# B12 sao chép / dán và C2 keyframe: hai đoạn, keyframe, xuất được.
+step 17-clipboard-keyframe.yaml
 # Chế độ máy bay vẫn bật: kiểm lại ngay trước AI (bước nào đó tắt mạng đi đâu thì lộ ra ở đây).
 adb shell settings get global airplane_mode_on >> "$out/airplane.txt" 2>&1 || true
 # Công cụ AI chạy thật trên máy ảo (ảnh thử không có người: Xoá phông và Ảnh 3D có thể báo "không thấy người"; khi
@@ -167,6 +169,23 @@ adb shell settings get global airplane_mode_on >> "$out/airplane.txt" 2>&1 || tr
 for f in 08-ai-style.yaml 09-ai-cartoon.yaml 10-ai-enhance.yaml 11-ai-remove-bg.yaml 12-ai-photo-3d.yaml 13-voiceover.yaml; do
   step "$f"
 done
+# H2: thống kê khung hình của cả lượt (lấy trước khi mở lạnh lại app, vì số liệu tính theo tiến trình).
+adb shell dumpsys gfxinfo "$pkg" > "$out/gfxinfo.txt" 2>&1 || true
+jank=$(grep -m1 -E "^Janky frames:" "$out/gfxinfo.txt" | sed -E 's/.*\(([0-9.]+%)\).*/\1/')
+p90=$(grep -m1 -E "^90th percentile:" "$out/gfxinfo.txt" | grep -oE "[0-9]+ms")
+echo "Khung hình (máy ảo, GPU phần mềm): giật ${jank:-?}, 90% khung ≤ ${p90:-?}"
+# H1: mở app lạnh (đã chạy hết luồng, còn chế độ máy bay). Ba lần force-stop rồi am start -W, lấy TotalTime (ms).
+# Máy ảo x86_64 vẽ bằng CPU nên số chậm hơn điện thoại thật; dùng để so giữa các lượt, không làm đỏ lượt chạy.
+comp=$(adb shell cmd package resolve-activity --brief "$pkg" 2>/dev/null | tr -d '\r' | tail -1)
+: > "$out/cold-start.txt"
+for i in 1 2 3; do
+  adb shell am force-stop "$pkg" > /dev/null 2>&1 || true
+  sleep 2
+  timeout 60 adb shell am start -W -n "$comp" 2>/dev/null | tr -d '\r' | grep -E "TotalTime|WaitTime" >> "$out/cold-start.txt" || true
+  sleep 4
+done
+cold=$(grep -oE "TotalTime: [0-9]+" "$out/cold-start.txt" | grep -oE "[0-9]+" | sort -n | paste -sd' ')
+echo "Mở app lạnh (ms, 3 lần): ${cold:-không đo được}"
 adb shell cmd connectivity airplane-mode disable > /dev/null 2>&1 || true
 echo "::group::log AI, đảo ngược và JS (mọi tiến trình)"
 grep -E "reverse failed|VideoEngineError|Caused by|Exception" "$out/logcat.txt" | grep -vE "chromium|GmsCore|ModuleSetMgr" | cut -c1-400 | head -40
@@ -178,7 +197,6 @@ find "$HOME/.maestro" "$root" -name '*.png' -newer "$out/install.txt" ! -path "$
 adb shell ls -la /sdcard/Movies /sdcard/Movies/* > "$out/movies.txt" 2>&1 || true
 # Lỗi treo khi phát: ngăn xếp mọi luồng lúc ANR (/data/anr cần adb root, ảnh google_apis cho phép) và thống kê khung
 # hình (RenderThread chờ GPU phần mềm hay luồng chính bận việc của app).
-adb shell dumpsys gfxinfo "$pkg" > "$out/gfxinfo.txt" 2>&1 || true
 if timeout 30 adb root > /dev/null 2>&1; then
   sleep 3
   adb wait-for-device
@@ -219,4 +237,4 @@ if [ -n "$fail" ] || [ -n "$fatal" ] || [ -z "$pid" ]; then
   echo "::error title=e2e $tag::bước lỗi:${fail:- không} · app chạy: ${pid:-không} · ${fatal} ${js}"
   exit 1
 fi
-echo "::notice title=e2e $tag::chế độ máy bay: nhập, xem trước, xuất, mẫu, AI, thu giọng, chuyển cảnh chồng, nhạc, Mẫu của tôi đều xong${js:+ · log JS: $js}"
+echo "::notice title=e2e $tag::chế độ máy bay: nhập, xem trước, xuất, mẫu, AI, thu giọng, chuyển cảnh chồng, nhạc, Mẫu của tôi, chép/dán, keyframe đều xong · mở lạnh ${cold:-?} ms · khung giật ${jank:-?}${js:+ · log JS: $js}"
