@@ -1,14 +1,20 @@
 /**
- * B3: sóng âm trên rãnh âm thanh của timeline. Lấy biên độ từ `waveform()` của bộ máy (đọc file một lần, chạy nền),
+ * B3: sóng âm trên rãnh âm thanh của timeline. Lấy biên độ từ `waveform()` của bộ máy (đọc file một lần, luồng nền,
+ * một rãnh mỗi lúc, chỉ khi không phát),
  * nhớ theo file + đoạn cắt + số cột; số cột làm tròn theo bậc 16 để phóng timeline không hỏi lại liên tục.
  * Vẽ bằng View (không thư viện vẽ thêm), tối đa 160 cột mỗi mục.
  */
 import React, { memo, useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { engineAvailable, waveform } from '../../engine';
+import { usePlayhead } from '../../editor/playhead';
 
 const MAX_CACHE = 120;
+/** Rãnh dài hơn chừng này (bài nhạc cả bài) thì không vẽ sóng: giải mã lâu, cột quá dày để đọc. */
+const MAX_WAVE_MS = 180_000;
 const cache = new Map<string, number[]>();
+/** Mỗi lúc chỉ giải mã một rãnh. */
+let busy = false;
 
 function remember(key: string, v: number[]) {
   if (cache.size >= MAX_CACHE) {
@@ -48,16 +54,29 @@ export const AudioWave = memo(function AudioWave({
       return;
     }
     if (!engineAvailable || !uri || outMs <= inMs) return;
+    if (outMs - inMs > MAX_WAVE_MS) return;
     let alive = true;
-    // Đợi yên một chút: kéo cắt hay phóng liên tục thì chỉ hỏi bộ máy một lần khi dừng tay.
-    const h = setTimeout(() => {
+    let h: ReturnType<typeof setTimeout>;
+    // Giải mã tiếng tốn CPU: đợi yên 1,5 giây (kéo cắt, phóng liên tục chỉ hỏi một lần) và không hỏi khi đang phát,
+    // để không tranh CPU với xem trước (máy yếu và máy ảo giật hình).
+    const ask = () => {
+      if (!alive) return;
+      if (usePlayhead.getState().playing || busy) {
+        h = setTimeout(ask, 1500);
+        return;
+      }
+      busy = true;
       waveform({ uri, trimInMs: inMs, trimOutMs: outMs, buckets: bars })
         .then((v) => {
           remember(key, v);
           if (alive) setPeaks(v);
         })
-        .catch(() => undefined);
-    }, 300);
+        .catch(() => undefined)
+        .finally(() => {
+          busy = false;
+        });
+    };
+    h = setTimeout(ask, 1500);
     return () => {
       alive = false;
       clearTimeout(h);
