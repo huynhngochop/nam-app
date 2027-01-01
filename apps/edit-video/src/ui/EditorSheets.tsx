@@ -492,7 +492,7 @@ function SpeedBody({ clip, apply }: { clip: MainClip; apply: Apply }) {
       {caps.smoothSlow ? (
         <>
           <T v="caption" muted weight="semibold">
-            Quay chậm (mượt, chèn khung hoà trộn)
+            Quay chậm (video xuất mượt nhờ chèn khung hoà trộn)
           </T>
           <Chips>
             {SLOW_MO_PRESETS.map((s) => (

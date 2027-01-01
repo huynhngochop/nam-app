@@ -219,7 +219,7 @@ object CompositionFactory {
     }
     val b = EditedMediaItem.Builder(item)
       .setRemoveAudio(c.volume <= 0f)
-      .setEffects(Effects(audio, smoothSlow(c, p) + (if (stab != null) listOf<Effect>(stab) else emptyList()) + video))
+      .setEffects(Effects(audio, smoothSlow(c, p, preview) + (if (stab != null) listOf<Effect>(stab) else emptyList()) + video))
     withDuration(context, b, srcUri)
     if (c.speedSteps.isNotEmpty()) {
       val srcUs = max(1L, (c.trimOutMs - c.trimInMs) * 1000)
@@ -230,9 +230,13 @@ object CompositionFactory {
     return b.build()
   }
 
-  /** Quay chậm mượt: chèn khung hoà trộn khi đoạn có chỗ chạy dưới 1x (tốc độ đều hoặc đường cong). */
-  private fun smoothSlow(c: EClip, p: EProject): List<Effect> {
-    if (!c.smoothSlow) return emptyList()
+  /**
+   * Quay chậm mượt: chèn khung hoà trộn khi đoạn có chỗ chạy dưới 1x (tốc độ đều hoặc đường cong). Chỉ khi xuất: khung
+   * chèn nào cũng đi qua cả lượt vẽ của clip (hiệu ứng, chuyển cảnh), xem trước mà chèn thì GPU làm gấp đôi, gấp bốn
+   * (máy ảo e2e 21 treo luồng giao diện vì vậy). Xem trước vẫn chạy chậm đúng tốc độ, chỉ ít khung hơn.
+   */
+  private fun smoothSlow(c: EClip, p: EProject, preview: Boolean): List<Effect> {
+    if (!c.smoothSlow || preview) return emptyList()
     val slow = if (c.speedSteps.isNotEmpty()) c.speedSteps.any { it < 0.99f } else c.speed < 0.99f
     return if (slow) listOf(FrameBlendEffect(p.fps)) else emptyList()
   }
