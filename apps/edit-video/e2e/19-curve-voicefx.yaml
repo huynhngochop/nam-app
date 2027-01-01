@@ -1,0 +1,94 @@
+# Đường cong tốc độ (B9) và hiệu ứng giọng (E6), chạy ở chế độ máy bay: dự án mới từ video thử đầu tiên trong bộ chọn,
+# tách tiếng, đặt giọng "Sóc chuột" cho rãnh tách, đặt đường cong "Đạn bay" cho đoạn video, xuất 720p.
+# Script kéo video xuất về và đo bằng ffmpeg (tools/qc/curve-fx-check.sh).
+appId: vn.namapp.editvideo
+---
+- launchApp:
+    clearState: true
+# Maestro đôi khi giết app ngay sau khi xoá dữ liệu và mở (lỗi của Maestro, không phải app): chưa thấy trang chủ thì mở lại.
+- extendedWaitUntil:
+    visible: 'Dự án mới.*'
+    timeout: 40000
+    optional: true
+- runFlow:
+    when:
+      notVisible: 'Dự án mới.*'
+    commands:
+      - launchApp
+- runFlow:
+    when:
+      notVisible: 'Dự án mới.*'
+    commands:
+      - scrollUntilVisible:
+          element: 'Dự án mới.*'
+          direction: UP
+          timeout: 15000
+- extendedWaitUntil:
+    visible: 'Dự án mới.*'
+    timeout: 40000
+- tapOn: 'Dự án mới.*'
+- waitForAnimationToEnd:
+    timeout: 5000
+- runFlow: 02-pick.yaml
+- tapOn:
+    text: 'Tạm dừng'
+    optional: true
+- extendedWaitUntil:
+    visible: 'Đoạn video.*'
+    timeout: 30000
+- tapOn: 'Đoạn video.*'
+# Vuốt trên thanh công cụ (y 580–640 của 640, vuốt ở 92%): scrollUntilVisible vuốt giữa màn hình, không cuộn thanh.
+- repeat:
+    times: 8
+    commands:
+      - runFlow:
+          when:
+            notVisible: 'Tách tiếng'
+          commands:
+            - swipe:
+                start: '85%, 92%'
+                end: '15%, 92%'
+                duration: 600
+            - waitForAnimationToEnd:
+                timeout: 1500
+- tapOn: 'Tách tiếng'
+- extendedWaitUntil:
+    visible: 'Âm thanh: Tiếng video 1'
+    timeout: 15000
+# Giọng Sóc chuột cho rãnh tách (Tách tiếng tự chọn rãnh tiếng; chưa chọn thì chạm vào rãnh).
+- runFlow:
+    when:
+      notVisible: 'Đổi nhạc|Âm lượng'
+    commands:
+      - tapOn: 'Âm thanh: Tiếng video 1'
+- tapOn: 'Âm lượng'
+- scrollUntilVisible:
+    element: 'Sóc chuột'
+    direction: DOWN
+    timeout: 10000
+- tapOn: 'Sóc chuột'
+- back
+# Đường cong tốc độ cho đoạn video.
+- tapOn: 'Đoạn video.*'
+- repeat:
+    times: 8
+    commands:
+      - runFlow:
+          when:
+            notVisible: 'Tốc độ'
+          commands:
+            - swipe:
+                start: '15%, 92%'
+                end: '85%, 92%'
+                duration: 600
+            - waitForAnimationToEnd:
+                timeout: 1500
+- tapOn: 'Tốc độ'
+- scrollUntilVisible:
+    element: 'Đạn bay'
+    direction: DOWN
+    timeout: 10000
+- tapOn: 'Đạn bay'
+- back
+- assertNotVisible: 'Không xem trước được.*'
+- runFlow: 04-export.yaml

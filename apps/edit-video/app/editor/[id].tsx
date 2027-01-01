@@ -65,6 +65,18 @@ import { speechReady, ttsReady, visionReady } from '../../src/editor/round3-brid
 import { updateVideoLayer } from '../../src/editor/ops-round3';
 import { canDetachAudio, detachAudio } from '../../src/editor/ops-round4';
 import { ensureProjectLooks } from '../../src/resources/lookAssets';
+import {
+  canPasteStyle,
+  clipboardLabel,
+  copyItem,
+  dropMissingLayers,
+  pasteItem,
+  pasteStyle,
+} from '../../src/editor/ops-round5';
+import { useClipboard } from '../../src/store/clipboard';
+import { editor5 as e5 } from '../../src/i18n/editor5';
+import { KeyframeButton } from '../../src/ui/editor/keyframes';
+import { MissingBanner, useMissingMedia } from '../../src/ui/editor/missing';
 
 /** Khoá (nguồn|vào|ra) của các bản đảo ngược đã nướng trong phiên này. */
 const reverseDone = new Set<string>();
@@ -244,6 +256,59 @@ function Editor() {
     [apply],
   );
   const onSelect = useCallback((s: Selection) => select(s), [select]);
+
+  // B12: sao chép / dán, dùng chung cho mọi dự án trong lúc app mở.
+  const clipboard = useClipboard((s) => s.item);
+  const copy = useCallback(
+    (itemId: string) => {
+      const cur = useEditor.getState().project;
+      const item = cur ? copyItem(cur, itemId) : null;
+      if (!item) return;
+      useClipboard.getState().set(item);
+      toast(e5.clipboard.copied(clipboardLabel(item) ?? ''));
+    },
+    [toast],
+  );
+  const paste = useCallback(
+    (afterClipId: string | null) => {
+      const item = useClipboard.getState().item;
+      const cur = useEditor.getState().project;
+      if (!item || !cur) return;
+      if (item.kind !== 'clip' && cur.main.length === 0) {
+        toast(e5.clipboard.emptyVideo);
+        return;
+      }
+      const nid = uid();
+      apply((p, now) => pasteItem(p, item, { newId: nid, atMs: usePlayhead.getState().timeMs, afterClipId }, now));
+      if (item.kind === 'clip') select({ kind: 'clip', id: nid });
+      else if (item.kind === 'audio') select({ kind: 'audio', id: nid });
+      else select({ kind: overlayKind(item.overlay) === 'text' ? 'text' : 'sticker', id: nid });
+      toast(e5.clipboard.pasted(clipboardLabel(item) ?? ''));
+    },
+    [apply, select, toast],
+  );
+  const styleTools = useCallback(
+    (targetId: string): Tool[] => {
+      const cur = useEditor.getState().project;
+      const item = useClipboard.getState().item;
+      if (!cur || !item || !canPasteStyle(cur, item, targetId)) return [];
+      return [
+        {
+          key: 'pastestyle',
+          icon: 'feather',
+          label: e5.clipboard.pasteStyle,
+          onPress: () => {
+            apply((p, now) => pasteStyle(p, item, targetId, now));
+            toast(e5.clipboard.styled);
+          },
+        },
+      ];
+    },
+    [apply, toast],
+  );
+  // A5: file gốc bị xoá hay chuyển đi.
+  const missing = useMissingMedia(project);
+  const missingClips = useMemo(() => new Set(missing.clips), [missing]);
 
   /** G4: lưu khung đang hiện trên khung xem trước (đã ghép chữ, bộ lọc, hiệu ứng) thành ảnh JPG trong thư viện. */
   const saveFrame = useCallback(async () => {
@@ -619,6 +684,18 @@ function Editor() {
           label: t.editor.tools.duplicate,
           onPress: () => apply((p, now) => duplicateClip(p, clip.id, uid(), now)),
         },
+        { key: 'copy', icon: 'clipboard', label: e5.clipboard.copy, onPress: () => copy(clip.id) },
+        ...(clipboard?.kind === 'clip'
+          ? [
+              {
+                key: 'paste',
+                icon: 'download' as const,
+                label: e5.clipboard.pasteWhat(clipboardLabel(clipboard) ?? ''),
+                onPress: () => paste(clip.id),
+              },
+            ]
+          : []),
+        ...styleTools(clip.id),
         { key: 'replace', icon: 'refresh-cw', label: e2.clip.replace, onPress: () => void replace(clip.id) },
         {
           key: 'left',
@@ -683,6 +760,8 @@ function Editor() {
             select({ kind: selected?.kind === 'sticker' ? 'sticker' : 'text', id: nid });
           },
         },
+        { key: 'copy', icon: 'clipboard', label: e5.clipboard.copy, onPress: () => copy(overlay.id) },
+        ...styleTools(overlay.id),
       ];
       if (text) {
         return [
@@ -779,6 +858,7 @@ function Editor() {
         ...(audio.kind === 'music' || !audio.kind
           ? [{ key: 'music', icon: 'repeat' as const, label: 'Đổi nhạc', onPress: () => setSheet('music') }]
           : []),
+        { key: 'copy', icon: 'clipboard', label: e5.clipboard.copy, onPress: () => copy(audio.id) },
         {
           key: 'del',
           icon: 'trash-2',
@@ -850,6 +930,16 @@ function Editor() {
     }
     const needClip = (f: () => void) => () => (empty ? toast(e2.toast.addMediaFirst) : f());
     return [
+      ...(clipboard
+        ? [
+            {
+              key: 'paste',
+              icon: 'download' as const,
+              label: e5.clipboard.pasteWhat(clipboardLabel(clipboard) ?? ''),
+              onPress: () => paste(null),
+            },
+          ]
+        : []),
       {
         key: 'edit',
         icon: 'scissors',
@@ -943,6 +1033,10 @@ function Editor() {
     round3Clip,
     round3Layer,
     layerLook,
+    clipboard,
+    copy,
+    paste,
+    styleTools,
   ]);
 
   if (found === false || (found && !project)) {
@@ -987,6 +1081,10 @@ function Editor() {
         <Pressable
           onPress={() => {
             playback.pause();
+            if (missing.clips.length) {
+              toast(e5.missing.exportBlocked, { tone: 'error' });
+              return;
+            }
             router.push({ pathname: '/export/[id]', params: { id: project.id } });
           }}
           disabled={!project.main.length}
@@ -1022,6 +1120,12 @@ function Editor() {
         </View>
       ) : null}
 
+      <MissingBanner
+        missing={missing}
+        onReplace={(cid) => void replace(cid)}
+        onDropLayers={() => apply((p, now) => dropMissingLayers(p, missing, now))}
+      />
+
       {/* Xem trước */}
       <View
         style={{ flex: 1, paddingHorizontal: 12 }}
@@ -1049,16 +1153,23 @@ function Editor() {
         </View>
         <IconButton icon="rotate-ccw" label={t.editor.undo} onPress={undo} color={canUndo ? c.ink : c.line} />
         <IconButton icon="rotate-cw" label={t.editor.redo} onPress={redo} color={canRedo ? c.ink : c.line} />
-        <IconButton
-          icon="zoom-out"
-          label={t.editor.zoomOut}
-          onPress={() => setPps((v) => Math.max(PPS_MIN, Math.round(v / 1.5)))}
-        />
-        <IconButton
-          icon="zoom-in"
-          label={t.editor.zoomIn}
-          onPress={() => setPps((v) => Math.min(PPS_MAX, Math.round(v * 1.5)))}
-        />
+        {/* Màn hẹp: khi chọn đoạn, nút keyframe thay chỗ hai nút phóng (vẫn chụm hai ngón trên timeline để phóng). */}
+        {clip ? (
+          <KeyframeButton project={project} clip={clip} apply={apply} toast={(s) => toast(s)} />
+        ) : (
+          <>
+            <IconButton
+              icon="zoom-out"
+              label={t.editor.zoomOut}
+              onPress={() => setPps((v) => Math.max(PPS_MIN, Math.round(v / 1.5)))}
+            />
+            <IconButton
+              icon="zoom-in"
+              label={t.editor.zoomIn}
+              onPress={() => setPps((v) => Math.min(PPS_MAX, Math.round(v * 1.5)))}
+            />
+          </>
+        )}
       </View>
 
       {/* Timeline nhiều rãnh */}
@@ -1072,6 +1183,8 @@ function Editor() {
           onTransition={onTransition}
           onItemRange={onItemRange}
           onAdd={addMedia}
+          onZoom={setPps}
+          missing={missingClips}
         />
       ) : null}
 

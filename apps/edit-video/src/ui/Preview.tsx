@@ -16,6 +16,8 @@ import { clipAt, projectMs } from '../editor/ops';
 import { usePlayhead } from '../editor/playhead';
 import { ASPECT_RATIO, MediaThumb } from './components';
 import { OverlayLayer } from './editor/OverlayLayer';
+import { clipOffsetAt, setTransformAt } from '../editor/ops-round5';
+import { clipTransformAt } from '../engine/timeline';
 import type { Apply } from './editor/sheets';
 import { t } from '../i18n';
 import { create } from 'zustand';
@@ -219,6 +221,28 @@ export function Preview({
           aspects={metaOf(project).aspects}
           onSelect={onSelect}
           apply={apply}
+          onClipTransform={(g) => {
+            if (selected?.kind !== 'clip') return;
+            const id = selected.id;
+            apply((p, now) => {
+              const clip = p.main.find((x) => x.id === id);
+              const off = clipOffsetAt(p, id, usePlayhead.getState().timeMs);
+              if (!clip || off === null) return p;
+              const cur = clipTransformAt(clip, off);
+              return setTransformAt(
+                p,
+                id,
+                off,
+                {
+                  x: cur.x + g.dx,
+                  y: cur.y + g.dy,
+                  scale: cur.scale * g.scale,
+                  rotation: cur.rotation + g.rot,
+                },
+                now,
+              );
+            });
+          }}
         />
       </View>
       {!engineAvailable ? (

@@ -15,8 +15,10 @@ import {
   PanResponder,
   Pressable,
   ScrollView,
+  StyleSheet,
   View,
   useWindowDimensions,
+  type GestureResponderEvent,
 } from 'react-native';
 import { Icon, T, useTheme } from '@nam/ui';
 import type { IconName } from '@nam/ui';
@@ -36,6 +38,8 @@ import {
 } from '../editor/ops';
 import { usePlayhead } from '../editor/playhead';
 import { SNAP_PX, snapDelta, snapPoints, type SnapPoint } from '../editor/snap';
+import { pinchPps } from '../editor/ops-round5';
+import { AudioWave } from './editor/AudioWave';
 import { MediaThumb } from './components';
 import { editor2 as e2 } from '../i18n/editor2';
 
@@ -77,6 +81,7 @@ const ClipTile = memo(function ClipTile({
   left,
   pps,
   selected,
+  missing,
   onSelect,
   onTrim,
 }: {
@@ -86,6 +91,8 @@ const ClipTile = memo(function ClipTile({
   left: number;
   pps: number;
   selected: boolean;
+  /** A5: file gốc đã bị xoá hoặc chuyển đi. */
+  missing?: boolean;
   onSelect: (id: string) => void;
   onTrim: (id: string, inMs: number, outMs: number) => void;
 }) {
@@ -156,7 +163,7 @@ const ClipTile = memo(function ClipTile({
       <Pressable
         onPress={() => onSelect(clip.id)}
         accessibilityRole="button"
-        accessibilityLabel={`Đoạn ${isImage ? 'ảnh' : 'video'}, ${formatMs(clipMs(clip), true)}`}
+        accessibilityLabel={`Đoạn ${isImage ? 'ảnh' : 'video'}, ${formatMs(clipMs(clip), true)}${missing ? ', mất file gốc' : ''}`}
         accessibilityState={{ selected }}
         style={{
           flex: 1,
@@ -164,7 +171,7 @@ const ClipTile = memo(function ClipTile({
           overflow: 'hidden',
           borderRadius: 6,
           borderWidth: 2,
-          borderColor: selected ? c.a : 'transparent',
+          borderColor: selected ? c.a : missing ? c.negative : 'transparent',
           backgroundColor: c.surface2,
         }}
       >
@@ -204,6 +211,36 @@ const ClipTile = memo(function ClipTile({
             </T>
           </View>
         ) : null}
+        {missing ? (
+          <View
+            style={{
+              ...StyleSheet.absoluteFillObject,
+              backgroundColor: 'rgba(0,0,0,0.55)',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <Icon name="alert-triangle" size={18} color={c.negative} />
+          </View>
+        ) : null}
+        {/* C2: điểm keyframe (hình thoi) theo thời gian trong đoạn. */}
+        {(clip.motion?.keyframes ?? []).slice(0, 40).map((k) => (
+          <View
+            key={`kf${k.atMs}`}
+            pointerEvents="none"
+            style={{
+              position: 'absolute',
+              left: Math.max(0, (k.atMs / 1000) * pps - drag.l - 4),
+              bottom: 4,
+              width: 8,
+              height: 8,
+              backgroundColor: '#ffffff',
+              borderWidth: 1,
+              borderColor: '#000000',
+              transform: [{ rotate: '45deg' }],
+            }}
+          />
+        ))}
       </Pressable>
       {selected ? (
         <>
@@ -389,6 +426,16 @@ const ItemBar = memo(function ItemBar({
   };
   const inner = (
     <>
+      {item.wave ? (
+        <AudioWave
+          uri={item.wave.uri}
+          inMs={item.wave.inMs}
+          outMs={item.wave.outMs}
+          width={((item.endMs - item.startMs) / 1000) * pps}
+          height={ROW_H - 4}
+          color={c.ink}
+        />
+      ) : null}
       <Icon name={KIND_ICON[item.kind]} size={11} color={c.ink} />
       <T v="caption" numberOfLines={1} style={{ fontSize: 11, flexShrink: 1 }}>
         {item.label}
@@ -515,9 +562,15 @@ export function Timeline({
   onTransition,
   onItemRange,
   onAdd,
+  onZoom,
+  missing,
 }: {
   project: Project;
   pps: number;
+  /** B3: chụm hai ngón trên timeline để phóng. */
+  onZoom?: (pps: number) => void;
+  /** A5: id các đoạn mất file gốc. */
+  missing?: ReadonlySet<string>;
   selected: Selection;
   onSelect: (s: Selection) => void;
   onTrim: (id: string, inMs: number, outMs: number) => void;
@@ -533,6 +586,42 @@ export function Timeline({
   const totalMs = projectMs(project);
   const starts = useMemo(() => clipStarts(project), [project]);
   const contentW = Math.max((totalMs / 1000) * pps, 1);
+  // B3: hai ngón chạm timeline thì giành cử chỉ khỏi ScrollView và đổi mức phóng theo khoảng cách hai ngón.
+  const pinch = useRef<{ d0: number; pps0: number } | null>(null);
+  const zoomRef = useRef({ pps, onZoom });
+  zoomRef.current = { pps, onZoom };
+  const pinchResponder = useMemo(() => {
+    const dist = (e: GestureResponderEvent) => {
+      const t = e.nativeEvent.touches;
+      return t.length < 2 ? 0 : Math.hypot(t[0].pageX - t[1].pageX, t[0].pageY - t[1].pageY);
+    };
+    const two = (e: GestureResponderEvent) => !!zoomRef.current.onZoom && e.nativeEvent.touches.length >= 2;
+    return {
+      onStartShouldSetResponderCapture: two,
+      onMoveShouldSetResponderCapture: two,
+      onResponderGrant: (e: GestureResponderEvent) => {
+        pinch.current = { d0: dist(e), pps0: zoomRef.current.pps };
+      },
+      onResponderMove: (e: GestureResponderEvent) => {
+        const g = pinch.current;
+        const d = dist(e);
+        if (!g || !d) return;
+        if (!g.d0) {
+          g.d0 = d;
+          return;
+        }
+        const next = pinchPps(g.pps0, g.d0, d, PPS_MIN, PPS_MAX);
+        if (next !== zoomRef.current.pps) zoomRef.current.onZoom?.(next);
+      },
+      onResponderRelease: () => {
+        pinch.current = null;
+      },
+      onResponderTerminate: () => {
+        pinch.current = null;
+      },
+      onResponderTerminationRequest: () => false,
+    };
+  }, []);
 
   // Đầu phát chạy (do bộ phát) hoặc nhảy tới một mốc → cuộn timeline theo, không qua React.
   useEffect(
@@ -594,7 +683,7 @@ export function Timeline({
   const selectedId = selected && selected.kind !== 'clip' ? selected.id : null;
 
   return (
-    <View style={{ height: timelineHeight(lanes.length) }}>
+    <View style={{ height: timelineHeight(lanes.length) }} {...pinchResponder}>
       <ScrollView
         ref={scroll}
         horizontal
@@ -625,6 +714,7 @@ export function Timeline({
                 left={(starts[i] / 1000) * pps}
                 pps={pps}
                 selected={selected?.kind === 'clip' && selected.id === clip.id}
+                missing={missing?.has(clip.id)}
                 onSelect={selectClip}
                 onTrim={onTrim}
               />

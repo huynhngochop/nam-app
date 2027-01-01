@@ -898,6 +898,8 @@ export interface TrackItem {
   startMs: number;
   endMs: number;
   label: string;
+  /** B3: đoạn file âm thanh để vẽ sóng âm (chỉ rãnh âm không lặp). */
+  wave?: { uri: string; inMs: number; outMs: number };
 }
 
 /** Các mục trên rãnh phụ của timeline, theo loại. */
@@ -923,6 +925,7 @@ export function trackItems(p: Project): Record<TrackKind, TrackItem[]> {
       startMs: a.startMs,
       endMs: a.startMs + audioMs(p, a),
       label: audioTitle(p, a),
+      ...(a.loop ? {} : { wave: { uri: a.uri, inMs: a.trimInMs ?? 0, outMs: a.trimOutMs } }),
     });
   }
   return out;
