@@ -23,10 +23,12 @@ import type { Apply } from './sheets';
 
 const sec = (ms: number) => (Math.round(ms / 100) / 10).toLocaleString('vi-VN');
 
-/** Đầu phát đang đứng trên một điểm của đoạn không. Chỉ vẽ lại khi kết quả đổi, không theo từng khung. */
-function useOnKeyframe(project: Project, clip: MainClip): { off: number; on: boolean } {
-  const off = usePlayhead((s) => clipOffsetAt(project, clip.id, s.timeMs) ?? 0);
-  return { off, on: keyframeNear(clip, off) >= 0 };
+const offsetNow = (project: Project, clip: MainClip) =>
+  clipOffsetAt(project, clip.id, usePlayhead.getState().timeMs) ?? 0;
+
+/** Đầu phát đang đứng trên một điểm của đoạn không. Chỉ vẽ lại khi kết quả đổi, không theo từng khung lúc phát. */
+function useOnKeyframe(project: Project, clip: MainClip): boolean {
+  return usePlayhead((s) => keyframeNear(clip, clipOffsetAt(project, clip.id, s.timeMs) ?? 0) >= 0);
 }
 
 /** Nút hình tâm ngắm ở hàng nút phát khi đang chọn một đoạn: bấm để thêm hoặc xoá điểm ở đầu phát. */
@@ -42,13 +44,14 @@ export function KeyframeButton({
   toast: (s: string) => void;
 }) {
   const { c } = useTheme();
-  const { off, on } = useOnKeyframe(project, clip);
+  const on = useOnKeyframe(project, clip);
   return (
     <IconButton
       icon="target"
       label={on ? e5.keyframe.toggleOff : e5.keyframe.toggleOn}
       color={on ? c.a : c.ink}
       onPress={() => {
+        const off = offsetNow(project, clip);
         apply((p, now) => (on ? removeKeyframe(p, clip.id, off, now) : addKeyframe(p, clip.id, off, now)));
         toast(on ? e5.keyframe.removed : e5.keyframe.added);
       }}
@@ -58,7 +61,9 @@ export function KeyframeButton({
 
 /** Phần keyframe trong bảng Biến đổi: danh sách điểm, thêm/xoá, và bốn thanh đổi dáng ở đầu phát. */
 export function KeyframeBody({ project, clip, apply }: { project: Project; clip: MainClip; apply: Apply }) {
-  const { off, on } = useOnKeyframe(project, clip);
+  // Bảng mở thì đầu phát dừng; đọc vị trí theo từng lần tua để thanh kéo hiện dáng ở đúng chỗ.
+  const off = usePlayhead((s) => clipOffsetAt(project, clip.id, s.timeMs) ?? 0);
+  const on = keyframeNear(clip, off) >= 0;
   const ks = keyframesOf(clip);
   const cur = clipTransformAt(clip, off);
   const start = clipStarts(project)[project.main.findIndex((x) => x.id === clip.id)] ?? 0;

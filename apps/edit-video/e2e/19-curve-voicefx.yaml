@@ -15,6 +15,14 @@ appId: vn.namapp.editvideo
       notVisible: 'Dự án mới.*'
     commands:
       - launchApp
+- runFlow:
+    when:
+      notVisible: 'Dự án mới.*'
+    commands:
+      - scrollUntilVisible:
+          element: 'Dự án mới.*'
+          direction: UP
+          timeout: 15000
 - extendedWaitUntil:
     visible: 'Dự án mới.*'
     timeout: 40000

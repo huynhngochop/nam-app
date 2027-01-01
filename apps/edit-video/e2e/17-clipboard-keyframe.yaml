@@ -14,6 +14,14 @@ appId: vn.namapp.editvideo
       notVisible: 'Dự án mới.*'
     commands:
       - launchApp
+- runFlow:
+    when:
+      notVisible: 'Dự án mới.*'
+    commands:
+      - scrollUntilVisible:
+          element: 'Dự án mới.*'
+          direction: UP
+          timeout: 15000
 - extendedWaitUntil:
     visible: 'Dự án mới.*'
     timeout: 40000
@@ -63,10 +71,8 @@ appId: vn.namapp.editvideo
 - extendedWaitUntil:
     visible: 'Đã dán video'
     timeout: 5000
-# Đoạn dán được chọn sẵn; hai đoạn trên timeline.
-- assertVisible:
-    text: 'Đoạn video.*'
-    index: 1
+# Đoạn dán được chọn sẵn (nằm sau đoạn gốc, có thể ngoài màn: timeline chỉ hiện quanh đầu phát).
+- assertVisible: 'Đoạn video.*'
 # Keyframe ở đầu phát (nút hình tâm ngắm ở hàng nút phát).
 - tapOn: 'Thêm keyframe ở đầu phát'
 - extendedWaitUntil:

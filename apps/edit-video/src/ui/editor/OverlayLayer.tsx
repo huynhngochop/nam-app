@@ -325,10 +325,9 @@ export function OverlayLayer({
         ? clipPan.panHandlers
         : { onStartShouldSetResponder: () => overlaySelected, onResponderRelease: () => onSelect(null) })}
     >
-      {clipSelected ? (
+      {clipSelected && gestureOn ? (
         <View
           pointerEvents="none"
-          accessibilityLabel="Kéo để dời đoạn, chụm hai ngón để phóng và xoay"
           style={{
             position: 'absolute',
             left: 0,
@@ -336,8 +335,7 @@ export function OverlayLayer({
             width,
             height,
             borderWidth: 2,
-            borderColor: gestureOn ? '#ffffff' : 'rgba(255,255,255,0.45)',
-            borderStyle: 'dashed',
+            borderColor: '#ffffff',
             transform: [{ translateX: cg.dx }, { translateY: cg.dy }, { rotate: `${cg.rot}deg` }, { scale: cg.scale }],
           }}
         />
