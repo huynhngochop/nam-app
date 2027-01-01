@@ -54,18 +54,18 @@ Trạng thái: ✅ đã đạt (có test hoặc e2e), 🟡 có nhưng chưa đ�
 
 ## C. Hình ảnh
 
-| #   | Mục                                                   | Tiêu chí đạt                                                                         | TT                                                                                                           |
-| --- | ----------------------------------------------------- | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------ |
-| C1  | Xoay, lật, thu phóng, dịch, cắt khung                 | Thao tác bằng tay trên xem trước                                                     | 🟡 đợt 5: kéo, chụm, xoay đoạn trên khung xem trước (ghi qua keyframe nếu có); chưa e2e cử chỉ               |
-| C2  | Keyframe (vị trí, phóng, xoay) với giao diện đặt điểm | Thêm/xoá/kéo điểm, xem trước và xuất khớp                                            | ✅ đợt 5: nút keyframe, bảng điểm, 4 thanh dáng, hình thoi trên đoạn; e2e 18 thêm điểm và còn sau khi mở lại |
-| C3  | Độ mờ (opacity) của lớp                               | Thanh 0–100%, xuất khớp                                                              | 🟡 chữ, nhãn dán, lớp video có thanh độ rõ                                                                   |
-| C4  | Bộ lọc (≥ 40), điều chỉnh màu (sáng, tương phản, …)   | Có thanh cường độ; LUT chạy cả xuất                                                  | ✅                                                                                                           |
-| C5  | Hiệu ứng hình (≥ 20), hoạt ảnh vào/ra                 | Áp trên clip và trên rãnh hiệu ứng                                                   | ✅                                                                                                           |
-| C6  | **Chuyển cảnh chồng lớp (hoà tan thật)**              | Hai clip cùng hiện trong lúc chuyển; độ dài timeline giảm đúng bằng thời gian chuyển | ✅ e2e 14 + kiểm pixel khung giữa chỗ nối (27/12)                                                            |
-| C7  | Chuyển cảnh kiểu "ra rồi vào" (≥ 20 loại)             | Hiện tại                                                                             | ✅                                                                                                           |
-| C8  | Chồng video (PiP), hoà trộn, mặt nạ hình, phông xanh  | Ghép đúng ở xem trước và xuất                                                        | 🟡                                                                                                           |
-| C9  | Tách người khỏi nền, làm đẹp mặt                      | Chạy offline (mô hình trong APK)                                                     | 🟡                                                                                                           |
-| C10 | Ổn định hình (chống rung)                             | Giảm rung đo được trên video thử                                                     | 🟡 dịch ngang/dọc; chưa đo trên video rung                                                                   |
+| #   | Mục                                                                           | Tiêu chí đạt                                                                         | TT                                                                                                           |
+| --- | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------ |
+| C1  | Xoay, lật, thu phóng, dịch, cắt khung                                         | Thao tác bằng tay trên xem trước                                                     | 🟡 đợt 5: kéo, chụm, xoay đoạn trên khung xem trước (ghi qua keyframe nếu có); chưa e2e cử chỉ               |
+| C2  | Keyframe (vị trí, phóng, xoay) với giao diện đặt điểm                         | Thêm/xoá/kéo điểm, xem trước và xuất khớp                                            | ✅ đợt 5: nút keyframe, bảng điểm, 4 thanh dáng, hình thoi trên đoạn; e2e 18 thêm điểm và còn sau khi mở lại |
+| C3  | Độ mờ (opacity) của lớp                                                       | Thanh 0–100%, xuất khớp                                                              | 🟡 chữ, nhãn dán, lớp video có thanh độ rõ                                                                   |
+| C4  | Bộ lọc (≥ 40), điều chỉnh màu (sáng, tương phản, …)                           | Có thanh cường độ; LUT chạy cả xuất                                                  | ✅                                                                                                           |
+| C5  | Hiệu ứng hình (≥ 50, có làm đẹp, ánh sáng, tiệc, chia khung), hoạt ảnh vào/ra | Áp trên clip và trên rãnh hiệu ứng                                                   | ✅                                                                                                           |
+| C6  | **Chuyển cảnh chồng lớp (hoà tan thật)**                                      | Hai clip cùng hiện trong lúc chuyển; độ dài timeline giảm đúng bằng thời gian chuyển | ✅ e2e 14 + kiểm pixel khung giữa chỗ nối (27/12)                                                            |
+| C7  | Chuyển cảnh kiểu "ra rồi vào" (≥ 20 loại)                                     | Hiện tại                                                                             | ✅                                                                                                           |
+| C8  | Chồng video (PiP), hoà trộn, mặt nạ hình, phông xanh                          | Ghép đúng ở xem trước và xuất                                                        | 🟡                                                                                                           |
+| C9  | Tách người khỏi nền, làm đẹp mặt                                              | Chạy offline (mô hình trong APK)                                                     | 🟡                                                                                                           |
+| C10 | Ổn định hình (chống rung)                                                     | Giảm rung đo được trên video thử                                                     | 🟡 dịch ngang/dọc; chưa đo trên video rung                                                                   |
 
 ## D. Chữ, nhãn dán, giọng nói
 
@@ -134,6 +134,20 @@ Trạng thái: ✅ đã đạt (có test hoặc e2e), 🟡 có nhưng chưa đ�
   chưa có mô-đun.
 - e2e 08–12 ở chế độ máy bay: Phong cách tranh, Hoạt hình hoá, Làm nét (AI thật, CPU) ra kết quả; Xoá phông và Ảnh 3D
   chạy mô hình (ảnh thử không có người nên báo "Không thấy người"). Cần ảnh thử có người để kiểm hết.
+
+### 01/01/2027: đợt 6 (PR #56)
+
+- Hiệu ứng hình từ 22 lên 57, thành 10 nhóm như CapCut: Làm đẹp (mịn da, da hồng hào, nét HD, mơ màng), Ánh sáng (nắng
+  chiếu, lóe nắng, lấp lánh, đốm sáng), Tiệc tùng (pháo giấy, tim bay, đèn sân khấu, bong bóng), Thiên nhiên (tuyết, mưa,
+  cánh hoa), Ống kính (nhoè phóng, mắt cá, xoáy, gợn sóng, vạn hoa, thu nhỏ cảnh, mờ viền), Cơ bản (tối góc, khung điện
+  ảnh, mở màn), Hoài cổ (nhìn đêm, cháy phim, màn hình cũ), Nghệ thuật (chấm truyện tranh, hai tông, giữ màu đỏ, ảnh
+  nhiệt), Chia khung (đôi, ba, chín ô). Tất cả là shader, không thêm tệp; shader của mỗi clip chỉ biên dịch hiệu ứng nó
+  dùng (`#ifdef FXn`), cả 37 biến thể qua glslangValidator (GLSL ES 1.00), vẽ thử trên Mesa để xem ảnh.
+- Quay chậm mượt (hoà khung, `FrameBlend.kt`): chỗ chạy dưới 1x được chèn khung trộn cho đủ số khung/giây của dự án.
+  Nút "Quay chậm" trên thanh công cụ đoạn, mức 0,5x / 0,33x / 0,25x một chạm, bật tắt chế độ mượt.
+- CapCut (theo các trang hướng dẫn bên ngoài, đầu 2027) có khoảng 400+ hiệu ứng, phần lớn là gói tải qua mạng (ảnh động,
+  nhãn dán, hạt). Bản này offline hoàn toàn nên chỉ làm loại vẽ bằng shader.
+- e2e mới: 21 hiệu ứng + quay chậm, đo bằng `tools/qc/fx-slowmo-check.sh` (số khung/giây, độ sáng góc có tia nắng).
 
 ### 01/01/2027: đợt 5 (PR #55)
 

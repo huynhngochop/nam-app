@@ -110,6 +110,8 @@ class EClip(
   val speedSteps: FloatArray = FloatArray(0),
   /** C10 chống rung: 0 tắt, 1..3 mạnh dần (phóng to hơn để giấu viền). Bỏ qua khi có đường cong tốc độ. */
   val stabilize: Int = 0,
+  /** Quay chậm mượt (FrameBlend.kt): chèn khung hoà trộn ở chỗ chạy dưới 1x. */
+  val smoothSlow: Boolean = false,
 ) {
   val isStatic: Boolean
     get() = keyframes.size <= 1
@@ -544,6 +546,7 @@ object ProjectParser {
         } ?: FloatArray(0)
       },
       stabilize = if (image) 0 else c.optInt("stabilize", 0).coerceIn(0, 3),
+      smoothSlow = !image && c.optBoolean("smoothSlow", false),
     )
   }
 

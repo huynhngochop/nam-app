@@ -189,6 +189,21 @@ if [ -f "$out/curve-fx.mp4" ]; then
 else
   fail="$fail curve-fx-no-output"
 fi
+# Hiệu ứng mới (đợt 6) và quay chậm mượt: đo video xuất bằng ffmpeg.
+adb shell 'rm -f /sdcard/Movies/*/*.mp4' > /dev/null 2>&1 || true
+step 21-effects-slowmo.yaml
+newest=$(adb shell "ls -t /sdcard/Movies/*/*.mp4 2>/dev/null | head -1" | tr -d '\r')
+if [ -n "$newest" ]; then
+  adb pull "$newest" "$out/fx-slowmo.mp4" > /dev/null 2>&1 || true
+fi
+if [ -f "$out/fx-slowmo.mp4" ]; then
+  echo "::group::kiểm hiệu ứng mới và quay chậm mượt"
+  bash "$root/apps/edit-video/tools/qc/fx-slowmo-check.sh" "$out/fx-slowmo.mp4" "$flows/media" | tee "$out/fx-slowmo-check.txt"
+  [ "${PIPESTATUS[0]}" -eq 0 ] || fail="$fail fx-slowmo"
+  echo "::endgroup::"
+else
+  fail="$fail fx-slowmo-no-output"
+fi
 # Chế độ máy bay vẫn bật: kiểm lại ngay trước AI (bước nào đó tắt mạng đi đâu thì lộ ra ở đây).
 adb shell settings get global airplane_mode_on >> "$out/airplane.txt" 2>&1 || true
 # Công cụ AI chạy thật trên máy ảo (ảnh thử không có người: Xoá phông và Ảnh 3D có thể báo "không thấy người"; khi

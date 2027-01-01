@@ -219,7 +219,7 @@ object CompositionFactory {
     }
     val b = EditedMediaItem.Builder(item)
       .setRemoveAudio(c.volume <= 0f)
-      .setEffects(Effects(audio, if (stab != null) listOf<Effect>(stab) + video else video))
+      .setEffects(Effects(audio, smoothSlow(c, p) + (if (stab != null) listOf<Effect>(stab) else emptyList()) + video))
     withDuration(context, b, srcUri)
     if (c.speedSteps.isNotEmpty()) {
       val srcUs = max(1L, (c.trimOutMs - c.trimInMs) * 1000)
@@ -228,6 +228,13 @@ object CompositionFactory {
       b.setSpeed(SpeedParameters(ConstantSpeed(c.speed), c.keepPitch))
     }
     return b.build()
+  }
+
+  /** Quay chậm mượt: chèn khung hoà trộn khi đoạn có chỗ chạy dưới 1x (tốc độ đều hoặc đường cong). */
+  private fun smoothSlow(c: EClip, p: EProject): List<Effect> {
+    if (!c.smoothSlow) return emptyList()
+    val slow = if (c.speedSteps.isNotEmpty()) c.speedSteps.any { it < 0.99f } else c.speed < 0.99f
+    return if (slow) listOf(FrameBlendEffect(p.fps)) else emptyList()
   }
 
   // -------------------------------------------------------------------------------------------

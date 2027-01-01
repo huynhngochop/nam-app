@@ -182,7 +182,42 @@ export type VideoEffectType =
   | 'strobe'
   | 'bw-flash'
   | 'light-leak'
-  | 'rainbow';
+  | 'rainbow'
+  | 'skin-smooth'
+  | 'hd'
+  | 'dreamy'
+  | 'skin-glow'
+  | 'sunshine'
+  | 'sun-flare'
+  | 'sparkle'
+  | 'bokeh'
+  | 'snow'
+  | 'rain'
+  | 'petals'
+  | 'confetti'
+  | 'hearts'
+  | 'disco'
+  | 'bubbles'
+  | 'zoom-blur'
+  | 'fisheye'
+  | 'swirl'
+  | 'wave'
+  | 'kaleidoscope'
+  | 'tilt-shift'
+  | 'vignette'
+  | 'cinema-bars'
+  | 'halftone'
+  | 'duotone'
+  | 'color-pop'
+  | 'thermal'
+  | 'night-vision'
+  | 'split-2'
+  | 'split-3'
+  | 'split-9'
+  | 'blur-edge'
+  | 'open-bars'
+  | 'film-burn'
+  | 'crt';
 
 export interface VideoEffect {
   type: VideoEffectType;
@@ -379,6 +414,11 @@ export interface VideoClip extends MainClipBase {
    * cache) rồi dịch bù từng khung. Bỏ qua khi có `speedCurve`. Xem capabilities().stabilize.
    */
   stabilize?: 0 | 1 | 2 | 3;
+  /**
+   * Quay chậm mượt: ở chỗ chạy dưới 1x (tốc độ đều hoặc đường cong), engine chèn khung hoà trộn giữa hai khung gốc để
+   * đủ số khung/giây của dự án thay vì giật. Xem capabilities().smoothSlow.
+   */
+  smoothSlow?: boolean;
 }
 
 export interface ImageClip extends MainClipBase {
@@ -717,6 +757,8 @@ export interface EngineCapabilities {
   reverse: boolean;
   /** C10 chống rung (bản engine 0.3 trên Android 9+). Bản cũ: không có. */
   stabilize?: boolean;
+  /** Quay chậm mượt (hoà khung). Bản cũ: không có. */
+  smoothSlow?: boolean;
   /** Chuyển cảnh chồng hình thật (mã `x-…` của TransitionType). */
   overlappingTransitions: boolean;
   transitions: TransitionType[];

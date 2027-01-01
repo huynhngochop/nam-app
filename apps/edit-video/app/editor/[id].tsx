@@ -589,6 +589,14 @@ function Editor() {
           disabled: !isVideo,
         },
         {
+          key: 'slowmo',
+          icon: 'wind',
+          label: 'Quay chậm',
+          onPress: () => setSheet('speed'),
+          disabled: !isVideo,
+          active: clip.type === 'video' && !!clip.smoothSlow,
+        },
+        {
           key: 'reverse',
           icon: 'rewind',
           label: e2.clip.reverse,

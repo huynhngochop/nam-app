@@ -128,14 +128,20 @@ export function findFilterPreset(id: string | undefined): FilterPreset | undefin
 }
 
 /** Nhóm hiển thị của hiệu ứng hình. */
-export type EffectGroup = 'basic' | 'beat' | 'retro' | 'art' | 'light';
+export type EffectGroup =
+  'beauty' | 'basic' | 'party' | 'lens' | 'light' | 'nature' | 'beat' | 'retro' | 'art' | 'split';
 
 export const EFFECT_GROUPS: readonly CatalogItem<EffectGroup>[] = [
+  { id: 'beauty', name: 'Làm đẹp' },
+  { id: 'light', name: 'Ánh sáng' },
+  { id: 'party', name: 'Tiệc tùng' },
+  { id: 'nature', name: 'Thiên nhiên' },
+  { id: 'lens', name: 'Ống kính' },
   { id: 'basic', name: 'Cơ bản' },
   { id: 'beat', name: 'Theo nhịp' },
   { id: 'retro', name: 'Hoài cổ' },
   { id: 'art', name: 'Nghệ thuật' },
-  { id: 'light', name: 'Ánh sáng' },
+  { id: 'split', name: 'Chia khung' },
 ];
 
 export interface EffectItem extends CatalogItem<VideoEffectType> {
@@ -144,8 +150,12 @@ export interface EffectItem extends CatalogItem<VideoEffectType> {
   heavy?: boolean;
 }
 
-/** Hiệu ứng hình engine vẽ được (đợt 2). Mỗi mã có shader trong ClipEffect.kt. */
+/** Hiệu ứng hình engine vẽ được (đợt 2, thêm 35 mã ở đợt 6). Mỗi mã có shader trong ClipEffect.kt. */
 export const VIDEO_EFFECTS: readonly EffectItem[] = [
+  { id: 'skin-smooth', name: 'Mịn da', group: 'beauty', heavy: true },
+  { id: 'skin-glow', name: 'Da hồng hào', group: 'beauty' },
+  { id: 'hd', name: 'Nét HD', group: 'beauty', heavy: true },
+  { id: 'dreamy', name: 'Mơ màng', group: 'beauty', heavy: true },
   { id: 'blur', name: 'Làm mờ', group: 'basic', heavy: true },
   { id: 'mirror', name: 'Gương', group: 'basic' },
   { id: 'mirror-4', name: 'Bốn ô', group: 'basic' },
@@ -168,6 +178,37 @@ export const VIDEO_EFFECTS: readonly EffectItem[] = [
   { id: 'soft-glow', name: 'Toả sáng', group: 'light', heavy: true },
   { id: 'light-leak', name: 'Lọt sáng', group: 'light' },
   { id: 'rainbow', name: 'Cầu vồng', group: 'light' },
+  { id: 'sunshine', name: 'Nắng chiếu', group: 'light' },
+  { id: 'sun-flare', name: 'Lóe nắng', group: 'light' },
+  { id: 'sparkle', name: 'Lấp lánh', group: 'light' },
+  { id: 'bokeh', name: 'Đốm sáng', group: 'light' },
+  { id: 'snow', name: 'Tuyết rơi', group: 'nature' },
+  { id: 'rain', name: 'Mưa', group: 'nature' },
+  { id: 'petals', name: 'Cánh hoa', group: 'nature' },
+  { id: 'confetti', name: 'Pháo giấy', group: 'party' },
+  { id: 'hearts', name: 'Tim bay', group: 'party' },
+  { id: 'disco', name: 'Đèn sân khấu', group: 'party' },
+  { id: 'bubbles', name: 'Bong bóng', group: 'party' },
+  { id: 'zoom-blur', name: 'Nhoè phóng', group: 'lens', heavy: true },
+  { id: 'fisheye', name: 'Mắt cá', group: 'lens' },
+  { id: 'swirl', name: 'Xoáy', group: 'lens' },
+  { id: 'wave', name: 'Gợn sóng', group: 'lens' },
+  { id: 'kaleidoscope', name: 'Vạn hoa', group: 'lens' },
+  { id: 'tilt-shift', name: 'Thu nhỏ cảnh', group: 'lens', heavy: true },
+  { id: 'vignette', name: 'Tối góc', group: 'basic' },
+  { id: 'cinema-bars', name: 'Khung điện ảnh', group: 'basic' },
+  { id: 'halftone', name: 'Chấm truyện tranh', group: 'art' },
+  { id: 'duotone', name: 'Hai tông', group: 'art' },
+  { id: 'color-pop', name: 'Giữ màu đỏ', group: 'art' },
+  { id: 'thermal', name: 'Ảnh nhiệt', group: 'art' },
+  { id: 'night-vision', name: 'Nhìn đêm', group: 'retro' },
+  { id: 'split-2', name: 'Chia đôi', group: 'split' },
+  { id: 'split-3', name: 'Chia ba', group: 'split' },
+  { id: 'split-9', name: 'Chín ô', group: 'split' },
+  { id: 'blur-edge', name: 'Mờ viền', group: 'lens', heavy: true },
+  { id: 'open-bars', name: 'Mở màn', group: 'basic' },
+  { id: 'film-burn', name: 'Cháy phim', group: 'retro' },
+  { id: 'crt', name: 'Màn hình cũ', group: 'retro' },
 ];
 
 export const DEFAULT_EFFECT_INTENSITY = 0.6;

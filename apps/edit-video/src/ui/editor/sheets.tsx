@@ -69,7 +69,12 @@ const fmtSec = (s: number) => `${s.toLocaleString('vi-VN')} giây`;
 /* ------------------------------------------------------------------ Ô chọn chung */
 
 const GROUP_LOOK: Record<EffectGroup, { icon: IconName; color: string }> = {
+  beauty: { icon: 'smile', color: '#c2477a' },
   basic: { icon: 'aperture', color: '#4b5b8f' },
+  party: { icon: 'music', color: '#7a3fb2' },
+  lens: { icon: 'camera', color: '#2b6a8a' },
+  nature: { icon: 'cloud-snow', color: '#3d7f4a' },
+  split: { icon: 'grid', color: '#5a5a6e' },
   beat: { icon: 'activity', color: '#b23a6b' },
   retro: { icon: 'tv', color: '#8a6a2b' },
   art: { icon: 'feather', color: '#2f7d6b' },
@@ -155,7 +160,7 @@ function EffectGrid({
   badgeOf?: (id: VideoEffectType) => string | undefined;
   onPick: (id: VideoEffectType) => void;
 }) {
-  const [group, setGroup] = useState<EffectGroup>('basic');
+  const [group, setGroup] = useState<EffectGroup>('beauty');
   const items = useMemo(() => VIDEO_EFFECTS.filter((x) => x.group === group), [group]);
   const look = GROUP_LOOK[group];
   return (

@@ -1064,6 +1064,7 @@ export function resolveForEngine(input: Project) {
       reverse: !!c.reverse,
       // C10: engine bỏ qua khi có đường cong tốc độ (speedSteps).
       stabilize: c.stabilize ?? 0,
+      smoothSlow: !!c.smoothSlow,
     };
   });
   const shown = [...(project.overlays ?? []), ...overlapExtra]
