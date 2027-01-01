@@ -238,6 +238,9 @@ if [ -f "$out/stabilize.mp4" ]; then
 else
   ran 22-stabilize.yaml && fail="$fail stabilize-no-output"
 fi
+# D3 phụ đề tự động không mạng, mô hình gộp sẵn trong APK (chạy sau 22: video có giọng là file mới nhất).
+adb shell settings get global airplane_mode_on >> "$out/airplane.txt" 2>&1 || true
+step 23-captions-offline.yaml
 # H2: thống kê khung hình của cả lượt (lấy trước khi mở lạnh lại app, vì số liệu tính theo tiến trình).
 adb shell dumpsys gfxinfo "$pkg" > "$out/gfxinfo.txt" 2>&1 || true
 jank=$(grep -m1 -E "^Janky frames:" "$out/gfxinfo.txt" | sed -E 's/.*\(([0-9.]+%)\).*/\1/')

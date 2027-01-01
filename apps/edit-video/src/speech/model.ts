@@ -1,8 +1,12 @@
 /**
  * Mô hình phụ đề: Whisper "base" đa ngôn ngữ (có tiếng Việt), lượng tử q5_1, định dạng ggml của whisper.cpp.
- * Không nằm trong APK: chỉ tải khi người dùng bấm tải lần đầu, lưu trong bộ nhớ riêng của app (files/speech).
+ * Gộp sẵn trong APK (Hợp duyệt 01/01/2027, +~57 MB): CI tải một lần bằng .github/scripts/fetch-caption-model.sh, đặt ở
+ * assets/`assetPath` không nén, native đọc thẳng từ APK (không chép ra máy). Bản dựng thiếu file đó (dựng tay) thì vẫn
+ * mời tải như cũ, lưu ở bộ nhớ riêng của app (files/speech).
  */
 export interface CaptionModelSpec {
+  /** Đường dẫn trong assets của APK; đuôi .ggml để giữ không nén (noCompress 'ggml'). */
+  assetPath: string;
   fileName: string;
   url: string;
   /** Dung lượng để hiện trong lời mời tải. */
@@ -19,6 +23,7 @@ export interface CaptionModelSpec {
 }
 
 export const CAPTION_MODEL: CaptionModelSpec = {
+  assetPath: 'speech/ggml-base-q5_1.ggml',
   fileName: 'ggml-base-q5_1.bin',
   url: 'https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base-q5_1.bin',
   approxBytes: 59_700_000,

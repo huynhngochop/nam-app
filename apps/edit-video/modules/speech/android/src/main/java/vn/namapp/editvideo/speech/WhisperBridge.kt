@@ -57,6 +57,10 @@ object WhisperBridge {
   @JvmStatic
   external fun nativeInit(modelPath: String): Long
 
+  /** Nạp mô hình từ đoạn [offset, offset + length) của fd (mô hình không nén trong APK). Đọc hết rồi mới trả về. */
+  @JvmStatic
+  external fun nativeInitFd(fd: Int, offset: Long, length: Long): Long
+
   @JvmStatic
   external fun nativeRelease(handle: Long)
 

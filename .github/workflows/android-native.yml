@@ -69,6 +69,16 @@ jobs:
           }
           EOF
 
+      # Dựng Video: mô hình phụ đề ~57 MB gộp sẵn trong APK (tải từ Hugging Face một lần, lưu đệm; không qua Supabase).
+      - name: Mô hình phụ đề (lưu đệm)
+        if: matrix.app == 'edit-video'
+        uses: actions/cache@v4
+        with:
+          path: apps/edit-video/modules/speech/android/src/main/assets/speech/ggml-base-q5_1.ggml
+          key: caption-model-ggml-base-q5_1-v1
+      - name: Mô hình phụ đề (tải nếu chưa có)
+        if: matrix.app == 'edit-video'
+        run: bash .github/scripts/fetch-caption-model.sh
       # Bản thử của PR dùng nội dung nam-cloud đã commit (src/data/cloud.json), không tải lại: mỗi lượt 11 app tải
       # gói nội dung từng tốn ~74 MB/ngày băng thông Supabase (mục tiêu dưới 4,9 GB/tháng cho cả tổ chức).
       - name: Prebuild

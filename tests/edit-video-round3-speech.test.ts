@@ -429,6 +429,8 @@ test('đọc chữ: giọng tiếng Việt lên trước, tham số bị kẹp, 
 
 test('mô hình và chữ giao diện', () => {
   assert.equal(CAPTION_MODEL.url, 'https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base-q5_1.bin');
+  // Bản gộp trong APK: CI đặt đúng đường dẫn này (.github/scripts/fetch-caption-model.sh), đuôi .ggml để không bị nén.
+  assert.equal(CAPTION_MODEL.assetPath, 'speech/ggml-base-q5_1.ggml');
   assert.ok(CAPTION_MODEL.approxBytes >= CAPTION_MODEL.minBytes && CAPTION_MODEL.approxBytes <= CAPTION_MODEL.maxBytes);
   assert.equal(formatMb(CAPTION_MODEL.approxBytes), '57 MB');
   assert.equal(languageName('vi-VN'), 'Tiếng Việt');

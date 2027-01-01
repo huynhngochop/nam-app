@@ -34,6 +34,11 @@ android {
       path "src/main/cpp/CMakeLists.txt"
     }
   }
+  // Mô hình phụ đề (assets/speech/*.ggml, ~57 MB) phải không nén để đọc thẳng từ APK bằng fd (openFd). App cũng giữ đuôi
+  // này trong noCompress (plugins/with-nocompress-models). File do CI tải (.github/scripts/fetch-caption-model.sh).
+  androidResources {
+    noCompress 'ggml'
+  }
   lintOptions {
     abortOnError false
   }

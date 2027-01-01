@@ -63,6 +63,16 @@ jobs:
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
       - run: npm ci --no-audit --no-fund
+      # Dựng Video: mô hình phụ đề ~57 MB gộp sẵn trong APK (tải từ Hugging Face một lần, lưu đệm; không qua Supabase).
+      - name: Mô hình phụ đề (lưu đệm)
+        if: matrix.app == 'edit-video'
+        uses: actions/cache@v4
+        with:
+          path: apps/edit-video/modules/speech/android/src/main/assets/speech/ggml-base-q5_1.ggml
+          key: caption-model-ggml-base-q5_1-v1
+      - name: Mô hình phụ đề (tải nếu chưa có)
+        if: matrix.app == 'edit-video'
+        run: bash .github/scripts/fetch-caption-model.sh
       # Nội dung nam-cloud (src/data/cloud.json) đã commit sẵn: cloud-content.yml tải mỗi tháng một lần rồi build lại.
       # Không tải lại ở mỗi lượt build (băng thông Supabase: mục tiêu dưới 4,9 GB/tháng cho cả tổ chức).
       - name: Prebuild

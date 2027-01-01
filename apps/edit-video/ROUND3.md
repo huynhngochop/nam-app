@@ -33,7 +33,7 @@ Giao diện gọi luồng V và S qua hàm TS đã hẹn dưới đây; luồng 
 ## Quy tắc chung
 
 - Không quảng cáo trong trình sửa và các màn AI đang xử lý.
-- Mô hình nhỏ (tách người, mốc mặt, phong cách, làm nét) gộp vào APK; mô hình phụ đề (~57 MB) tải khi dùng lần đầu.
+- Mô hình nhỏ (tách người, mốc mặt, phong cách, làm nét) gộp vào APK; mô hình phụ đề (~57 MB) ban đầu tải khi dùng lần đầu, từ 01/01/2027 gộp sẵn trong APK.
 - Mọi xử lý chạy trên máy, ảnh và tiếng không rời khỏi máy.
 - Nhãn "Tạo bằng AI" như đợt 2 cho kết quả AI làm đổi khuôn mặt hoặc tạo hình mới (phong cách tranh). Làm đẹp, tách nền,
   làm nét, phụ đề không cần nhãn.
