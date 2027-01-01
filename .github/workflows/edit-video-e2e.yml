@@ -5,6 +5,11 @@ name: Dựng Video e2e
 
 on:
   workflow_dispatch:
+    inputs:
+      flows:
+        description: 'Chỉ chạy các luồng này (cách nhau bởi dấu cách, ví dụ "21-effects-slowmo.yaml"); để trống là chạy hết'
+        required: false
+        default: ''
   push:
     branches: ['claude/**']
     paths:
@@ -117,6 +122,8 @@ jobs:
       # giải mã của máy, không đi đường này.
       - name: Chạy luồng trên máy ảo
         uses: reactivecircus/android-emulator-runner@v2
+        env:
+          E2E_ONLY: ${{ inputs.flows }}
         with:
           api-level: ${{ matrix.api }}
           arch: x86_64

@@ -310,16 +310,22 @@ test('dự án cũ (không có trường đợt 2) vẫn hợp lệ và có mặ
   }
 });
 
-test('native khớp danh mục: đủ 22 hiệu ứng, 12 hoạt ảnh, shader vẽ mọi mã', () => {
+test('native khớp danh mục: đủ 57 hiệu ứng, 12 hoạt ảnh, shader vẽ mọi mã', () => {
   const clip = kotlin('ClipEffect.kt');
   const codes = clip.slice(clip.indexOf('EFFECT_CODES = linkedMapOf('));
   const nativeEffects = [...codes.slice(0, codes.indexOf(')\n')).matchAll(/"([a-z0-9-]+)" to (\d+)f/g)];
   assert.deepEqual(nativeEffects.map((m) => m[1]).sort(), VIDEO_EFFECTS.map((e) => e.id).sort());
-  assert.equal(VIDEO_EFFECTS.length, 22);
+  assert.equal(VIDEO_EFFECTS.length, 57);
   // Mỗi mã số phải có nhánh trong shader (isFx(f|h, N.0)).
   for (const m of nativeEffects) {
     assert.ok(new RegExp(`isFx\\([fh], ${m[2]}\\.0\\)`).test(clip), `shader thiếu hiệu ứng ${m[1]} (${m[2]})`);
   }
+  // Mã từ 23 trở đi chỉ được biên dịch khi dùng: phải có khối #ifdef FXn, và các #ifdef/#if đóng đủ #endif.
+  for (const m of nativeEffects) {
+    if (Number(m[2]) >= 23) assert.ok(clip.includes(`FX${m[2]}`), `thiếu #ifdef FX${m[2]}`);
+  }
+  const opens = (clip.match(/^#if(def)? /gm) ?? []).length;
+  assert.equal(opens, (clip.match(/^#endif$/gm) ?? []).length);
   const anims = clip.slice(clip.indexOf('SUPPORTED_CLIP_ANIMATIONS'));
   const nativeAnims = [...anims.slice(0, anims.indexOf(')\n')).matchAll(/"([a-z-]+)"/g)].map((m) => m[1]);
   assert.deepEqual(nativeAnims.sort(), CLIP_ANIMATIONS.map((a) => a.id).sort());

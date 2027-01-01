@@ -97,7 +97,9 @@ import {
   LoopBody,
   TtsBody,
   VectorStickerBody,
+  useRound3Caps,
 } from './editor/round3';
+import { SLOW_MO_PRESETS, applySlowMo, isSlow, setSmoothSlow } from '../editor/ops-round6';
 import { VoiceOverBody, type PlaybackControl } from './editor/VoiceOver';
 import { SfxBody } from './editor/SfxLibrary';
 import {
@@ -480,11 +482,37 @@ function AudioBody({
 /* ------------------------------------------------------------------ Đoạn */
 
 function SpeedBody({ clip, apply }: { clip: MainClip; apply: Apply }) {
+  const caps = useRound3Caps();
   if (clip.type !== 'video') return <T muted>Ảnh không đổi tốc độ. Kéo hai đầu đoạn để đổi thời gian hiện ảnh.</T>;
   const cur = clip.speedCurve ? null : (clip.speed ?? 1);
   const curve = presetOf(clip.speedCurve);
+  const smooth = !!clip.smoothSlow;
   return (
     <View style={{ gap: 12 }}>
+      {caps.smoothSlow ? (
+        <>
+          <T v="caption" muted weight="semibold">
+            Quay chậm (video xuất mượt nhờ chèn khung hoà trộn)
+          </T>
+          <Chips>
+            {SLOW_MO_PRESETS.map((s) => (
+              <Chip
+                key={s.speed}
+                label={s.name}
+                selected={cur === s.speed && smooth}
+                onPress={() => apply((p, now) => applySlowMo(p, clip.id, s.speed, now))}
+              />
+            ))}
+            {isSlow(clip) ? (
+              <Chip
+                label={smooth ? 'Mượt: bật' : 'Mượt: tắt'}
+                selected={smooth}
+                onPress={() => apply((p, now) => setSmoothSlow(p, clip.id, !smooth, now))}
+              />
+            ) : null}
+          </Chips>
+        </>
+      ) : null}
       <T v="caption" muted weight="semibold">
         Tốc độ đều
       </T>

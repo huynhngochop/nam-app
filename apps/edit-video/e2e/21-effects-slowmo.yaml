@@ -1,0 +1,100 @@
+# Hiệu ứng mới (đợt 6) và quay chậm mượt, chạy ở chế độ máy bay: dự án mới từ video thử đầu tiên trong bộ chọn, thêm
+# "Da hồng hào", "Nắng chiếu", "Pháo giấy" cho đoạn video, đặt quay chậm 0,5x (mượt), xuất 720p.
+# Script kéo video xuất về và đo bằng ffmpeg (tools/qc/fx-slowmo-check.sh).
+appId: vn.namapp.editvideo
+---
+- launchApp:
+    clearState: true
+# Maestro đôi khi giết app ngay sau khi xoá dữ liệu và mở (lỗi của Maestro, không phải app): chưa thấy trang chủ thì mở lại.
+- extendedWaitUntil:
+    visible: 'Dự án mới.*'
+    timeout: 40000
+    optional: true
+- runFlow:
+    when:
+      notVisible: 'Dự án mới.*'
+    commands:
+      - launchApp
+- runFlow:
+    when:
+      notVisible: 'Dự án mới.*'
+    commands:
+      - scrollUntilVisible:
+          element: 'Dự án mới.*'
+          direction: UP
+          timeout: 15000
+- extendedWaitUntil:
+    visible: 'Dự án mới.*'
+    timeout: 40000
+- tapOn: 'Dự án mới.*'
+- waitForAnimationToEnd:
+    timeout: 5000
+- runFlow: 02-pick.yaml
+- tapOn:
+    text: 'Tạm dừng'
+    optional: true
+- extendedWaitUntil:
+    visible: 'Đoạn video.*'
+    timeout: 30000
+- tapOn: 'Đoạn video.*'
+# Quay chậm một chạm: 0,5x, chế độ mượt bật sẵn.
+- runFlow:
+    file: tool.yaml
+    env:
+      TOOL: 'Quay chậm'
+- extendedWaitUntil:
+    visible: 'Chậm 0,5x'
+    timeout: 10000
+- tapOn: 'Chậm 0,5x'
+- extendedWaitUntil:
+    visible: 'Mượt: bật'
+    timeout: 5000
+- back
+- waitForAnimationToEnd:
+    timeout: 5000
+# Máy ảo vẽ GPU bằng phần mềm nên giao diện chậm: chờ tới 30 giây cho từng nút.
+# Hiệu ứng (nhóm "Làm đẹp" mở sẵn). Máy ảo vẽ GPU bằng phần mềm: dùng hiệu ứng nhẹ để không treo luồng vẽ.
+- runFlow:
+    file: tool.yaml
+    env:
+      TOOL: 'Hiệu ứng'
+- extendedWaitUntil:
+    visible: 'Da hồng hào'
+    timeout: 30000
+- tapOn: 'Da hồng hào'
+- extendedWaitUntil:
+    visible: 'Da hồng hào 60%'
+    timeout: 5000
+- extendedWaitUntil:
+    visible: 'Ánh sáng'
+    timeout: 30000
+- tapOn: 'Ánh sáng'
+- extendedWaitUntil:
+    visible: 'Nắng chiếu'
+    timeout: 30000
+- tapOn: 'Nắng chiếu'
+- extendedWaitUntil:
+    visible: 'Nắng chiếu 60%'
+    timeout: 5000
+- extendedWaitUntil:
+    visible: 'Tiệc tùng'
+    timeout: 30000
+- tapOn: 'Tiệc tùng'
+- extendedWaitUntil:
+    visible: 'Pháo giấy'
+    timeout: 30000
+- tapOn: 'Pháo giấy'
+- extendedWaitUntil:
+    visible: 'Pháo giấy 60%'
+    timeout: 5000
+- waitForAnimationToEnd:
+    timeout: 5000
+- back
+- waitForAnimationToEnd:
+    timeout: 5000
+- assertNotVisible: 'Không xem trước được.*'
+# Sau khi đóng bảng, máy ảo dựng lại xem trước có hiệu ứng bằng GPU phần mềm, giao diện có lúc đứng tới vài phút.
+- extendedWaitUntil:
+    visible: 'Xuất'
+    timeout: 240000
+- runFlow: 04-export.yaml

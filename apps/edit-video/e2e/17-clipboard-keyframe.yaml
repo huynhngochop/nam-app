@@ -80,20 +80,10 @@ appId: vn.namapp.editvideo
     visible: 'Xoá keyframe ở đầu phát'
     timeout: 10000
 # Mở bảng Xoay/Lật: có phần Keyframe với 1 điểm.
-- repeat:
-    times: 8
-    commands:
-      - runFlow:
-          when:
-            notVisible: 'Xoay/Lật'
-          commands:
-            - swipe:
-                start: '15%, 92%'
-                end: '85%, 92%'
-                duration: 600
-            - waitForAnimationToEnd:
-                timeout: 1500
-- tapOn: 'Xoay/Lật'
+- runFlow:
+    file: tool.yaml
+    env:
+      TOOL: 'Xoay/Lật'
 - extendedWaitUntil:
     visible: 'Keyframe · 1 điểm'
     timeout: 5000

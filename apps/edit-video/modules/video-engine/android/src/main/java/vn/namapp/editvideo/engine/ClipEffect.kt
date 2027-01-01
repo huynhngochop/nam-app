@@ -71,7 +71,7 @@ class ClipSpec(
 private class ClipShaderProgram(private val spec: ClipSpec) :
   BaseGlShaderProgram(/* useHighPrecisionColorComponents= */ false, /* texturePoolCapacity= */ 1) {
 
-  private val program = GlProgram(VERTEX, FRAGMENT)
+  private val program = GlProgram(VERTEX, fragmentFor(spec))
   private var lutTex = -1
   private var lutSize = 0f
   private var outW = 0
@@ -536,6 +536,18 @@ void main() {
     // p: toạ độ khung 0..1, gốc trên-trái (y đi xuống) cho khớp quy ước của timeline.ts.
     // Thứ tự một điểm ảnh: chuyển cảnh (bọc ngoài) → hoạt ảnh vào/ra → hiệu ứng: biến dạng toạ độ (fxWarp)
     // → lấy mẫu (fxSample: clip đặt vào khung, nhoè, viền) → màu (fxColor) → tối góc, mờ đầu/cuối.
+    /**
+     * Shader của clip này: chỉ bật (#define) mã hiệu ứng từ FIRST_GATED_EFFECT trở lên mà clip hoặc rãnh hiệu ứng dùng,
+     * để shader ngắn và nhanh (máy cũ giới hạn độ dài shader). Hiệu ứng cũ hơn luôn có sẵn như trước.
+     */
+    fun fragmentFor(spec: ClipSpec): String {
+      val codes = sortedSetOf<Int>()
+      spec.clip?.effects?.forEach { codes.add(it.code.toInt()) }
+      spec.timedEffects.forEach { codes.add(it.effect.code.toInt()) }
+      val defs = codes.filter { it >= FIRST_GATED_EFFECT }.joinToString("") { "#define FX" + it + "\n" }
+      return defs + FRAGMENT
+    }
+
     private const val FRAGMENT = """
 precision highp float;
 uniform sampler2D uTexSampler;
@@ -865,6 +877,16 @@ vec3 hueShift(vec3 c, float a) {
   return c * ca + cross(k, c) * sin(a) + k * dot(k, c) * (1.0 - ca);
 }
 
+// Độ thuộc vùng da 0..1 theo YCbCr (dải da người phổ biến), bỏ vùng quá tối hoặc quá sáng.
+float skinMask(vec3 c) {
+  float y = luma(c);
+  float cb = 0.5 + dot(c, vec3(-0.168736, -0.331264, 0.5));
+  float cr = 0.5 + dot(c, vec3(0.5, -0.418688, -0.081312));
+  float m = smoothstep(0.50, 0.55, cr) * (1.0 - smoothstep(0.66, 0.70, cr));
+  m *= smoothstep(0.28, 0.32, cb) * (1.0 - smoothstep(0.50, 0.54, cb));
+  return m * smoothstep(0.12, 0.2, y) * (1.0 - smoothstep(0.92, 0.98, y));
+}
+
 vec4 fxSlot(int i) {
   if (i == 0) return uFx0;
   if (i == 1) return uFx1;
@@ -872,6 +894,56 @@ vec4 fxSlot(int i) {
 }
 
 bool isFx(vec4 f, float n) { return abs(f.x - n) < 0.5; }
+
+bool heavyFx(vec4 f) {
+  return isFx(f, 9.0) || isFx(f, 10.0) || isFx(f, 15.0) || isFx(f, 16.0) || isFx(f, 17.0) || isFx(f, 23.0) ||
+    isFx(f, 24.0) || isFx(f, 25.0) || isFx(f, 38.0) || isFx(f, 43.0) || isFx(f, 54.0);
+}
+
+// Lật gương toạ độ ra ngoài khung vào lại trong (không để lộ nền đen khi biến dạng mạnh).
+vec2 mirrorUv(vec2 p) { return vec2(1.0) - abs(vec2(1.0) - mod(abs(p), 2.0)); }
+
+vec3 screenOver(vec3 c, vec3 l) { return vec3(1.0) - (vec3(1.0) - c) * (vec3(1.0) - clamp(l, 0.0, 1.0)); }
+
+#if defined(FX31) || defined(FX33) || defined(FX34) || defined(FX35) || defined(FX37)
+// Hạt theo lưới ô (tuyết, hoa, pháo giấy, tim, bong bóng). dir 1 rơi xuống, -1 bay lên. Trả 1 nếu ô có hạt;
+// d là toạ độ trong ô (-0.5..0.5) tính từ tâm hạt, r số ngẫu nhiên riêng của hạt.
+float particle(vec2 p, float cells, float t, float seed, float density, float dir, out vec2 d, out float r) {
+  vec2 q = p * vec2(aspect(), 1.0) * cells;
+  q.y -= dir * t;
+  q.x += sin(t * 0.7 + seed) * 0.4;
+  vec2 cell = floor(q);
+  r = hash(cell + vec2(seed, seed * 0.37));
+  vec2 off = (vec2(hash(cell + vec2(seed + 3.1, 1.0)), hash(cell + vec2(seed + 7.7, 2.0))) - 0.5) * 0.4;
+  d = fract(q) - 0.5 - off;
+  return step(r, density);
+}
+#endif
+
+#ifdef FX35
+float dot2(vec2 v) { return dot(v, v); }
+// Khoảng cách có dấu tới hình trái tim (đáy ở y = 0, đỉnh khoảng y = 1, y hướng lên).
+float sdHeart(vec2 u) {
+  u.x = abs(u.x);
+  if (u.y + u.x > 1.0) return sqrt(dot2(u - vec2(0.25, 0.75))) - 0.35355;
+  return sqrt(min(dot2(u - vec2(0.0, 1.0)), dot2(u - 0.5 * max(u.x + u.y, 0.0)))) * sign(u.x - u.y);
+}
+#endif
+
+#ifdef FX38
+// Nhoè phóng: lấy mẫu dọc tia từ tâm ra, 10 mẫu (máy yếu 5).
+vec3 zoomBlur(vec2 p, vec3 c, float amt, float lite) {
+  vec3 acc = c;
+  float n = 1.0;
+  vec2 dir = p - vec2(0.5);
+  for (int i = 1; i <= 10; i++) {
+    if (lite > 0.5 && i > 5) break;
+    acc += tap(p - dir * (float(i) / 10.0) * amt);
+    n += 1.0;
+  }
+  return acc / n;
+}
+#endif
 
 // Biến dạng toạ độ (rung, nhịp phóng, gương, ô vuông, nhiễu) và độ lệch kênh màu (tách màu, nhiễu, VHS).
 vec2 fxWarp(vec2 p, out vec2 chroma) {
@@ -919,6 +991,52 @@ vec2 fxWarp(vec2 p, out vec2 chroma) {
       vec2 cell = vec2(mix(4.0, 40.0, k)) / max(uCanvas, vec2(1.0));
       p = (floor(p / cell) + 0.5) * cell;
     }
+#ifdef FX39
+    if (isFx(f, 39.0)) {
+      // Mắt cá: phóng to giữa, giữ góc.
+      vec2 ar = vec2(aspect(), 1.0);
+      vec2 d = p - vec2(0.5);
+      float r = clamp(length(d * ar) / length(vec2(0.5) * ar), 0.0, 1.0);
+      p = vec2(0.5) + d * (1.0 - 0.55 * k * (1.0 - r * r));
+    }
+#endif
+#ifdef FX40
+    if (isFx(f, 40.0)) {
+      // Xoáy: xoắn quanh tâm, đổi chiều theo nhịp.
+      vec2 ar = vec2(aspect(), 1.0);
+      vec2 d = (p - vec2(0.5)) * ar;
+      float a = (0.4 + 1.2 * k) * sin(ph * 0.8) * (1.0 - smoothstep(0.0, 0.6, length(d)));
+      p = mirrorUv(vec2(0.5) + rot(d, a) / ar);
+    }
+#endif
+#ifdef FX41
+    if (isFx(f, 41.0)) {
+      // Gợn sóng như soi bóng nước.
+      p.x += sin(p.y * 12.0 + ph * 3.0) * 0.012 * k;
+      p.y += cos(p.x * 10.0 + ph * 2.4) * 0.008 * k;
+    }
+#endif
+#ifdef FX42
+    if (isFx(f, 42.0)) {
+      // Vạn hoa: gấp ảnh quanh tâm thành 4 đến 10 cánh, quay chậm.
+      vec2 ar = vec2(aspect(), 1.0);
+      vec2 d = (p - vec2(0.5)) * ar;
+      float seg = floor(mix(4.0, 10.0, k) + 0.5);
+      float w = TAU / seg;
+      float a = mod(atan(d.y, d.x) + ph * 0.2, w);
+      a = abs(a - 0.5 * w);
+      p = mirrorUv(vec2(0.5) + vec2(cos(a), sin(a)) * length(d) / ar);
+    }
+#endif
+#ifdef FX51
+    if (isFx(f, 51.0)) { p.y = fract(p.y * 2.0) * 0.5 + 0.25; }
+#endif
+#ifdef FX52
+    if (isFx(f, 52.0)) { p.y = fract(p.y * 3.0) / 3.0 + 1.0 / 3.0; }
+#endif
+#ifdef FX53
+    if (isFx(f, 53.0)) { p = fract(p * 3.0); }
+#endif
   }
   return p;
 }
@@ -976,17 +1094,58 @@ vec3 fxSample(vec2 p, vec2 chroma, float heavy) {
   vec4 h = vec4(0.0);
   for (int i = 0; i < 3; i++) {
     vec4 f = fxSlot(i);
-    if (h.x < 0.5 && (isFx(f, 9.0) || isFx(f, 10.0) || isFx(f, 15.0) || isFx(f, 16.0) || isFx(f, 17.0))) h = f;
+    if (h.x < 0.5 && heavyFx(f)) h = f;
   }
   float lite = uFlags.y;
   float k = h.y;
-  if (h.x < 0.5 || isFx(h, 9.0) || isFx(h, 10.0)) {
-    // Nhoè, toả sáng, hoặc hoạt ảnh "rõ dần" khi không có hiệu ứng nặng nào.
+#ifdef FX38
+  if (isFx(h, 38.0)) return zoomBlur(p, c, 0.04 + 0.16 * k * (0.75 + 0.25 * sin(h.w * h.z * 2.0)), lite);
+#endif
+  if (h.x < 0.5 || isFx(h, 9.0) || isFx(h, 10.0) || isFx(h, 23.0) || isFx(h, 24.0) || isFx(h, 25.0) ||
+      isFx(h, 43.0) || isFx(h, 54.0)) {
+    // Nhoè, toả sáng, mịn da, nét HD, mơ màng, thu nhỏ cảnh, mờ viền, hoặc hoạt ảnh "rõ dần".
     float r = uAnimFx.y;
     if (isFx(h, 9.0)) r = 0.004 + 0.03 * k;
     if (isFx(h, 10.0)) r = 0.02 + 0.015 * k;
-    if (r < 0.0005) return c;
+    if (isFx(h, 23.0)) r = 0.004 + 0.008 * k;
+    if (isFx(h, 24.0)) r = 0.0025;
+    if (isFx(h, 25.0)) r = 0.012 + 0.012 * k;
+#ifdef FX43
+    if (isFx(h, 43.0)) r = (0.006 + 0.03 * k) * smoothstep(0.1, 0.4, abs(p.y - 0.5));
+#endif
+#ifdef FX54
+    if (isFx(h, 54.0)) r = (0.006 + 0.04 * k) * smoothstep(0.15, 0.6, length(p - vec2(0.5)) * 1.4142);
+#endif
+    if (r < 0.0005 && !isFx(h, 43.0)) return c;
     vec3 b = discBlur(p, c, r, lite);
+#ifdef FX23
+    if (isFx(h, 23.0)) {
+      // Mịn da: chỉ làm mờ vùng màu da, giữ cạnh (mắt, tóc, viền) nhờ so chênh sáng với bản mờ.
+      float keep = smoothstep(0.04, 0.14, abs(luma(c) - luma(b)));
+      return mix(c, b, skinMask(c) * (1.0 - keep) * (0.45 + 0.55 * k));
+    }
+#endif
+#ifdef FX24
+    if (isFx(h, 24.0)) {
+      // Nét HD: làm nét (trừ bản mờ nhỏ), tăng tương phản vùng giữa nhẹ.
+      vec3 s = c + (c - b) * (0.8 + 2.2 * k);
+      s = mix(s, smoothstep(0.0, 1.0, s), 0.25 * k);
+      return clamp(s, 0.0, 1.0);
+    }
+#endif
+#ifdef FX25
+    if (isFx(h, 25.0)) {
+      // Mơ màng: phủ lớp mờ sáng kiểu soft light, nâng vùng tối.
+      vec3 m = vec3(1.0) - (vec3(1.0) - c) * (vec3(1.0) - b * (0.35 + 0.45 * k));
+      return mix(c, m * vec3(1.02, 1.0, 1.03), 0.5 + 0.5 * k);
+    }
+#endif
+#ifdef FX43
+    if (isFx(h, 43.0)) {
+      // Thu nhỏ cảnh (tilt-shift): mờ trên dưới, rõ dải giữa, màu đậm hơn như mô hình.
+      return clamp(mix(vec3(luma(b)), b, 1.0 + 0.35 * k) * 1.03, 0.0, 1.0);
+    }
+#endif
     if (!isFx(h, 10.0)) return b;
     vec3 glow = clamp(b * smoothstep(0.25, 0.9, luma(b)) * (0.4 + k), 0.0, 1.0);
     return vec3(1.0) - (vec3(1.0) - c) * (vec3(1.0) - glow);
@@ -1062,6 +1221,266 @@ vec3 fxColor(vec3 c, vec2 p) {
     } else if (isFx(f, 22.0)) {
       c = mix(c, hueShift(c, TAU * fract(ph * 0.25 + (p.x + p.y) * 0.5)), on01(k));
     }
+#ifdef FX26
+    if (isFx(f, 26.0)) {
+      // Da hồng hào: vùng da sáng lên, ửng hồng nhẹ.
+      float m = skinMask(c) * (0.5 + 0.5 * k);
+      vec3 g = vec3(1.0) - (vec3(1.0) - c) * (vec3(1.0) - c * 0.35);
+      c = mix(c, g * vec3(1.03, 0.98, 0.99), m);
+    }
+#endif
+#ifdef FX27
+    if (isFx(f, 27.0)) {
+      // Nắng chiếu: tia sáng ấm từ góc trên, lay nhẹ theo thời gian.
+      vec2 ar = vec2(aspect(), 1.0);
+      vec2 d = (p - vec2(0.92 + 0.03 * sin(ph * 0.4), -0.08)) * ar;
+      float ang = atan(d.y, d.x);
+      float ray = 0.55 + 0.45 * sin(ang * 22.0 + ph * 0.6) * sin(ang * 9.0 - ph * 0.35);
+      vec3 sun = vec3(1.0, 0.82, 0.5) * (ray * exp(-length(d) * 1.6) * 0.9 + exp(-dot(d, d) * 18.0) * 0.8);
+      c = screenOver(c * vec3(1.03, 1.0, 0.94), sun * (0.35 + 0.75 * k));
+    }
+#endif
+#ifdef FX28
+    if (isFx(f, 28.0)) {
+      // Lóe nắng: quầng sáng ống kính và các đốm dọc đường chéo.
+      vec2 ar = vec2(aspect(), 1.0);
+      vec2 src = vec2(0.2 + 0.08 * sin(ph * 0.3), 0.18 + 0.05 * cos(ph * 0.25));
+      vec2 d = (p - src) * ar;
+      vec3 fl = vec3(1.0, 0.9, 0.7) * (exp(-dot(d, d) * 40.0) * 1.2 + exp(-length(d) * 5.0) * 0.35);
+      vec2 axis = (vec2(0.5) - src) * ar;
+      for (int j = 1; j < 4; j++) {
+        float fj = float(j);
+        vec2 g = d - axis * (0.55 * fj);
+        fl += vec3(0.45, 0.7, 1.0) * exp(-dot(g, g) * (120.0 + 60.0 * fj)) * 0.35;
+      }
+      c = screenOver(c, fl * (0.4 + 0.8 * k));
+    }
+#endif
+#ifdef FX29
+    if (isFx(f, 29.0)) {
+      // Lấp lánh: hạt sáng hình sao nhấp nháy, nhiều hơn ở vùng sáng.
+      vec2 px = p * uCanvas / 18.0;
+      vec2 cell = floor(px);
+      vec2 fr = fract(px) - 0.5;
+      float r = hash(cell);
+      float tw = 0.5 + 0.5 * sin(ph * (2.0 + 4.0 * r) + r * 40.0);
+      float star = max(0.0, 1.0 - abs(fr.x) * 14.0) * max(0.0, 1.0 - abs(fr.y) * 2.4)
+        + max(0.0, 1.0 - abs(fr.y) * 14.0) * max(0.0, 1.0 - abs(fr.x) * 2.4);
+      float lit = step(1.0 - 0.06 * (0.4 + k) - 0.08 * luma(c), r) * tw;
+      c += vec3(1.0, 0.97, 0.9) * clamp(star, 0.0, 1.0) * lit * (0.6 + 0.6 * k);
+    }
+#endif
+#ifdef FX30
+    if (isFx(f, 30.0)) {
+      // Đốm sáng (bokeh): vòng tròn mờ nhiều màu trôi chậm.
+      vec2 ar = vec2(aspect(), 1.0);
+      vec3 acc = vec3(0.0);
+      for (int j = 0; j < 7; j++) {
+        float fj = float(j);
+        vec2 ctr = vec2(h1(fj * 3.1 + 1.0), h1(fj * 5.7 + 2.0));
+        ctr += vec2(0.04 * sin(ph * 0.3 + fj), 0.06 * fract(ph * 0.02 + h1(fj)) - 0.03);
+        float rad = 0.05 + 0.07 * h1(fj * 7.3 + 4.0);
+        float disc = 1.0 - smoothstep(rad * 0.8, rad, length((p - ctr) * ar));
+        acc += (0.5 + 0.5 * cos(TAU * (vec3(0.0, 0.1, 0.25) + h1(fj * 2.3)))) * disc * (0.5 + 0.5 * sin(ph * 0.7 + fj * 2.0));
+      }
+      c = screenOver(c, acc * (0.15 + 0.35 * k));
+    }
+#endif
+#ifdef FX31
+    if (isFx(f, 31.0)) {
+      // Tuyết rơi: ba lớp bông tuyết xa gần, rơi chậm và lắc ngang.
+      for (int j = 0; j < 3; j++) {
+        float fj = float(j);
+        vec2 d;
+        float r;
+        float on = particle(p, 7.0 + fj * 6.0, ph * (0.5 - fj * 0.1), fj * 11.0, 0.35 + 0.4 * k, 1.0, d, r);
+        float rad = (0.16 - fj * 0.03) * (0.6 + 0.4 * r);
+        c = mix(c, vec3(1.0), on * (1.0 - smoothstep(rad * 0.4, rad, length(d))) * (0.9 - fj * 0.2));
+      }
+    }
+#endif
+#ifdef FX32
+    if (isFx(f, 32.0)) {
+      // Mưa: vệt nước xiên rơi nhanh, cảnh tối và lạnh đi một chút.
+      c = mix(c, c * vec3(0.82, 0.88, 0.95), 0.6 * k + 0.2);
+      for (int j = 0; j < 2; j++) {
+        float fj = float(j);
+        vec2 q = p * vec2(aspect() * (38.0 + fj * 22.0), 3.0 + fj * 2.0);
+        q.x += q.y * 0.35;
+        q.y -= ph * (4.0 + fj * 2.0);
+        vec2 cell = floor(q);
+        vec2 fr = fract(q);
+        float r = hash(cell + fj * 5.0);
+        float on = step(r, 0.25 + 0.45 * k);
+        float off = 0.2 + 0.6 * hash(cell + fj * 5.0 + 2.3);
+        float line = (1.0 - smoothstep(0.0, 0.08, abs(fr.x - off))) * smoothstep(0.0, 0.25, fr.y) * (1.0 - smoothstep(0.35, 0.8, fr.y));
+        c += vec3(0.75, 0.82, 0.9) * line * on * (0.35 - fj * 0.1);
+      }
+    }
+#endif
+#ifdef FX33
+    if (isFx(f, 33.0)) {
+      // Cánh hoa: cánh hồng hình bầu dục xoay nghiêng, rơi lả tả.
+      for (int j = 0; j < 2; j++) {
+        float fj = float(j);
+        vec2 d;
+        float r;
+        float on = particle(p, 4.0 + fj * 3.0, ph * (0.35 + fj * 0.1), 31.0 + fj * 7.0, 0.3 + 0.35 * k, 1.0, d, r);
+        d = rot(d, r * TAU + ph * (1.0 + r));
+        float e = length(d / vec2(0.2, 0.09));
+        vec3 pc = mix(vec3(1.0, 0.72, 0.8), vec3(1.0, 0.88, 0.92), r);
+        c = mix(c, pc, on * (1.0 - smoothstep(0.7, 1.0, e)) * 0.92);
+      }
+    }
+#endif
+#ifdef FX34
+    if (isFx(f, 34.0)) {
+      // Pháo giấy: mảnh giấy vuông nhiều màu, xoay và rơi.
+      for (int j = 0; j < 2; j++) {
+        float fj = float(j);
+        vec2 d;
+        float r;
+        float on = particle(p, 6.0 + fj * 4.0, ph * (0.9 + fj * 0.3), 53.0 + fj * 5.0, 0.35 + 0.45 * k, 1.0, d, r);
+        d = rot(d, ph * (2.0 + 3.0 * r) + r * 9.0);
+        d.x *= 0.5 + 0.5 * abs(sin(ph * 3.0 + r * 20.0));
+        float sq = 1.0 - smoothstep(0.08, 0.1, max(abs(d.x), abs(d.y * 1.6)));
+        vec3 pc = 0.55 + 0.45 * cos(TAU * (vec3(0.0, 0.33, 0.67) + r * 3.0));
+        c = mix(c, pc, on * sq);
+      }
+    }
+#endif
+#ifdef FX35
+    if (isFx(f, 35.0)) {
+      // Tim bay: trái tim hồng đỏ bay lên, lắc nhẹ.
+      for (int j = 0; j < 2; j++) {
+        float fj = float(j);
+        vec2 d;
+        float r;
+        float on = particle(p, 4.0 + fj * 3.0, ph * (0.45 + fj * 0.15), 71.0 + fj * 9.0, 0.3 + 0.4 * k, -1.0, d, r);
+        vec2 u = vec2(d.x, -d.y) / (0.3 + 0.12 * r) + vec2(0.0, 0.5);
+        float s = sdHeart(u);
+        vec3 hc = mix(vec3(1.0, 0.25, 0.45), vec3(1.0, 0.55, 0.7), r);
+        c = mix(c, hc, on * (1.0 - smoothstep(-0.02, 0.02, s)) * 0.95);
+      }
+    }
+#endif
+#ifdef FX36
+    if (isFx(f, 36.0)) {
+      // Đèn sân khấu: ba luồng đèn màu quét qua, nền tối đi.
+      vec2 ar = vec2(aspect(), 1.0);
+      vec3 light = vec3(0.0);
+      for (int j = 0; j < 3; j++) {
+        float fj = float(j);
+        vec2 ctr = vec2(0.5 + 0.42 * sin(ph * (0.9 + 0.3 * fj) + fj * 2.1), 0.5 + 0.38 * cos(ph * (0.7 + 0.2 * fj) + fj));
+        vec2 d = (p - ctr) * ar;
+        light += (0.5 + 0.5 * cos(TAU * (vec3(0.0, 0.33, 0.67) + fj * 0.33 + ph * 0.05))) * exp(-dot(d, d) * 9.0);
+      }
+      vec3 lit = c * (0.45 + light * 1.1) + light * 0.08;
+      c = mix(c, lit, 0.5 + 0.5 * k);
+    }
+#endif
+#ifdef FX37
+    if (isFx(f, 37.0)) {
+      // Bong bóng: vòng tròn trong suốt có viền sáng, bay lên.
+      for (int j = 0; j < 2; j++) {
+        float fj = float(j);
+        vec2 d;
+        float r;
+        float on = particle(p, 3.0 + fj * 3.0, ph * (0.3 + fj * 0.15), 91.0 + fj * 3.0, 0.3 + 0.35 * k, -1.0, d, r);
+        float rad = 0.18 + 0.15 * r;
+        float dl = length(d);
+        float ring = smoothstep(rad - 0.04, rad, dl) * (1.0 - smoothstep(rad, rad + 0.01, dl));
+        float shine = 1.0 - smoothstep(0.0, rad * 0.25, length(d - vec2(-0.35, -0.35) * rad));
+        vec3 bc = 0.75 + 0.25 * cos(TAU * (vec3(0.0, 0.33, 0.67) + dl * 3.0 + r));
+        c = screenOver(c, bc * on * (ring * 0.7 + shine * 0.6 + (1.0 - step(rad, dl)) * 0.06));
+      }
+    }
+#endif
+#ifdef FX44
+    if (isFx(f, 44.0)) {
+      // Tối góc.
+      float d = length(p - vec2(0.5)) * 1.4142;
+      c *= 1.0 - (0.3 + 0.6 * k) * smoothstep(0.3, 1.0, d);
+    }
+#endif
+#ifdef FX45
+    if (isFx(f, 45.0)) {
+      // Khung điện ảnh: hai dải đen trên và dưới.
+      float bar = mix(0.06, 0.15, k);
+      c *= 1.0 - max(step(p.y, bar), step(1.0 - bar, p.y));
+    }
+#endif
+#ifdef FX55
+    if (isFx(f, 55.0)) {
+      // Mở màn: hai dải đen khép kín rồi mở ra trong khoảng một giây đầu, giữ lại dải mỏng.
+      float o = smoothstep(0.0, 1.2, f.w * f.z);
+      float bar = mix(0.5, 0.08 * k, o);
+      c *= 1.0 - max(step(p.y, bar), step(1.0 - bar, p.y));
+    }
+#endif
+#ifdef FX46
+    if (isFx(f, 46.0)) {
+      // Chấm truyện tranh (halftone): chấm mực theo độ tối trên nền giấy.
+      vec2 px = rot(p * uCanvas, 0.785);
+      float cs = mix(9.0, 5.0, k);
+      vec2 fr = fract(px / cs) - 0.5;
+      float rr = sqrt(1.0 - luma(c)) * 0.62;
+      float dt = 1.0 - smoothstep(rr - 0.08, rr, length(fr));
+      vec3 ink = mix(vec3(0.98, 0.96, 0.9), c * 0.55, dt);
+      c = mix(c, ink, on01(k) * 0.9 + 0.1);
+    }
+#endif
+#ifdef FX47
+    if (isFx(f, 47.0)) {
+      // Hai tông: bóng tối tím than, vùng sáng cam.
+      c = mix(c, mix(vec3(0.16, 0.1, 0.36), vec3(1.0, 0.62, 0.36), smoothstep(0.05, 0.95, luma(c))), on01(k));
+    }
+#endif
+#ifdef FX48
+    if (isFx(f, 48.0)) {
+      // Giữ màu đỏ: mọi màu khác thành đen trắng.
+      float m = smoothstep(0.06, 0.2, c.r - max(c.g, c.b));
+      c = mix(c, mix(vec3(luma(c)), c, m), on01(k));
+    }
+#endif
+#ifdef FX49
+    if (isFx(f, 49.0)) {
+      // Ảnh nhiệt: độ sáng thành dải màu xanh, tím, đỏ, vàng.
+      vec3 t = 0.5 + 0.5 * cos(TAU * (luma(c) * 0.85 + vec3(0.55, 0.75, 0.95)));
+      c = mix(c, t, on01(k));
+    }
+#endif
+#ifdef FX50
+    if (isFx(f, 50.0)) {
+      // Nhìn đêm: xanh lục, hạt nhiễu, khung tròn tối.
+      float g = clamp(luma(c) * 1.7, 0.0, 1.0);
+      vec3 nv = vec3(0.12, 1.0, 0.3) * g;
+      nv += (hash(p * uCanvas + vec2(mod(floor(ph * 24.0), 251.0) * 5.1, 1.3)) - 0.5) * 0.18;
+      nv *= 1.0 - 0.25 * (0.5 + 0.5 * sin(p.y * uCanvas.y * 1.4));
+      nv *= 1.0 - smoothstep(0.35, 0.75, length((p - vec2(0.5)) * vec2(aspect(), 1.0)) / max(aspect(), 1.0));
+      c = mix(c, nv, on01(k));
+    }
+#endif
+#ifdef FX56
+    if (isFx(f, 56.0)) {
+      // Cháy phim: vệt cam đỏ loang từ mép vào rồi lui.
+      float n = sin(p.x * 5.0 + ph * 1.3) * sin(p.y * 4.0 - ph * 0.9) * 0.5 + 0.5;
+      float e = length((p - vec2(0.5)) * 1.6);
+      float b = smoothstep(0.75, 1.2, e + (n - 0.5) * 0.5 + 0.15 * sin(ph * 0.7)) * (0.3 + 0.7 * k);
+      c = screenOver(c, vec3(1.0, 0.45, 0.1) * b + vec3(1.0, 0.9, 0.6) * b * b * 0.4);
+    }
+#endif
+#ifdef FX57
+    if (isFx(f, 57.0)) {
+      // Màn hình cũ: sọc điểm ảnh đỏ lục lam, dòng quét, tối góc.
+      float sx = mod(floor(p.x * uCanvas.x), 3.0);
+      vec3 stripe = vec3(step(sx, 0.5), step(0.5, sx) * step(sx, 1.5), step(1.5, sx));
+      vec3 crt = c * mix(vec3(1.0), stripe * 1.6 + 0.2, 0.45 * k + 0.15);
+      crt *= 1.0 - 0.3 * (0.5 + 0.5 * sin(p.y * uCanvas.y * 2.2 + ph * 6.0));
+      crt *= 1.0 - 0.5 * smoothstep(0.4, 1.0, length(p - vec2(0.5)) * 1.4142);
+      c = mix(c, crt, 0.6 + 0.4 * k);
+    }
+#endif
     c = clamp(c, 0.0, 1.0);
   }
   return c;
@@ -1229,8 +1648,17 @@ private val EFFECT_CODES = linkedMapOf(
   "shake" to 1f, "zoom-pulse" to 2f, "heartbeat" to 3f, "rgb-split" to 4f, "glitch" to 5f, "vhs" to 6f,
   "grain" to 7f, "old-film" to 8f, "blur" to 9f, "soft-glow" to 10f, "mirror" to 11f, "mirror-4" to 12f,
   "pixelate" to 13f, "posterize" to 14f, "toon" to 15f, "sketch" to 16f, "neon" to 17f, "invert" to 18f,
-  "strobe" to 19f, "bw-flash" to 20f, "light-leak" to 21f, "rainbow" to 22f,
+  "strobe" to 19f, "bw-flash" to 20f, "light-leak" to 21f, "rainbow" to 22f, "skin-smooth" to 23f, "hd" to 24f,
+  "dreamy" to 25f, "skin-glow" to 26f, "sunshine" to 27f, "sun-flare" to 28f, "sparkle" to 29f, "bokeh" to 30f,
+  "snow" to 31f, "rain" to 32f, "petals" to 33f, "confetti" to 34f, "hearts" to 35f, "disco" to 36f, "bubbles" to 37f,
+  "zoom-blur" to 38f, "fisheye" to 39f, "swirl" to 40f, "wave" to 41f, "kaleidoscope" to 42f, "tilt-shift" to 43f,
+  "vignette" to 44f, "cinema-bars" to 45f, "halftone" to 46f, "duotone" to 47f, "color-pop" to 48f, "thermal" to 49f,
+  "night-vision" to 50f, "split-2" to 51f, "split-3" to 52f, "split-9" to 53f, "blur-edge" to 54f, "open-bars" to 55f,
+  "film-burn" to 56f, "crt" to 57f,
 )
+
+/** Hiệu ứng từ mã này trở đi chỉ được biên dịch vào shader khi clip hoặc rãnh hiệu ứng có dùng (FRAGMENT có #ifdef). */
+private const val FIRST_GATED_EFFECT = 23
 
 /** 0 nếu engine không biết mã (JS mới hơn engine): hiệu ứng đó bị bỏ qua, không làm hỏng dự án. */
 fun effectCode(type: String): Float = EFFECT_CODES[type] ?: 0f

@@ -61,7 +61,10 @@ appId: vn.namapp.editvideo
       notVisible: 'Đổi nhạc|Âm lượng'
     commands:
       - tapOn: 'Âm thanh: Tiếng video 1'
-- tapOn: 'Âm lượng'
+- runFlow:
+    file: tool.yaml
+    env:
+      TOOL: 'Âm lượng'
 - scrollUntilVisible:
     element: 'Sóc chuột'
     direction: DOWN
