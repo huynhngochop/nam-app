@@ -52,6 +52,7 @@ appId: vn.namapp.editvideo
 - back
 - waitForAnimationToEnd:
     timeout: 5000
+# Máy ảo vẽ GPU bằng phần mềm nên giao diện chậm: chờ tới 30 giây cho từng nút.
 # Hiệu ứng (nhóm "Làm đẹp" mở sẵn). Máy ảo vẽ GPU bằng phần mềm: dùng hiệu ứng nhẹ để không treo luồng vẽ.
 - runFlow:
     file: tool.yaml
@@ -59,17 +60,29 @@ appId: vn.namapp.editvideo
       TOOL: 'Hiệu ứng'
 - extendedWaitUntil:
     visible: 'Da hồng hào'
-    timeout: 10000
+    timeout: 30000
 - tapOn: 'Da hồng hào'
 - extendedWaitUntil:
     visible: 'Da hồng hào 60%'
     timeout: 5000
+- extendedWaitUntil:
+    visible: 'Ánh sáng'
+    timeout: 30000
 - tapOn: 'Ánh sáng'
+- extendedWaitUntil:
+    visible: 'Nắng chiếu'
+    timeout: 30000
 - tapOn: 'Nắng chiếu'
 - extendedWaitUntil:
     visible: 'Nắng chiếu 60%'
     timeout: 5000
+- extendedWaitUntil:
+    visible: 'Tiệc tùng'
+    timeout: 30000
 - tapOn: 'Tiệc tùng'
+- extendedWaitUntil:
+    visible: 'Pháo giấy'
+    timeout: 30000
 - tapOn: 'Pháo giấy'
 - extendedWaitUntil:
     visible: 'Pháo giấy 60%'
