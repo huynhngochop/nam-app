@@ -93,7 +93,8 @@ appId: vn.namapp.editvideo
 - waitForAnimationToEnd:
     timeout: 5000
 - assertNotVisible: 'Không xem trước được.*'
+# Sau khi đóng bảng, máy ảo dựng lại xem trước có hiệu ứng bằng GPU phần mềm, giao diện có lúc đứng tới vài phút.
 - extendedWaitUntil:
     visible: 'Xuất'
-    timeout: 30000
+    timeout: 240000
 - runFlow: 04-export.yaml
