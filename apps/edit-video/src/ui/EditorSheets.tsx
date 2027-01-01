@@ -5,7 +5,20 @@
  */
 import React, { useEffect, useState } from 'react';
 import { ScrollView, View } from 'react-native';
-import { Button, Chip, Chips, ListItem, Segmented, Sheet, Slider, Stepper, T, TextField, Toggle } from '@nam/ui';
+import {
+  Button,
+  Chip,
+  Chips,
+  IconButton,
+  ListItem,
+  Segmented,
+  Sheet,
+  Slider,
+  Stepper,
+  T,
+  TextField,
+  Toggle,
+} from '@nam/ui';
 import { uid } from '@nam/core';
 import { TEXT_POSITIONS } from '../engine/catalog';
 import { engineAvailable, probe } from '../engine';
@@ -18,7 +31,7 @@ import type {
   TextOverlay,
   TransitionType,
 } from '../editor/model';
-import type { Overlay, TimedEffect } from '../engine/types';
+import type { Overlay, TimedEffect, VideoClip } from '../engine/types';
 import type { Selection } from '../editor/history';
 import { ASPECTS } from '../editor/model';
 import {
@@ -87,7 +100,16 @@ import {
 } from './editor/round3';
 import { VoiceOverBody, type PlaybackControl } from './editor/VoiceOver';
 import { SfxBody } from './editor/SfxLibrary';
-import { SPEED_CURVE_PRESETS, presetOf } from '../editor/speedCurves';
+import {
+  FLAT_CURVE,
+  SPEED_CURVE_PRESETS,
+  addCurvePoint,
+  presetOf,
+  removeCurvePoint,
+  setCurvePoint,
+  speedToUnit,
+  unitToSpeed,
+} from '../editor/speedCurves';
 import { VOICE_EFFECTS } from '../editor/voiceEffects';
 
 export type SheetKind =
@@ -498,8 +520,51 @@ function SpeedBody({ clip, apply }: { clip: MainClip; apply: Apply }) {
               onPress={() => apply((p, now) => setSpeedCurve(p, clip.id, c.points, now))}
             />
           ))}
+          <Chip
+            label="Tự chỉnh"
+            selected={!!clip.speedCurve && !curve}
+            onPress={() =>
+              apply((p, now) => setSpeedCurve(p, clip.id, clip.speedCurve ? [...clip.speedCurve] : FLAT_CURVE, now))
+            }
+          />
         </Chips>
       )}
+      {clip.speedCurve && !clip.reverse ? <CurveEditor clip={clip} apply={apply} /> : null}
+    </View>
+  );
+}
+
+/** B9: tự chỉnh từng điểm của đường cong tốc độ (điểm theo vị trí trong đoạn nguồn, 0,25x đến 4x). */
+function CurveEditor({ clip, apply }: { clip: VideoClip; apply: Apply }) {
+  const pts = clip.speedCurve ?? [];
+  const set = (next: typeof pts, key?: string) => apply((p, now) => setSpeedCurve(p, clip.id, next, now), key);
+  return (
+    <View style={{ gap: 8 }}>
+      <T v="caption" muted>
+        Kéo từng điểm: trái chậm, phải nhanh. Điểm theo vị trí trong đoạn gốc.
+      </T>
+      {pts.map((pt, i) => {
+        const label = `Điểm ${i + 1} (${Math.round(pt.at * 100)}%): ${pt.speed.toLocaleString('vi-VN')}x`;
+        return (
+          <View key={`${i}-${pt.at}`} style={{ gap: 2 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+              <T v="caption">{label}</T>
+              {i > 0 && i < pts.length - 1 ? (
+                <IconButton icon="x" label={`Bỏ điểm ${i + 1}`} onPress={() => set(removeCurvePoint(pts, i))} />
+              ) : null}
+            </View>
+            <Slider
+              label={label}
+              step={0.02}
+              value={speedToUnit(pt.speed)}
+              onChange={(u) => set(setCurvePoint(pts, i, unitToSpeed(u)), `curve-${clip.id}-${i}`)}
+            />
+          </View>
+        );
+      })}
+      {pts.length < 10 ? (
+        <Button title="Thêm điểm" variant="secondary" icon="plus" onPress={() => set(addCurvePoint(pts))} />
+      ) : null}
     </View>
   );
 }

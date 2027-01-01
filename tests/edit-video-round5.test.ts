@@ -21,6 +21,15 @@ import {
   removeKeyframe,
   setTransformAt,
 } from '../apps/edit-video/src/editor/ops-round5';
+import {
+  FLAT_CURVE,
+  addCurvePoint,
+  removeCurvePoint,
+  setCurvePoint,
+  speedToUnit,
+  unitToSpeed,
+} from '../apps/edit-video/src/editor/speedCurves';
+import { setSpeedCurve } from '../apps/edit-video/src/editor/ops';
 
 const M = 'file:///data/user/0/vn.namapp.editvideo/files/media/';
 
@@ -188,4 +197,36 @@ test('chụm hai ngón: mức phóng theo tỉ lệ khoảng cách, kẹp giới
   assert.equal(pinchPps(60, 100, 10, 16, 240), 16);
   assert.equal(pinchPps(60, 100, 1000, 16, 240), 240);
   assert.equal(pinchPps(60, 0, 100, 16, 240), 60);
+});
+
+/* B9 tự chỉnh đường cong */
+
+test('đường cong tự chỉnh: thang log, đổi điểm, thêm điểm giữa khoảng rộng nhất, giữ điểm đầu cuối', () => {
+  assert.equal(unitToSpeed(speedToUnit(1)), 1);
+  assert.equal(unitToSpeed(0), 0.25);
+  assert.equal(unitToSpeed(1), 4);
+  assert.equal(unitToSpeed(0.5), 1);
+  let pts = FLAT_CURVE;
+  pts = setCurvePoint(pts, 1, 3);
+  assert.deepEqual(
+    pts.map((x) => x.speed),
+    [1, 3, 1],
+  );
+  assert.equal(setCurvePoint(pts, 1, 3), pts);
+  pts = addCurvePoint(pts);
+  assert.deepEqual(
+    pts.map((x) => [x.at, x.speed]),
+    [
+      [0, 1],
+      [0.25, 2],
+      [0.5, 3],
+      [1, 1],
+    ],
+  );
+  assert.equal(pts.length, 4);
+  assert.equal(removeCurvePoint(pts, 0), pts);
+  assert.equal(removeCurvePoint(pts, pts.length - 1), pts);
+  assert.equal(removeCurvePoint(pts, 1).length, 3);
+  const p = setSpeedCurve(proj(), 'v1', pts, 5);
+  assert.deepEqual(validateProject(p), []);
 });
