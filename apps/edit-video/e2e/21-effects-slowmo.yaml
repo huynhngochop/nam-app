@@ -93,4 +93,7 @@ appId: vn.namapp.editvideo
 - waitForAnimationToEnd:
     timeout: 5000
 - assertNotVisible: 'Không xem trước được.*'
+- extendedWaitUntil:
+    visible: 'Xuất'
+    timeout: 30000
 - runFlow: 04-export.yaml
