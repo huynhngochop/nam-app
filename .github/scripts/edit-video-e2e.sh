@@ -171,6 +171,9 @@ fi
 step 17-clipboard-keyframe.yaml
 # A2 danh sách dự án (nhân bản, đổi tên, xoá) và A3 tự lưu khi app bị tắt hẳn.
 step 18-projects-autosave.yaml
+# F3 nhập file mẫu: file mẫu thử vào Download rồi chọn bằng bộ chọn của hệ thống.
+adb push "$flows/fixtures/mau-nhap-thu.evtemplate.json" /sdcard/Download/ > /dev/null 2>&1 || true
+step 20-template-file.yaml
 # B9 đường cong tốc độ và E6 hiệu ứng giọng: đo video xuất bằng ffmpeg.
 adb shell 'rm -f /sdcard/Movies/*/*.mp4' > /dev/null 2>&1 || true
 step 19-curve-voicefx.yaml
