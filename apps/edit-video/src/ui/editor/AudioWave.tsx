@@ -1,0 +1,96 @@
+/**
+ * B3: sóng âm trên rãnh âm thanh của timeline. Lấy biên độ từ `waveform()` của bộ máy (đọc file một lần, chạy nền),
+ * nhớ theo file + đoạn cắt + số cột; số cột làm tròn theo bậc 16 để phóng timeline không hỏi lại liên tục.
+ * Vẽ bằng View (không thư viện vẽ thêm), tối đa 160 cột mỗi mục.
+ */
+import React, { memo, useEffect, useState } from 'react';
+import { View } from 'react-native';
+import { engineAvailable, waveform } from '../../engine';
+
+const MAX_CACHE = 120;
+const cache = new Map<string, number[]>();
+
+function remember(key: string, v: number[]) {
+  if (cache.size >= MAX_CACHE) {
+    const first = cache.keys().next().value;
+    if (first !== undefined) cache.delete(first);
+  }
+  cache.set(key, v);
+}
+
+/** Số cột cho bề rộng `width` px: khoảng 1 cột mỗi 4 px, làm tròn bậc 16, trong [16, 160]. */
+export function waveBars(width: number): number {
+  return Math.max(16, Math.min(160, Math.round(width / 4 / 16) * 16));
+}
+
+export const AudioWave = memo(function AudioWave({
+  uri,
+  inMs,
+  outMs,
+  width,
+  height,
+  color,
+}: {
+  uri: string;
+  inMs: number;
+  outMs: number;
+  width: number;
+  height: number;
+  color: string;
+}) {
+  const bars = waveBars(width);
+  const key = `${uri}|${Math.round(inMs)}|${Math.round(outMs)}|${bars}`;
+  const [peaks, setPeaks] = useState<number[] | null>(() => cache.get(key) ?? null);
+  useEffect(() => {
+    const hit = cache.get(key);
+    if (hit) {
+      setPeaks(hit);
+      return;
+    }
+    if (!engineAvailable || !uri || outMs <= inMs) return;
+    let alive = true;
+    // Đợi yên một chút: kéo cắt hay phóng liên tục thì chỉ hỏi bộ máy một lần khi dừng tay.
+    const h = setTimeout(() => {
+      waveform({ uri, trimInMs: inMs, trimOutMs: outMs, buckets: bars })
+        .then((v) => {
+          remember(key, v);
+          if (alive) setPeaks(v);
+        })
+        .catch(() => undefined);
+    }, 300);
+    return () => {
+      alive = false;
+      clearTimeout(h);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
+  if (!peaks?.length) return null;
+  return (
+    <View
+      pointerEvents="none"
+      style={{
+        position: 'absolute',
+        left: 0,
+        top: 0,
+        width,
+        height,
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        paddingHorizontal: 1,
+      }}
+    >
+      {peaks.map((v, i) => (
+        <View
+          key={i}
+          style={{
+            width: 2,
+            height: Math.max(1, Math.min(1, v) * (height - 4)),
+            backgroundColor: color,
+            opacity: 0.45,
+          }}
+        />
+      ))}
+    </View>
+  );
+});

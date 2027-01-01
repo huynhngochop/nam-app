@@ -39,6 +39,7 @@ import {
 import { usePlayhead } from '../editor/playhead';
 import { SNAP_PX, snapDelta, snapPoints, type SnapPoint } from '../editor/snap';
 import { pinchPps } from '../editor/ops-round5';
+import { AudioWave } from './editor/AudioWave';
 import { MediaThumb } from './components';
 import { editor2 as e2 } from '../i18n/editor2';
 
@@ -425,6 +426,16 @@ const ItemBar = memo(function ItemBar({
   };
   const inner = (
     <>
+      {item.wave ? (
+        <AudioWave
+          uri={item.wave.uri}
+          inMs={item.wave.inMs}
+          outMs={item.wave.outMs}
+          width={((item.endMs - item.startMs) / 1000) * pps}
+          height={ROW_H - 4}
+          color={c.ink}
+        />
+      ) : null}
       <Icon name={KIND_ICON[item.kind]} size={11} color={c.ink} />
       <T v="caption" numberOfLines={1} style={{ fontSize: 11, flexShrink: 1 }}>
         {item.label}
