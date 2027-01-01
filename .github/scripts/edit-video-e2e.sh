@@ -30,8 +30,20 @@ logpid=$!
 shot() { timeout 30 adb exec-out screencap -p > "$out/$1.png" 2>/dev/null || true; }
 dump() { timeout 90 maestro hierarchy > "$out/$1.json" 2>/dev/null || true; }
 fail=""
+# E2E_ONLY (chạy tay, workflow_dispatch): chỉ chạy các luồng kể ra, cộng 00/01/02 để có media và bộ chọn.
+ran() {
+  [ -z "${E2E_ONLY:-}" ] && return 0
+  case " 00-media.yaml 01-import.yaml 02-pick.yaml $E2E_ONLY " in
+    *" $1 "*) return 0 ;;
+    *) return 1 ;;
+  esac
+}
 step() {
   local f="$1"
+  if ! ran "$f"; then
+    echo "bỏ qua $f (E2E_ONLY)"
+    return 0
+  fi
   # Máy ảo chết giữa chừng thì dừng ngay, không để mỗi bước còn lại treo tới hết giờ.
   if ! timeout 20 adb get-state > /dev/null 2>&1; then
     echo "::error title=e2e $tag::máy ảo mất kết nối trước bước $f (lỗi hạ tầng CI, không phải lỗi app)"
@@ -118,7 +130,7 @@ if [ -f "$out/reversed.mp4" ]; then
   [ "${PIPESTATUS[0]}" -eq 0 ] || fail="$fail reverse-pixel"
   echo "::endgroup::"
 else
-  fail="$fail reverse-no-output"
+  ran 07-reverse.yaml && fail="$fail reverse-no-output"
 fi
 # Tính năng mới (đợt CapCut): chạy sau các luồng cũ.
 # Chuyển cảnh chồng lớp + thư viện nhạc + lưu làm mẫu, rồi kiểm pixel chỗ nối của video xuất.
@@ -135,7 +147,7 @@ if [ -f "$out/overlap.mp4" ]; then
   [ "${PIPESTATUS[0]}" -eq 0 ] || fail="$fail overlap-pixel"
   echo "::endgroup::"
 else
-  fail="$fail overlap-no-output"
+  ran 14-overlap-music.yaml && fail="$fail overlap-no-output"
 fi
 step 15-my-template.yaml
 adb shell 'rm -f /sdcard/Pictures/*/*.jpg' > /dev/null 2>&1 || true
@@ -152,7 +164,7 @@ if [ -f "$out/detach.mp4" ]; then
   [ "${PIPESTATUS[0]}" -eq 0 ] || fail="$fail detach-audio"
   echo "::endgroup::"
 else
-  fail="$fail detach-no-output"
+  ran 16-sfx-detach.yaml && fail="$fail detach-no-output"
 fi
 # G4: ảnh khung hình phải nằm trong Pictures/<tên app>; kéo về để xem.
 frame=$(adb shell "ls -t /sdcard/Pictures/*/*.jpg 2>/dev/null | head -1" | tr -d '\r')
@@ -165,7 +177,7 @@ if [ -f "$out/frame.jpg" ]; then
   bash "$root/apps/edit-video/tools/qc/frame-check.sh" "$out/frame.jpg" "$flows/media" | tee "$out/frame-check.txt" || true
   echo "::endgroup::"
 else
-  fail="$fail frame-no-output"
+  ran 16-sfx-detach.yaml && fail="$fail frame-no-output"
 fi
 # B12 sao chép / dán và C2 keyframe: hai đoạn, keyframe, xuất được.
 step 17-clipboard-keyframe.yaml
@@ -187,7 +199,7 @@ if [ -f "$out/curve-fx.mp4" ]; then
   [ "${PIPESTATUS[0]}" -eq 0 ] || fail="$fail curve-fx"
   echo "::endgroup::"
 else
-  fail="$fail curve-fx-no-output"
+  ran 19-curve-voicefx.yaml && fail="$fail curve-fx-no-output"
 fi
 # Hiệu ứng mới (đợt 6) và quay chậm mượt: đo video xuất bằng ffmpeg.
 adb shell 'rm -f /sdcard/Movies/*/*.mp4' > /dev/null 2>&1 || true
@@ -202,7 +214,7 @@ if [ -f "$out/fx-slowmo.mp4" ]; then
   [ "${PIPESTATUS[0]}" -eq 0 ] || fail="$fail fx-slowmo"
   echo "::endgroup::"
 else
-  fail="$fail fx-slowmo-no-output"
+  ran 21-effects-slowmo.yaml && fail="$fail fx-slowmo-no-output"
 fi
 # Chế độ máy bay vẫn bật: kiểm lại ngay trước AI (bước nào đó tắt mạng đi đâu thì lộ ra ở đây).
 adb shell settings get global airplane_mode_on >> "$out/airplane.txt" 2>&1 || true
