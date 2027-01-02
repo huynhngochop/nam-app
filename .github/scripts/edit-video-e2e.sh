@@ -266,6 +266,33 @@ if ran 25-beauty-offline.yaml; then
   grep -a "AiVision" "$out/logcat.txt" | grep -a -E "evface:|BlazeFace" | tail -5 | tee "$out/beauty-check.txt"
   grep -a -q -E "evface: [1-9][0-9]* mặt" "$out/beauty-check.txt" || fail="$fail beauty-no-face"
 fi
+# B3 chụm timeline và C1 chụm phóng đoạn trên khung xem trước: Maestro không có cử chỉ hai ngón, mt-gesture.py ghi
+# thẳng sự kiện đa điểm (sendevent). 26 dựng dự án, script chụm, 26b xuất, đo ô trắng trong video xuất.
+if ran 26-pinch.yaml; then
+  gesture="$root/apps/edit-video/tools/qc/mt-gesture.py"
+  adb shell 'rm -f /sdcard/Movies/*/*.mp4' > /dev/null 2>&1 || true
+  if step 26-pinch.yaml; then
+    echo "::group::chụm hai ngón"
+    python3 "$gesture" b3 "$out" 'Đoạn video, 0:03[.]5.*' 2>&1 | tee "$out/pinch-check.txt"
+    [ "${PIPESTATUS[0]}" -eq 0 ] || fail="$fail pinch-timeline"
+    shot after-26-pinch-b3
+    python3 "$gesture" c1 "$out" 'Đoạn video, 0:03[.]5.*' 2>&1 | tee -a "$out/pinch-check.txt"
+    [ "${PIPESTATUS[0]}" -eq 0 ] || fail="$fail pinch-select"
+    shot after-26-pinch-c1
+    echo "::endgroup::"
+    step 26b-pinch-export.yaml
+    newest=$(adb shell "ls -t /sdcard/Movies/*/*.mp4 2>/dev/null | head -1" | tr -d '\r')
+    if [ -n "$newest" ]; then
+      adb pull "$newest" "$out/pinch.mp4" > /dev/null 2>&1 || true
+    fi
+    if [ -f "$out/pinch.mp4" ]; then
+      python3 "$gesture" square "$out/pinch.mp4" 2>&1 | tee -a "$out/pinch-check.txt"
+      [ "${PIPESTATUS[0]}" -eq 0 ] || fail="$fail pinch-preview"
+    else
+      fail="$fail pinch-no-output"
+    fi
+  fi
+fi
 # H2: thống kê khung hình của cả lượt (lấy trước khi mở lạnh lại app, vì số liệu tính theo tiến trình).
 adb shell dumpsys gfxinfo "$pkg" > "$out/gfxinfo.txt" 2>&1 || true
 jank=$(grep -m1 -E "^Janky frames:" "$out/gfxinfo.txt" | sed -E 's/.*\(([0-9.]+%)\).*/\1/')

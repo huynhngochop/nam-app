@@ -136,6 +136,9 @@ jobs:
           ffmpeg -loglevel error -y -loop 1 -framerate 30 -t 4.5 -i "$m/portrait.jpg" \
             -vf "scale=720:900,pad=720:1280:0:190,format=yuv420p" -c:v libx264 "$m/clip-face.mp4"
           rm -f "$m/portrait.jpg"
+          # B3/C1: nền đen, ô trắng 240x240 giữa khung 1280x720, 3,5 giây (đo độ phóng sau khi chụm hai ngón).
+          ffmpeg -loglevel error -y -f lavfi -i color=c=black:s=1280x720:r=30:d=3.5 \
+            -vf "drawbox=x=520:y=240:w=240:h=240:color=white:t=fill" -c:v libx264 -pix_fmt yuv420p "$m/clip-square.mp4"
           ls -la "$m"
           curl -fsSL "https://get.maestro.mobile.dev" | bash
           echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
