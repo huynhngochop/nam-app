@@ -3,11 +3,13 @@
 #   fg-key.mp4: nền xanh lá, ô xanh dương 400×400 ở giữa, 3 giây (lớp chồng).
 # Lớp mới nằm giữa khung, rộng 50%. Xuất 720p rồi tools/qc/layer-check.py đo điểm ảnh: giữa khung (ô xanh dương, rõ
 # 50% trên nền đỏ) ra tím, vùng xanh lá của lớp bị phông xanh xoá nên ra đỏ, ngoài lớp ra đỏ.
-# Chạy sau 23: hai video này là mới nhất trong thư viện; bg-red thêm sau nên đứng đầu bộ chọn, fg-key thứ hai.
+# Thứ tự trong bộ chọn: thêm bg-red trước khi mở app (đứng đầu bộ chọn video chính), rồi mới thêm fg-key ngay trước
+# khi mở Lớp video (đứng đầu bộ chọn lớp). Thêm cả hai liền nhau thì máy chưa quét xong file sau, bộ chọn lấy nhầm
+# fg-key làm video chính (lượt 288474e).
 appId: vn.namapp.editvideo
 ---
 - addMedia:
-    - media/fg-key.mp4
+    - media/bg-red.mp4
 - launchApp:
     clearState: true
 - extendedWaitUntil:
@@ -22,9 +24,6 @@ appId: vn.namapp.editvideo
 - extendedWaitUntil:
     visible: 'Dự án mới.*'
     timeout: 60000
-# Thêm video chính sau (ngày thêm muộn hơn vài giây) để nó đứng đầu bộ chọn.
-- addMedia:
-    - media/bg-red.mp4
 - tapOn: 'Dự án mới.*'
 - waitForAnimationToEnd:
     timeout: 5000
@@ -35,7 +34,9 @@ appId: vn.namapp.editvideo
 - extendedWaitUntil:
     visible: 'Đoạn video, 0:04.0'
     timeout: 30000
-# Thêm lớp video ở đầu phát (0 giây): chọn video thứ hai trong bộ chọn (fg-key).
+# Thêm lớp video ở đầu phát (0 giây): fg-key vừa thêm đứng đầu bộ chọn.
+- addMedia:
+    - media/fg-key.mp4
 - runFlow:
     file: tool.yaml
     env:
@@ -46,7 +47,7 @@ appId: vn.namapp.editvideo
     optional: true
 - tapOn:
     text: '(?i)video.*'
-    index: 1
+    index: 0
 - waitForAnimationToEnd:
     timeout: 3000
 - tapOn:

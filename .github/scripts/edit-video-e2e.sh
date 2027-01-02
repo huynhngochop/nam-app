@@ -23,8 +23,6 @@ adb shell settings put global hide_error_dialogs 1 > /dev/null 2>&1 || true
 adb shell cmd overlay enable com.android.internal.systemui.navbar.threebutton > /dev/null 2>&1 || true
 sleep 2
 echo "Điều hướng:" && adb shell cmd overlay list android 2>/dev/null | grep -i navbar || true
-# Hệ số thời hạn ANR (workflow đặt -prop ro.hw_timeout_multiplier): trống là mặc định 5 giây cho mỗi lần chạm.
-echo "Hệ số thời hạn ANR: $(adb shell getprop ro.hw_timeout_multiplier | tr -d '\r')"
 adb logcat -c
 adb logcat -v threadtime > "$out/logcat.txt" 2>&1 &
 logpid=$!

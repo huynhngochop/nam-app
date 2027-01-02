@@ -109,7 +109,15 @@ def pinch(x: float, y: float, d0: float, d1: float, steps: int = 12) -> None:
     ev(EV_KEY, BTN_TOUCH, 0)
     syn()
     # Một lệnh adb shell cho cả cử chỉ (mỗi lần gọi adb mất hàng chục ms, làm cử chỉ đứt quãng).
-    adb("shell", " ; ".join(lines))
+    cmd = " ; ".join(lines)
+    r = subprocess.run(["adb", "shell", cmd], capture_output=True, text=True, timeout=60)
+    if r.returncode != 0:
+        # Lượt 288474e: sendevent trả lỗi khi chạy bằng người dùng shell. Ghi lỗi ra, thử lại bằng su (ảnh google_apis
+        # của máy ảo có su), không dùng adb root vì nó khởi động lại adbd và làm Maestro mất kết nối.
+        print(f"sendevent lỗi ({r.returncode}): {(r.stderr or r.stdout).strip()[:300]}")
+        r = subprocess.run(["adb", "shell", f"su 0 sh -c '{cmd}'"], capture_output=True, text=True, timeout=60)
+        if r.returncode != 0:
+            raise RuntimeError(f"sendevent bằng su cũng lỗi ({r.returncode}): {(r.stderr or r.stdout).strip()[:300]}")
     print(f"chụm {dev} tại ({x:.0f}, {y:.0f}): nửa khoảng cách {d0:.0f} → {d1:.0f} px (màn {sw}x{sh})")
 
 

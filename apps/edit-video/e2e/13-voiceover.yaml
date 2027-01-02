@@ -34,7 +34,11 @@ appId: vn.namapp.editvideo
     timeout: 10000
     optional: true
 - tapOn: 'Âm thanh'
-- tapOn: 'Thu giọng'
+# Thanh Âm thanh có 6 nút trở lên, Thu giọng nằm ngoài màn 320 px: cuộn tới nó (lượt 288474e hỏng ở đây).
+- runFlow:
+    file: tool.yaml
+    env:
+      TOOL: 'Thu giọng'
 - extendedWaitUntil:
     visible: 'App chỉ dùng micro khi bạn bấm Thu.*'
     timeout: 10000

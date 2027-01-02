@@ -237,7 +237,9 @@ class VideoEngineModule : Module() {
 
   private fun buildPreview(json: String): BuiltComposition {
     val p = ProjectParser.parse(json)
-    val (w, h) = canvasSize(p.aspect, CompositionFactory.previewShortSide(DeviceInfo.isLowEnd(context)))
+    val cap = CompositionFactory.previewShortSide(DeviceInfo.isLowEnd(context))
+    val (bw, bh) = preview?.viewBox() ?: (0 to 0)
+    val (w, h) = canvasSize(p.aspect, CompositionFactory.previewShortFor(p.aspect, bw, bh, cap))
     return CompositionFactory.build(context, p, w, h, preview = true)
   }
 
