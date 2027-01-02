@@ -150,6 +150,9 @@ jobs:
           arch: x86_64
           target: google_apis
           ram-size: 4096M
+          # Máy chạy CI có 4 nhân; mặc định máy ảo chỉ 2 nhân và ANR "Input dispatching timed out" xảy ra khi CPU nghẽn
+          # (áp lực CPU ~55%, bộ nhớ không áp lực, lượt 02/01/2027), nên cho máy ảo dùng cả 4.
+          cores: 4
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-boot-anim -no-snapshot -feature -HardwareDecoder
           script: bash .github/scripts/edit-video-e2e.sh "${{ env.APK }}" "api${{ matrix.api }}"
