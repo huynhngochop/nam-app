@@ -479,7 +479,7 @@ const ItemBar = memo(function ItemBar({
           {...pans.move.panHandlers}
           accessible
           accessibilityRole="button"
-          accessibilityLabel={`${KIND_LABEL[item.kind]}: ${item.label}`}
+          accessibilityLabel={`${KIND_LABEL[item.kind]}: ${item.label}, từ ${formatMs(item.startMs, true)}`}
           accessibilityState={{ selected }}
           accessibilityHint="Kéo để dời, chạm để bỏ chọn"
           style={bodyStyle}
@@ -490,7 +490,7 @@ const ItemBar = memo(function ItemBar({
         <Pressable
           onPress={() => onSelect(item)}
           accessibilityRole="button"
-          accessibilityLabel={`${KIND_LABEL[item.kind]}: ${item.label}`}
+          accessibilityLabel={`${KIND_LABEL[item.kind]}: ${item.label}, từ ${formatMs(item.startMs, true)}`}
           accessibilityState={{ selected }}
           style={bodyStyle}
         >

@@ -122,7 +122,7 @@ appId: vn.namapp.editvideo
 - assertVisible: 'Dừng nghe Hẹn hò'
 - tapOn: 'Dùng bài Hẹn hò'
 - extendedWaitUntil:
-    visible: 'Âm thanh: Hẹn hò'
+    visible: 'Âm thanh: Hẹn hò, từ .*'
     timeout: 20000
 - assertNotVisible: 'Không xem trước được.*'
 # Chờ app vẽ xong rãnh nhạc mới (sóng âm, ảnh đoạn) rồi mới vuốt: GPU giả lập chậm, chạm lúc đang vẽ thì app ANR.

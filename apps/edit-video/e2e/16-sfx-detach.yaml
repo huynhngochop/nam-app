@@ -48,8 +48,24 @@ appId: vn.namapp.editvideo
 - tapOn: 'Nghe thử Vút nhanh'
 - tapOn: 'Thêm Vút nhanh'
 - extendedWaitUntil:
-    visible: 'Âm thanh: Vút nhanh'
+    visible: 'Âm thanh: Vút nhanh, từ .*'
     timeout: 15000
+# E3 kéo vị trí: hiệu ứng thêm ở đầu phát (0:00.0) và đang được chọn; kéo thân mục sang phải thì điểm bắt đầu phải đổi.
+- runFlow:
+    when:
+      notVisible:
+        text: 'Âm thanh: Vút nhanh, từ .*'
+        selected: true
+    commands:
+      - tapOn: 'Âm thanh: Vút nhanh, từ .*'
+- swipe:
+    from: 'Âm thanh: Vút nhanh, từ .*'
+    direction: RIGHT
+    duration: 1500
+- waitForAnimationToEnd:
+    timeout: 3000
+- assertVisible: 'Âm thanh: Vút nhanh, từ .*'
+- assertNotVisible: 'Âm thanh: Vút nhanh, từ 0:00.0'
 - tapOn:
     text: 'Quay lại thanh chính|Bỏ chọn'
     optional: true
@@ -74,7 +90,7 @@ appId: vn.namapp.editvideo
                 timeout: 1500
 - tapOn: 'Tách tiếng'
 - extendedWaitUntil:
-    visible: 'Âm thanh: Tiếng video 1'
+    visible: 'Âm thanh: Tiếng video 1, từ .*'
     timeout: 15000
 - assertNotVisible: 'Không xem trước được.*'
 # G4: lưu khung đang hiện thành ảnh JPG (nút cuối thanh công cụ chính).
