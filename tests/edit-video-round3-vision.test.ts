@@ -273,6 +273,8 @@ test('mô hình gộp trong APK có đủ và nhỏ (tổng dưới 5 MB)', () =
     'selfie_segmenter_landscape.tflite',
     'style_transfer.tflite',
     'realesr_x4v3.tflite',
+    // Tìm mặt khi mô-đun ML Kit chưa tải (làm đẹp chạy không mạng).
+    'face_detection_full_range.tflite',
   ];
   let total = 0;
   for (const n of names) {

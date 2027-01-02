@@ -258,6 +258,14 @@ if [ -f "$out/layer.mp4" ]; then
 else
   ran 24-layer-chroma.yaml && fail="$fail layer-no-output"
 fi
+# C9 làm đẹp mặt không mạng: bộ dò mặt gộp trong APK phải tìm thấy mặt (dòng evface trong logcat).
+if ran 25-beauty-offline.yaml; then
+  adb shell settings get global airplane_mode_on >> "$out/airplane.txt" 2>&1 || true
+  step 25-beauty-offline.yaml
+  sleep 1
+  grep -a "AiVision" "$out/logcat.txt" | grep -a -E "evface:|BlazeFace" | tail -5 | tee "$out/beauty-check.txt"
+  grep -a -q -E "evface: [1-9][0-9]* mặt" "$out/beauty-check.txt" || fail="$fail beauty-no-face"
+fi
 # H2: thống kê khung hình của cả lượt (lấy trước khi mở lạnh lại app, vì số liệu tính theo tiến trình).
 adb shell dumpsys gfxinfo "$pkg" > "$out/gfxinfo.txt" 2>&1 || true
 jank=$(grep -m1 -E "^Janky frames:" "$out/gfxinfo.txt" | sed -E 's/.*\(([0-9.]+%)\).*/\1/')

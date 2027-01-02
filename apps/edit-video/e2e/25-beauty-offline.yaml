@@ -1,0 +1,60 @@
+# Làm đẹp mặt (C9) ở chế độ máy bay: máy ảo chưa từng tải mô-đun tìm mặt ML Kit, nên app phải dùng BlazeFace gộp
+# trong APK. CI tạo clip-face.mp4 (4,5 giây) từ ảnh chân dung thử của MediaPipe. Dự án mới từ video đó, chọn đoạn,
+# Làm đẹp > Nhận diện khuôn mặt, rồi Thon mặt, xuất 720p. Script đọc logcat dòng "evface: N mặt … bộ dò …" (N ≥ 1).
+# Chạy sau 24: video mặt người là file mới nhất, đứng đầu bộ chọn.
+appId: vn.namapp.editvideo
+---
+- addMedia:
+    - media/clip-face.mp4
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: 'Dự án mới.*'
+    timeout: 60000
+    optional: true
+- runFlow:
+    when:
+      notVisible: 'Dự án mới.*'
+    commands:
+      - launchApp
+- extendedWaitUntil:
+    visible: 'Dự án mới.*'
+    timeout: 60000
+- tapOn: 'Dự án mới.*'
+- waitForAnimationToEnd:
+    timeout: 5000
+- runFlow: 02-pick.yaml
+- tapOn:
+    text: 'Tạm dừng'
+    optional: true
+# Video mặt người dài 4,5 giây (các video thử khác dài 3, 4, 5, 6, 7 và 8 giây).
+- extendedWaitUntil:
+    visible: 'Đoạn video, 0:04.5'
+    timeout: 30000
+- tapOn: 'Đoạn video.*'
+- runFlow:
+    file: tool.yaml
+    env:
+      TOOL: 'Làm đẹp'
+- extendedWaitUntil:
+    visible: 'Nhận diện khuôn mặt'
+    timeout: 15000
+- tapOn: 'Nhận diện khuôn mặt'
+- extendedWaitUntil:
+    visible: 'Đã nhận diện khuôn mặt'
+    timeout: 180000
+- assertNotVisible: 'Không nhận diện được khuôn mặt.*'
+# Thon mặt 50%: chạm giữa thanh trượt (phần tử thứ hai có nhãn này; phần tử đầu là dòng chữ phía trên).
+- extendedWaitUntil:
+    visible: 'Thon mặt: 0%'
+    timeout: 10000
+- tapOn:
+    text: 'Thon mặt: 0%'
+    index: 1
+- extendedWaitUntil:
+    visible: 'Thon mặt: 50%'
+    timeout: 10000
+- back
+- waitForAnimationToEnd:
+    timeout: 3000
+- runFlow: 04-export.yaml

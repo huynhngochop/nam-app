@@ -103,8 +103,9 @@ Phân việc, hợp đồng và ghi chú từng luồng: `ROUND3.md`. Tóm tắt
 - Bộ máy 0.3.0: lớp video chồng (tối đa 4 lớp cùng lúc), hoà trộn, mặt nạ hình, phông xanh, tách nền theo `.evmask`,
   làm đẹp (mịn, sáng da; thon mặt, to mắt theo `.evface`), làm nét/giảm nhiễu, phụ đề sáng từng chữ, nhãn dán lặp.
 - Thị giác AI: `analyzeVideo` ra `.evmask`/`.evface` (lưu ở `files/ai-tracks`), phong cách tranh và làm nét ảnh 4 lần.
-  Mô hình gộp ~3,2 MB; bộ chạy LiteRT 1.4.0 gộp sẵn trong APK (~4,2 MB, Hợp duyệt 26/12/2026) vì bản qua Google Play
-  services phải tải khi dùng lần đầu và hỏng khi không có mạng. `.tflite` không nén (`plugins/with-nocompress-models`).
+  Mô hình gộp ~4,3 MB, trong đó tìm mặt BlazeFace 1,1 MB dùng khi mô-đun ML Kit chưa tải (làm đẹp chạy không mạng).
+  Bộ chạy LiteRT 1.4.0 gộp sẵn trong APK (~4,2 MB, Hợp duyệt 26/12/2026) vì bản qua Google Play services phải tải khi
+  dùng lần đầu và hỏng khi không có mạng. `.tflite` không nén (`plugins/with-nocompress-models`).
 - Giọng nói (`modules/speech`): whisper.cpp 1.9.1 tự dịch máy. Mô hình phụ đề ~57 MB gộp sẵn trong APK (Hợp duyệt
   01/01/2027, phụ đề chạy không mạng ngay từ đầu): CI tải bằng `.github/scripts/fetch-caption-model.sh` (lưu đệm
   `actions/cache`, không commit), đặt ở `assets/speech/*.ggml` không nén, native đọc thẳng từ APK bằng fd (không chép

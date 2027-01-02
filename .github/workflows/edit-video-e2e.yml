@@ -131,6 +131,11 @@ jobs:
           ffmpeg -loglevel error -y -f lavfi -i color=c=red:s=1280x720:r=30:d=4 -c:v libx264 -pix_fmt yuv420p "$m/bg-red.mp4"
           ffmpeg -loglevel error -y -f lavfi -i color=c=0x00FF00:s=1280x720:r=30:d=3 \
             -vf "drawbox=x=440:y=160:w=400:h=400:color=0x0000FF:t=fill" -c:v libx264 -pix_fmt yuv420p "$m/fg-key.mp4"
+          # C9: video mặt người 4,5 giây từ ảnh chân dung thử của MediaPipe (chỉ dùng trong CI, không vào APK).
+          curl -fsSL --retry 4 -o "$m/portrait.jpg" https://storage.googleapis.com/mediapipe-assets/portrait.jpg
+          ffmpeg -loglevel error -y -loop 1 -framerate 30 -t 4.5 -i "$m/portrait.jpg" \
+            -vf "scale=720:900,pad=720:1280:0:190,format=yuv420p" -c:v libx264 "$m/clip-face.mp4"
+          rm -f "$m/portrait.jpg"
           ls -la "$m"
           curl -fsSL "https://get.maestro.mobile.dev" | bash
           echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
