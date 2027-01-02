@@ -297,6 +297,22 @@ if ran 26-pinch.yaml; then
     fi
   fi
 fi
+# A5 phục hồi khi file gốc mất: 27 dựng dự án rồi tắt app, script xoá file của app trong files/media (bản release không
+# run-as được, dùng su 0 như mt-gesture.py), 27b mở lại dự án, kiểm báo lỗi, chặn xuất, Thay file rồi xuất.
+if ran 27-missing.yaml; then
+  if step 27-missing.yaml; then
+    media="/data/data/$pkg/files/media"
+    before=$(adb shell "su 0 sh -c 'ls $media 2>/dev/null | wc -l'" | tr -d '\r ')
+    adb shell "su 0 sh -c 'rm -f $media/*'" > /dev/null 2>&1 || true
+    after=$(adb shell "su 0 sh -c 'ls $media 2>/dev/null | wc -l'" | tr -d '\r ')
+    echo "file trong $media: ${before:-?} → ${after:-?}" | tee "$out/missing-check.txt"
+    if [ "${before:-0}" -gt 0 ] && [ "${after:-1}" -eq 0 ]; then
+      step 27b-missing-open.yaml
+    else
+      fail="$fail missing-not-deleted"
+    fi
+  fi
+fi
 # H2: thống kê khung hình của cả lượt (lấy trước khi mở lạnh lại app, vì số liệu tính theo tiến trình).
 adb shell dumpsys gfxinfo "$pkg" > "$out/gfxinfo.txt" 2>&1 || true
 jank=$(grep -m1 -E "^Janky frames:" "$out/gfxinfo.txt" | sed -E 's/.*\(([0-9.]+%)\).*/\1/')
