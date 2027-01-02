@@ -49,6 +49,8 @@ interface NativeVideoEngine {
   exportCancel(jobId: string): Promise<void>;
   clearCache(): Promise<void>;
   saveToGallery(uri: string, name: string): Promise<string>;
+  /** B4: rung nhẹ (phản hồi chạm của hệ thống, không cần quyền). Bản native cũ không có hàm này. */
+  tick?(): boolean;
   addListener(event: string, cb: (payload: never) => void): Subscription;
 }
 
@@ -204,6 +206,15 @@ export const clearCache = (): Promise<void> => call((n) => n.clearCache());
  * Android 9 trở xuống cần WRITE_EXTERNAL_STORAGE (màn xuất xin trước). Trả về URI trong thư viện.
  */
 export const saveToGallery = (uri: string, name: string): Promise<string> => call((n) => n.saveToGallery(uri, name));
+
+/** Rung nhẹ một lần (B4: dính trên timeline). Không có bộ máy hay máy tắt rung khi chạm thì không làm gì. */
+export function tick(): void {
+  try {
+    native?.tick?.();
+  } catch {
+    // rung là việc phụ
+  }
+}
 
 // ---------------------------------------------------------------------------------------------
 // Xem trước (một trình phát dùng chung, gắn vào <VideoPreview />)

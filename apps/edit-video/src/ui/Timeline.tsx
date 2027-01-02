@@ -37,6 +37,7 @@ import {
   type TrackKind,
 } from '../editor/ops';
 import { usePlayhead } from '../editor/playhead';
+import { tick } from '../engine';
 import { SNAP_PX, snapDelta, snapPoints, type SnapPoint } from '../editor/snap';
 import { pinchPps } from '../editor/ops-round5';
 import { AudioWave } from './editor/AudioWave';
@@ -360,10 +361,18 @@ const ItemBar = memo(function ItemBar({
   latest.current = { item, pps, onRange, onSelect, getSnap };
   // Độ dời đã dính (px) theo mép đang kéo; điểm dính tính một lần lúc bắt đầu kéo.
   const points = useRef<SnapPoint[]>([]);
-  const snapped = (mode: Mode, dx: number): number => {
+  // Điểm đang dính (ms) để rung một lần khi mới dính và vẽ vạch dính; null khi không dính.
+  const stuck = useRef<number | null>(null);
+  const [snapAt, setSnapAt] = useState<number | null>(null);
+  const snapped = (mode: Mode, dx: number, live = false): number => {
     const { item: it, pps: k } = latest.current;
     const edges = mode === 'move' ? [it.startMs, it.endMs] : mode === 'start' ? [it.startMs] : [it.endMs];
     const r = snapDelta(edges, (dx / k) * 1000, points.current, (SNAP_PX / k) * 1000, it.id);
+    if (live && r.atMs !== stuck.current) {
+      stuck.current = r.atMs;
+      setSnapAt(r.atMs);
+      if (r.atMs !== null) tick();
+    }
     return (r.dMs / 1000) * k;
   };
   const minPx = (MIN_CLIP_MS / 1000) * pps;
@@ -377,10 +386,11 @@ const ItemBar = memo(function ItemBar({
         onPanResponderTerminationRequest: () => false,
         onPanResponderGrant: () => {
           points.current = latest.current.getSnap?.() ?? [];
+          stuck.current = null;
         },
         onPanResponderMove: (_, raw) => {
           const { item: it, pps: k } = latest.current;
-          const g = { dx: snapped(mode, raw.dx) };
+          const g = { dx: snapped(mode, raw.dx, true) };
           const w = ((it.endMs - it.startMs) / 1000) * k;
           const min = (MIN_CLIP_MS / 1000) * k;
           if (mode === 'move') {
@@ -393,6 +403,8 @@ const ItemBar = memo(function ItemBar({
         onPanResponderRelease: (_, raw) => {
           const { item: it, pps: k, onRange: commit, onSelect: tap } = latest.current;
           setDrag({ l: 0, r: 0 });
+          stuck.current = null;
+          setSnapAt(null);
           if (Math.abs(raw.dx) < 3) {
             if (mode === 'move') tap(it);
             return;
@@ -403,7 +415,11 @@ const ItemBar = memo(function ItemBar({
           else if (mode === 'start') commit(it.kind, it.id, it.startMs + dMs, it.endMs, 'start');
           else commit(it.kind, it.id, it.startMs, it.endMs + dMs, 'end');
         },
-        onPanResponderTerminate: () => setDrag({ l: 0, r: 0 }),
+        onPanResponderTerminate: () => {
+          setDrag({ l: 0, r: 0 });
+          stuck.current = null;
+          setSnapAt(null);
+        },
       });
     return { move: make('move'), start: make('start'), end: make('end') };
   }, []);
@@ -444,6 +460,20 @@ const ItemBar = memo(function ItemBar({
   );
   return (
     <View style={{ position: 'absolute', left, width: Math.max(12, width), top: 2, height: ROW_H - 4 }}>
+      {snapAt !== null ? (
+        <View
+          pointerEvents="none"
+          testID="snap-guide"
+          style={{
+            position: 'absolute',
+            left: (snapAt / 1000) * pps - left - 1,
+            top: -4,
+            bottom: -4,
+            width: 2,
+            backgroundColor: c.a,
+          }}
+        />
+      ) : null}
       {selected ? (
         <View
           {...pans.move.panHandlers}

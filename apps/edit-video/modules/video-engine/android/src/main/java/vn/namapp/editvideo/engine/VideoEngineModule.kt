@@ -94,6 +94,14 @@ class VideoEngineModule : Module() {
 
     AsyncFunction("probe") { uri: String -> guard { Probe.run(context, uri) } }
 
+    // B4: rung nhẹ khi mục trên timeline dính vào một điểm. performHapticFeedback không cần quyền VIBRATE và tự
+    // theo cài đặt "rung khi chạm" của máy.
+    Function("tick") {
+      val view = appContext.currentActivity?.window?.decorView ?: return@Function false
+      view.post { view.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK) }
+      true
+    }
+
     AsyncFunction("thumbnails") { uri: String, timesMs: List<Double>, height: Int ->
       guard { Thumbnails.run(context, uri, timesMs.map { it.toLong() }, height.coerceIn(32, 720)) }
     }
