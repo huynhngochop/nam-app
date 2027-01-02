@@ -154,7 +154,10 @@ jobs:
           # (áp lực CPU ~55%, bộ nhớ không áp lực, lượt 02/01/2027), nên cho máy ảo dùng cả 4.
           cores: 4
           disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -no-boot-anim -no-snapshot -feature -HardwareDecoder
+          # ro.hw_timeout_multiplier: Android nhân thời hạn ANR (5 giây chờ chạm) với số này trên máy chậm. Lượt 02/01:
+          # lúc ANR luồng chính và RenderThread của app đều rảnh, chính system_server kẹt khoá ActivityManagerService
+          # (GPU phần mềm, Play services gắn/gỡ dịch vụ liên tục ở chế độ máy bay), nên kéo dài thời hạn lên 4 lần.
+          emulator-options: -no-window -gpu swiftshader_indirect -no-boot-anim -no-snapshot -feature -HardwareDecoder -prop ro.hw_timeout_multiplier=4
           script: bash .github/scripts/edit-video-e2e.sh "${{ env.APK }}" "api${{ matrix.api }}"
       # Ảnh chụp và log lên nhánh e2e-results/<nhánh>/api<N> (xem thẳng trên GitHub, không cần tải artifact).
       - name: Đẩy kết quả lên nhánh e2e-results
