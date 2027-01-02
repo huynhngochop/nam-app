@@ -1,8 +1,15 @@
 # Tìm nút ${TOOL} trên thanh công cụ rồi bấm. Thanh có thể đang cuộn ở bất kỳ chỗ nào, nên vuốt sang trái tối đa 8 lần,
 # chưa thấy thì vuốt sang phải tối đa 10 lần. Vuốt ở y 92% (thanh công cụ), không phải giữa màn như scrollUntilVisible.
 # Dùng: runFlow: { file: tool.yaml, env: { TOOL: 'Xoay/Lật' } }
+# Đang phát thì dừng trước: xem trước vừa phát vừa vuốt thanh làm GPU phần mềm của máy ảo nghẽn, Android đóng app vì ANR
+# (lượt 53282740192: 3 lần ANR lúc vuốt thanh công cụ ở y 588).
 appId: vn.namapp.editvideo
 ---
+- runFlow:
+    when:
+      visible: 'Tạm dừng'
+    commands:
+      - tapOn: 'Tạm dừng'
 - repeat:
     times: 8
     commands:

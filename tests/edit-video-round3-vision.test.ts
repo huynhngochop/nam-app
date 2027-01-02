@@ -386,6 +386,25 @@ test('analyzeVideo: chỉ trả rãnh được hỏi, tải bộ tìm mặt trư
   assert.deepEqual(await v.analyzeVideo('file:///v.mp4', { mask: false, face: false }), {});
 });
 
+test('analyzeVideo: tải mô hình mặt hỏng (không mạng) vẫn chạy native, huỷ thì dừng', async () => {
+  const { n, calls } = fakeNative();
+  let fail = 'MODEL_DOWNLOAD_FAILED';
+  const v = createVision(n, {
+    ensureFaceModel: async () => {
+      throw Object.assign(new Error('Tải bộ nhận diện không thành công'), { code: fail });
+    },
+  });
+  const r = await v.analyzeVideo('file:///v.mp4', { mask: false, face: true });
+  assert.deepEqual(r, { faceUri: 'file:///t/a.evface' });
+  const before = calls.length;
+  fail = 'CANCELLED';
+  await assert.rejects(v.analyzeVideo('file:///v.mp4', { mask: false, face: true }), (e: { code?: string }) => {
+    assert.equal(e.code, 'CANCELLED');
+    return true;
+  });
+  assert.equal(calls.length, before);
+});
+
 test('analyzeVideo: lỗi native thành AiError có mã, lệnh sau vẫn chạy', async () => {
   let first = true;
   const { n } = fakeNative({

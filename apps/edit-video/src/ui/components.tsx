@@ -13,7 +13,7 @@ import { useFocusEffect } from 'expo-router';
 import { Icon, IconName, T, fonts, radius, useTheme } from '@nam/ui';
 import type { AspectRatio, MediaKind, Project } from '../editor/model';
 import { formatMs, projectMs } from '../editor/ops';
-import { engineAvailable, thumbnails } from '../engine';
+import { capabilities, engineAvailable, thumbnails } from '../engine';
 import { previewSpec, type PreviewScene, type PreviewSpec } from '../templates';
 import { DEMO_PHOTOS, demoPhotoFor, type DemoPhoto } from '../templates/demoMedia';
 import type { TemplateCard } from './templateSource';
@@ -124,6 +124,9 @@ export const MediaThumb = memo(function MediaThumb({
  * chuyển động" của hệ thống thì không ô nào chạy.
  */
 export const MAX_LIVE_TILES = 4;
+/** Máy yếu (bộ máy báo `lowEndDevice`): 2 ô. Bốn ô chạy cùng lúc làm GPU máy yếu nghẽn, chạm vào lưới bị treo (ANR). */
+export const LOW_END_LIVE_TILES = 2;
+let maxLive = MAX_LIVE_TILES;
 const scopeIds = new Map<string, string[]>();
 let liveKeys = new Set<string>();
 const liveSubs = new Set<() => void>();
@@ -136,7 +139,7 @@ function recomputeLive() {
     const scopes = [...scopeIds.entries()].reverse();
     for (const [scope, ids] of scopes)
       for (const id of ids) {
-        if (next.size >= MAX_LIVE_TILES) break;
+        if (next.size >= maxLive) break;
         next.add(`${scope}|${id}`);
       }
   }
@@ -148,6 +151,14 @@ function recomputeLive() {
 function watchMotion() {
   if (motionWatched) return;
   motionWatched = true;
+  if (engineAvailable)
+    capabilities()
+      .then((c) => {
+        if (!c.lowEndDevice) return;
+        maxLive = LOW_END_LIVE_TILES;
+        recomputeLive();
+      })
+      .catch(() => undefined);
   AccessibilityInfo.isReduceMotionEnabled()
     .then((v) => {
       reduceMotion = v;

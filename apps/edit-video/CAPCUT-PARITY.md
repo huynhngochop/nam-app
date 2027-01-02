@@ -145,6 +145,10 @@ Trạng thái: ✅ đã đạt (có test hoặc e2e), 🟡 có nhưng chưa đ�
   BlazeFace trong APK; việc AI lỗi ghi logcat.
 - ANR do GPU giả lập còn 6 lần (từ 9) sau khi dựng xem trước theo cỡ ô. Hạ cạnh ngắn tối thiểu 360 → 240 (chỉ màn rất
   nhỏ), bước có ANR chạy lại tối đa hai lần.
+- Lượt 53282740192 (010fe0e): 13 xuất video có giọng thu xanh (sửa đệm lặng đúng), 14 và 15 xanh lại. 25 còn đỏ vì
+  JS gọi tải mô-đun ML Kit trước khi tìm mặt, không mạng thì dừng luôn; nay tải hỏng vẫn chạy tiếp bằng BlazeFace.
+  ANR 9 lần, ba lần liền ở 24 lúc mở bảng Hoà trộn khi xem trước hai video ghép còn BUFFERING: e2e dừng phát trước
+  khi vuốt thanh công cụ và mở bảng; máy yếu chỉ chạy 2 ô mẫu động cùng lúc (trước là 4).
 
 ### 02/01/2027: phụ đề không mạng, đo chống rung (PR #57)
 

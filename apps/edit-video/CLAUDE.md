@@ -133,3 +133,4 @@ thứ không dùng và ghi dung lượng của mỗi thứ thêm vào.
 | 20/12/2026 | PR #43    | 40,2 MB            | Đợt 3, mẫu có ảnh, 8 bài nhạc         |
 | 20/12/2026 | PR #44    | 67,2 MB            | 100 bài nhạc (+20 MB), LiteRT gộp sẵn |
 | 01/01/2027 | PR #57    | 126,3 MB           | Mô hình phụ đề gộp sẵn (+58,3 MB)     |
+| 02/01/2027 | PR #57    | 127,3 MB           | Tìm mặt BlazeFace gộp sẵn (+1,1 MB)   |

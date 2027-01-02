@@ -56,6 +56,15 @@ appId: vn.namapp.editvideo
 - extendedWaitUntil:
     visible: 'Hoà trộn'
     timeout: 30000
+# Dừng phát rồi mới mở bảng: xem trước hai video ghép trên GPU phần mềm đứng ở BUFFERING, cú chạm mở bảng lúc đó làm app
+# ANR cả ba lần (lượt 53282740192).
+- runFlow:
+    when:
+      visible: 'Tạm dừng'
+    commands:
+      - tapOn: 'Tạm dừng'
+- waitForAnimationToEnd:
+    timeout: 5000
 # Độ rõ 50%: chạm giữa thanh trượt (phần tử thứ hai có nhãn này; phần tử đầu là dòng chữ phía trên).
 - tapOn: 'Hoà trộn'
 - extendedWaitUntil:
