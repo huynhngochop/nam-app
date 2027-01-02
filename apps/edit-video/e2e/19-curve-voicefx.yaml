@@ -55,7 +55,13 @@ appId: vn.namapp.editvideo
 - extendedWaitUntil:
     visible: 'Âm thanh: Tiếng video 1, từ .*'
     timeout: 15000
-# Giọng Sóc chuột cho rãnh tách (Tách tiếng tự chọn rãnh tiếng; chưa chọn thì chạm vào rãnh).
+# Giọng Sóc chuột cho rãnh tách (Tách tiếng tự chọn rãnh tiếng; chưa chọn thì chạm vào rãnh). Chờ thanh công cụ của
+# rãnh trước: kiểm ngay lúc rãnh vừa hiện thì thanh chưa đổi, cú chạm rơi vào lúc rãnh đổi sang vùng kéo và Maestro
+# không thấy rãnh (lượt 53270234081).
+- extendedWaitUntil:
+    visible: 'Đổi nhạc|Âm lượng'
+    timeout: 15000
+    optional: true
 - runFlow:
     when:
       notVisible: 'Đổi nhạc|Âm lượng'

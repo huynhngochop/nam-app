@@ -457,6 +457,12 @@ object CompositionFactory {
       loops++
       if (!a.loop) break
     }
+    if (placed <= 0L) return null
+    // Rãnh âm thanh ngắn hơn video (giọng thu, hiệu ứng âm thanh) thì đệm lặng tới hết video: thiếu đoạn đệm thì
+    // CompositionPlayer đứng hình đúng lúc rãnh hết (lượt e2e 53270234081 đứng ở 1462 ms, đúng độ dài bản thu) và
+    // Transformer không báo tiến độ.
+    val end = a.startMs + placed
+    if (end < p.durationMs) seq.addGap((p.durationMs - end) * 1000)
     return seq.build()
   }
 
@@ -469,8 +475,12 @@ object CompositionFactory {
   /** Cạnh ngắn của khung xem trước: nhẹ hơn khung xuất nhiều mà trên màn điện thoại vẫn nét. */
   fun previewShortSide(lowEnd: Boolean) = if (lowEnd) 540 else 720
 
-  /** Cạnh ngắn nhỏ nhất khi dựng xem trước theo cỡ khung trên màn. */
-  const val PREVIEW_MIN_SHORT = 360
+  /**
+   * Cạnh ngắn nhỏ nhất khi dựng xem trước theo cỡ khung trên màn. Chỉ màn rất nhỏ mới chạm mức này (điện thoại thường
+   * ra 600 px trở lên). 240 thay vì 360: máy ảo 320 px của e2e vẫn ANR khi GPU phần mềm vừa dựng khung xem trước vừa vẽ
+   * giao diện (lượt 53270234081 còn 6 lần, từ 9).
+   */
+  const val PREVIEW_MIN_SHORT = 240
 
   /**
    * Cạnh ngắn để dựng xem trước theo ô xem trước trên màn (boxW × boxH px): gấp 1,5 lần cạnh ngắn của hình hiện ra

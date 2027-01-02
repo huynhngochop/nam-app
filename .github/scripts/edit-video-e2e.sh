@@ -54,15 +54,21 @@ step() {
   anr0=$(grep -c "ANR in vn.namapp.editvideo" "$out/logcat.txt" 2>/dev/null)
   (cd "$out" && timeout 1500 maestro test --no-ansi "$flows/$f" > "$out/$f.log" 2>&1)
   local rc=$?
-  # Chạy lại MỘT lần chỉ khi app bị ANR trong bước này: GPU giả lập SwiftShader có lúc làm luồng vẽ chờ máy chủ quá 5 giây
-  # (RenderThread kẹt ở qemu_pipe_read, lượt b0d4cca), Android đóng app. Hỏng không kèm ANR là lỗi thật: không chạy lại.
-  if [ $rc -ne 0 ] && [ "$(grep -c "ANR in vn.namapp.editvideo" "$out/logcat.txt" 2>/dev/null)" -gt "${anr0:-0}" ]; then
-    echo "::warning title=e2e $tag::$f: app ANR do GPU giả lập, chạy lại bước một lần"
+  # Chạy lại (tối đa HAI lần) chỉ khi app bị ANR trong lần vừa chạy: GPU giả lập SwiftShader có lúc làm luồng vẽ chờ máy
+  # chủ quá 5 giây (RenderThread kẹt ở qemu_pipe_read, lượt b0d4cca), Android đóng app. Lượt 53270234081: 17 và 21 ANR cả
+  # hai lần. Hỏng không kèm ANR là lỗi thật: không chạy lại.
+  local try=1 anr1
+  while [ $rc -ne 0 ] && [ $try -le 2 ]; do
+    anr1=$(grep -c "ANR in vn.namapp.editvideo" "$out/logcat.txt" 2>/dev/null)
+    [ "${anr1:-0}" -gt "${anr0:-0}" ] || break
+    anr0=$anr1
+    echo "::warning title=e2e $tag::$f: app ANR do GPU giả lập, chạy lại bước (lần $try)"
     tail -40 "$out/$f.log"
-    mv "$out/$f.log" "$out/$f.try1.log"
+    mv "$out/$f.log" "$out/$f.try$try.log"
     (cd "$out" && timeout 1500 maestro test --no-ansi "$flows/$f" > "$out/$f.log" 2>&1)
     rc=$?
-  fi
+    try=$((try + 1))
+  done
   tail -40 "$out/$f.log"
   # takeScreenshot của Maestro ghi cạnh file luồng: chuyển về thư mục kết quả.
   mv "$flows"/*.png "$out/" 2>/dev/null || true

@@ -41,7 +41,7 @@ Trạng thái: ✅ đã đạt (có test hoặc e2e), 🟡 có nhưng chưa đ�
 | --- | ---------------------------------------------------------- | ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
 | B1  | Tách, cắt đầu/cuối, xoá, nhân đôi, kéo đổi thứ tự          | Test `ops` + e2e                                            | ✅                                                                                                 |
 | B2  | Hoàn tác / làm lại nhiều bước                              | 50 bước, không lệch trạng thái                              | ✅                                                                                                 |
-| B3  | Phóng to/thu nhỏ timeline, ảnh thu nhỏ khung, sóng âm      | Cử chỉ chụm; thumbnail và waveform hiện đủ                  | 🟡 đợt 5: chụm hai ngón để phóng, sóng âm trên rãnh âm; chưa e2e cử chỉ chụm                       |
+| B3  | Phóng to/thu nhỏ timeline, ảnh thu nhỏ khung, sóng âm      | Cử chỉ chụm; thumbnail và waveform hiện đủ                  | ✅ e2e 26: chụm hai ngón thật (sendevent) thu đoạn 160 → 56 px; ảnh khung và sóng âm hiện ở e2e 16, 19                       |
 | B4  | Dính (snap) vào đầu clip, vị trí kim, lớp khác             | Kéo gần ≤ 8 px thì dính, có rung nhẹ                        | 🟡 code + test (src/editor/snap.ts), chưa kiểm tay                                                 |
 | B5  | Nhiều rãnh: video chồng (PiP), chữ, nhãn dán, hiệu ứng, âm | Mỗi loại thêm, kéo, đổi độ dài                              | ✅                                                                                                 |
 | B6  | Đóng băng khung hình                                       | Clip đóng băng 2 giây, đúng khung                           | ✅                                                                                                 |
@@ -56,7 +56,7 @@ Trạng thái: ✅ đã đạt (có test hoặc e2e), 🟡 có nhưng chưa đ�
 
 | #   | Mục                                                                           | Tiêu chí đạt                                                                         | TT                                                                                                           |
 | --- | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------ |
-| C1  | Xoay, lật, thu phóng, dịch, cắt khung                                         | Thao tác bằng tay trên xem trước                                                     | 🟡 đợt 5: kéo, chụm, xoay đoạn trên khung xem trước (ghi qua keyframe nếu có); chưa e2e cử chỉ               |
+| C1  | Xoay, lật, thu phóng, dịch, cắt khung                                         | Thao tác bằng tay trên xem trước                                                     | ✅ e2e 26b: chụm trên xem trước, video xuất phóng 2,23 lần (ô 240 → 534 px); Xoay/Lật có e2e 17               |
 | C2  | Keyframe (vị trí, phóng, xoay) với giao diện đặt điểm                         | Thêm/xoá/kéo điểm, xem trước và xuất khớp                                            | ✅ đợt 5: nút keyframe, bảng điểm, 4 thanh dáng, hình thoi trên đoạn; e2e 18 thêm điểm và còn sau khi mở lại |
 | C3  | Độ mờ (opacity) của lớp                                                       | Thanh 0–100%, xuất khớp                                                              | 🟡 chữ, nhãn dán, lớp video có thanh độ rõ                                                                   |
 | C4  | Bộ lọc (≥ 40), điều chỉnh màu (sáng, tương phản, …)                           | Có thanh cường độ; LUT chạy cả xuất                                                  | ✅                                                                                                           |
@@ -134,6 +134,17 @@ Trạng thái: ✅ đã đạt (có test hoặc e2e), 🟡 có nhưng chưa đ�
   chưa có mô-đun.
 - e2e 08–12 ở chế độ máy bay: Phong cách tranh, Hoạt hình hoá, Làm nét (AI thật, CPU) ra kết quả; Xoá phông và Ảnh 3D
   chạy mô hình (ảnh thử không có người nên báo "Không thấy người"). Cần ảnh thử có người để kiểm hết.
+
+### 02/01/2027: chụm hai ngón đạt, sửa rãnh âm ngắn và tìm mặt không mạng (PR #57, lượt 53270234081)
+
+- e2e 26 và 26b xanh: B3 và C1 đạt (37/48 mục ✅). Máy ảo không cho `sendevent` ở quyền shell, script chạy lại bằng
+  `su 0`.
+- Lỗi thật tìm được: rãnh âm thanh ngắn hơn video (giọng thu, hiệu ứng âm thanh) làm xem trước đứng đúng lúc rãnh hết
+  (1462 ms) và xuất không chạy. Bộ máy đệm lặng tới hết video.
+- Làm đẹp ở chế độ máy bay: ML Kit báo lỗi khác "chưa tải" nên không ra rãnh mặt. Mọi lỗi của ML Kit giờ chuyển sang
+  BlazeFace trong APK; việc AI lỗi ghi logcat.
+- ANR do GPU giả lập còn 6 lần (từ 9) sau khi dựng xem trước theo cỡ ô. Hạ cạnh ngắn tối thiểu 360 → 240 (chỉ màn rất
+  nhỏ), bước có ANR chạy lại tối đa hai lần.
 
 ### 02/01/2027: phụ đề không mạng, đo chống rung (PR #57)
 

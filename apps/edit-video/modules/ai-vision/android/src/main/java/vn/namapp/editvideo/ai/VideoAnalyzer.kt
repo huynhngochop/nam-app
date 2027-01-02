@@ -371,10 +371,17 @@ class VideoAnalyzer(private val context: Context, private val cancelled: AtomicB
     val all = try {
       Faces.await(det.process(InputImage.fromBitmap(frame, 0)), 20)
     } catch (e: AiFailure) {
-      if (e.code != "MODEL_NOT_READY") throw e
-      return blazeFaces(useBlaze("ML Kit báo chưa sẵn sàng"), frame)
+      if (e.code == "CANCELLED") throw e
+      return blazeFaces(useBlaze("ML Kit báo chưa sẵn sàng (" + e.code + ")"), frame)
     } catch (e: java.util.concurrent.TimeoutException) {
       return blazeFaces(useBlaze("ML Kit không trả lời"), frame)
+    } catch (e: InterruptedException) {
+      throw e
+    } catch (e: Exception) {
+      // Không mạng, mô-đun Play services hỏng hay đang tải dở: ML Kit ném đủ loại lỗi (lượt e2e 53270234081 ở chế độ
+      // máy bay không ra rãnh mặt nào). Bộ dò trong APK luôn chạy được nên chuyển sang nó, không báo lỗi cho người dùng.
+      android.util.Log.w("AiVision", "ML Kit tìm mặt lỗi", e)
+      return blazeFaces(useBlaze("ML Kit lỗi: " + e.javaClass.simpleName), frame)
     }
     val found = all
       .sortedByDescending { it.boundingBox.width() * it.boundingBox.height() }
