@@ -65,7 +65,7 @@ Trạng thái: ✅ đã đạt (có test hoặc e2e), 🟡 có nhưng chưa đ�
 | C7  | Chuyển cảnh kiểu "ra rồi vào" (≥ 20 loại)                                     | Hiện tại                                                                             | ✅                                                                                                           |
 | C8  | Chồng video (PiP), hoà trộn, mặt nạ hình, phông xanh                          | Ghép đúng ở xem trước và xuất                                                        | 🟡                                                                                                           |
 | C9  | Tách người khỏi nền, làm đẹp mặt                                              | Chạy offline (mô hình trong APK)                                                     | 🟡                                                                                                           |
-| C10 | Ổn định hình (chống rung)                                                     | Giảm rung đo được trên video thử                                                     | 🟡 e2e 22 đo bằng vidstab: lần đầu rung gấp 2,2 lần (bù ngược dấu), đã sửa, chờ đo lại                       |
+| C10 | Ổn định hình (chống rung)                                                     | Giảm rung đo được trên video thử                                                     | ✅ e2e 22 (chế độ máy bay): video rung thử 10,55 → 1,17 px/khung, giảm 89% (tools/qc/stabilize-check.py)     |
 
 ## D. Chữ, nhãn dán, giọng nói
 
@@ -140,9 +140,13 @@ Trạng thái: ✅ đã đạt (có test hoặc e2e), 🟡 có nhưng chưa đ�
 - Mô hình phụ đề (Whisper base q5_1, 59,7 MB) gộp trong APK, không nén, native đọc thẳng từ APK. APK arm64 126 252 KB
   (+58 308 KB). e2e 23 ở chế độ máy bay: giọng espeak "Xin chào các bạn. Hôm nay trời rất đẹp, chúng ta cùng đi chơi
   công viên nhé." ra 2 dòng "Xin chào các bạn, hôm nay chơi lopp," / "chúng ta cùng đi chơi công viên nhé".
-- Chống rung: e2e 22 xuất video rung thử, `tools/qc/stabilize-check.py` đo 10,55 → 21,68 px/khung. Vị trí từng khung
-  cho thấy phần bù cùng chiều với rung (ngược dấu ở cả hai trục); đã đổi dấu trong `Stabilizer.effect`.
-- Lượt máy ảo còn nhiều bước đỏ do ANR (GPU giả lập nghẽn, CPU 55%, bộ nhớ không áp lực), cả trên main.
+- Chống rung: e2e 22 xuất video rung thử, `tools/qc/stabilize-check.py` đo lần đầu 10,55 → 21,68 px/khung (rung
+  hơn). Phần dịch app áp không khớp phần bù đúng ở độ lệch khung nào: phép đo ra số như ngẫu nhiên. Nguyên nhân là
+  thu nhỏ khung bằng `Bitmap.createScaledBitmap` (song tuyến 4 điểm, 1280 → 128 px) bị răng cưa nặng, cảnh nhiều chi
+  tiết mịn dịch dưới 1 px là đổi hẳn (mô phỏng: tương quan với độ dịch thật −0,04). Đổi sang trung bình vùng (+1,00):
+  10,55 → 1,17 px/khung, giảm 89%; phần bù đã áp khớp phần bù đúng (tương quan +0,94, tỉ lệ 1,03, không lệch khung).
+- Lượt máy ảo còn nhiều bước đỏ do ANR (GPU giả lập nghẽn, CPU 55%, bộ nhớ không áp lực), cả trên main. Máy ảo
+  dùng 4 nhân thay vì 2: ANR 8 → 6 lần, các bước 05b, 06, 07, 16 xanh lại.
 - Từ nay app không còn chỗ nào cần mạng (trước đây chỉ có tải mô hình phụ đề).
 
 ### 01/01/2027: đợt 6 (PR #56)
