@@ -1,0 +1,7 @@
+Running on test
+ > Flow 04b-home-grid
+Launch app "vn.namapp.editvideo"... COMPLETED
+Assert that "Dự án mới.*" is visible... COMPLETED
+Scrolling DOWN until "Mẫu được chọn mỗi tuần" is visible with speed 40, visibility percentage 100%, timeout 15000 ms, with centering enabled... COMPLETED
+Swiping in UP direction in 600 ms... COMPLETED
+Wait for animation to end within 3000 ms... COMPLETED

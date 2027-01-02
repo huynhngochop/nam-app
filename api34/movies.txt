@@ -1,0 +1,34 @@
+
+-rwxrwx--- 1 u0_a178 media_rw     7943 2027-01-02 11:46 /sdcard/Movies/bg-red (1).mp4
+-rwxrwx--- 1 u0_a178 media_rw     7943 2027-01-02 11:50 /sdcard/Movies/bg-red (2).mp4
+-rwxrwx--- 1 u0_a178 media_rw     7943 2027-01-02 11:44 /sdcard/Movies/bg-red.mp4
+-rwxrwx--- 1 u0_a178 media_rw   110540 2027-01-02 11:52 /sdcard/Movies/clip-face.mp4
+-rwxrwx--- 1 u0_a178 media_rw  1935957 2027-01-02 10:19 /sdcard/Movies/clip-landscape.mp4
+-rwxrwx--- 1 u0_a178 media_rw  6851450 2027-01-02 10:19 /sdcard/Movies/clip-portrait.mp4
+-rwxrwx--- 1 u0_a178 media_rw 21425903 2027-01-02 11:37 /sdcard/Movies/clip-shaky.mp4
+-rwxrwx--- 1 u0_a178 media_rw   102616 2027-01-02 11:41 /sdcard/Movies/clip-speech.mp4
+-rwxrwx--- 1 u0_a178 media_rw     7193 2027-01-02 11:57 /sdcard/Movies/clip-square.mp4
+-rwxrwx--- 1 u0_a178 media_rw     6480 2027-01-02 11:47 /sdcard/Movies/fg-key (1).mp4
+-rwxrwx--- 1 u0_a178 media_rw     6480 2027-01-02 11:50 /sdcard/Movies/fg-key (2).mp4
+-rwxrwx--- 1 u0_a178 media_rw     6480 2027-01-02 11:44 /sdcard/Movies/fg-key.mp4
+
+/sdcard/Movies:
+total 29840
+drwxrws--- 2 u0_a178 media_rw     4096 2027-01-02 11:58 .thumbnails
+drwxrws--- 2 u0_a178 media_rw     4096 2027-01-02 12:02 Dựng Video
+-rwxrwx--- 1 u0_a178 media_rw     7943 2027-01-02 11:46 bg-red (1).mp4
+-rwxrwx--- 1 u0_a178 media_rw     7943 2027-01-02 11:50 bg-red (2).mp4
+-rwxrwx--- 1 u0_a178 media_rw     7943 2027-01-02 11:44 bg-red.mp4
+-rwxrwx--- 1 u0_a178 media_rw   110540 2027-01-02 11:52 clip-face.mp4
+-rwxrwx--- 1 u0_a178 media_rw  1935957 2027-01-02 10:19 clip-landscape.mp4
+-rwxrwx--- 1 u0_a178 media_rw  6851450 2027-01-02 10:19 clip-portrait.mp4
+-rwxrwx--- 1 u0_a178 media_rw 21425903 2027-01-02 11:37 clip-shaky.mp4
+-rwxrwx--- 1 u0_a178 media_rw   102616 2027-01-02 11:41 clip-speech.mp4
+-rwxrwx--- 1 u0_a178 media_rw     7193 2027-01-02 11:57 clip-square.mp4
+-rwxrwx--- 1 u0_a178 media_rw     6480 2027-01-02 11:47 fg-key (1).mp4
+-rwxrwx--- 1 u0_a178 media_rw     6480 2027-01-02 11:50 fg-key (2).mp4
+-rwxrwx--- 1 u0_a178 media_rw     6480 2027-01-02 11:44 fg-key.mp4
+
+/sdcard/Movies/Dựng Video:
+total 464
+-rwxrwx--- 1 u0_a178 media_rw 469863 2027-01-02 12:02 Dự án 02 01 11 58.mp4

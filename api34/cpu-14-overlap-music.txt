@@ -1,0 +1,13 @@
+Tasks: 297 total,   1 running, 296 sleeping,   0 stopped,   0 zombie
+  Mem:  4016092K total,  3535864K used,   480228K free,    70600K buffers
+ Swap:  3012064K total,    69888K used,  2942176K free,  2052744K cached
+400%cpu   0%user   0%nice   8%sys 392%idle   0%iow   0%irq   0%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+14292 u0_a192      10 -10  33G 351M 182M S  3.8   8.9  10:08.99 vn.namapp.editvideo
+17677 shell        20   0  10G 4.9M 4.1M R  0.0   0.1   0:00.02 top -b -n 1 -m 8
+17630 artd         20   0  10G 8.5M 7.2M S  0.0   0.2   0:00.00 artd
+17555 root          0 -20    0    0    0 I  0.0   0.0   0:00.00 [kworker/u9:0]
+17539 root         20   0    0    0    0 I  0.0   0.0   0:00.07 [kworker/1:3-virtio_vsock]
+17361 root         20   0    0    0    0 I  0.0   0.0   0:00.00 [kworker/0:2]
+16704 root         20   0    0    0    0 I  0.0   0.0   0:00.24 [kworker/1:1-virtio_vsock]
+15909 root         20   0    0    0    0 I  0.0   0.0   0:04.14 [kworker/u8:3-events_unbound]

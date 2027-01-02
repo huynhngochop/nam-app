@@ -1,0 +1,11 @@
+video xuất: 10.000000s
+nguồn: /home/runner/work/nam-app/nam-app/apps/edit-video/e2e/media/clip-landscape.mp4 (5.000000s)
+  k=0: 28.132731 dB
+  k=0.2: 33.934100 dB
+  k=0.35: 32.611209 dB
+  k=0.5: 28.092452 dB
+  k=0.65: 24.683123 dB
+  k=0.8: 22.133644 dB
+  k=1: 19.570639 dB
+khớp nhất: k=0.2 (33.934100 dB)
+PASS: chuyển cảnh chồng lớp hiện đúng

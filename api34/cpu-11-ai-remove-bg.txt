@@ -1,0 +1,13 @@
+Tasks: 304 total,   1 running, 303 sleeping,   0 stopped,   0 zombie
+  Mem:  4016092K total,  2889748K used,  1126344K free,    17688K buffers
+ Swap:  3012064K total,    91648K used,  2920416K free,  1482772K cached
+400%cpu   0%user   0%nice   8%sys 385%idle   4%iow   4%irq   0%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+32108 shell        20   0  10G 4.8M 4.0M R  3.8   0.1   0:00.02 top -b -n 1 -m 8
+31693 u0_a192      10 -10  33G 319M 168M S  3.8   8.1   0:05.66 vn.namapp.editvideo
+  542 system       18  -2  15G 430M 299M S  3.8  10.9   4:17.14 system_server
+  422 system       -3  -8  10G  33M  17M S  3.8   0.8   1:26.60 surfaceflinger
+32068 artd         20   0  10G 8.8M 7.6M S  0.0   0.2   0:00.01 artd
+31884 u0_a155      20   0  13G 159M 104M S  0.0   4.0   0:00.19 com.google.android.apps.docs
+31761 u0_i9020     20   0  13G  92M  44M S  0.0   2.3   0:00.02 com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+31281 u0_a145      20   0  13G 119M  74M S  0.0   3.0   0:00.35 com.google.android.tts

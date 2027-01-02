@@ -1,0 +1,64 @@
+Running on test
+ > Flow 18-projects-autosave
+Launch app "vn.namapp.editvideo" with clear state... COMPLETED
+Assert that (Optional) "Dự án mới.*" is visible... COMPLETED
+Run flow when "Dự án mới.*" is not visible...
+Run flow when "Dự án mới.*" is not visible... SKIPPED
+Run flow when "Dự án mới.*" is not visible...
+Run flow when "Dự án mới.*" is not visible... SKIPPED
+Assert that "Dự án mới.*" is visible... COMPLETED
+Tap on "Dự án mới.*"... COMPLETED
+Wait for animation to end within 5000 ms... COMPLETED
+Run 02-pick.yaml...
+  Assert that (Optional) "No photos or videos" is not visible... COMPLETED
+  Run flow when "No items|No matches in Recent" is visible...
+  Run flow when "No items|No matches in Recent" is visible... SKIPPED
+  Run flow when "(?i)(video|clip-portrait).*" is visible...
+    Tap on "(?i)(video|clip-portrait).*", Index: 0... COMPLETED
+  Run flow when "(?i)(video|clip-portrait).*" is visible... COMPLETED
+  Run flow when "(?i)(video|clip-portrait).*" is not visible...
+  Run flow when "(?i)(video|clip-portrait).*" is not visible... SKIPPED
+  Wait for animation to end within 3000 ms... COMPLETED
+  Tap on (Optional) "(?i)(add|thêm|done|xong|select|chọn|open|mở)( \(\d+\))?"... COMPLETED
+  Assert that "Xuất" is visible... COMPLETED
+Run 02-pick.yaml... COMPLETED
+Tap on (Optional) "Tạm dừng"... WARNED
+
+
+ Warning: Element not found: Text matching regex: Tạm dừng
+Assert that "Đoạn video.*" is visible... COMPLETED
+Tap on "Đoạn video.*"... COMPLETED
+Tap on "Thêm keyframe ở đầu phát"... COMPLETED
+Assert that "Xoá keyframe ở đầu phát" is visible... COMPLETED
+Assert that "Đã thêm keyframe" is not visible... COMPLETED
+Stop vn.namapp.editvideo... COMPLETED
+Launch app "vn.namapp.editvideo"... COMPLETED
+Assert that "Dự án mới.*" is visible... COMPLETED
+Tap on "Dự án"... COMPLETED
+Assert that "1 dự án" is visible... COMPLETED
+Tap on ".*1 đoạn"... COMPLETED
+Assert that "Đoạn video.*" is visible... COMPLETED
+Tap on (Optional) "Tạm dừng"... WARNED
+
+
+ Warning: Element not found: Text matching regex: Tạm dừng
+Tap on "Đoạn video.*"... COMPLETED
+Assert that "Xoá keyframe ở đầu phát" is visible... COMPLETED
+Press back... COMPLETED
+Press back... COMPLETED
+Assert that "Lựa chọn cho .*" is visible... COMPLETED
+Tap on "Lựa chọn cho .*"... COMPLETED
+Tap on "Nhân bản"... COMPLETED
+Assert that "2 dự án" is visible... COMPLETED
+Tap on "Lựa chọn cho .*", Index: 0... COMPLETED
+Tap on "Đổi tên"... COMPLETED
+Erase 60 characters... COMPLETED
+Input text Phim thu... COMPLETED
+Hide Keyboard... COMPLETED
+Tap on "Lưu"... COMPLETED
+Assert that "Lựa chọn cho Phim thu" is visible... COMPLETED
+Tap on "Lựa chọn cho Phim thu"... COMPLETED
+Tap on "Xoá"... COMPLETED
+Tap on "Xoá", Index: 0... COMPLETED
+Assert that "1 dự án" is visible... COMPLETED
+Assert that "Lựa chọn cho Phim thu" is not visible... COMPLETED

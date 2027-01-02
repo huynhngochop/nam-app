@@ -1,0 +1,13 @@
+Running on test
+ > Flow 04-export
+Tap on (Optional) "Tạm dừng"... WARNED
+
+
+ Warning: Element not found: Text matching regex: Tạm dừng
+Tap on "Xuất"... COMPLETED
+Assert that "720p" is visible... COMPLETED
+Tap on "720p"... COMPLETED
+Scrolling DOWN until "Xuất video", Index: 1 is visible with speed 40, visibility percentage 100%, timeout 20000 ms, with centering disabled... COMPLETED
+Tap on "Xuất video", Index: 1... COMPLETED
+Assert that "(Đã xuất xong|Xuất video không thành công.*|.*[Ll]ỗi.*)" is visible... COMPLETED
+Assert that "Đã xuất xong" is visible... COMPLETED

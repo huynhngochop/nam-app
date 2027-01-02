@@ -1,0 +1,13 @@
+Tasks: 333 total,   1 running, 332 sleeping,   0 stopped,   0 zombie
+  Mem:  4016092K total,  3623652K used,   392440K free,    54300K buffers
+ Swap:  3012064K total,   238336K used,  2773728K free,  2023256K cached
+400%cpu   0%user   0%nice   0%sys 400%idle   0%iow   0%irq   0%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 7481 shell        20   0  10G 4.9M 4.1M R  7.6   0.1   0:00.01 top -b -n 1 -m 8
+ 7440 artd         20   0  10G 8.7M 7.4M S  0.0   0.2   0:00.01 artd
+ 5875 u0_a178      20   0  13G 130M  86M S  0.0   3.3   0:02.62 com.google.android.providers.media.module:PhotoPicker
+ 5752 u0_a128      20   0  13G 194M 135M S  0.0   4.9   0:02.78 com.google.android.gms
+ 5690 u0_a128      20   0  13G 217M 142M S  0.0   5.5   0:10.56 com.google.android.gms.persistent
+ 5605 u0_i9000     20   0  13G  93M  45M S  0.0   2.3   0:00.04 com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+ 5517 u0_a192      10 -10  32G 312M 173M S  0.0   7.9   0:45.07 vn.namapp.editvideo
+ 5171 u0_a118      20   0  13G 102M  57M S  0.0   2.5   0:00.12 com.google.android.settings.intelligence

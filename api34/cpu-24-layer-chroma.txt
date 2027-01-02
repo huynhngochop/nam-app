@@ -1,0 +1,13 @@
+Tasks: 298 total,   1 running, 297 sleeping,   0 stopped,   0 zombie
+  Mem:  4016092K total,  2949020K used,  1067072K free,    38836K buffers
+ Swap:  3012064K total,   109056K used,  2903008K free,  1587008K cached
+400%cpu   4%user   0%nice   4%sys 392%idle   0%iow   0%irq   0%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 9604 shell        20   0  10G 5.0M 4.2M R  3.8   0.1   0:00.01 top -b -n 1 -m 8
+ 9560 artd         20   0  10G 8.5M 7.2M S  0.0   0.2   0:00.00 artd
+ 9488 root         20   0    0    0    0 I  0.0   0.0   0:00.00 [kworker/3:0-virtio_vsock]
+ 9435 u0_a128      20   0  13G  99M  50M S  0.0   2.5   0:00.03 com.google.process.gservices
+ 9343 u0_a155      20   0  13G 161M 105M S  0.0   4.1   0:00.17 com.google.android.apps.docs
+ 9268 root         20   0    0    0    0 I  0.0   0.0   0:00.00 [kworker/2:2-events]
+ 8418 u0_a132      10 -10  14G 287M 199M S  0.0   7.3   0:01.38 com.google.android.googlequicksearchbox:search
+ 8376 root          0 -20    0    0    0 I  0.0   0.0   0:00.00 [kworker/3:5H]

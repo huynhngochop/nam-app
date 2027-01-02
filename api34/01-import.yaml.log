@@ -1,0 +1,9 @@
+Running on test
+ > Flow 01-import
+Launch app "vn.namapp.editvideo" with clear state... COMPLETED
+Assert that (Optional) "Dự án mới.*" is visible... COMPLETED
+Run flow when "Dự án mới.*" is not visible...
+Run flow when "Dự án mới.*" is not visible... SKIPPED
+Assert that "Dự án mới.*" is visible... COMPLETED
+Tap on "Dự án mới.*"... COMPLETED
+Wait for animation to end within 5000 ms... COMPLETED

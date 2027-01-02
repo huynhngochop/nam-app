@@ -1,0 +1,23 @@
+Subject: Input dispatching timed out (e24f71a vn.namapp.editvideo/vn.namapp.editvideo.MainActivity (server) is not responding. Waited 5003ms for MotionEvent(deviceId=-1, eventTime=5378348000000, source=TOUCHSCREEN, displayId=0, action=UP, actionButton=0x00000000, flags=0x00000000, metaState=0x00000000, buttonState=0x00000000, classification=NONE, edgeFlags=0x00000000, xPrecision=1.0, yPrecision=1.0, xCursorPosition=nan, yCursorPosition=nan, pointers=[0: (82.0, 621.0)]), policyFlags=0x6b000000)
+RssHwmKb: 341440
+RssKb: 318680
+RssAnonKb: 139264
+RssShmemKb: 2804
+VmSwapKb: 0
+
+
+--- CriticalEventLog ---
+capacity: 20
+events <
+  timestamp_ms: 1798890363836
+  anr <
+    pid: 7054
+    process: "vn.namapp.editvideo"
+    process_class: 1
+    subject: "Input dispatching timed out (f9938c7 vn.namapp.editvideo/vn.namapp.editvideo.MainActivity (server) is not responding. Waited 5003ms for MotionEvent(deviceId=-1, eventTime=5195923000000, source=TOUCHSC[...]"
+    uid: 10192
+  >
+>
+timestamp_ms: 1798890521024
+window_ms: 300000
+

@@ -1,0 +1,21 @@
+màn cảm ứng: /dev/input/event2 'virtio_input_multi_touch_1', X tối đa 32767, Y tối đa 32767
+sendevent lỗi (1): sendevent: /dev/input/event2: Permission denied
+sendevent: /dev/input/event2: Permission denied
+sendevent: /dev/input/event2: Permission denied
+sendevent: /dev/input/event2: Permission denied
+sendevent: /dev/input/event2: Permission denied
+sendevent: /dev/input/event2: Permission denied
+sendevent: /
+chụm /dev/input/event2 tại (160, 535): nửa khoảng cách 110 → 25 px (màn 320x640)
+PASS: đoạn trên timeline rộng 160 → 56 px (cần ≤ 60%)
+màn cảm ứng: /dev/input/event2 'virtio_input_multi_touch_1', X tối đa 32767, Y tối đa 32767
+sendevent lỗi (1): sendevent: /dev/input/event2: Permission denied
+sendevent: /dev/input/event2: Permission denied
+sendevent: /dev/input/event2: Permission denied
+sendevent: /dev/input/event2: Permission denied
+sendevent: /dev/input/event2: Permission denied
+sendevent: /dev/input/event2: Permission denied
+sendevent: /
+chụm /dev/input/event2 tại (160, 243): nửa khoảng cách 20 → 50 px (màn 320x640)
+đã chụm phóng đoạn trên khung xem trước (kiểm bằng video xuất)
+PASS: ô trắng 534x534 px (gốc 240), phóng 2.23 lần (cần ≥ 1,3)

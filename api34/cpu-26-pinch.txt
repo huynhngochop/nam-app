@@ -1,0 +1,13 @@
+Tasks: 295 total,   1 running, 294 sleeping,   0 stopped,   0 zombie
+  Mem:  4016092K total,  3070216K used,   945876K free,    44032K buffers
+ Swap:  3012064K total,   115712K used,  2896352K free,  1588820K cached
+400%cpu  23%user   0%nice 142%sys 192%idle   0%iow   8%irq   0%sirq  35%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+  494 mediacodec   20   0  11G 117M  18M S 88.4   2.9  30:04.99 media.swcodec oid.media.swcodec/bin/mediaswcodec
+  422 system       -3  -8  10G  33M  17M S 38.4   0.8   1:46.14 surfaceflinger
+  383 system       20   0  10G  12M 6.5M S 19.2   0.3  20:50.10 android.hardware.graphics.allocator@3.0-service.ranchu
+10686 u0_a192      10 -10  33G 305M 172M S 11.5   7.7   0:44.07 vn.namapp.editvideo
+11334 shell        20   0  10G 4.9M 4.1M R  3.8   0.1   0:00.01 top -b -n 1 -m 8
+ 4317 shell        20   0  10G 3.2M 2.6M S  3.8   0.0   0:13.03 logcat -v threadtime
+11301 u0_a128      20   0  13G  97M  48M S  0.0   2.4   0:00.02 com.google.process.gservices
+11208 u0_a155      20   0  13G 160M 105M S  0.0   4.0   0:00.16 com.google.android.apps.docs

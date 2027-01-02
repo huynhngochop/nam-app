@@ -1,0 +1,22 @@
+Running on test
+ > Flow 09-ai-cartoon
+Launch app "vn.namapp.editvideo"... COMPLETED
+Assert that "AI" is visible... COMPLETED
+Open dungvideo://ai/cartoon... COMPLETED
+Wait for animation to end within 4000 ms... COMPLETED
+Tap on "Ảnh cần biến thành tranh: Chọn ảnh"... COMPLETED
+Wait for animation to end within 4000 ms... COMPLETED
+Run flow when "(?i)(photo taken|photo-).*" is visible...
+  Tap on "(?i)(photo taken|photo-).*", Index: 0... COMPLETED
+Run flow when "(?i)(photo taken|photo-).*" is visible... COMPLETED
+Run flow when "Ảnh cần biến thành tranh: Đổi ảnh" is not visible...
+Run flow when "Ảnh cần biến thành tranh: Đổi ảnh" is not visible... SKIPPED
+Wait for animation to end within 3000 ms... COMPLETED
+Tap on (Optional) "(?i)(add|thêm|done|xong|select|chọn|open|mở)( \(\d+\))?"... WARNED
+
+
+ Warning: Element not found: Text matching regex: (?i)(add|thêm|done|xong|select|chọn|open|mở)( \(\d+\))?
+Assert that "Ảnh cần biến thành tranh: Đổi ảnh" is visible... COMPLETED
+Scrolling DOWN until "Biến thành tranh" is visible with speed 40, visibility percentage 100%, timeout 8000 ms, with centering disabled... COMPLETED
+Tap on "Biến thành tranh", Index: 0... COMPLETED
+Assert that "Kéo vạch để so trước và sau|Mở trong trình sửa|Lưu ảnh|Tạo video" is visible... COMPLETED

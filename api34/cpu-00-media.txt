@@ -1,0 +1,13 @@
+Tasks: 332 total,   1 running, 331 sleeping,   0 stopped,   0 zombie
+  Mem:  4016092K total,  3681884K used,   334208K free,    41204K buffers
+ Swap:  3012064K total,    28672K used,  2983392K free,  2083168K cached
+400%cpu  15%user  96%nice  38%sys 242%idle   0%iow   4%irq   0%sirq   4%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 1524 u0_a128      20   0  13G 255M 158M S 96.1   6.4   0:17.14 com.google.android.gms.persistent
+  542 system       18  -2  15G 355M 228M S 38.4   9.0   0:38.22 system_server
+ 4992 shell        20   0  10G 5.2M 4.3M R  3.8   0.1   0:00.02 top -b -n 1 -m 8
+ 2693 u0_a145      20   0  13G 159M  81M S  3.8   4.0   0:01.78 com.google.android.tts
+ 1913 u0_a132      10 -10  30G 337M 238M S  3.8   8.5   0:03.76 com.google.android.googlequicksearchbox:search
+  149 logd         30  10  10G 7.2M 4.6M S  3.8   0.1   0:01.36 logd
+    8 root         20   0    0    0    0 I  3.8   0.0   0:00.11 [kworker/u8:0-events_unbound]
+ 4970 artd         20   0  10G 8.6M 7.3M S  0.0   0.2   0:00.00 artd

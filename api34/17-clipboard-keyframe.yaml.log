@@ -1,0 +1,60 @@
+Running on test
+ > Flow 17-clipboard-keyframe
+Launch app "vn.namapp.editvideo" with clear state... COMPLETED
+Assert that (Optional) "Dự án mới.*" is visible... COMPLETED
+Run flow when "Dự án mới.*" is not visible...
+Run flow when "Dự án mới.*" is not visible... SKIPPED
+Run flow when "Dự án mới.*" is not visible...
+Run flow when "Dự án mới.*" is not visible... SKIPPED
+Assert that "Dự án mới.*" is visible... COMPLETED
+Tap on "Dự án mới.*"... COMPLETED
+Wait for animation to end within 5000 ms... COMPLETED
+Run 02-pick.yaml...
+  Assert that (Optional) "No photos or videos" is not visible... COMPLETED
+  Run flow when "No items|No matches in Recent" is visible...
+  Run flow when "No items|No matches in Recent" is visible... SKIPPED
+  Run flow when "(?i)(video|clip-portrait).*" is visible...
+    Tap on "(?i)(video|clip-portrait).*", Index: 0... COMPLETED
+  Run flow when "(?i)(video|clip-portrait).*" is visible... COMPLETED
+  Run flow when "(?i)(video|clip-portrait).*" is not visible...
+  Run flow when "(?i)(video|clip-portrait).*" is not visible... SKIPPED
+  Wait for animation to end within 3000 ms... COMPLETED
+  Tap on (Optional) "(?i)(add|thêm|done|xong|select|chọn|open|mở)( \(\d+\))?"... COMPLETED
+  Assert that "Xuất" is visible... COMPLETED
+Run 02-pick.yaml... COMPLETED
+Tap on (Optional) "Tạm dừng"... WARNED
+
+
+ Warning: Element not found: Text matching regex: Tạm dừng
+Assert that "Đoạn video.*" is visible... COMPLETED
+Tap on "Đoạn video.*"... COMPLETED
+Repeat 8 times...
+  Run flow when "Sao chép" is not visible...
+    Swipe from (85%, 92%) to (15%, 92%) in 600 ms... COMPLETED
+    Wait for animation to end within 1500 ms... COMPLETED
+  Run flow when "Sao chép" is not visible... COMPLETED
+Repeat 8 times... COMPLETED
+Tap on "Sao chép"... COMPLETED
+Assert that "Đã chép video.*" is visible... COMPLETED
+Repeat 4 times...
+  Run flow when "Dán video" is not visible...
+  Run flow when "Dán video" is not visible... SKIPPED
+Repeat 4 times... COMPLETED
+Tap on "Dán video"... COMPLETED
+Assert that ".* / 0:1[06]" is visible... COMPLETED
+Assert that "Đoạn video.*" is visible... COMPLETED
+Tap on "Thêm keyframe ở đầu phát"... COMPLETED
+Assert that "Xoá keyframe ở đầu phát" is visible... FAILED
+
+Assertion is false: "Xoá keyframe ở đầu phát" is visible
+
+Assertion '"Xoá keyframe ở đầu phát" is visible' failed. Check the UI hierarchy in debug artifacts to verify the element state and properties.
+
+Possible causes:
+- Element selector may be incorrect - check if there are similar elements with slightly different names/properties.
+- Element may be temporarily unavailable due to loading state
+- This could be a real regression that needs to be addressed
+
+==== Debug output (logs & screenshots) ====
+
+/home/runner/.maestro/tests/2027-01-02_110329

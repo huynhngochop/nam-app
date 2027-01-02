@@ -1,0 +1,13 @@
+Tasks: 298 total,   1 running, 297 sleeping,   0 stopped,   0 zombie
+  Mem:  4016092K total,  2988252K used,  1027840K free,    24164K buffers
+ Swap:  3012064K total,    88064K used,  2924000K free,  1502592K cached
+400%cpu   0%user   0%nice   0%sys 400%idle   0%iow   0%irq   0%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 3418 shell        20   0  10G 4.9M 4.1M R  3.8   0.1   0:00.01 top -b -n 1 -m 8
+  422 system       -3  -8  10G  32M  17M S  3.8   0.8   1:30.55 surfaceflinger
+ 3360 artd         20   0  10G 8.4M 7.2M S  0.0   0.2   0:00.00 artd
+ 3272 root         20   0    0    0    0 I  0.0   0.0   0:00.01 [kworker/u8:1-events_unbound]
+ 3271 root         20   0    0    0    0 I  0.0   0.0   0:00.00 [kworker/0:0-events]
+ 3270 root         20   0    0    0    0 I  0.0   0.0   0:00.01 [kworker/3:2-events]
+ 3269 root         20   0    0    0    0 I  0.0   0.0   0:00.00 [kworker/1:1-virtio_vsock]
+ 3248 root          0 -20    0    0    0 I  0.0   0.0   0:00.00 [kworker/u9:1-blk_crypto_wq]

@@ -1,0 +1,18 @@
+Running on test
+ > Flow 20-template-file
+Launch app "vn.namapp.editvideo" with clear state... COMPLETED
+Assert that "Mẫu" is visible... COMPLETED
+Tap on "Mẫu"... COMPLETED
+Tap on "Mẫu của tôi"... COMPLETED
+Tap on "Nhập mẫu từ file"... COMPLETED
+Wait for animation to end within 3000 ms... COMPLETED
+Run flow when "mau-nhap-thu.*" is not visible...
+  Tap on (Optional) "Show roots"... COMPLETED
+  Tap on (Optional) "Downloads?"... COMPLETED
+  Wait for animation to end within 3000 ms... COMPLETED
+Run flow when "mau-nhap-thu.*" is not visible... COMPLETED
+Tap on "mau-nhap-thu.*"... COMPLETED
+Assert that "Mẫu nhập thử" is visible... COMPLETED
+Assert that "3 ô · .*" is visible... COMPLETED
+Tap on "Mẫu nhập thử"... COMPLETED
+Assert that "Dùng mẫu này" is visible... COMPLETED

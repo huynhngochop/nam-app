@@ -1,0 +1,13 @@
+Tasks: 296 total,   1 running, 295 sleeping,   0 stopped,   0 zombie
+  Mem:  4016092K total,  3544348K used,   471744K free,    76772K buffers
+ Swap:  3012064K total,    66304K used,  2945760K free,  2052280K cached
+400%cpu   4%user   0%nice   0%sys 392%idle   0%iow   4%irq   0%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+22828 shell        20   0  10G 5.0M 4.2M R  3.8   0.1   0:00.01 top -b -n 1 -m 8
+22784 artd         20   0  10G 8.5M 7.2M S  0.0   0.2   0:00.00 artd
+22693 root         20   0    0    0    0 I  0.0   0.0   0:00.01 [kworker/2:0-virtio_vsock]
+22242 u0_i9008     20   0  13G  93M  45M S  0.0   2.3   0:00.03 com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+22167 u0_a192      10 -10  32G 319M 173M S  0.0   8.1   2:54.21 vn.namapp.editvideo
+21786 root         20   0    0    0    0 I  0.0   0.0   0:00.28 [kworker/0:2-virtio_vsock]
+21785 root         20   0    0    0    0 I  0.0   0.0   0:00.87 [kworker/1:3-virtio_vsock]
+21679 root         20   0    0    0    0 I  0.0   0.0   0:00.04 [kworker/1:1-virtio_vsock]

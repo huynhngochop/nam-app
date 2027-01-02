@@ -1,0 +1,13 @@
+Tasks: 330 total,   2 running, 328 sleeping,   0 stopped,   0 zombie
+  Mem:  4016092K total,  3782388K used,   233704K free,    33164K buffers
+ Swap:  3012064K total,    10752K used,  3001312K free,  2230672K cached
+400%cpu 148%user  89%nice 115%sys   7%idle   7%iow   7%irq   7%sirq  33%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+  542 system       18  -2  15G 456M 321M S 62.9  11.6   0:28.75 system_server
+ 3072 u0_a128      20   0  13G 192M 119M S 51.8   4.8   0:00.82 com.google.android.gms.unstable
+ 1913 u0_a132      10 -10  30G 333M 233M S 40.7   8.4   0:02.89 com.google.android.googlequicksearchbox:search
+ 1524 u0_a128      20   0  13G 238M 149M S 29.6   6.0   0:03.72 com.google.android.gms.persistent
+ 1590 u0_a128      20   0  14G 325M 244M S 25.9   8.2   0:02.69 com.google.android.gms
+ 1777 u0_a124      20   0  13G 201M 130M S 18.5   5.1   0:01.45 com.google.android.as
+ 2693 u0_a145      20   0  13G 170M  81M S 14.8   4.3   0:01.74 com.google.android.tts
+ 1187 u0_a169      10 -10  13G 186M 113M S 14.8   4.7   0:02.38 com.google.android.apps.nexuslauncher

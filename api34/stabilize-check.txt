@@ -1,0 +1,2 @@
+độ rung (px/khung, 640x360): nguồn 10.55 (179 khung), xuất 1.15 (179 khung)
+PASS: chống rung giảm 89% độ rung

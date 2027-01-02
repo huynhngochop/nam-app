@@ -1,0 +1,22 @@
+Running on test
+ > Flow 06-edit-tools
+Run flow when ".*isn't responding" is visible...
+Run flow when ".*isn't responding" is visible... SKIPPED
+Tap on (Optional) "Tạm dừng"... WARNED
+
+
+ Warning: Element not found: Text matching regex: Tạm dừng
+Assert that "Xuất" is visible... FAILED
+
+Assertion is false: "Xuất" is visible
+
+Assertion '"Xuất" is visible' failed. Check the UI hierarchy in debug artifacts to verify the element state and properties.
+
+Possible causes:
+- Element selector may be incorrect - check if there are similar elements with slightly different names/properties.
+- Element may be temporarily unavailable due to loading state
+- This could be a real regression that needs to be addressed
+
+==== Debug output (logs & screenshots) ====
+
+/home/runner/.maestro/tests/2027-01-02_103243

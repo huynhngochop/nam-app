@@ -1,0 +1,74 @@
+Running on test
+ > Flow 21-effects-slowmo
+Launch app "vn.namapp.editvideo" with clear state... COMPLETED
+Assert that (Optional) "Dự án mới.*" is visible... COMPLETED
+Run flow when "Dự án mới.*" is not visible...
+Run flow when "Dự án mới.*" is not visible... SKIPPED
+Run flow when "Dự án mới.*" is not visible...
+Run flow when "Dự án mới.*" is not visible... SKIPPED
+Assert that "Dự án mới.*" is visible... COMPLETED
+Tap on "Dự án mới.*"... COMPLETED
+Wait for animation to end within 5000 ms... COMPLETED
+Run 02-pick.yaml...
+  Assert that (Optional) "No photos or videos" is not visible... COMPLETED
+  Run flow when "No items|No matches in Recent" is visible...
+  Run flow when "No items|No matches in Recent" is visible... SKIPPED
+  Run flow when "(?i)(video|clip-portrait).*" is visible...
+    Tap on "(?i)(video|clip-portrait).*", Index: 0... COMPLETED
+  Run flow when "(?i)(video|clip-portrait).*" is visible... COMPLETED
+  Run flow when "(?i)(video|clip-portrait).*" is not visible...
+  Run flow when "(?i)(video|clip-portrait).*" is not visible... SKIPPED
+  Wait for animation to end within 3000 ms... COMPLETED
+  Tap on (Optional) "(?i)(add|thêm|done|xong|select|chọn|open|mở)( \(\d+\))?"... COMPLETED
+  Assert that "Xuất" is visible... COMPLETED
+Run 02-pick.yaml... COMPLETED
+Tap on (Optional) "Tạm dừng"... WARNED
+
+
+ Warning: Element not found: Text matching regex: Tạm dừng
+Assert that "Đoạn video.*" is visible... COMPLETED
+Tap on "Đoạn video.*"... COMPLETED
+Run tool.yaml...
+  Repeat 8 times...
+    Run flow when "${TOOL}" is not visible...
+    Run flow when "Quay chậm" is not visible... SKIPPED
+  Repeat 8 times... COMPLETED
+  Repeat 10 times...
+    Run flow when "${TOOL}" is not visible...
+    Run flow when "Quay chậm" is not visible... SKIPPED
+  Repeat 10 times... COMPLETED
+  Tap on "${TOOL}"... COMPLETED
+Run tool.yaml... COMPLETED
+Assert that "Chậm 0,5x" is visible... COMPLETED
+Tap on "Chậm 0,5x"... COMPLETED
+Assert that "Mượt: bật" is visible... COMPLETED
+Press back... COMPLETED
+Wait for animation to end within 5000 ms... COMPLETED
+Run tool.yaml...
+  Repeat 8 times...
+    Run flow when "${TOOL}" is not visible...
+      Swipe from (85%, 92%) to (15%, 92%) in 600 ms... COMPLETED
+      Wait for animation to end within 1500 ms... COMPLETED
+    Run flow when "Hiệu ứng" is not visible... COMPLETED
+  Repeat 8 times... COMPLETED
+  Repeat 10 times...
+    Run flow when "${TOOL}" is not visible...
+      Swipe from (15%, 92%) to (85%, 92%) in 600 ms... COMPLETED
+      Wait for animation to end within 1500 ms... COMPLETED
+    Run flow when "Hiệu ứng" is not visible... COMPLETED
+  Repeat 10 times... COMPLETED
+  Tap on "${TOOL}"... FAILED
+Run tool.yaml... FAILED
+
+Element not found: Text matching regex: Hiệu ứng
+
+Element with Text matching regex: Hiệu ứng not found. Check the UI hierarchy in debug artifacts to verify if the element exists.
+
+Possible causes:
+- Element selector may be incorrect - check if there are similar elements with slightly different names/properties.
+- Element may be temporarily unavailable due to loading state.
+- This could be a real regression that needs to be addressed.
+
+==== Debug output (logs & screenshots) ====
+
+/home/runner/.maestro/tests/2027-01-02_112120
