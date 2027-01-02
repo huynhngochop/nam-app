@@ -127,6 +127,10 @@ jobs:
           ffmpeg -loglevel error -y -loop 1 -framerate 30 -i "$m/photo-5.jpg" -i "$m/speech.wav" -t 7 \
             -vf "scale=1280:720,format=yuv420p" -af "apad" -c:v libx264 -c:a aac -b:a 128k "$m/clip-speech.mp4"
           rm -f "$m/speech.wav"
+          # C3/C8: video chính đỏ 4 giây; lớp chồng nền xanh lá (phông xanh) có ô xanh dương 400x400 ở giữa, 3 giây.
+          ffmpeg -loglevel error -y -f lavfi -i color=c=red:s=1280x720:r=30:d=4 -c:v libx264 -pix_fmt yuv420p "$m/bg-red.mp4"
+          ffmpeg -loglevel error -y -f lavfi -i color=c=0x00FF00:s=1280x720:r=30:d=3 \
+            -vf "drawbox=x=440:y=160:w=400:h=400:color=0x0000FF:t=fill" -c:v libx264 -pix_fmt yuv420p "$m/fg-key.mp4"
           ls -la "$m"
           curl -fsSL "https://get.maestro.mobile.dev" | bash
           echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"

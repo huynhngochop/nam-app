@@ -243,6 +243,21 @@ fi
 # D3 phụ đề tự động không mạng, mô hình gộp sẵn trong APK (chạy sau 22: video có giọng là file mới nhất).
 adb shell settings get global airplane_mode_on >> "$out/airplane.txt" 2>&1 || true
 step 23-captions-offline.yaml
+# C3 độ rõ và C8 lớp video + phông xanh: đo điểm ảnh video xuất (chạy sau 23: hai video thử là mới nhất).
+adb shell 'rm -f /sdcard/Movies/*/*.mp4' > /dev/null 2>&1 || true
+step 24-layer-chroma.yaml
+newest=$(adb shell "ls -t /sdcard/Movies/*/*.mp4 2>/dev/null | head -1" | tr -d '\r')
+if [ -n "$newest" ]; then
+  adb pull "$newest" "$out/layer.mp4" > /dev/null 2>&1 || true
+fi
+if [ -f "$out/layer.mp4" ]; then
+  echo "::group::kiểm lớp video, độ rõ và phông xanh"
+  python3 "$root/apps/edit-video/tools/qc/layer-check.py" "$out/layer.mp4" | tee "$out/layer-check.txt"
+  [ "${PIPESTATUS[0]}" -eq 0 ] || fail="$fail layer"
+  echo "::endgroup::"
+else
+  ran 24-layer-chroma.yaml && fail="$fail layer-no-output"
+fi
 # H2: thống kê khung hình của cả lượt (lấy trước khi mở lạnh lại app, vì số liệu tính theo tiến trình).
 adb shell dumpsys gfxinfo "$pkg" > "$out/gfxinfo.txt" 2>&1 || true
 jank=$(grep -m1 -E "^Janky frames:" "$out/gfxinfo.txt" | sed -E 's/.*\(([0-9.]+%)\).*/\1/')
