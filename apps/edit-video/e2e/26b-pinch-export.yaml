@@ -1,0 +1,5 @@
+# Sau khi script chụm phóng đoạn trên khung xem trước (C1): xuất 720p, script đo ô trắng trong video xuất.
+appId: vn.namapp.editvideo
+---
+- assertNotVisible: 'Không xem trước được.*'
+- runFlow: 04-export.yaml

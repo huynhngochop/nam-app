@@ -30,6 +30,7 @@ class PreviewController(
   private val main = Handler(Looper.getMainLooper())
   private var player: CompositionPlayer? = null
   private var surface: SurfaceView? = null
+  @Volatile
   private var view: VideoEngineView? = null
   private var durationMs = 0L
   private var ready = false
@@ -96,6 +97,9 @@ class PreviewController(
     player?.setVideoSurfaceView(v.surface)
     v.setAspect(canvasW, canvasH)
   }
+
+  /** Cỡ ô xem trước đang gắn (px), (0, 0) khi chưa gắn hay chưa đặt bố cục. Đọc được từ luồng nền. */
+  fun viewBox(): Pair<Int, Int> = view?.let { it.boxW to it.boxH } ?: (0 to 0)
 
   fun detach(v: VideoEngineView) {
     if (view !== v) return
@@ -298,8 +302,19 @@ class VideoEngineView(context: Context, appContext: AppContext) : ExpoView(conte
     layoutSurface(r - l, b - t)
   }
 
+  /** Cỡ ô của khung (px), để bộ máy dựng xem trước vừa đủ nét cho ô này (CompositionFactory.previewShortFor). */
+  @Volatile
+  var boxW = 0
+    private set
+
+  @Volatile
+  var boxH = 0
+    private set
+
   private fun layoutSurface(w: Int, h: Int) {
     if (w <= 0 || h <= 0) return
+    boxW = w
+    boxH = h
     val scale = min(w.toFloat() / aspectW, h.toFloat() / aspectH)
     val sw = (aspectW * scale).roundToInt()
     val sh = (aspectH * scale).roundToInt()

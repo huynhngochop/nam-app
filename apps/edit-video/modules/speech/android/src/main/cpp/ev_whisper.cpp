@@ -6,6 +6,9 @@
 #include <cstdio>
 #include <cstring>
 
+#include <cerrno>
+#include <unistd.h>
+
 #include "whisper.h"
 
 #ifdef __ANDROID__
@@ -160,6 +163,66 @@ Handle* init(const char* model_path, std::string& err) {
   whisper_context_params cp = whisper_context_default_params();
   cp.use_gpu = false;
   whisper_context* ctx = whisper_init_from_file_with_params(model_path, cp);
+  if (!ctx) {
+    err = "Không nạp được mô hình nhận giọng";
+    return nullptr;
+  }
+  Handle* h = new Handle();
+  h->ctx = ctx;
+  return h;
+}
+
+namespace {
+
+// Bộ đọc cho whisper_init_with_params: đọc tuần tự một đoạn của file bằng pread (không đổi vị trí của fd).
+struct FdSlice {
+  int fd;
+  int64_t offset;
+  int64_t length;
+  int64_t pos;
+};
+
+size_t slice_read(void* ctx, void* output, size_t size) {
+  FdSlice* s = (FdSlice*)ctx;
+  int64_t left = s->length - s->pos;
+  if (left <= 0) return 0;
+  if ((int64_t)size > left) size = (size_t)left;
+  size_t done = 0;
+  char* out = (char*)output;
+  while (done < size) {
+    ssize_t n = pread(s->fd, out + done, size - done, (off_t)(s->offset + s->pos + (int64_t)done));
+    if (n < 0 && errno == EINTR) continue;
+    if (n <= 0) break;
+    done += (size_t)n;
+  }
+  s->pos += (int64_t)done;
+  return done;
+}
+
+bool slice_eof(void* ctx) {
+  FdSlice* s = (FdSlice*)ctx;
+  return s->pos >= s->length;
+}
+
+void slice_close(void* /*ctx*/) {}
+
+}  // namespace
+
+Handle* init_fd(int fd, int64_t offset, int64_t length, std::string& err) {
+  if (fd < 0 || offset < 0 || length <= 0) {
+    err = "Không mở được mô hình nhận giọng trong app";
+    return nullptr;
+  }
+  whisper_log_set(log_cb, nullptr);
+  whisper_context_params cp = whisper_context_default_params();
+  cp.use_gpu = false;
+  FdSlice slice{fd, offset, length, 0};
+  whisper_model_loader loader{};
+  loader.context = &slice;
+  loader.read = slice_read;
+  loader.eof = slice_eof;
+  loader.close = slice_close;
+  whisper_context* ctx = whisper_init_with_params(&loader, cp);
   if (!ctx) {
     err = "Không nạp được mô hình nhận giọng";
     return nullptr;

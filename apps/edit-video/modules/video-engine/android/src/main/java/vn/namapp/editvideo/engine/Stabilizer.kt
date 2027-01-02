@@ -21,7 +21,7 @@ import kotlin.math.roundToInt
 /**
  * C10 chống rung (offline, không mô hình). Hai bước:
  *  1. Đo: giải mã lần lượt các khung của đoạn [inMs, outMs] (getFramesAtIndex, giải mã tuần tự nên nhanh), thu nhỏ còn
- *     ~128 px xám, tìm độ dịch toàn khung giữa hai khung liền nhau bằng khớp khối (tổng sai khác tuyệt đối, ±8 px, tinh
+ *     ~128 px xám (trung bình vùng), tìm độ dịch toàn khung giữa hai khung liền nhau bằng khớp khối (tổng sai khác tuyệt đối, ±8 px, tinh
  *     chỉnh dưới 1 px bằng parabol). Cộng dồn thành quỹ đạo máy quay, làm mượt bằng Gauss, phần lệch là rung.
  *  2. Áp: hiệu ứng ma trận phóng to nhẹ (giấu viền) và dịch ngược phần rung theo thời gian của khung.
  * Kết quả đo lưu ở cache/stabilize theo (nguồn, điểm vào, điểm ra), lần sau dùng lại ngay. Chỉ dịch ngang/dọc (rung tay
@@ -29,7 +29,7 @@ import kotlin.math.roundToInt
  */
 object Stabilizer {
   /** Đổi khi thuật toán đổi, để bỏ bản cache cũ. */
-  private const val VERSION = 1
+  private const val VERSION = 2
 
   /** Đoạn dài hơn thì bỏ qua: đo cần giải mã cả đoạn. */
   const val MAX_MS = 120_000L
@@ -203,21 +203,35 @@ object Stabilizer {
     }
   }
 
-  /** Khung xám thu nhỏ. */
+  /**
+   * Khung xám thu nhỏ bằng trung bình vùng: mỗi điểm đích là trung bình mọi điểm nguồn rơi vào ô của nó.
+   * Không dùng Bitmap.createScaledBitmap: nó nội suy song tuyến từ 4 điểm nguồn nên thu nhỏ ~10 lần bị răng cưa nặng,
+   * cảnh nhiều chi tiết mịn (cỏ, vải, lá) dịch dưới 1 px là khung nhỏ đổi như ngẫu nhiên và phép khớp khối đo sai
+   * (e2e 22, 02/01/2027: tương quan với độ dịch thật chỉ −0,04; trung bình vùng +1,00).
+   */
   private class Gray(val w: Int, val h: Int, val px: IntArray) {
     companion object {
       fun of(src: Bitmap): Gray {
+        val sw = src.width
+        val sh = src.height
         val w = ANALYZE_W
-        val h = max(16, (src.height.toFloat() / src.width * w).roundToInt())
-        val small = Bitmap.createScaledBitmap(src, w, h, true)
-        val argb = IntArray(w * h)
-        small.getPixels(argb, 0, w, 0, 0, w, h)
-        if (small !== src) small.recycle()
-        val g = IntArray(w * h)
-        for (i in argb.indices) {
-          val c = argb[i]
-          g[i] = (((c shr 16) and 0xff) * 77 + ((c shr 8) and 0xff) * 150 + (c and 0xff) * 29) shr 8
+        val h = max(16, (sh.toFloat() / sw * w).roundToInt())
+        val sum = IntArray(w * h)
+        val cnt = IntArray(w * h)
+        // Cột đích của từng cột nguồn (tính một lần).
+        val col = IntArray(sw) { x -> min(w - 1, (x.toLong() * w / sw).toInt()) }
+        val row = IntArray(sw)
+        for (y in 0 until sh) {
+          src.getPixels(row, 0, sw, 0, y, sw, 1)
+          val base = min(h - 1, (y.toLong() * h / sh).toInt()) * w
+          for (x in 0 until sw) {
+            val c = row[x]
+            val i = base + col[x]
+            sum[i] += (((c shr 16) and 0xff) * 77 + ((c shr 8) and 0xff) * 150 + (c and 0xff) * 29) shr 8
+            cnt[i]++
+          }
         }
+        val g = IntArray(w * h) { i -> if (cnt[i] > 0) sum[i] / cnt[i] else 0 }
         return Gray(w, h, g)
       }
     }

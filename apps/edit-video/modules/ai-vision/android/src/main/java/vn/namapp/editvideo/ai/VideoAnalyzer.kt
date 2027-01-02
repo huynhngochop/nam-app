@@ -47,6 +47,7 @@ class VideoAnalyzer(private val context: Context, private val cancelled: AtomicB
   private var maskRunner: Tflite.Runner? = null
   private var maskLandscape = false
   private var faceDetector: FaceDetector? = null
+  private var blaze: BlazeFace? = null
 
   fun close() {
     maskRunner?.close()
@@ -57,6 +58,8 @@ class VideoAnalyzer(private val context: Context, private val cancelled: AtomicB
       // không sao
     }
     faceDetector = null
+    blaze?.close()
+    blaze = null
   }
 
   fun run(
@@ -143,6 +146,12 @@ class VideoAnalyzer(private val context: Context, private val cancelled: AtomicB
             faceTmp.writeText(faceWriter.json())
             if (!faceTmp.renameTo(faceFile)) throw AiFailure("UNKNOWN", "Không ghi được rãnh khuôn mặt")
             out["faceCount"] = faceWriter.maxFaces
+            // e2e 25 đọc dòng này để biết có tìm thấy mặt và bằng bộ dò nào khi không mạng.
+            android.util.Log.i(
+              "AiVision",
+              "evface: " + faceWriter.maxFaces + " mặt, " + faceWriter.count + " khung, bộ dò " +
+                (if (blaze != null) "BlazeFace" else "ML Kit"),
+            )
           }
         } finally {
           maskWriter?.close()
@@ -309,8 +318,8 @@ class VideoAnalyzer(private val context: Context, private val cancelled: AtomicB
   // Mốc khuôn mặt
 
   private fun openFaces() {
-    if (faceDetector != null) return
-    faceDetector = FaceDetection.getClient(
+    if (faceDetector != null || blaze != null) return
+    val det = FaceDetection.getClient(
       FaceDetectorOptions.Builder()
         .setPerformanceMode(FaceDetectorOptions.PERFORMANCE_MODE_FAST)
         .setLandmarkMode(FaceDetectorOptions.LANDMARK_MODE_ALL)
@@ -318,6 +327,25 @@ class VideoAnalyzer(private val context: Context, private val cancelled: AtomicB
         .setMinFaceSize(0.08f)
         .build(),
     )
+    // Mô-đun ML Kit chưa có trên máy (chưa từng có mạng): dùng BlazeFace trong APK ngay, không chờ ML Kit tải.
+    if (Models.status(context, mapOf("face" to det))["face"] == "missing") {
+      det.close()
+      useBlaze("mô-đun tìm mặt ML Kit chưa tải")
+    } else {
+      faceDetector = det
+    }
+  }
+
+  private fun useBlaze(why: String): BlazeFace {
+    blaze?.let { return it }
+    android.util.Log.w("AiVision", "Tìm mặt bằng BlazeFace trong APK: " + why)
+    try {
+      faceDetector?.close()
+    } catch (_: Throwable) {
+      // không sao
+    }
+    faceDetector = null
+    return BlazeFace(context).also { blaze = it }
   }
 
   /** Một mặt, toạ độ chuẩn hoá 0..1 theo khung. Bán kính mắt chuẩn hoá theo BỀ RỘNG khung. */
@@ -336,10 +364,26 @@ class VideoAnalyzer(private val context: Context, private val cancelled: AtomicB
   }
 
   private fun faces(frame: Bitmap): List<FaceSample> {
+    blaze?.let { return blazeFaces(it, frame) }
     val det = faceDetector ?: return emptyList()
     val w = frame.width.toFloat()
     val h = frame.height.toFloat()
-    val found = Faces.await(det.process(InputImage.fromBitmap(frame, 0)))
+    val all = try {
+      Faces.await(det.process(InputImage.fromBitmap(frame, 0)), 20)
+    } catch (e: AiFailure) {
+      if (e.code == "CANCELLED") throw e
+      return blazeFaces(useBlaze("ML Kit báo chưa sẵn sàng (" + e.code + ")"), frame)
+    } catch (e: java.util.concurrent.TimeoutException) {
+      return blazeFaces(useBlaze("ML Kit không trả lời"), frame)
+    } catch (e: InterruptedException) {
+      throw e
+    } catch (e: Exception) {
+      // Không mạng, mô-đun Play services hỏng hay đang tải dở: ML Kit ném đủ loại lỗi (lượt e2e 53270234081 ở chế độ
+      // máy bay không ra rãnh mặt nào). Bộ dò trong APK luôn chạy được nên chuyển sang nó, không báo lỗi cho người dùng.
+      android.util.Log.w("AiVision", "ML Kit tìm mặt lỗi", e)
+      return blazeFaces(useBlaze("ML Kit lỗi: " + e.javaClass.simpleName), frame)
+    }
+    val found = all
       .sortedByDescending { it.boundingBox.width() * it.boundingBox.height() }
       .take(MAX_FACES)
     return found.map { f ->
@@ -375,12 +419,7 @@ class VideoAnalyzer(private val context: Context, private val cancelled: AtomicB
           ovalN[i * 2 + 1] = o[i * 2 + 1] / h
         }
       } else {
-        // Không có viền: elip trong khung mặt, bắt đầu ở đỉnh, đi theo chiều kim đồng hồ như ML Kit.
-        for (i in 0 until OVAL) {
-          val a = -PI / 2 + 2 * PI * i / OVAL
-          ovalN[i * 2] = (box[0] + box[2] * (0.5f + 0.5f * cos(a).toFloat()))
-          ovalN[i * 2 + 1] = (box[1] + box[3] * (0.52f + 0.52f * sin(a).toFloat())).coerceAtMost(1f)
-        }
+        ovalFromBox(box, ovalN)
       }
       val le = eye(leftEye, f.getLandmark(FaceLandmark.LEFT_EYE)?.position, b, w, h, isLeft = true)
       val re = eye(rightEye, f.getLandmark(FaceLandmark.RIGHT_EYE)?.position, b, w, h, isLeft = false)
@@ -397,6 +436,43 @@ class VideoAnalyzer(private val context: Context, private val cancelled: AtomicB
       }
       FaceSample(box, ovalN, le, re, noseN, mouthN)
     }
+  }
+
+  /** Không có viền: elip trong khung mặt, bắt đầu ở đỉnh, đi theo chiều kim đồng hồ như ML Kit. */
+  private fun ovalFromBox(box: FloatArray, out: FloatArray) {
+    for (i in 0 until OVAL) {
+      val a = -PI / 2 + 2 * PI * i / OVAL
+      out[i * 2] = (box[0] + box[2] * (0.5f + 0.5f * cos(a).toFloat()))
+      out[i * 2 + 1] = (box[1] + box[3] * (0.52f + 0.52f * sin(a).toFloat())).coerceAtMost(1f)
+    }
+  }
+
+  /**
+   * Mặt từ BlazeFace: khung và 4 điểm mốc (mắt, mũi, miệng), viền là elip trong khung. Bán kính mắt theo bề rộng
+   * khung như nhánh ML Kit không có viền mắt. Mắt trái của người (le) nằm bên phải ảnh.
+   */
+  private fun blazeFaces(bf: BlazeFace, frame: Bitmap): List<FaceSample> {
+    val w = frame.width.toFloat()
+    val h = frame.height.toFloat()
+    return bf.detect(frame, MAX_FACES)
+      .filter { it.box.width() >= frame.width * 0.03f }
+      .sortedByDescending { it.box.width() * it.box.height() }
+      .map { d ->
+        val b = d.box
+        val bx = max(0f, b.left)
+        val by = max(0f, b.top)
+        val bw = min(w, b.right) - bx
+        val bh = min(h, b.bottom) - by
+        val box = floatArrayOf(bx / w, by / h, max(0f, bw) / w, max(0f, bh) / h)
+        val oval = FloatArray(OVAL * 2)
+        ovalFromBox(box, oval)
+        val p = d.points
+        val r = b.width() * 0.09f / w
+        fun pt(i: Int) = floatArrayOf((p[i * 2] / w).coerceIn(0f, 1f), (p[i * 2 + 1] / h).coerceIn(0f, 1f))
+        val le = pt(BlazeFace.LEFT_EYE).let { floatArrayOf(it[0], it[1], r) }
+        val re = pt(BlazeFace.RIGHT_EYE).let { floatArrayOf(it[0], it[1], r) }
+        FaceSample(box, oval, le, re, pt(BlazeFace.NOSE), pt(BlazeFace.MOUTH))
+      }
   }
 
   private fun contour(f: Face, type: Int): FloatArray? {

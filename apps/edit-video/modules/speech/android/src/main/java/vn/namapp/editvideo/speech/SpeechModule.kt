@@ -1,6 +1,7 @@
 package vn.namapp.editvideo.speech
 
 import android.content.Context
+import android.content.res.AssetFileDescriptor
 import expo.modules.kotlin.Promise
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
@@ -14,6 +15,7 @@ import java.util.concurrent.atomic.AtomicLong
 /**
  * Cửa ngõ JS ↔ Kotlin của giọng nói. JS bọc ở src/speech/index.ts.
  *
+ * - Mô hình phụ đề gộp sẵn trong APK (assets, không nén, đọc thẳng bằng fd); bản dựng không có thì tải về files/speech.
  * - Tải mô hình phụ đề và nhận giọng chạy lần lượt trên luồng nền "speech" (một việc mỗi lúc, mô hình chiếm khoảng
  *   150–200 MB RAM khi chạy nên nạp lúc bắt đầu và giải phóng ngay khi xong).
  * - Đọc chữ chạy trên luồng "speech-tts" riêng.
@@ -39,9 +41,53 @@ class SpeechModule : Module() {
 
   private fun downloader() = ModelDownloader(File(context.filesDir, "speech"))
 
+  /**
+   * Mô hình gộp sẵn trong APK (assets/<assetPath>, không nén), null nếu bản dựng không có hoặc bị nén (openFd chỉ mở
+   * được file không nén). Người gọi phải đóng.
+   */
+  private fun openBundled(sp: ModelDownloader.Spec): AssetFileDescriptor? {
+    val path = sp.assetPath ?: return null
+    val afd = try {
+      context.assets.openFd(path)
+    } catch (_: Exception) {
+      return null
+    }
+    if (afd.length !in sp.minBytes..sp.maxBytes) {
+      afd.close()
+      return null
+    }
+    return afd
+  }
+
+  private fun bundledBytes(sp: ModelDownloader.Spec): Long =
+    openBundled(sp)?.use { it.length } ?: -1L
+
+  private fun status(sp: ModelDownloader.Spec): Map<String, Any> {
+    val n = bundledBytes(sp)
+    if (n > 0) return mapOf("ready" to true, "sizeBytes" to n.toDouble(), "partialBytes" to 0.0, "bundled" to true)
+    return downloader().status(sp)
+  }
+
+  /** Nạp mô hình: bản trong APK nếu có, không thì bản đã tải về máy. */
+  private fun initModel(sp: ModelDownloader.Spec, dl: ModelDownloader): Long {
+    val afd = openBundled(sp)
+    return try {
+      if (afd != null) {
+        WhisperBridge.nativeInitFd(afd.parcelFileDescriptor.fd, afd.startOffset, afd.length)
+      } else {
+        WhisperBridge.nativeInit(dl.modelFile(sp).absolutePath)
+      }
+    } catch (e: IllegalStateException) {
+      throw SpeechFailure("BAD_MODEL", e.message ?: "Không nạp được mô hình", e)
+    } finally {
+      afd?.close()
+    }
+  }
+
   private fun spec(json: String): ModelDownloader.Spec {
     val o = JSONObject(json)
     return ModelDownloader.Spec(
+      assetPath = if (o.isNull("assetPath")) null else o.optString("assetPath").ifEmpty { null },
       url = o.getString("url"),
       fileName = o.getString("fileName"),
       minBytes = o.getLong("minBytes"),
@@ -118,7 +164,7 @@ class SpeechModule : Module() {
   private fun transcribe(specJson: String, planJson: String, language: String): String {
     val sp = spec(specJson)
     val dl = downloader()
-    if (!dl.isReady(sp)) throw SpeechFailure("MODEL_NOT_READY", "Chưa tải mô hình phụ đề")
+    if (bundledBytes(sp) <= 0 && !dl.isReady(sp)) throw SpeechFailure("MODEL_NOT_READY", "Chưa tải mô hình phụ đề")
     val plan = JSONObject(planJson).getJSONArray("segments")
     val segments = ArrayList<AudioExtractor.Segment>()
     for (i in 0 until plan.length()) {
@@ -134,11 +180,7 @@ class SpeechModule : Module() {
       // 0–20%: tách tiếng; 20–100%: nhận giọng.
       AudioExtractor.extract(context, segments, pcm, cancelFlag) { f -> progress("transcribe", (f * 20).toInt()) }
       if (cancelFlag.get()) throw SpeechFailure("CANCELLED", "Đã dừng")
-      val handle = try {
-        WhisperBridge.nativeInit(dl.modelFile(sp).absolutePath)
-      } catch (e: IllegalStateException) {
-        throw SpeechFailure("BAD_MODEL", e.message ?: "Không nạp được mô hình", e)
-      }
+      val handle = initModel(sp, dl)
       runningHandle.set(handle)
       try {
         if (cancelFlag.get()) throw SpeechFailure("CANCELLED", "Đã dừng")
@@ -192,18 +234,20 @@ class SpeechModule : Module() {
     }
 
     AsyncFunction("modelStatus") { specJson: String, promise: Promise ->
-      light(promise) { downloader().status(spec(specJson)) }
+      light(promise) { status(spec(specJson)) }
     }
 
     AsyncFunction("downloadModel") { specJson: String, promise: Promise ->
       heavy(promise) {
         val sp = spec(specJson)
+        // Đã có sẵn trong APK: không tải.
+        if (bundledBytes(sp) > 0) return@heavy status(sp)
         val dl = downloader()
         dl.download(sp, cancelFlag) { received, total ->
           val pct = if (total > 0) (received * 100 / total).toInt().coerceIn(0, 100) else -1
           progress("download", pct, received, total)
         }
-        dl.status(sp)
+        status(sp)
       }
     }
 

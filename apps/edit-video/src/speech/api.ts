@@ -72,6 +72,7 @@ export function parseRawTranscript(json: string): RawTranscript {
 
 export function createSpeechApi(native: NativeSpeech | null, model: CaptionModelSpec = CAPTION_MODEL) {
   const specJson = JSON.stringify({
+    assetPath: model.assetPath,
     url: model.url,
     fileName: model.fileName,
     minBytes: model.minBytes,

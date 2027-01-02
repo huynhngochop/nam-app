@@ -1,0 +1,37 @@
+# A5 phục hồi khi file gốc mất (phần 2): file của đoạn đã bị xoá khỏi máy. Mở lại dự án: app không văng, báo đầu màn
+# sửa, tô đoạn lỗi, chặn xuất, cho Thay file bằng video khác; thay xong thì hết báo và xuất được.
+appId: vn.namapp.editvideo
+---
+- launchApp
+- extendedWaitUntil:
+    visible: 'Dự án mới.*'
+    timeout: 40000
+- tapOn: 'Dự án'
+- extendedWaitUntil:
+    visible: '1 dự án'
+    timeout: 10000
+- tapOn: '.*1 đoạn'
+- extendedWaitUntil:
+    visible: 'Một file gốc đã bị xoá hoặc chuyển đi'
+    timeout: 30000
+- assertVisible: 'Thay file'
+# Chặn xuất khi còn đoạn mất file.
+- tapOn: 'Xuất'
+- extendedWaitUntil:
+    visible: 'Còn đoạn mất file gốc. Thay file trước khi xuất.'
+    timeout: 10000
+# Thay bằng video đầu tiên trong bộ chọn (file trong bộ nhớ chung vẫn còn).
+- tapOn: 'Thay file'
+- waitForAnimationToEnd:
+    timeout: 5000
+- runFlow: 02-pick.yaml
+- extendedWaitUntil:
+    notVisible: 'Một file gốc đã bị xoá hoặc chuyển đi'
+    timeout: 30000
+- runFlow:
+    when:
+      visible: 'Tạm dừng'
+    commands:
+      - tapOn: 'Tạm dừng'
+- assertNotVisible: 'Không xem trước được.*'
+- runFlow: 04-export.yaml

@@ -1,0 +1,51 @@
+# Phụ đề tự động (D3) ở chế độ máy bay, với mô hình gộp sẵn trong APK: thêm video có giọng nói tiếng Việt (CI tạo bằng
+# espeak-ng), dự án mới từ video đó, Chữ > Phụ đề tự động. Không được mời tải mô hình; bấm Tạo phụ đề, chờ có dòng phụ đề.
+# Chạy sau 22 (video có giọng là file mới nhất trong thư viện, bộ chọn xếp nó đầu tiên).
+appId: vn.namapp.editvideo
+---
+- addMedia:
+    - media/clip-speech.mp4
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: 'Dự án mới.*'
+    timeout: 60000
+    optional: true
+- runFlow:
+    when:
+      notVisible: 'Dự án mới.*'
+    commands:
+      - launchApp
+- extendedWaitUntil:
+    visible: 'Dự án mới.*'
+    timeout: 60000
+- tapOn: 'Dự án mới.*'
+- waitForAnimationToEnd:
+    timeout: 5000
+- runFlow: 02-pick.yaml
+- tapOn:
+    text: 'Tạm dừng'
+    optional: true
+# Video có giọng dài 7 giây (video thử khác dài 5, 6 và 8 giây): đúng file thì đoạn hiện "0:07.0".
+- extendedWaitUntil:
+    visible: 'Đoạn video, 0:07.0'
+    timeout: 30000
+- tapOn: 'Chữ'
+- extendedWaitUntil:
+    visible: 'Phụ đề tự động'
+    timeout: 15000
+- tapOn: 'Phụ đề tự động'
+- extendedWaitUntil:
+    visible: 'Tạo phụ đề'
+    timeout: 20000
+# Mô hình nằm trong APK: không có lời mời tải.
+- assertNotVisible: 'Cần tải mô hình.*'
+- assertNotVisible: 'Tải mô hình'
+- tapOn: 'Tiếng Việt'
+- tapOn: 'Tạo phụ đề'
+# Máy ảo x86_64 chạy whisper bằng CPU không có lệnh tăng tốc của ARM: cho tới 10 phút.
+- extendedWaitUntil:
+    visible: '\d+ dòng phụ đề.*'
+    timeout: 600000
+- assertNotVisible: 'Không nghe thấy lời nói nào.*'
+- assertNotVisible: 'Không tạo được phụ đề.*'

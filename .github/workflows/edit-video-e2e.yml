@@ -55,6 +55,14 @@ jobs:
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
       - run: npm ci --no-audit --no-fund
+      # Dựng Video: mô hình phụ đề ~57 MB gộp sẵn trong APK (tải từ Hugging Face một lần, lưu đệm; không qua Supabase).
+      - name: Mô hình phụ đề (lưu đệm)
+        uses: actions/cache@v4
+        with:
+          path: apps/edit-video/modules/speech/android/src/main/assets/speech/ggml-base-q5_1.ggml
+          key: caption-model-ggml-base-q5_1-v1
+      - name: Mô hình phụ đề (tải nếu chưa có)
+        run: bash .github/scripts/fetch-caption-model.sh
       - name: Prebuild
         run: cd apps/edit-video && npx expo prebuild -p android --no-install --clean 2>&1 | tail -20
       # Chỉ bản thử: giữ tên lớp và số dòng để log lỗi đọc được (R8 vẫn rút gọn như bản phát hành).
@@ -89,11 +97,15 @@ jobs:
             ./gradlew :app:assembleRelease -PreactNativeArchitectures=x86_64 --no-daemon -q 2>&1 | grep -v '^w:' | tail -30 && break
             [ "$i" = 3 ] && { echo "::error title=Gradle::build lỗi sau 3 lần"; exit 1; }
             echo "Gradle lỗi lần $i, thử lại sau 60 giây"; sleep 60
+            # NDK tải dở (thiếu source.properties) làm mọi lần sau hỏng theo: xoá để Gradle tải lại từ đầu.
+            for d in "$ANDROID_HOME"/ndk/*/; do
+              [ -f "$d/source.properties" ] || { echo "xoá NDK tải dở: $d"; rm -rf "$d"; }
+            done
           done
           ls app/build/outputs/apk/release/*.apk
       - name: Media thử + Maestro
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg espeak-ng > /dev/null
           m=apps/edit-video/e2e/media
           mkdir -p "$m"
           # Video dọc 1080x1920 có tiếng (giống quay bằng điện thoại), video ngang 1280x720, hai ảnh.
@@ -106,6 +118,27 @@ jobs:
           ffmpeg -loglevel error -y -f lavfi -i "cellauto=s=1080x1350:rule=110" -frames:v 1 "$m/photo-3.jpg"
           ffmpeg -loglevel error -y -f lavfi -i "life=s=1200x900:mold=10:r=1:ratio=0.2" -frames:v 1 "$m/photo-4.jpg"
           ffmpeg -loglevel error -y -f lavfi -i "testsrc=size=1440x1080" -frames:v 1 "$m/photo-5.jpg"
+          # C10: video rung 6 giây, cảnh đứng yên (ảnh photo-4 nhiều chi tiết), mỗi khung cắt lệch theo tổng các sin.
+          ffmpeg -loglevel error -y -loop 1 -framerate 30 -t 6 -i "$m/photo-4.jpg" \
+            -vf "crop=1120:630:'40+12*sin(n*1.3)+6*sin(n*2.9)':'40+10*cos(n*1.7)+5*sin(n*3.7)',scale=1280:720,format=yuv420p" \
+            -c:v libx264 "$m/clip-shaky.mp4"
+          # D3: video 7 giây có giọng nói tiếng Việt (espeak-ng), nền là ảnh photo-5, để thử phụ đề tự động không mạng.
+          espeak-ng -v vi -s 130 -w "$m/speech.wav" "Xin chào các bạn. Hôm nay trời rất đẹp, chúng ta cùng đi chơi công viên nhé."
+          ffmpeg -loglevel error -y -loop 1 -framerate 30 -i "$m/photo-5.jpg" -i "$m/speech.wav" -t 7 \
+            -vf "scale=1280:720,format=yuv420p" -af "apad" -c:v libx264 -c:a aac -b:a 128k "$m/clip-speech.mp4"
+          rm -f "$m/speech.wav"
+          # C3/C8: video chính đỏ 4 giây; lớp chồng nền xanh lá (phông xanh) có ô xanh dương 400x400 ở giữa, 3 giây.
+          ffmpeg -loglevel error -y -f lavfi -i color=c=red:s=1280x720:r=30:d=4 -c:v libx264 -pix_fmt yuv420p "$m/bg-red.mp4"
+          ffmpeg -loglevel error -y -f lavfi -i color=c=0x00FF00:s=1280x720:r=30:d=3 \
+            -vf "drawbox=x=440:y=160:w=400:h=400:color=0x0000FF:t=fill" -c:v libx264 -pix_fmt yuv420p "$m/fg-key.mp4"
+          # C9: video mặt người 4,5 giây từ ảnh chân dung thử của MediaPipe (chỉ dùng trong CI, không vào APK).
+          curl -fsSL --retry 4 -o "$m/portrait.jpg" https://storage.googleapis.com/mediapipe-assets/portrait.jpg
+          ffmpeg -loglevel error -y -loop 1 -framerate 30 -t 4.5 -i "$m/portrait.jpg" \
+            -vf "scale=720:900,pad=720:1280:0:190,format=yuv420p" -c:v libx264 "$m/clip-face.mp4"
+          rm -f "$m/portrait.jpg"
+          # B3/C1: nền đen, ô trắng 240x240 giữa khung 1280x720, 3,5 giây (đo độ phóng sau khi chụm hai ngón).
+          ffmpeg -loglevel error -y -f lavfi -i color=c=black:s=1280x720:r=30:d=3.5 \
+            -vf "drawbox=x=520:y=240:w=240:h=240:color=white:t=fill" -c:v libx264 -pix_fmt yuv420p "$m/clip-square.mp4"
           ls -la "$m"
           curl -fsSL "https://get.maestro.mobile.dev" | bash
           echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
@@ -129,7 +162,13 @@ jobs:
           arch: x86_64
           target: google_apis
           ram-size: 4096M
+          # Máy chạy CI có 4 nhân; mặc định máy ảo chỉ 2 nhân và ANR "Input dispatching timed out" xảy ra khi CPU nghẽn
+          # (áp lực CPU ~55%, bộ nhớ không áp lực, lượt 02/01/2027), nên cho máy ảo dùng cả 4.
+          cores: 4
           disable-animations: true
+          # Không đặt được ro.hw_timeout_multiplier: máy ảo chỉ nhận -prop qemu.* (lượt 288474e báo "only 'qemu.*'
+          # properties are supported"). ANR của app ở lượt đó là RenderThread chờ GPU phần mềm (glBufferDataSyncAEMU qua
+          # qemu_pipe), nên xem trước dựng theo cỡ ô trên màn để giảm việc cho GPU (CompositionFactory.previewShortFor).
           emulator-options: -no-window -gpu swiftshader_indirect -no-boot-anim -no-snapshot -feature -HardwareDecoder
           script: bash .github/scripts/edit-video-e2e.sh "${{ env.APK }}" "api${{ matrix.api }}"
       # Ảnh chụp và log lên nhánh e2e-results/<nhánh>/api<N> (xem thẳng trên GitHub, không cần tải artifact).

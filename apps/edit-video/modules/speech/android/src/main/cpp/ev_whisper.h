@@ -41,6 +41,9 @@ struct Handle;
 
 // Nạp mô hình ggml. Lỗi thì trả nullptr và ghi err.
 Handle* init(const char* model_path, std::string& err);
+// Nạp mô hình từ đoạn [offset, offset + length) của file đã mở (mô hình không nén nằm trong APK). Đọc hết lúc nạp,
+// fd đóng được ngay sau khi hàm trả về.
+Handle* init_fd(int fd, int64_t offset, int64_t length, std::string& err);
 void release(Handle* h);
 // Đặt cờ huỷ: việc đang chạy dừng ở lần kiểm tra kế tiếp (giữa các lớp mạng).
 void cancel(Handle* h);

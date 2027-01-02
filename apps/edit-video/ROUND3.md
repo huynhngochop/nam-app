@@ -33,7 +33,7 @@ Giao diện gọi luồng V và S qua hàm TS đã hẹn dưới đây; luồng 
 ## Quy tắc chung
 
 - Không quảng cáo trong trình sửa và các màn AI đang xử lý.
-- Mô hình nhỏ (tách người, mốc mặt, phong cách, làm nét) gộp vào APK; mô hình phụ đề (~57 MB) tải khi dùng lần đầu.
+- Mô hình nhỏ (tách người, mốc mặt, phong cách, làm nét) gộp vào APK; mô hình phụ đề (~57 MB) ban đầu tải khi dùng lần đầu, từ 01/01/2027 gộp sẵn trong APK.
 - Mọi xử lý chạy trên máy, ảnh và tiếng không rời khỏi máy.
 - Nhãn "Tạo bằng AI" như đợt 2 cho kết quả AI làm đổi khuôn mặt hoặc tạo hình mới (phong cách tranh). Làm đẹp, tách nền,
   làm nét, phụ đề không cần nhãn.
@@ -95,6 +95,7 @@ stage)` với `stage` = `'model'` (tải bộ tìm mặt ML Kit qua Google Play 
 | ----------------------------------- | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- |
 | `selfie_segmenter.tflite`           | 249 537 B   | MediaPipe, `storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite` (nguyên bản)                                                                                                             | Apache 2.0                            |
 | `selfie_segmenter_landscape.tflite` | 250 177 B   | MediaPipe, `…/selfie_segmenter_landscape/float16/latest/selfie_segmenter_landscape.tflite` (nguyên bản; đầu ra tên `segment_back` nhưng là người)                                                                                                     | Apache 2.0                            |
+| `face_detection_full_range.tflite`  | 1 083 786 B | MediaPipe BlazeFace tầm xa, `storage.googleapis.com/mediapipe-assets/face_detection_full_range.tflite` (nguyên bản, SHA-256 `3698b18f…`); làm đẹp mặt khi mô-đun ML Kit chưa tải                                                                      | Apache 2.0                            |
 | `style_transfer.tflite`             | 400 892 B   | Magenta arbitrary image stylization v1, `storage.googleapis.com/download.tensorflow.org/models/tflite/arbitrary_style_transfer/style_transfer_f16_384.tflite`, dựng lại để nhận cỡ ảnh bất kỳ (`tools/rebuild_style.py`)                              | Apache 2.0                            |
 | `styles.json`                       | 9 292 B     | 11 véc-tơ phong cách tính sẵn bằng `style_predict_f16_256.tflite` (4,7 MB, cùng nguồn, KHÔNG gộp) từ 7 tranh phạm vi công cộng + 4 ảnh tự vẽ (`tools/bottlenecks.py`, `tools/synth_styles.py`)                                                        | Apache 2.0 (mô hình); tranh công cộng |
 | `realesr_x4v3.tflite`               | 2 469 668 B | Real-ESRGAN general x4v3 + wdn-x4v3 trộn 0,5 (như mặc định), `github.com/xinntao/Real-ESRGAN/releases/download/v0.2.5.0/realesr-general-x4v3.pth` và `realesr-general-wdn-x4v3.pth`, chuyển sang TFLite float16 ô 192×192 (`tools/convert_esrgan.py`) | BSD-3-Clause (Xintao Wang)            |

@@ -1,0 +1,36 @@
+# A5 phục hồi khi file gốc mất (phần 1), chạy ở chế độ máy bay: dự án mới từ một video, chờ tự lưu rồi tắt hẳn app.
+# Script xoá file của app trong files/media (su 0, như người dùng dọn bộ nhớ) rồi chạy 27b mở lại dự án.
+appId: vn.namapp.editvideo
+---
+- launchApp:
+    clearState: true
+# Maestro đôi khi giết app ngay sau khi xoá dữ liệu và mở (lỗi của Maestro, không phải app): chưa thấy trang chủ thì mở lại.
+- extendedWaitUntil:
+    visible: 'Dự án mới.*'
+    timeout: 40000
+    optional: true
+- runFlow:
+    when:
+      notVisible: 'Dự án mới.*'
+    commands:
+      - launchApp
+- extendedWaitUntil:
+    visible: 'Dự án mới.*'
+    timeout: 40000
+- tapOn: 'Dự án mới.*'
+- waitForAnimationToEnd:
+    timeout: 5000
+- runFlow: 02-pick.yaml
+- runFlow:
+    when:
+      visible: 'Tạm dừng'
+    commands:
+      - tapOn: 'Tạm dừng'
+- extendedWaitUntil:
+    visible: 'Đoạn video.*'
+    timeout: 30000
+# Tự lưu gom ghi sau 0,4 giây yên lặng; chép file vào document/media cũng chạy nền: đợi hẳn rồi mới tắt app.
+- waitForAnimationToEnd:
+    timeout: 5000
+- assertNotVisible: '.*file gốc đã bị xoá.*'
+- stopApp

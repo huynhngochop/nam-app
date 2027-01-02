@@ -131,7 +131,13 @@ export function createVision(native: NativeVision | null, deps: VisionDeps = {})
     if (!opts.mask && !opts.face) return {};
     if (opts.face && deps.ensureFaceModel) {
       onProgress?.(0, 'model');
-      await deps.ensureFaceModel((p) => onProgress?.(p, 'model'));
+      try {
+        await deps.ensureFaceModel((p) => onProgress?.(p, 'model'));
+      } catch (e) {
+        // Không mạng thì tải mô-đun ML Kit hỏng: native vẫn tìm mặt bằng BlazeFace gộp trong APK, nên chạy tiếp.
+        // Chỉ dừng khi người dùng huỷ (e2e 25 ở chế độ máy bay báo "Tải bộ nhận diện không thành công").
+        if (toAiError(e).code === 'CANCELLED') throw toAiError(e);
+      }
     }
     const sub = listen('onVideoProgress', onProgress ? (p) => onProgress(p, 'analyze') : undefined);
     try {

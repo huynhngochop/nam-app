@@ -5,9 +5,11 @@ appId: vn.namapp.editvideo
     text: 'Tạm dừng'
     optional: true
 - tapOn: 'Xuất'
+# Màn Xuất có thể mở chậm khi bộ máy còn bận việc nền (vd. đo rung cả đoạn của Chống rung, máy ảo giải mã bằng
+# phần mềm): lượt 02/01/2027 màn hiện sau hơn 15 giây.
 - extendedWaitUntil:
     visible: '720p'
-    timeout: 15000
+    timeout: 60000
 - tapOn: '720p'
 - scrollUntilVisible:
     element:

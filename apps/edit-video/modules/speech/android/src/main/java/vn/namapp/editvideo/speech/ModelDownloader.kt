@@ -23,6 +23,8 @@ import java.util.concurrent.atomic.AtomicBoolean
  */
 class ModelDownloader(private val dir: File) {
   data class Spec(
+    /** Đường dẫn mô hình gộp sẵn trong assets của APK (SpeechModule dùng bản này trước). */
+    val assetPath: String?,
     val url: String,
     val fileName: String,
     val minBytes: Long,

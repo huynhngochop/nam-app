@@ -69,10 +69,13 @@ class AiVisionModule : Module() {
         try {
           promise.resolve(block())
         } catch (t: AiFailure) {
+          if (t.code != "CANCELLED") android.util.Log.w("AiVision", "việc AI lỗi " + t.code, t)
           promise.reject(t.code, t.message, t)
         } catch (t: OutOfMemoryError) {
+          android.util.Log.w("AiVision", "việc AI hết bộ nhớ", t)
           promise.reject("OUT_OF_MEMORY", "Ảnh quá lớn so với bộ nhớ máy", t)
         } catch (t: Throwable) {
+          android.util.Log.w("AiVision", "việc AI lỗi", t)
           promise.reject("UNKNOWN", t.message ?: t.javaClass.simpleName, t)
         }
       }

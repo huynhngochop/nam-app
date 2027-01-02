@@ -1,5 +1,5 @@
 {
-  "_doc": "Ngân sách dung lượng APK release arm64 (KB) cho mỗi app — CI (android-native.yml) báo lỗi nếu vượt. Đặt ≈ dung lượng đo được + 8%. Xem docs/lean-app.md trước khi nâng. 11/2026: +~2,4 MB cho quảng cáo Google (AdMob), có lý do trong docs/lean-app.md.",
+  "_doc": "Ngân sách dung lượng APK release arm64 (KB) cho mỗi app — CI (android-native.yml) báo lỗi nếu vượt. Đặt ≈ dung lượng đo được + 8%. Xem docs/lean-app.md trước khi nâng. 11/2026: +~2,4 MB cho quảng cáo Google (AdMob), có lý do trong docs/lean-app.md. 01/2027: edit-video 100 → 135 MB để gộp mô hình phụ đề ~57 MB (Hợp duyệt 01/01/2027, phụ đề chạy không mạng).",
   "default": 28700,
   "apps": {
     "vi-gon": 28700,
@@ -10,7 +10,7 @@
     "pip-english": 29000,
     "momo-nihongo": 29000,
     "khoe-lai": 28200,
-    "edit-video": 100000,
+    "edit-video": 135000,
     "hair-style": 39500,
     "mat-nha": 29700
   }

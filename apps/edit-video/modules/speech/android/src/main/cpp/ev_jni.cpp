@@ -48,6 +48,17 @@ JNIEXPORT jlong JNICALL Java_vn_namapp_editvideo_speech_WhisperBridge_nativeInit
   return (jlong)(intptr_t)h;
 }
 
+JNIEXPORT jlong JNICALL Java_vn_namapp_editvideo_speech_WhisperBridge_nativeInitFd(JNIEnv* env, jclass, jint fd,
+                                                                                   jlong offset, jlong length) {
+  std::string err;
+  ev::Handle* h = ev::init_fd((int)fd, (int64_t)offset, (int64_t)length, err);
+  if (!h) {
+    throw_state(env, err);
+    return 0;
+  }
+  return (jlong)(intptr_t)h;
+}
+
 JNIEXPORT void JNICALL Java_vn_namapp_editvideo_speech_WhisperBridge_nativeRelease(JNIEnv*, jclass, jlong handle) {
   ev::release((ev::Handle*)(intptr_t)handle);
 }

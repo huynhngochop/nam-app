@@ -41,7 +41,7 @@ Trạng thái: ✅ đã đạt (có test hoặc e2e), 🟡 có nhưng chưa đ�
 | --- | ---------------------------------------------------------- | ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
 | B1  | Tách, cắt đầu/cuối, xoá, nhân đôi, kéo đổi thứ tự          | Test `ops` + e2e                                            | ✅                                                                                                 |
 | B2  | Hoàn tác / làm lại nhiều bước                              | 50 bước, không lệch trạng thái                              | ✅                                                                                                 |
-| B3  | Phóng to/thu nhỏ timeline, ảnh thu nhỏ khung, sóng âm      | Cử chỉ chụm; thumbnail và waveform hiện đủ                  | 🟡 đợt 5: chụm hai ngón để phóng, sóng âm trên rãnh âm; chưa e2e cử chỉ chụm                       |
+| B3  | Phóng to/thu nhỏ timeline, ảnh thu nhỏ khung, sóng âm      | Cử chỉ chụm; thumbnail và waveform hiện đủ                  | ✅ e2e 26: chụm hai ngón thật (sendevent) thu đoạn 160 → 56 px; ảnh khung và sóng âm hiện ở e2e 16, 19                       |
 | B4  | Dính (snap) vào đầu clip, vị trí kim, lớp khác             | Kéo gần ≤ 8 px thì dính, có rung nhẹ                        | 🟡 code + test (src/editor/snap.ts), chưa kiểm tay                                                 |
 | B5  | Nhiều rãnh: video chồng (PiP), chữ, nhãn dán, hiệu ứng, âm | Mỗi loại thêm, kéo, đổi độ dài                              | ✅                                                                                                 |
 | B6  | Đóng băng khung hình                                       | Clip đóng băng 2 giây, đúng khung                           | ✅                                                                                                 |
@@ -56,7 +56,7 @@ Trạng thái: ✅ đã đạt (có test hoặc e2e), 🟡 có nhưng chưa đ�
 
 | #   | Mục                                                                           | Tiêu chí đạt                                                                         | TT                                                                                                           |
 | --- | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------ |
-| C1  | Xoay, lật, thu phóng, dịch, cắt khung                                         | Thao tác bằng tay trên xem trước                                                     | 🟡 đợt 5: kéo, chụm, xoay đoạn trên khung xem trước (ghi qua keyframe nếu có); chưa e2e cử chỉ               |
+| C1  | Xoay, lật, thu phóng, dịch, cắt khung                                         | Thao tác bằng tay trên xem trước                                                     | ✅ e2e 26b: chụm trên xem trước, video xuất phóng 2,23 lần (ô 240 → 534 px); Xoay/Lật có e2e 17               |
 | C2  | Keyframe (vị trí, phóng, xoay) với giao diện đặt điểm                         | Thêm/xoá/kéo điểm, xem trước và xuất khớp                                            | ✅ đợt 5: nút keyframe, bảng điểm, 4 thanh dáng, hình thoi trên đoạn; e2e 18 thêm điểm và còn sau khi mở lại |
 | C3  | Độ mờ (opacity) của lớp                                                       | Thanh 0–100%, xuất khớp                                                              | 🟡 chữ, nhãn dán, lớp video có thanh độ rõ                                                                   |
 | C4  | Bộ lọc (≥ 40), điều chỉnh màu (sáng, tương phản, …)                           | Có thanh cường độ; LUT chạy cả xuất                                                  | ✅                                                                                                           |
@@ -65,16 +65,16 @@ Trạng thái: ✅ đã đạt (có test hoặc e2e), 🟡 có nhưng chưa đ�
 | C7  | Chuyển cảnh kiểu "ra rồi vào" (≥ 20 loại)                                     | Hiện tại                                                                             | ✅                                                                                                           |
 | C8  | Chồng video (PiP), hoà trộn, mặt nạ hình, phông xanh                          | Ghép đúng ở xem trước và xuất                                                        | 🟡                                                                                                           |
 | C9  | Tách người khỏi nền, làm đẹp mặt                                              | Chạy offline (mô hình trong APK)                                                     | 🟡                                                                                                           |
-| C10 | Ổn định hình (chống rung)                                                     | Giảm rung đo được trên video thử                                                     | 🟡 dịch ngang/dọc; chưa đo trên video rung                                                                   |
+| C10 | Ổn định hình (chống rung)                                                     | Giảm rung đo được trên video thử                                                     | ✅ e2e 22 (chế độ máy bay): video rung thử 10,55 → 1,17 px/khung, giảm 89% (tools/qc/stabilize-check.py)     |
 
 ## D. Chữ, nhãn dán, giọng nói
 
-| #   | Mục                                                       | Tiêu chí đạt                         | TT  |
-| --- | --------------------------------------------------------- | ------------------------------------ | --- |
-| D1  | Chữ: phông (≥ 40), màu, viền, bóng, nền, căn lề, hoạt ảnh | Mẫu chữ có sẵn                       | ✅  |
-| D2  | Nhãn dán, emoji, nhãn dán động                            | ≥ 120 nhãn                           | ✅  |
-| D3  | Phụ đề tự động từ giọng nói (offline)                     | Mô hình trong máy, tắt mạng vẫn chạy | 🟡  |
-| D4  | Đọc chữ thành giọng (TTS của máy)                         | Có giọng tiếng Việt khi máy có       | ✅  |
+| #   | Mục                                                       | Tiêu chí đạt                         | TT                                                                                       |
+| --- | --------------------------------------------------------- | ------------------------------------ | ---------------------------------------------------------------------------------------- |
+| D1  | Chữ: phông (≥ 40), màu, viền, bóng, nền, căn lề, hoạt ảnh | Mẫu chữ có sẵn                       | ✅                                                                                       |
+| D2  | Nhãn dán, emoji, nhãn dán động                            | ≥ 120 nhãn                           | ✅                                                                                       |
+| D3  | Phụ đề tự động từ giọng nói (offline)                     | Mô hình trong máy, tắt mạng vẫn chạy | ✅ mô hình 57 MB gộp trong APK; e2e 23 ở chế độ máy bay nhận đúng gần hết câu tiếng Việt |
+| D4  | Đọc chữ thành giọng (TTS của máy)                         | Có giọng tiếng Việt khi máy có       | ✅                                                                                       |
 
 ## E. Âm thanh
 
@@ -106,12 +106,12 @@ Trạng thái: ✅ đã đạt (có test hoặc e2e), 🟡 có nhưng chưa đ�
 
 ## H. Chất lượng và hiệu năng
 
-| #   | Mục                                                         | Tiêu chí đạt                                           | TT                                                                                             |
-| --- | ----------------------------------------------------------- | ------------------------------------------------------ | ---------------------------------------------------------------------------------------------- |
-| H1  | Mở app lạnh ≤ 2,5 giây trên máy ảo                          | Đo từ log `Displayed`                                  | ✅ mở lạnh 557–738 ms trên máy ảo (am start -W, 3 lần mỗi lượt, lượt 5212140–12c6b8f)          |
-| H2  | Xem trước mượt (không rớt quá 10% khung) với 5 clip + 3 lớp | Đo trên máy ảo                                         | 🟡 máy ảo vẽ bằng CPU: khung giật 53–60%, không dùng làm thước đo; cần đo trên máy thật        |
-| H3  | Không văng trong mọi luồng ở trên                           | logcat không có `FATAL`                                | ✅                                                                                             |
-| H4  | Offline hoàn toàn                                           | Mọi luồng A–G đạt khi tắt mạng; không yêu cầu mạng nào | 🟡 e2e 01–16 chạy ở chế độ máy bay (không có mạng); riêng phụ đề D3 tải mô hình ở lần dùng đầu |
+| #   | Mục                                                         | Tiêu chí đạt                                           | TT                                                                                            |
+| --- | ----------------------------------------------------------- | ------------------------------------------------------ | --------------------------------------------------------------------------------------------- |
+| H1  | Mở app lạnh ≤ 2,5 giây trên máy ảo                          | Đo từ log `Displayed`                                  | ✅ mở lạnh 557–738 ms trên máy ảo (am start -W, 3 lần mỗi lượt, lượt 5212140–12c6b8f)         |
+| H2  | Xem trước mượt (không rớt quá 10% khung) với 5 clip + 3 lớp | Đo trên máy ảo                                         | 🟡 máy ảo vẽ bằng CPU: khung giật 53–60%, không dùng làm thước đo; cần đo trên máy thật       |
+| H3  | Không văng trong mọi luồng ở trên                           | logcat không có `FATAL`                                | ✅                                                                                            |
+| H4  | Offline hoàn toàn                                           | Mọi luồng A–G đạt khi tắt mạng; không yêu cầu mạng nào | 🟡 e2e 01–23 chạy ở chế độ máy bay, kể cả phụ đề D3 (mô hình gộp trong APK); chờ cả lượt xanh |
 
 ## Thứ tự làm
 
@@ -134,6 +134,35 @@ Trạng thái: ✅ đã đạt (có test hoặc e2e), 🟡 có nhưng chưa đ�
   chưa có mô-đun.
 - e2e 08–12 ở chế độ máy bay: Phong cách tranh, Hoạt hình hoá, Làm nét (AI thật, CPU) ra kết quả; Xoá phông và Ảnh 3D
   chạy mô hình (ảnh thử không có người nên báo "Không thấy người"). Cần ảnh thử có người để kiểm hết.
+
+### 02/01/2027: chụm hai ngón đạt, sửa rãnh âm ngắn và tìm mặt không mạng (PR #57, lượt 53270234081)
+
+- e2e 26 và 26b xanh: B3 và C1 đạt (37/48 mục ✅). Máy ảo không cho `sendevent` ở quyền shell, script chạy lại bằng
+  `su 0`.
+- Lỗi thật tìm được: rãnh âm thanh ngắn hơn video (giọng thu, hiệu ứng âm thanh) làm xem trước đứng đúng lúc rãnh hết
+  (1462 ms) và xuất không chạy. Bộ máy đệm lặng tới hết video.
+- Làm đẹp ở chế độ máy bay: ML Kit báo lỗi khác "chưa tải" nên không ra rãnh mặt. Mọi lỗi của ML Kit giờ chuyển sang
+  BlazeFace trong APK; việc AI lỗi ghi logcat.
+- ANR do GPU giả lập còn 6 lần (từ 9) sau khi dựng xem trước theo cỡ ô. Hạ cạnh ngắn tối thiểu 360 → 240 (chỉ màn rất
+  nhỏ), bước có ANR chạy lại tối đa hai lần.
+- Lượt 53282740192 (010fe0e): 13 xuất video có giọng thu xanh (sửa đệm lặng đúng), 14 và 15 xanh lại. 25 còn đỏ vì
+  JS gọi tải mô-đun ML Kit trước khi tìm mặt, không mạng thì dừng luôn; nay tải hỏng vẫn chạy tiếp bằng BlazeFace.
+  ANR 9 lần, ba lần liền ở 24 lúc mở bảng Hoà trộn khi xem trước hai video ghép còn BUFFERING: e2e dừng phát trước
+  khi vuốt thanh công cụ và mở bảng; máy yếu chỉ chạy 2 ô mẫu động cùng lúc (trước là 4).
+
+### 02/01/2027: phụ đề không mạng, đo chống rung (PR #57)
+
+- Mô hình phụ đề (Whisper base q5_1, 59,7 MB) gộp trong APK, không nén, native đọc thẳng từ APK. APK arm64 126 252 KB
+  (+58 308 KB). e2e 23 ở chế độ máy bay: giọng espeak "Xin chào các bạn. Hôm nay trời rất đẹp, chúng ta cùng đi chơi
+  công viên nhé." ra 2 dòng "Xin chào các bạn, hôm nay chơi lopp," / "chúng ta cùng đi chơi công viên nhé".
+- Chống rung: e2e 22 xuất video rung thử, `tools/qc/stabilize-check.py` đo lần đầu 10,55 → 21,68 px/khung (rung
+  hơn). Phần dịch app áp không khớp phần bù đúng ở độ lệch khung nào: phép đo ra số như ngẫu nhiên. Nguyên nhân là
+  thu nhỏ khung bằng `Bitmap.createScaledBitmap` (song tuyến 4 điểm, 1280 → 128 px) bị răng cưa nặng, cảnh nhiều chi
+  tiết mịn dịch dưới 1 px là đổi hẳn (mô phỏng: tương quan với độ dịch thật −0,04). Đổi sang trung bình vùng (+1,00):
+  10,55 → 1,17 px/khung, giảm 89%; phần bù đã áp khớp phần bù đúng (tương quan +0,94, tỉ lệ 1,03, không lệch khung).
+- Lượt máy ảo còn nhiều bước đỏ do ANR (GPU giả lập nghẽn, CPU 55%, bộ nhớ không áp lực), cả trên main. Máy ảo
+  dùng 4 nhân thay vì 2: ANR 8 → 6 lần, các bước 05b, 06, 07, 16 xanh lại.
+- Từ nay app không còn chỗ nào cần mạng (trước đây chỉ có tải mô hình phụ đề).
 
 ### 01/01/2027: đợt 6 (PR #56)
 
@@ -163,7 +192,8 @@ Trạng thái: ✅ đã đạt (có test hoặc e2e), 🟡 có nhưng chưa đ�
 - Chế độ máy bay bật ngay sau bước 00 (chỉ đẩy video thử qua adb), mạng mặc định của máy ảo là `none`. Nhập, xem
   trước, xuất, mẫu, sửa, đảo ngược, chuyển cảnh chồng, thư viện nhạc (tìm, lọc), Mẫu của tôi, hiệu ứng âm thanh, tách
   tiếng, lưu khung hình, AI, thu giọng đều chạy không mạng.
-- Chỗ duy nhất trong app cần mạng: tải mô hình phụ đề giọng nói (D3) ở lần dùng đầu.
+- Chỗ duy nhất trong app cần mạng lúc đó: tải mô hình phụ đề giọng nói (D3) ở lần dùng đầu (02/01/2027: đã gộp vào
+  APK, không còn cần mạng).
 - Kiểm tiếng sau khi tách tiếng (`tools/qc/detach-check.sh`): tiếng gốc 660 Hz ở −21 dB, nền −54 dB.
 
 ### 27/12/2026: máy ảo xanh cả 19 bước, PR #44 vào main

@@ -54,15 +54,21 @@ step() {
   anr0=$(grep -c "ANR in vn.namapp.editvideo" "$out/logcat.txt" 2>/dev/null)
   (cd "$out" && timeout 1500 maestro test --no-ansi "$flows/$f" > "$out/$f.log" 2>&1)
   local rc=$?
-  # Chạy lại MỘT lần chỉ khi app bị ANR trong bước này: GPU giả lập SwiftShader có lúc làm luồng vẽ chờ máy chủ quá 5 giây
-  # (RenderThread kẹt ở qemu_pipe_read, lượt b0d4cca), Android đóng app. Hỏng không kèm ANR là lỗi thật: không chạy lại.
-  if [ $rc -ne 0 ] && [ "$(grep -c "ANR in vn.namapp.editvideo" "$out/logcat.txt" 2>/dev/null)" -gt "${anr0:-0}" ]; then
-    echo "::warning title=e2e $tag::$f: app ANR do GPU giả lập, chạy lại bước một lần"
+  # Chạy lại (tối đa HAI lần) chỉ khi app bị ANR trong lần vừa chạy: GPU giả lập SwiftShader có lúc làm luồng vẽ chờ máy
+  # chủ quá 5 giây (RenderThread kẹt ở qemu_pipe_read, lượt b0d4cca), Android đóng app. Lượt 53270234081: 17 và 21 ANR cả
+  # hai lần. Hỏng không kèm ANR là lỗi thật: không chạy lại.
+  local try=1 anr1
+  while [ $rc -ne 0 ] && [ $try -le 2 ]; do
+    anr1=$(grep -c "ANR in vn.namapp.editvideo" "$out/logcat.txt" 2>/dev/null)
+    [ "${anr1:-0}" -gt "${anr0:-0}" ] || break
+    anr0=$anr1
+    echo "::warning title=e2e $tag::$f: app ANR do GPU giả lập, chạy lại bước (lần $try)"
     tail -40 "$out/$f.log"
-    mv "$out/$f.log" "$out/$f.try1.log"
+    mv "$out/$f.log" "$out/$f.try$try.log"
     (cd "$out" && timeout 1500 maestro test --no-ansi "$flows/$f" > "$out/$f.log" 2>&1)
     rc=$?
-  fi
+    try=$((try + 1))
+  done
   tail -40 "$out/$f.log"
   # takeScreenshot của Maestro ghi cạnh file luồng: chuyển về thư mục kết quả.
   mv "$flows"/*.png "$out/" 2>/dev/null || true
@@ -223,6 +229,90 @@ adb shell settings get global airplane_mode_on >> "$out/airplane.txt" 2>&1 || tr
 for f in 08-ai-style.yaml 09-ai-cartoon.yaml 10-ai-enhance.yaml 11-ai-remove-bg.yaml 12-ai-photo-3d.yaml 13-voiceover.yaml; do
   step "$f"
 done
+# C10 chống rung: chạy cuối (thêm video rung vào thư viện, các luồng trước không được thấy nó), đo độ rung video xuất.
+adb shell 'rm -f /sdcard/Movies/*/*.mp4' > /dev/null 2>&1 || true
+step 22-stabilize.yaml
+newest=$(adb shell "ls -t /sdcard/Movies/*/*.mp4 2>/dev/null | head -1" | tr -d '\r')
+if [ -n "$newest" ]; then
+  adb pull "$newest" "$out/stabilize.mp4" > /dev/null 2>&1 || true
+fi
+if [ -f "$out/stabilize.mp4" ]; then
+  echo "::group::kiểm chống rung"
+  python3 "$root/apps/edit-video/tools/qc/stabilize-check.py" "$out/stabilize.mp4" "$flows/media/clip-shaky.mp4" | tee "$out/stabilize-check.txt"
+  [ "${PIPESTATUS[0]}" -eq 0 ] || fail="$fail stabilize"
+  echo "::endgroup::"
+else
+  ran 22-stabilize.yaml && fail="$fail stabilize-no-output"
+fi
+# D3 phụ đề tự động không mạng, mô hình gộp sẵn trong APK (chạy sau 22: video có giọng là file mới nhất).
+adb shell settings get global airplane_mode_on >> "$out/airplane.txt" 2>&1 || true
+step 23-captions-offline.yaml
+# C3 độ rõ và C8 lớp video + phông xanh: đo điểm ảnh video xuất (chạy sau 23: hai video thử là mới nhất).
+adb shell 'rm -f /sdcard/Movies/*/*.mp4' > /dev/null 2>&1 || true
+step 24-layer-chroma.yaml
+newest=$(adb shell "ls -t /sdcard/Movies/*/*.mp4 2>/dev/null | head -1" | tr -d '\r')
+if [ -n "$newest" ]; then
+  adb pull "$newest" "$out/layer.mp4" > /dev/null 2>&1 || true
+fi
+if [ -f "$out/layer.mp4" ]; then
+  echo "::group::kiểm lớp video, độ rõ và phông xanh"
+  python3 "$root/apps/edit-video/tools/qc/layer-check.py" "$out/layer.mp4" | tee "$out/layer-check.txt"
+  [ "${PIPESTATUS[0]}" -eq 0 ] || fail="$fail layer"
+  echo "::endgroup::"
+else
+  ran 24-layer-chroma.yaml && fail="$fail layer-no-output"
+fi
+# C9 làm đẹp mặt không mạng: bộ dò mặt gộp trong APK phải tìm thấy mặt (dòng evface trong logcat).
+if ran 25-beauty-offline.yaml; then
+  adb shell settings get global airplane_mode_on >> "$out/airplane.txt" 2>&1 || true
+  step 25-beauty-offline.yaml
+  sleep 1
+  grep -a "AiVision" "$out/logcat.txt" | grep -a -E "evface:|BlazeFace" | tail -5 | tee "$out/beauty-check.txt"
+  grep -a -q -E "evface: [1-9][0-9]* mặt" "$out/beauty-check.txt" || fail="$fail beauty-no-face"
+fi
+# B3 chụm timeline và C1 chụm phóng đoạn trên khung xem trước: Maestro không có cử chỉ hai ngón, mt-gesture.py ghi
+# thẳng sự kiện đa điểm (sendevent). 26 dựng dự án, script chụm, 26b xuất, đo ô trắng trong video xuất.
+if ran 26-pinch.yaml; then
+  gesture="$root/apps/edit-video/tools/qc/mt-gesture.py"
+  adb shell 'rm -f /sdcard/Movies/*/*.mp4' > /dev/null 2>&1 || true
+  if step 26-pinch.yaml; then
+    echo "::group::chụm hai ngón"
+    python3 "$gesture" b3 "$out" 'Đoạn video, 0:03[.]5.*' 2>&1 | tee "$out/pinch-check.txt"
+    [ "${PIPESTATUS[0]}" -eq 0 ] || fail="$fail pinch-timeline"
+    shot after-26-pinch-b3
+    python3 "$gesture" c1 "$out" 'Đoạn video, 0:03[.]5.*' 2>&1 | tee -a "$out/pinch-check.txt"
+    [ "${PIPESTATUS[0]}" -eq 0 ] || fail="$fail pinch-select"
+    shot after-26-pinch-c1
+    echo "::endgroup::"
+    step 26b-pinch-export.yaml
+    newest=$(adb shell "ls -t /sdcard/Movies/*/*.mp4 2>/dev/null | head -1" | tr -d '\r')
+    if [ -n "$newest" ]; then
+      adb pull "$newest" "$out/pinch.mp4" > /dev/null 2>&1 || true
+    fi
+    if [ -f "$out/pinch.mp4" ]; then
+      python3 "$gesture" square "$out/pinch.mp4" 2>&1 | tee -a "$out/pinch-check.txt"
+      [ "${PIPESTATUS[0]}" -eq 0 ] || fail="$fail pinch-preview"
+    else
+      fail="$fail pinch-no-output"
+    fi
+  fi
+fi
+# A5 phục hồi khi file gốc mất: 27 dựng dự án rồi tắt app, script xoá file của app trong files/media (bản release không
+# run-as được, dùng su 0 như mt-gesture.py), 27b mở lại dự án, kiểm báo lỗi, chặn xuất, Thay file rồi xuất.
+if ran 27-missing.yaml; then
+  if step 27-missing.yaml; then
+    media="/data/data/$pkg/files/media"
+    before=$(adb shell "su 0 sh -c 'ls $media 2>/dev/null | wc -l'" | tr -d '\r ')
+    adb shell "su 0 sh -c 'rm -f $media/*'" > /dev/null 2>&1 || true
+    after=$(adb shell "su 0 sh -c 'ls $media 2>/dev/null | wc -l'" | tr -d '\r ')
+    echo "file trong $media: ${before:-?} → ${after:-?}" | tee "$out/missing-check.txt"
+    if [ "${before:-0}" -gt 0 ] && [ "${after:-1}" -eq 0 ]; then
+      step 27b-missing-open.yaml
+    else
+      fail="$fail missing-not-deleted"
+    fi
+  fi
+fi
 # H2: thống kê khung hình của cả lượt (lấy trước khi mở lạnh lại app, vì số liệu tính theo tiến trình).
 adb shell dumpsys gfxinfo "$pkg" > "$out/gfxinfo.txt" 2>&1 || true
 jank=$(grep -m1 -E "^Janky frames:" "$out/gfxinfo.txt" | sed -E 's/.*\(([0-9.]+%)\).*/\1/')

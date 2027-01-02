@@ -1,0 +1,100 @@
+# Lớp video (C8) với độ rõ 50% (C3) và phông xanh (C8), chạy ở chế độ máy bay. CI tạo hai video:
+#   bg-red.mp4: nền đỏ 4 giây (video chính);
+#   fg-key.mp4: nền xanh lá, ô xanh dương 400×400 ở giữa, 3 giây (lớp chồng).
+# Lớp mới nằm giữa khung, rộng 50%. Xuất 720p rồi tools/qc/layer-check.py đo điểm ảnh: giữa khung (ô xanh dương, rõ
+# 50% trên nền đỏ) ra tím, vùng xanh lá của lớp bị phông xanh xoá nên ra đỏ, ngoài lớp ra đỏ.
+# Thứ tự trong bộ chọn: thêm bg-red trước khi mở app (đứng đầu bộ chọn video chính), rồi mới thêm fg-key ngay trước
+# khi mở Lớp video (đứng đầu bộ chọn lớp). Thêm cả hai liền nhau thì máy chưa quét xong file sau, bộ chọn lấy nhầm
+# fg-key làm video chính (lượt 288474e).
+appId: vn.namapp.editvideo
+---
+- addMedia:
+    - media/bg-red.mp4
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: 'Dự án mới.*'
+    timeout: 60000
+    optional: true
+- runFlow:
+    when:
+      notVisible: 'Dự án mới.*'
+    commands:
+      - launchApp
+- extendedWaitUntil:
+    visible: 'Dự án mới.*'
+    timeout: 60000
+- tapOn: 'Dự án mới.*'
+- waitForAnimationToEnd:
+    timeout: 5000
+- runFlow: 02-pick.yaml
+- tapOn:
+    text: 'Tạm dừng'
+    optional: true
+- extendedWaitUntil:
+    visible: 'Đoạn video, 0:04.0'
+    timeout: 30000
+# Thêm lớp video ở đầu phát (0 giây): fg-key vừa thêm đứng đầu bộ chọn.
+- addMedia:
+    - media/fg-key.mp4
+- runFlow:
+    file: tool.yaml
+    env:
+      TOOL: 'Lớp video'
+- extendedWaitUntil:
+    notVisible: 'No photos or videos'
+    timeout: 45000
+    optional: true
+- tapOn:
+    text: '(?i)video.*'
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: '(?i)(add|thêm|done|xong|select|chọn|open|mở)( \(\d+\))?'
+    optional: true
+- extendedWaitUntil:
+    visible: 'Hoà trộn'
+    timeout: 30000
+# Dừng phát rồi mới mở bảng: xem trước hai video ghép trên GPU phần mềm đứng ở BUFFERING, cú chạm mở bảng lúc đó làm app
+# ANR cả ba lần (lượt 53282740192).
+- runFlow:
+    when:
+      visible: 'Tạm dừng'
+    commands:
+      - tapOn: 'Tạm dừng'
+- waitForAnimationToEnd:
+    timeout: 5000
+# Độ rõ 50%: chạm giữa thanh trượt (phần tử thứ hai có nhãn này; phần tử đầu là dòng chữ phía trên).
+- tapOn: 'Hoà trộn'
+- extendedWaitUntil:
+    visible: 'Độ rõ: 100%'
+    timeout: 15000
+- tapOn:
+    text: 'Độ rõ: 100%'
+    index: 1
+- extendedWaitUntil:
+    visible: 'Độ rõ: 50%'
+    timeout: 10000
+- back
+- waitForAnimationToEnd:
+    timeout: 3000
+# Phông xanh: bật (màu mặc định #00FF00).
+- runFlow:
+    file: tool.yaml
+    env:
+      TOOL: 'Phông xanh'
+- extendedWaitUntil:
+    visible: 'Bật phông xanh'
+    timeout: 15000
+- tapOn:
+    text: 'Bật phông xanh'
+    index: 1
+- extendedWaitUntil:
+    visible: 'Độ gần màu.*'
+    timeout: 10000
+- back
+- waitForAnimationToEnd:
+    timeout: 3000
+- assertNotVisible: 'Không xem trước được.*'
+- runFlow: 04-export.yaml

@@ -10,3 +10,6 @@ web-build/
 .env.*
 !.env.example
 .ci-tmp/
+# Mô hình phụ đề của Dựng Video (~57 MB): CI tải lúc dựng (.github/scripts/fetch-caption-model.sh), không commit.
+apps/edit-video/modules/speech/android/src/main/assets/speech/*.ggml
+__pycache__/

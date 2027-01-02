@@ -81,23 +81,12 @@ appId: vn.namapp.editvideo
       - tapOn:
           text: 'Quay lại thanh chính|Bỏ chọn'
           optional: true
-# Vuốt trên thanh công cụ (y 580–640 của 640, vuốt ở 92%): scrollUntilVisible vuốt giữa màn hình, không cuộn thanh.
-# Script bật điều hướng 3 nút để cú vuốt sát đáy không bị Launcher bắt làm cử chỉ hệ thống (lượt bfec007).
-- repeat:
-    times: 8
-    commands:
-      - runFlow:
-          when:
-            notVisible: 'Âm thanh'
-          commands:
-            - swipe:
-                start: "85%, 92%"
-                end: "15%, 92%"
-                duration: 600
-            - waitForAnimationToEnd:
-                timeout: 1500
-    optional: true
-- tapOn: 'Âm thanh'
+# Thanh công cụ có thể đang cuộn ở bất kỳ chỗ nào (lượt 53270234081 cuộn ở cuối, "Âm thanh" ở đầu): tool.yaml vuốt
+# cả hai chiều.
+- runFlow:
+    file: tool.yaml
+    env:
+      TOOL: 'Âm thanh'
 - tapOn: 'Nhạc'
 - extendedWaitUntil:
     visible: '\d+ bài'
@@ -122,7 +111,7 @@ appId: vn.namapp.editvideo
 - assertVisible: 'Dừng nghe Hẹn hò'
 - tapOn: 'Dùng bài Hẹn hò'
 - extendedWaitUntil:
-    visible: 'Âm thanh: Hẹn hò'
+    visible: 'Âm thanh: Hẹn hò, từ .*'
     timeout: 20000
 - assertNotVisible: 'Không xem trước được.*'
 # Chờ app vẽ xong rãnh nhạc mới (sóng âm, ảnh đoạn) rồi mới vuốt: GPU giả lập chậm, chạm lúc đang vẽ thì app ANR.
@@ -136,22 +125,12 @@ appId: vn.namapp.editvideo
       - tapOn:
           text: 'Quay lại thanh chính|Bỏ chọn'
           optional: true
-# Vuốt trên thanh công cụ (y 580–640 của 640, vuốt ở 92%): scrollUntilVisible vuốt giữa màn hình, không cuộn thanh.
-# Script bật điều hướng 3 nút để cú vuốt sát đáy không bị Launcher bắt làm cử chỉ hệ thống (lượt bfec007).
-- repeat:
-    times: 8
-    commands:
-      - runFlow:
-          when:
-            notVisible: 'Lưu làm mẫu'
-          commands:
-            - swipe:
-                start: "85%, 92%"
-                end: "15%, 92%"
-                duration: 600
-            - waitForAnimationToEnd:
-                timeout: 1500
-- tapOn: 'Lưu làm mẫu'
+# Thanh công cụ có thể đang cuộn ở bất kỳ chỗ nào (lượt 53270234081 cuộn ở cuối, "Âm thanh" ở đầu): tool.yaml vuốt
+# cả hai chiều.
+- runFlow:
+    file: tool.yaml
+    env:
+      TOOL: 'Lưu làm mẫu'
 - extendedWaitUntil:
     visible: 'Đã lưu vào Mẫu của tôi'
     timeout: 10000

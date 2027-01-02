@@ -273,6 +273,8 @@ test('mô hình gộp trong APK có đủ và nhỏ (tổng dưới 5 MB)', () =
     'selfie_segmenter_landscape.tflite',
     'style_transfer.tflite',
     'realesr_x4v3.tflite',
+    // Tìm mặt khi mô-đun ML Kit chưa tải (làm đẹp chạy không mạng).
+    'face_detection_full_range.tflite',
   ];
   let total = 0;
   for (const n of names) {
@@ -382,6 +384,25 @@ test('analyzeVideo: chỉ trả rãnh được hỏi, tải bộ tìm mặt trư
   assert.ok(calls.some((c) => c.includes('"trimOutMs":2000')));
 
   assert.deepEqual(await v.analyzeVideo('file:///v.mp4', { mask: false, face: false }), {});
+});
+
+test('analyzeVideo: tải mô hình mặt hỏng (không mạng) vẫn chạy native, huỷ thì dừng', async () => {
+  const { n, calls } = fakeNative();
+  let fail = 'MODEL_DOWNLOAD_FAILED';
+  const v = createVision(n, {
+    ensureFaceModel: async () => {
+      throw Object.assign(new Error('Tải bộ nhận diện không thành công'), { code: fail });
+    },
+  });
+  const r = await v.analyzeVideo('file:///v.mp4', { mask: false, face: true });
+  assert.deepEqual(r, { faceUri: 'file:///t/a.evface' });
+  const before = calls.length;
+  fail = 'CANCELLED';
+  await assert.rejects(v.analyzeVideo('file:///v.mp4', { mask: false, face: true }), (e: { code?: string }) => {
+    assert.equal(e.code, 'CANCELLED');
+    return true;
+  });
+  assert.equal(calls.length, before);
 });
 
 test('analyzeVideo: lỗi native thành AiError có mã, lệnh sau vẫn chạy', async () => {

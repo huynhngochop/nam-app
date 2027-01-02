@@ -17,9 +17,10 @@ const SOFTWARE: { name: string; license: string }[] = [
   { name: 'FlashList', license: 'MIT' },
   { name: 'Feather Icons', license: 'MIT' },
   { name: 'whisper.cpp, ggml (phụ đề tự động)', license: 'MIT' },
-  { name: 'Mô hình nhận giọng Whisper (OpenAI, tải khi dùng)', license: 'MIT' },
+  { name: 'Mô hình nhận giọng Whisper (OpenAI, gộp trong app)', license: 'MIT' },
   { name: 'TensorFlow Lite, ML Kit', license: 'Apache 2.0' },
   { name: 'MediaPipe Selfie Segmentation (tách người trong video)', license: 'Apache 2.0' },
+  { name: 'MediaPipe BlazeFace (tìm mặt khi không có mạng)', license: 'Apache 2.0' },
   { name: 'Magenta Arbitrary Image Stylization (phong cách tranh)', license: 'Apache 2.0' },
   { name: 'Real-ESRGAN (làm nét ảnh), © Xintao Wang', license: 'BSD 3-Clause' },
 ];

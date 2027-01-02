@@ -457,6 +457,12 @@ object CompositionFactory {
       loops++
       if (!a.loop) break
     }
+    if (placed <= 0L) return null
+    // Rãnh âm thanh ngắn hơn video (giọng thu, hiệu ứng âm thanh) thì đệm lặng tới hết video: thiếu đoạn đệm thì
+    // CompositionPlayer đứng hình đúng lúc rãnh hết (lượt e2e 53270234081 đứng ở 1462 ms, đúng độ dài bản thu) và
+    // Transformer không báo tiến độ.
+    val end = a.startMs + placed
+    if (end < p.durationMs) seq.addGap((p.durationMs - end) * 1000)
     return seq.build()
   }
 
@@ -468,6 +474,29 @@ object CompositionFactory {
 
   /** Cạnh ngắn của khung xem trước: nhẹ hơn khung xuất nhiều mà trên màn điện thoại vẫn nét. */
   fun previewShortSide(lowEnd: Boolean) = if (lowEnd) 540 else 720
+
+  /**
+   * Cạnh ngắn nhỏ nhất khi dựng xem trước theo cỡ khung trên màn. Chỉ màn rất nhỏ mới chạm mức này (điện thoại thường
+   * ra 600 px trở lên). 240 thay vì 360: máy ảo 320 px của e2e vẫn ANR khi GPU phần mềm vừa dựng khung xem trước vừa vẽ
+   * giao diện (lượt 53270234081 còn 6 lần, từ 9).
+   */
+  const val PREVIEW_MIN_SHORT = 240
+
+  /**
+   * Cạnh ngắn để dựng xem trước theo ô xem trước trên màn (boxW × boxH px): gấp 1,5 lần cạnh ngắn của hình hiện ra
+   * cho nét, trong [PREVIEW_MIN_SHORT, cap]. Chưa biết cỡ ô thì dùng cap.
+   * Ô xem trước trên điện thoại màn 720p chỉ khoảng 340 px: dựng 540p là vẽ gấp ~2,5 lần số điểm ảnh cần, mọi hiệu ứng
+   * GPU chạy trên số điểm ảnh đó (máy yếu giật, máy ảo GPU phần mềm làm luồng vẽ chờ quá 5 giây rồi ANR, lượt 288474e).
+   */
+  fun previewShortFor(aspect: String, boxW: Int, boxH: Int, cap: Int): Int {
+    if (boxW <= 0 || boxH <= 0) return cap
+    val parts = aspect.split(":")
+    val aw = parts.getOrNull(0)?.toIntOrNull()?.takeIf { it > 0 } ?: 9
+    val ah = parts.getOrNull(1)?.toIntOrNull()?.takeIf { it > 0 } ?: 16
+    val scale = min(boxW.toFloat() / aw, boxH.toFloat() / ah)
+    val shown = min(aw, ah) * scale
+    return (shown * 1.5f).roundToInt().coerceIn(min(PREVIEW_MIN_SHORT, cap), cap)
+  }
 }
 
 /**

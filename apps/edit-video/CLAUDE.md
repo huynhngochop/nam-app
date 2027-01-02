@@ -103,10 +103,13 @@ Phân việc, hợp đồng và ghi chú từng luồng: `ROUND3.md`. Tóm tắt
 - Bộ máy 0.3.0: lớp video chồng (tối đa 4 lớp cùng lúc), hoà trộn, mặt nạ hình, phông xanh, tách nền theo `.evmask`,
   làm đẹp (mịn, sáng da; thon mặt, to mắt theo `.evface`), làm nét/giảm nhiễu, phụ đề sáng từng chữ, nhãn dán lặp.
 - Thị giác AI: `analyzeVideo` ra `.evmask`/`.evface` (lưu ở `files/ai-tracks`), phong cách tranh và làm nét ảnh 4 lần.
-  Mô hình gộp ~3,2 MB; bộ chạy LiteRT 1.4.0 gộp sẵn trong APK (~4,2 MB, Hợp duyệt 26/12/2026) vì bản qua Google Play
-  services phải tải khi dùng lần đầu và hỏng khi không có mạng. `.tflite` không nén (`plugins/with-nocompress-models`).
-- Giọng nói (`modules/speech`): whisper.cpp 1.9.1 tự dịch máy; mô hình phụ đề ~57 MB tải khi dùng lần đầu (chưa có
-  sha256, điền sau khi tải thật). Đọc chữ bằng TextToSpeech của máy.
+  Mô hình gộp ~4,3 MB, trong đó tìm mặt BlazeFace 1,1 MB dùng khi mô-đun ML Kit chưa tải (làm đẹp chạy không mạng).
+  Bộ chạy LiteRT 1.4.0 gộp sẵn trong APK (~4,2 MB, Hợp duyệt 26/12/2026) vì bản qua Google Play services phải tải khi
+  dùng lần đầu và hỏng khi không có mạng. `.tflite` không nén (`plugins/with-nocompress-models`).
+- Giọng nói (`modules/speech`): whisper.cpp 1.9.1 tự dịch máy. Mô hình phụ đề ~57 MB gộp sẵn trong APK (Hợp duyệt
+  01/01/2027, phụ đề chạy không mạng ngay từ đầu): CI tải bằng `.github/scripts/fetch-caption-model.sh` (lưu đệm
+  `actions/cache`, không commit), đặt ở `assets/speech/*.ggml` không nén, native đọc thẳng từ APK bằng fd (không chép
+  ra máy). Bản dựng tay không có file đó thì vẫn mời tải như cũ. Đọc chữ bằng TextToSpeech của máy.
 - Tài nguyên: 40 phông (28 mới, đã cắt còn Latin + Việt), 40 màu phim LUT, 120 nhãn dán vector. Giao diện gọi V và S
   qua `src/editor/round3-bridge.ts` và ẩn nút khi module không có.
 
@@ -118,7 +121,8 @@ Phân việc, hợp đồng và ghi chú từng luồng: `ROUND3.md`. Tóm tắt
 ## Dung lượng
 
 Từ 18/12/2026 chủ app ưu tiên chất lượng hơn giới hạn 35 MB: ngân sách nâng lên 100 MB (`.github/apk-budget.json`)
-để gộp sẵn mô hình AI và tài nguyên. Vẫn không gộp thứ không dùng và ghi dung lượng của mỗi thứ thêm vào.
+để gộp sẵn mô hình AI và tài nguyên. Ngày 01/01/2027 nâng lên 135 MB để gộp mô hình phụ đề ~57 MB. Vẫn không gộp
+thứ không dùng và ghi dung lượng của mỗi thứ thêm vào.
 
 ## Số đo APK
 
@@ -128,3 +132,5 @@ Từ 18/12/2026 chủ app ưu tiên chất lượng hơn giới hạn 35 MB: ng�
 | 18/12/2026 | đợt 2 thử | 28,3 MB            | Hiệu ứng, trình sửa mới, AI trên máy  |
 | 20/12/2026 | PR #43    | 40,2 MB            | Đợt 3, mẫu có ảnh, 8 bài nhạc         |
 | 20/12/2026 | PR #44    | 67,2 MB            | 100 bài nhạc (+20 MB), LiteRT gộp sẵn |
+| 01/01/2027 | PR #57    | 126,3 MB           | Mô hình phụ đề gộp sẵn (+58,3 MB)     |
+| 02/01/2027 | PR #57    | 127,3 MB           | Tìm mặt BlazeFace gộp sẵn (+1,1 MB)   |

@@ -1,0 +1,47 @@
+# Chống rung (C10), chạy ở chế độ máy bay: thêm video rung thử (ảnh tĩnh nhiều chi tiết bị cắt lệch mỗi khung, CI tạo
+# bằng ffmpeg), dự án mới từ video đó, chọn đoạn, bấm Chống rung, xuất 720p. Độ rung của video xuất được đo ở
+# tools/qc/stabilize-check.py (phải còn dưới 50% độ rung của nguồn).
+# Chạy cuối lượt: video rung là file mới nhất trong thư viện, bộ chọn xếp nó đầu tiên; các luồng trước không thấy nó.
+appId: vn.namapp.editvideo
+---
+- addMedia:
+    - media/clip-shaky.mp4
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: 'Dự án mới.*'
+    timeout: 60000
+    optional: true
+- runFlow:
+    when:
+      notVisible: 'Dự án mới.*'
+    commands:
+      - launchApp
+- extendedWaitUntil:
+    visible: 'Dự án mới.*'
+    timeout: 60000
+- tapOn: 'Dự án mới.*'
+- waitForAnimationToEnd:
+    timeout: 5000
+- runFlow: 02-pick.yaml
+- tapOn:
+    text: 'Tạm dừng'
+    optional: true
+# Video rung dài 6 giây (video thử khác dài 5 và 8 giây): đúng file thì đoạn hiện "0:06.0".
+- extendedWaitUntil:
+    visible: 'Đoạn video, 0:06.0'
+    timeout: 30000
+- tapOn: 'Đoạn video.*'
+- runFlow:
+    file: tool.yaml
+    env:
+      TOOL: 'Chống rung'
+- extendedWaitUntil:
+    visible:
+      text: 'Chống rung'
+      selected: true
+    timeout: 30000
+- assertNotVisible: 'Chống rung cần Android 9 trở lên'
+- waitForAnimationToEnd:
+    timeout: 3000
+- runFlow: 04-export.yaml
