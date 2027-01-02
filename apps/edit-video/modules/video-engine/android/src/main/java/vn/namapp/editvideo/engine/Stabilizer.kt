@@ -92,10 +92,13 @@ object Stabilizer {
       }
       val srcMs = (relUs / 1000.0 * speed).toLong()
       val i = indexAt(track.timesMs, srcMs)
-      // Điểm p → zoom·p + t (toạ độ chuẩn −1..1, trục y hướng lên). Dịch t là phần rung bù lại, đổi ra toạ độ chuẩn.
+      // Phóng zoom lần rồi dịch phần rung bù lại (toạ độ chuẩn −1..1). Dấu của phép dịch đo trên máy ảo (e2e 22,
+      // tools/qc/stabilize-check.py, 02/01/2027): dịch theo +corr (x) / −corr (y) thì video xuất rung gấp ~2,2 lần nguồn,
+      // chuyển động cùng chiều với rung gốc (tương quan +0,42 / +0,68 ở cùng khung), tức ma trận của Media3 áp theo
+      // chiều ngược với toạ độ đo: đổi dấu cả hai trục.
       m.reset()
       m.setScale(zoom, zoom)
-      m.postTranslate(corr[0][i] * 2f * zoom, -corr[1][i] * 2f * zoom)
+      m.postTranslate(-corr[0][i] * 2f * zoom, corr[1][i] * 2f * zoom)
       m
     }
   }

@@ -65,16 +65,16 @@ Trạng thái: ✅ đã đạt (có test hoặc e2e), 🟡 có nhưng chưa đ�
 | C7  | Chuyển cảnh kiểu "ra rồi vào" (≥ 20 loại)                                     | Hiện tại                                                                             | ✅                                                                                                           |
 | C8  | Chồng video (PiP), hoà trộn, mặt nạ hình, phông xanh                          | Ghép đúng ở xem trước và xuất                                                        | 🟡                                                                                                           |
 | C9  | Tách người khỏi nền, làm đẹp mặt                                              | Chạy offline (mô hình trong APK)                                                     | 🟡                                                                                                           |
-| C10 | Ổn định hình (chống rung)                                                     | Giảm rung đo được trên video thử                                                     | 🟡 dịch ngang/dọc; chưa đo trên video rung                                                                   |
+| C10 | Ổn định hình (chống rung)                                                     | Giảm rung đo được trên video thử                                                     | 🟡 e2e 22 đo bằng vidstab: lần đầu rung gấp 2,2 lần (bù ngược dấu), đã sửa, chờ đo lại                       |
 
 ## D. Chữ, nhãn dán, giọng nói
 
-| #   | Mục                                                       | Tiêu chí đạt                         | TT  |
-| --- | --------------------------------------------------------- | ------------------------------------ | --- |
-| D1  | Chữ: phông (≥ 40), màu, viền, bóng, nền, căn lề, hoạt ảnh | Mẫu chữ có sẵn                       | ✅  |
-| D2  | Nhãn dán, emoji, nhãn dán động                            | ≥ 120 nhãn                           | ✅  |
-| D3  | Phụ đề tự động từ giọng nói (offline)                     | Mô hình trong máy, tắt mạng vẫn chạy | 🟡  |
-| D4  | Đọc chữ thành giọng (TTS của máy)                         | Có giọng tiếng Việt khi máy có       | ✅  |
+| #   | Mục                                                       | Tiêu chí đạt                         | TT                                                                                       |
+| --- | --------------------------------------------------------- | ------------------------------------ | ---------------------------------------------------------------------------------------- |
+| D1  | Chữ: phông (≥ 40), màu, viền, bóng, nền, căn lề, hoạt ảnh | Mẫu chữ có sẵn                       | ✅                                                                                       |
+| D2  | Nhãn dán, emoji, nhãn dán động                            | ≥ 120 nhãn                           | ✅                                                                                       |
+| D3  | Phụ đề tự động từ giọng nói (offline)                     | Mô hình trong máy, tắt mạng vẫn chạy | ✅ mô hình 57 MB gộp trong APK; e2e 23 ở chế độ máy bay nhận đúng gần hết câu tiếng Việt |
+| D4  | Đọc chữ thành giọng (TTS của máy)                         | Có giọng tiếng Việt khi máy có       | ✅                                                                                       |
 
 ## E. Âm thanh
 
@@ -106,12 +106,12 @@ Trạng thái: ✅ đã đạt (có test hoặc e2e), 🟡 có nhưng chưa đ�
 
 ## H. Chất lượng và hiệu năng
 
-| #   | Mục                                                         | Tiêu chí đạt                                           | TT                                                                                             |
-| --- | ----------------------------------------------------------- | ------------------------------------------------------ | ---------------------------------------------------------------------------------------------- |
-| H1  | Mở app lạnh ≤ 2,5 giây trên máy ảo                          | Đo từ log `Displayed`                                  | ✅ mở lạnh 557–738 ms trên máy ảo (am start -W, 3 lần mỗi lượt, lượt 5212140–12c6b8f)          |
-| H2  | Xem trước mượt (không rớt quá 10% khung) với 5 clip + 3 lớp | Đo trên máy ảo                                         | 🟡 máy ảo vẽ bằng CPU: khung giật 53–60%, không dùng làm thước đo; cần đo trên máy thật        |
-| H3  | Không văng trong mọi luồng ở trên                           | logcat không có `FATAL`                                | ✅                                                                                             |
-| H4  | Offline hoàn toàn                                           | Mọi luồng A–G đạt khi tắt mạng; không yêu cầu mạng nào | 🟡 e2e 01–16 chạy ở chế độ máy bay (không có mạng); riêng phụ đề D3 tải mô hình ở lần dùng đầu |
+| #   | Mục                                                         | Tiêu chí đạt                                           | TT                                                                                            |
+| --- | ----------------------------------------------------------- | ------------------------------------------------------ | --------------------------------------------------------------------------------------------- |
+| H1  | Mở app lạnh ≤ 2,5 giây trên máy ảo                          | Đo từ log `Displayed`                                  | ✅ mở lạnh 557–738 ms trên máy ảo (am start -W, 3 lần mỗi lượt, lượt 5212140–12c6b8f)         |
+| H2  | Xem trước mượt (không rớt quá 10% khung) với 5 clip + 3 lớp | Đo trên máy ảo                                         | 🟡 máy ảo vẽ bằng CPU: khung giật 53–60%, không dùng làm thước đo; cần đo trên máy thật       |
+| H3  | Không văng trong mọi luồng ở trên                           | logcat không có `FATAL`                                | ✅                                                                                            |
+| H4  | Offline hoàn toàn                                           | Mọi luồng A–G đạt khi tắt mạng; không yêu cầu mạng nào | 🟡 e2e 01–23 chạy ở chế độ máy bay, kể cả phụ đề D3 (mô hình gộp trong APK); chờ cả lượt xanh |
 
 ## Thứ tự làm
 
@@ -134,6 +134,16 @@ Trạng thái: ✅ đã đạt (có test hoặc e2e), 🟡 có nhưng chưa đ�
   chưa có mô-đun.
 - e2e 08–12 ở chế độ máy bay: Phong cách tranh, Hoạt hình hoá, Làm nét (AI thật, CPU) ra kết quả; Xoá phông và Ảnh 3D
   chạy mô hình (ảnh thử không có người nên báo "Không thấy người"). Cần ảnh thử có người để kiểm hết.
+
+### 02/01/2027: phụ đề không mạng, đo chống rung (PR #57)
+
+- Mô hình phụ đề (Whisper base q5_1, 59,7 MB) gộp trong APK, không nén, native đọc thẳng từ APK. APK arm64 126 252 KB
+  (+58 308 KB). e2e 23 ở chế độ máy bay: giọng espeak "Xin chào các bạn. Hôm nay trời rất đẹp, chúng ta cùng đi chơi
+  công viên nhé." ra 2 dòng "Xin chào các bạn, hôm nay chơi lopp," / "chúng ta cùng đi chơi công viên nhé".
+- Chống rung: e2e 22 xuất video rung thử, `tools/qc/stabilize-check.py` đo 10,55 → 21,68 px/khung. Vị trí từng khung
+  cho thấy phần bù cùng chiều với rung (ngược dấu ở cả hai trục); đã đổi dấu trong `Stabilizer.effect`.
+- Lượt máy ảo còn nhiều bước đỏ do ANR (GPU giả lập nghẽn, CPU 55%, bộ nhớ không áp lực), cả trên main.
+- Từ nay app không còn chỗ nào cần mạng (trước đây chỉ có tải mô hình phụ đề).
 
 ### 01/01/2027: đợt 6 (PR #56)
 
@@ -163,7 +173,8 @@ Trạng thái: ✅ đã đạt (có test hoặc e2e), 🟡 có nhưng chưa đ�
 - Chế độ máy bay bật ngay sau bước 00 (chỉ đẩy video thử qua adb), mạng mặc định của máy ảo là `none`. Nhập, xem
   trước, xuất, mẫu, sửa, đảo ngược, chuyển cảnh chồng, thư viện nhạc (tìm, lọc), Mẫu của tôi, hiệu ứng âm thanh, tách
   tiếng, lưu khung hình, AI, thu giọng đều chạy không mạng.
-- Chỗ duy nhất trong app cần mạng: tải mô hình phụ đề giọng nói (D3) ở lần dùng đầu.
+- Chỗ duy nhất trong app cần mạng lúc đó: tải mô hình phụ đề giọng nói (D3) ở lần dùng đầu (02/01/2027: đã gộp vào
+  APK, không còn cần mạng).
 - Kiểm tiếng sau khi tách tiếng (`tools/qc/detach-check.sh`): tiếng gốc 660 Hz ở −21 dB, nền −54 dB.
 
 ### 27/12/2026: máy ảo xanh cả 19 bước, PR #44 vào main
